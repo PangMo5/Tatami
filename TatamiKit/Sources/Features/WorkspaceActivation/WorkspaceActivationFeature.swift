@@ -383,7 +383,6 @@ public struct WorkspaceActivationFeature {
     /// asynchronous focused-window lookup is still in flight. Later presses
     /// reuse this value instead of racing to retarget the session.
     public var pendingWindowCycleDisplay: DisplayName?
-
     /// Warned about missing Screen Recording once already (per session) —
     /// floating windows silently lose their always-on-top mirrors without
     /// it, so the first activation that needs mirrors surfaces a system
@@ -407,6 +406,18 @@ public struct WorkspaceActivationFeature {
       return activeWorkspacesByDisplay.values.first
     }
 
+    /// The display that owns a live workspace. Placement is derived from the
+    /// display/workspace graph, never from the cursor.
+    public func displayShowing(_ workspaceId: Workspace.ID) -> DisplayName? {
+      if let display = activeWorkspacesByDisplay.first(where: { $0.value == workspaceId })?.key {
+        return display
+      }
+      return compositionsByDisplay.first(where: { _, composition in
+        composition.host == workspaceId
+          || composition.borrowed.contains(where: { $0.workspace == workspaceId })
+      })?.key
+    }
+
     // MARK: Internal
 
     struct PendingAssignment: Equatable, Sendable {
@@ -419,6 +430,8 @@ public struct WorkspaceActivationFeature {
       let originProfileID: Profile.ID?
       let activationGeneration: UInt64
     }
+
+    var pointerDrivenFocusRevision: UInt64 = 0
 
     /// Startup restoration cannot authorize layout work before its first
     /// native Desktop observation completes.
@@ -475,18 +488,6 @@ public struct WorkspaceActivationFeature {
       }
       return workspaceOwning(key).map { canManageWorkspace($0) }
         ?? desktops.isAvailable(on: focusedDisplay)
-    }
-
-    /// The display that owns a live workspace. Placement is derived from the
-    /// display/workspace graph, never from the cursor.
-    func displayShowing(_ workspaceId: Workspace.ID) -> DisplayName? {
-      if let display = activeWorkspacesByDisplay.first(where: { $0.value == workspaceId })?.key {
-        return display
-      }
-      return compositionsByDisplay.first(where: { _, composition in
-        composition.host == workspaceId
-          || composition.borrowed.contains(where: { $0.workspace == workspaceId })
-      })?.key
     }
 
     /// Match a physical display rather than relying on `DisplayName`'s exact
@@ -1207,6 +1208,7 @@ public struct WorkspaceActivationFeature {
     var continuesCLIActivation: Bool
     var cliRequestID: UUID?
     var requestedAtUptime: TimeInterval
+    var additionalBundleIDs = Set<String>()
     var wasAway = false
     var isPreparing = false
   }
@@ -1260,6 +1262,12 @@ public struct WorkspaceActivationFeature {
       setFocus: Bool,
       interactionDisplay: DisplayName? = nil,
     )
+    case activateAndGatherManagedDesktop(
+      workspaceId: Workspace.ID,
+      setFocus: Bool,
+      interactionDisplay: DisplayName? = nil,
+      additionalBundleIDs: Set<String>,
+    )
     case activateFromCLI(
       workspaceId: Workspace.ID,
       requestID: UUID,
@@ -1301,7 +1309,7 @@ public struct WorkspaceActivationFeature {
     case processDisplayRestores
     /// Borrow another workspace into the pointer display's host. Re-borrowing
     /// the same target re-docks it to the new edge.
-    case borrow(workspaceId: Workspace.ID, edge: BorrowEdge)
+    case borrow(workspaceId: Workspace.ID, edge: BorrowEdge, interactionDisplay: DisplayName? = nil)
     /// Drop the active borrow on a display (internal: composition collapse).
     case dismissBorrow(display: DisplayName?, claimsApps: Bool = true)
     case processDeferredBorrow
@@ -2190,6 +2198,9 @@ public struct WorkspaceActivationFeature {
             )
           }
           let isFocusTransition = state.lastObservedFocusedWindow != key
+          if isPointerDriven, isFocusTransition, key != nil {
+            state.pointerDrivenFocusRevision &+= 1
+          }
           if let key {
             state.markWindowServerSurfaceVisible(key)
           }
@@ -3385,6 +3396,23 @@ public struct WorkspaceActivationFeature {
           ),
         )
 
+      case .activateAndGatherManagedDesktop(
+        let workspaceId,
+        let setFocus,
+        let capturedInteractionDisplay,
+        let additionalBundleIDs,
+      ):
+        return .concatenate(
+          .cancel(id: CancelID.workspaceChainCleanup),
+          deliberateActivation(
+            workspaceId: workspaceId,
+            setFocus: setFocus,
+            interactionDisplayOverride: capturedInteractionDisplay,
+            additionalBundleIDs: additionalBundleIDs,
+            state: &state,
+          ),
+        )
+
       case .activateFromCLI(
         let workspaceId,
         let requestID,
@@ -3631,13 +3659,13 @@ public struct WorkspaceActivationFeature {
         let next = state.pendingDisplayRestores.removeFirst()
         return .send(.restoreDisplay(next))
 
-      case .borrow(let workspaceId, let edge):
+      case .borrow(let workspaceId, let edge, let capturedDisplay):
         return .concatenate(
           .cancel(id: CancelID.workspaceChainCleanup),
           performBorrow(
             targetId: workspaceId,
             edge: edge,
-            displayOverride: interactionDisplay(state: state),
+            displayOverride: capturedDisplay ?? interactionDisplay(state: state),
             state: &state,
           ),
         )

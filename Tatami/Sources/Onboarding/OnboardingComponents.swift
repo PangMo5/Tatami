@@ -52,37 +52,6 @@ struct OnboardingSection<Content: View>: View {
 
 }
 
-// MARK: - OnboardingPhilosophyCard
-
-struct OnboardingPhilosophyCard: View {
-  let icon: String
-  let title: LocalizedStringResource
-  let detail: LocalizedStringResource
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 13) {
-      Image(systemName: icon)
-        .font(.title2)
-        .foregroundStyle(.tint)
-        .frame(width: 38, height: 38)
-        .background(Color.accentColor.opacity(0.11), in: .rect(cornerRadius: 10))
-      Text(title)
-        .font(.headline)
-      Text(detail)
-        .font(.callout)
-        .foregroundStyle(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
-    }
-    .padding(17)
-    .frame(maxWidth: .infinity, alignment: .topLeading)
-    .background(Color.primary.opacity(0.035), in: .rect(cornerRadius: 16))
-    .overlay {
-      RoundedRectangle(cornerRadius: 16)
-        .strokeBorder(Color.primary.opacity(0.07))
-    }
-  }
-}
-
 // MARK: - OnboardingRecommendationCallout
 
 struct OnboardingRecommendationCallout: View {
@@ -195,101 +164,96 @@ struct OnboardingWorkspaceEditorRow: View {
   let workspace: Workspace
   let displays: [DisplayName]
   let canDelete: Bool
-  let switchModifiers: String
-  let assignModifiers: String
-  let borrowModifiers: String
   let onNameChanged: (String) -> Void
   let onKeyChanged: (String) -> Void
   let onDisplayChanged: (DisplayName?) -> Void
   let onDelete: () -> Void
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 13) {
+    VStack(alignment: .leading, spacing: 10) {
       HStack(spacing: 10) {
         Image(systemName: workspace.symbolIconName ?? "square.stack.3d.up")
           .foregroundStyle(.tint)
-          .frame(width: 24)
+          .frame(width: 30, height: 30)
+          .background(Color.accentColor.opacity(0.10), in: .rect(cornerRadius: 7))
+          .accessibilityHidden(true)
         TextField(
           "Workspace name",
-          text: Binding(
-            get: { workspace.name },
-            set: { onNameChanged($0) },
-          ),
+          text: Binding(get: { workspace.name }, set: { onNameChanged($0) }),
         )
-        Button(role: .destructive, action: onDelete) {
-          Image(systemName: "trash")
+        .font(.headline)
+        .textFieldStyle(.roundedBorder)
+        if workspace.kind == .scratchpad {
+          Text("Scratchpad")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+        Button {
+          showsOptions.toggle()
+        } label: {
+          Label("Workspace Options", systemImage: "slider.horizontal.3")
+            .labelStyle(.iconOnly)
         }
         .buttonStyle(.borderless)
-        .disabled(!canDelete)
-      }
-
-      HStack(alignment: .top, spacing: 16) {
-        VStack(alignment: .leading, spacing: 6) {
-          Text("Workspace shortcut")
-            .font(.caption.weight(.semibold))
-          TextField(
-            "–",
-            text: Binding(
-              get: { workspace.keyEquivalent ?? "" },
-              set: { onKeyChanged($0) },
-            ),
-          )
-          .multilineTextAlignment(.center)
-          .frame(width: 48)
-        }
-
-        Spacer(minLength: 8)
-
-        VStack(alignment: .leading, spacing: 6) {
-          Text("Preferred display")
-            .font(.caption.weight(.semibold))
-          Picker(
-            "Preferred display",
-            selection: Binding(
-              get: { workspace.displayHint },
-              set: { onDisplayChanged($0) },
-            ),
-          ) {
-            Text("Dynamic").tag(DisplayName?.none)
-            ForEach(displays, id: \.self) { display in
-              Text(display.name).tag(DisplayName?.some(display))
-            }
+        .help("Workspace Options")
+        .accessibilityValue(showsOptions ? "Expanded" : "Collapsed")
+        if canDelete {
+          Button(role: .destructive, action: onDelete) {
+            Label("Delete Workspace", systemImage: "trash")
+              .labelStyle(.iconOnly)
           }
-          .labelsHidden()
-          .frame(width: 168)
+          .buttonStyle(.borderless)
+          .help("Delete Workspace")
         }
       }
 
-      if let key = workspace.keyEquivalent?.uppercased(), !key.isEmpty {
-        HStack(spacing: 8) {
-          shortcutMeaning("Switch", symbols: switchModifiers + key)
-          shortcutMeaning("Assign", symbols: assignModifiers + key)
-          shortcutMeaning("Borrow", symbols: borrowModifiers + key)
+      if showsOptions || displays.count > 1 {
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: 16) { workspaceOptions }
+          VStack(alignment: .leading, spacing: 8) { workspaceOptions }
         }
+        .font(.callout)
+        .padding(.leading, 40)
       }
-    }
-    .padding(.horizontal, 12)
-    .padding(.vertical, 14)
-    .background(Color.secondary.opacity(0.06), in: .rect(cornerRadius: 11))
-    .overlay {
-      RoundedRectangle(cornerRadius: 11)
-        .strokeBorder(Color.primary.opacity(0.07))
     }
   }
 
   // MARK: Private
 
-  private func shortcutMeaning(_ title: LocalizedStringResource, symbols: String) -> some View {
-    HStack(spacing: 5) {
-      Text(title)
-        .foregroundStyle(.secondary)
-      Text(symbols)
-        .font(.caption.monospaced().weight(.semibold))
+  @State private var showsOptions = false
+
+  @ContentBuilder
+  private var workspaceOptions: some View {
+    if showsOptions {
+      HStack(spacing: 6) {
+        Text("Workspace shortcut")
+        TextField(
+          "Workspace shortcut",
+          text: Binding(get: { workspace.keyEquivalent ?? "" }, set: { onKeyChanged($0) }),
+        )
+        .multilineTextAlignment(.center)
+        .frame(width: 44)
+      }
     }
-    .font(.caption2)
-    .padding(.horizontal, 8)
-    .padding(.vertical, 5)
-    .background(Color.primary.opacity(0.045), in: .capsule)
+    Picker(
+      "Preferred display",
+      selection: Binding(get: { displaySelection }, set: { onDisplayChanged($0) }),
+    ) {
+      Text("Dynamic").tag(DisplayName?.none)
+      if let selection = displaySelection, !displays.contains(selection) {
+        Text("\(selection.name) · Disconnected").tag(DisplayName?.some(selection))
+      }
+      ForEach(displays, id: \.self) { display in
+        Text(display.name).tag(DisplayName?.some(display))
+      }
+    }
+    .fixedSize()
+  }
+
+  private var displaySelection: DisplayName? {
+    guard let preferred = workspace.displayHint else { return nil }
+    let matches = displays.filter { $0.matches(preferred) }
+    return matches.count == 1 ? matches.first : preferred
   }
 
 }
@@ -297,8 +261,6 @@ struct OnboardingWorkspaceEditorRow: View {
 // MARK: - OnboardingAppGroup
 
 struct OnboardingAppGroup: View {
-
-  // MARK: Internal
 
   let title: String
   let icon: String
@@ -327,16 +289,12 @@ struct OnboardingAppGroup: View {
           .foregroundStyle(.tertiary)
           .padding(.vertical, 4)
       } else {
-        LazyVGrid(columns: columns, alignment: .leading, spacing: 10) {
-          ForEach(apps, id: \.bundleIdentifier) { app in
-            OnboardingAppDestinationMenu(
-              app: app,
-              destination: destination(app),
-              workspaces: workspaces,
-              onDestinationChanged: { onDestinationChanged(app, $0) },
-            )
-          }
-        }
+        OnboardingAppGrid(
+          apps: apps,
+          workspaces: workspaces,
+          destination: destination,
+          onDestinationChanged: onDestinationChanged,
+        )
       }
     }
     .padding(15)
@@ -347,10 +305,28 @@ struct OnboardingAppGroup: View {
     }
   }
 
-  // MARK: Private
+}
 
-  private let columns = [GridItem(.adaptive(minimum: 170, maximum: 260), spacing: 10)]
+// MARK: - OnboardingAppGrid
 
+struct OnboardingAppGrid: View {
+  let apps: [MacApp]
+  let workspaces: [Workspace]
+  let destination: (MacApp) -> OnboardingAppDestination
+  let onDestinationChanged: (MacApp, OnboardingAppDestination) -> Void
+
+  var body: some View {
+    LazyVGrid(columns: [GridItem(.adaptive(minimum: 152), spacing: 8)], alignment: .leading, spacing: 8) {
+      ForEach(apps, id: \.bundleIdentifier) { app in
+        OnboardingAppDestinationMenu(
+          app: app,
+          destination: destination(app),
+          workspaces: workspaces,
+          onDestinationChanged: { onDestinationChanged(app, $0) },
+        )
+      }
+    }
+  }
 }
 
 // MARK: - OnboardingAppDestinationMenu
@@ -426,42 +402,12 @@ private struct OnboardingAppDestinationMenu: View {
 
 }
 
-// MARK: - OnboardingShortcutCard
-
-struct OnboardingShortcutCard: View {
-  let title: LocalizedStringResource
-  let symbols: String
-  let detail: LocalizedStringResource
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 9) {
-      HStack {
-        Text(title)
-          .font(.headline)
-        Spacer()
-        Text(symbols)
-          .font(.title3.monospaced())
-          .padding(.horizontal, 8)
-          .padding(.vertical, 4)
-          .background(Color.primary.opacity(0.06), in: .rect(cornerRadius: 7))
-      }
-      Text(detail)
-        .font(.caption)
-        .foregroundStyle(.secondary)
-    }
-    .padding(15)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(Color.primary.opacity(0.04), in: .rect(cornerRadius: 14))
-    .overlay {
-      RoundedRectangle(cornerRadius: 14)
-        .strokeBorder(Color.primary.opacity(0.07))
-    }
-  }
-}
-
 // MARK: - OnboardingShortcutPracticeRow
 
 struct OnboardingShortcutPracticeRow: View {
+
+  // MARK: Internal
+
   let title: LocalizedStringResource
   let detail: LocalizedStringResource
   let action: HotKeyAction
@@ -503,8 +449,13 @@ struct OnboardingShortcutPracticeRow: View {
           lastShortcut == action ? Color.green.opacity(0.5) : Color.primary.opacity(0.06)
         )
     }
-    .animation(.easeInOut(duration: 0.18), value: lastShortcut)
+    .animation(reduceMotion ? nil : OnboardingMotion.interaction, value: lastShortcut)
   }
+
+  // MARK: Private
+
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
 }
 
 // MARK: - OnboardingWorkspaceContextPicker
@@ -595,13 +546,15 @@ struct OnboardingRoleBlueprintGallery: View {
         title: selectedRole.exampleTitle,
         status: String(localized: "Blueprint · not applied"),
       ) {
-        OnboardingRoleBlueprintMap(role: selectedRole)
+        ZStack { OnboardingRoleBlueprintMap(role: selectedRole) }
+          .animation(reduceMotion ? nil : OnboardingMotion.transition, value: selectedRole)
       }
     }
   }
 
   // MARK: Private
 
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var selectedRole = OnboardingRoleBlueprint.software
 
 }
@@ -879,7 +832,6 @@ private struct OnboardingRoleBlueprintMap: View {
     }
     .id(role.id)
     .transition(.opacity.combined(with: .scale(scale: 0.985)))
-    .animation(.easeInOut(duration: 0.18), value: role)
   }
 
   // MARK: Private
@@ -904,162 +856,6 @@ private struct OnboardingRoleBlueprintMap: View {
     .background(tint.opacity(0.055), in: .rect(cornerRadius: 10))
   }
 
-}
-
-// MARK: - OnboardingWorkspaceMap
-
-struct OnboardingWorkspaceMap: View {
-
-  // MARK: Internal
-
-  let groups: [OnboardingWorkspaceAppGroup]
-  let sharedApps: [MacApp]
-  let unmanagedCount: Int
-
-  var body: some View {
-    VStack(spacing: 10) {
-      LazyVGrid(columns: [GridItem(.adaptive(minimum: 210), spacing: 10)], spacing: 10) {
-        ForEach(groups.prefix(4)) { group in
-          workspaceCard(group)
-        }
-      }
-      HStack(spacing: 10) {
-        membershipStrip(
-          title: "Shared across contexts",
-          detail: sharedApps.isEmpty ? "Nothing shared—recommended" : "\(sharedApps.count) apps always arrive",
-          icon: "square.on.square",
-          tint: .purple,
-        )
-        membershipStrip(
-          title: "Not managed",
-          detail: "\(unmanagedCount) apps keep their current windows",
-          icon: "minus.circle",
-          tint: .secondary,
-        )
-      }
-      if groups.count > 4 {
-        Text("+ \(groups.count - 4) more contexts in this draft")
-          .font(.caption2)
-          .foregroundStyle(.secondary)
-      }
-    }
-  }
-
-  // MARK: Private
-
-  private func workspaceCard(_ group: OnboardingWorkspaceAppGroup) -> some View {
-    VStack(alignment: .leading, spacing: 10) {
-      HStack {
-        Image(systemName: group.workspace.symbolIconName ?? "square.stack.3d.up")
-          .foregroundStyle(group.workspace.kind == .scratchpad ? Color.purple : Color.accentColor)
-        Text(group.workspace.name)
-          .font(.caption.weight(.semibold))
-          .lineLimit(1)
-        Spacer()
-        Text(group.workspace.kind == .scratchpad ? "Quick access" : "Workspace")
-          .font(.caption2.weight(.medium))
-          .foregroundStyle(.secondary)
-      }
-      HStack(spacing: -5) {
-        ForEach(group.apps.prefix(5), id: \.bundleIdentifier) { app in
-          AppIcon(bundleIdentifier: app.bundleIdentifier, iconPath: app.iconPath)
-            .frame(width: 30, height: 30)
-            .background(.background, in: .circle)
-            .overlay(Circle().strokeBorder(Color.primary.opacity(0.1)))
-        }
-        if group.apps.isEmpty {
-          Text("Assign apps below")
-            .font(.caption2)
-            .foregroundStyle(.tertiary)
-        }
-      }
-      Text(group.apps.isEmpty ? "No windows arrive yet" : "These apps arrive and leave together")
-        .font(.caption2)
-        .foregroundStyle(.secondary)
-    }
-    .padding(12)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(Color.primary.opacity(0.045), in: .rect(cornerRadius: 11))
-    .overlay {
-      RoundedRectangle(cornerRadius: 11)
-        .strokeBorder(Color.primary.opacity(0.075))
-    }
-  }
-
-  private func membershipStrip(
-    title: LocalizedStringResource,
-    detail: LocalizedStringResource,
-    icon: String,
-    tint: Color,
-  ) -> some View {
-    HStack(spacing: 9) {
-      Image(systemName: icon)
-        .foregroundStyle(tint)
-      VStack(alignment: .leading, spacing: 2) {
-        Text(title).font(.caption.weight(.semibold))
-        Text(detail).font(.caption2).foregroundStyle(.secondary)
-      }
-      Spacer()
-    }
-    .padding(10)
-    .frame(maxWidth: .infinity)
-    .background(tint.opacity(0.055), in: .rect(cornerRadius: 10))
-  }
-
-}
-
-// MARK: - OnboardingSwitchingDemo
-
-struct OnboardingSwitchingDemo: View {
-  let workspaces: [Workspace]
-  let activeWorkspace: Workspace?
-  let activeApps: [MacApp]
-  let onWorkspaceTapped: (Workspace.ID) -> Void
-
-  var body: some View {
-    VStack(spacing: 14) {
-      HStack(spacing: 9) {
-        ForEach(workspaces) { workspace in
-          Button {
-            onWorkspaceTapped(workspace.id)
-          } label: {
-            Label(workspace.name, systemImage: workspace.symbolIconName ?? "square.stack.3d.up")
-              .frame(maxWidth: .infinity)
-          }
-          .buttonStyle(.bordered)
-          .tint(activeWorkspace?.id == workspace.id ? .accentColor : .secondary)
-          .accessibilityAddTraits(activeWorkspace?.id == workspace.id ? .isSelected : [])
-        }
-      }
-
-      HStack(spacing: 14) {
-        Image(systemName: activeWorkspace?.symbolIconName ?? "square.stack.3d.up")
-          .font(.title2)
-          .foregroundStyle(.tint)
-          .frame(width: 44, height: 44)
-          .background(Color.accentColor.opacity(0.12), in: .rect(cornerRadius: 12))
-        VStack(alignment: .leading, spacing: 3) {
-          Text(activeWorkspace?.name ?? String(localized: "Workspace"))
-            .font(.headline)
-          Text(activeApps.isEmpty ? "No assigned apps yet" : "\(activeApps.count) apps arrive together")
-            .font(.caption)
-            .foregroundStyle(.secondary)
-        }
-        Spacer()
-        HStack(spacing: -5) {
-          ForEach(activeApps.prefix(6), id: \.bundleIdentifier) { app in
-            AppIcon(bundleIdentifier: app.bundleIdentifier, iconPath: app.iconPath)
-              .frame(width: 30, height: 30)
-              .background(.background, in: .circle)
-              .overlay(Circle().strokeBorder(Color.primary.opacity(0.1)))
-          }
-        }
-      }
-      .padding(16)
-      .background(Color.accentColor.opacity(0.07), in: .rect(cornerRadius: 13))
-      .animation(.spring(response: 0.28, dampingFraction: 0.86), value: activeWorkspace?.id)
-    }
-  }
 }
 
 // MARK: - OnboardingDemoMonitor
@@ -1181,8 +977,12 @@ struct OnboardingDemoMonitor<Content: View>: View {
           .frame(width: 128, height: 6)
       }
     }
-    .animation(.spring(response: 0.28, dampingFraction: 0.86), value: hud)
+    .animation(reduceMotion ? nil : OnboardingMotion.interaction, value: hud)
   }
+
+  // MARK: Private
+
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
 }
 
@@ -1620,181 +1420,71 @@ struct OnboardingGesturePractice: View {
   let workspaces: [Workspace]
   let activeWorkspace: Workspace?
   let apps: [MacApp]
+  let switchModifiers: String
   let selectedWindowIndex: Int
-  let lastGesture: TrackpadGesture?
   let actionResult: String?
-  let windowGestureCompleted: Bool
-  let workspaceGestureCompleted: Bool
   let onWorkspaceTapped: (Workspace.ID) -> Void
   let onSimulate: (TrackpadGesture) -> Void
+  let onGesturesEnabled: (Bool) -> Void
 
   var body: some View {
-    VStack(spacing: 14) {
-      OnboardingGestureConsole(
-        workspaces: workspaces,
-        activeWorkspace: activeWorkspace,
-        windowGestureCompleted: windowGestureCompleted,
-        workspaceGestureCompleted: workspaceGestureCompleted,
-        onWorkspaceTapped: onWorkspaceTapped,
-      )
-
-      OnboardingDemoMonitor(
-        title: activeWorkspace?.name ?? String(localized: "Gesture Lab"),
-        status: String(localized: "Virtual display · safe preview"),
-        hud: actionResult,
-      ) {
-        OnboardingGestureWindowStage(
-          apps: apps,
-          selectedWindowIndex: selectedWindowIndex,
-        )
-        .frame(height: 250)
-      }
-
-      lessonPrompt
-
-      OnboardingDemoControlPanel(
-        title: "No trackpad?",
-        detail: "These buttons send the same gesture actions to the virtual display above.",
-      ) {
-        HStack(spacing: 8) {
-          Button("3F ←") { simulate(fingers: 3, direction: .left) }
-          Button("3F →") { simulate(fingers: 3, direction: .right) }
-          Divider().frame(height: 20)
-          Button("4F ←") { simulate(fingers: 4, direction: .left) }
-          Button("4F →") { simulate(fingers: 4, direction: .right) }
-          Spacer()
-          if let lastGesture {
-            Label(
-              "Recognized \(lastGesture.fingerCount)F \(lastGesture.direction.rawValue)",
-              systemImage: "checkmark.circle.fill",
-            )
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(.green)
-            .transition(.scale.combined(with: .opacity))
-          }
+    VStack(alignment: .leading, spacing: 14) {
+      FlowLayout(spacing: 8) {
+        ForEach(workspaces) { workspace in
+          OnboardingWorkspaceTab(
+            title: workspace.name,
+            icon: workspace.symbolIconName ?? "square.stack.3d.up",
+            shortcut: workspace.keyEquivalent.map { switchModifiers + $0.uppercased() },
+            isSelected: workspace.id == activeWorkspace?.id,
+            action: { onWorkspaceTapped(workspace.id) },
+          )
         }
       }
-      .disabled(!enabled)
+
+      OnboardingPreviewSurface(
+        title: activeWorkspace?.name ?? String(localized: "Workspace"),
+        status: "Practice Display",
+      ) {
+        OnboardingGestureWindowStage(apps: apps, selectedWindowIndex: selectedWindowIndex)
+          .frame(height: 198)
+      }
+
+      if let actionResult {
+        Text(actionResult)
+          .font(.callout)
+          .foregroundStyle(.secondary)
+      }
+
+      DisclosureGroup("Trackpad Gestures") {
+        VStack(alignment: .leading, spacing: 10) {
+          Toggle("Enable trackpad gestures", isOn: Binding(get: { enabled }, set: { onGesturesEnabled($0) }))
+          HStack(spacing: 8) {
+            Group {
+              Button("3F ←") { simulate(fingers: 3, direction: .left) }
+              Button("3F →") { simulate(fingers: 3, direction: .right) }
+            }
+            .disabled(apps.count < 2)
+            Divider().frame(height: 16)
+            Group {
+              Button("4F ←") { simulate(fingers: 4, direction: .left) }
+              Button("4F →") { simulate(fingers: 4, direction: .right) }
+            }
+            .disabled(workspaces.count < 2)
+          }
+          .disabled(!enabled)
+          Text("These buttons send the same gesture actions to the virtual display above.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+        .padding(.top, 8)
+      }
     }
-    .animation(.easeInOut(duration: 0.18), value: lastGesture)
-    .animation(.spring(response: 0.3, dampingFraction: 0.84), value: selectedWindowIndex)
-    .animation(.spring(response: 0.3, dampingFraction: 0.84), value: activeWorkspace?.id)
   }
 
   // MARK: Private
-
-  private var lessonPrompt: some View {
-    let windowDone = windowGestureCompleted
-    let workspaceDone = workspaceGestureCompleted
-    return OnboardingLessonPrompt(
-      step: !windowDone ? "Step 1 of 2" : (workspaceDone ? "Complete" : "Step 2 of 2"),
-      title: !windowDone
-        ? "Cycle the focused window"
-        : (workspaceDone ? "You learned both gesture levels" : "Change the whole workspace"),
-      detail: !windowDone
-        ? "Swipe left or right with three fingers. Only the highlighted window should change."
-        : (workspaceDone
-          ? "Three fingers stays local to this workspace; four fingers replaces the entire task context."
-          : "Now swipe with four fingers. The workspace rail and every window should change together."),
-      completed: windowDone && workspaceDone,
-    )
-  }
 
   private func simulate(fingers: Int, direction: GestureDirection) {
     onSimulate(TrackpadGesture(fingerCount: fingers, direction: direction))
-  }
-
-}
-
-// MARK: - OnboardingGestureConsole
-
-private struct OnboardingGestureConsole: View {
-
-  // MARK: Internal
-
-  let workspaces: [Workspace]
-  let activeWorkspace: Workspace?
-  let windowGestureCompleted: Bool
-  let workspaceGestureCompleted: Bool
-  let onWorkspaceTapped: (Workspace.ID) -> Void
-
-  var body: some View {
-    OnboardingDemoControlPanel(
-      title: "Gesture controller",
-      detail: "This console controls the virtual display below; it is not part of the simulated macOS screen.",
-    ) {
-      HStack(spacing: 10) {
-        lessonBadge(number: 1, title: "Windows", completed: windowGestureCompleted)
-        lessonBadge(number: 2, title: "Workspace", completed: workspaceGestureCompleted)
-      }
-
-      Divider()
-
-      VStack(alignment: .leading, spacing: 8) {
-        Label("4 fingers · switch the whole workspace", systemImage: "hand.raised.fingers.spread")
-          .font(.caption.weight(.semibold))
-          .foregroundStyle(.secondary)
-        FlowLayout(spacing: 8) {
-          ForEach(workspaces) { workspace in
-            workspaceButton(workspace)
-          }
-        }
-      }
-
-      Label(
-        "3 fingers · cycle the focused window inside \(activeWorkspace?.name ?? String(localized: "this workspace"))",
-        systemImage: "macwindow",
-      )
-      .font(.caption.weight(.semibold))
-      .foregroundStyle(.secondary)
-    }
-  }
-
-  // MARK: Private
-
-  private func lessonBadge(
-    number: Int,
-    title: LocalizedStringResource,
-    completed: Bool,
-  ) -> some View {
-    Label(
-      "\(number) · \(String(localized: title))",
-      systemImage: completed ? "checkmark.circle.fill" : "circle",
-    )
-    .font(.caption.weight(.semibold))
-    .foregroundStyle(completed ? Color.green : Color.secondary)
-  }
-
-  private func workspaceButton(_ workspace: Workspace) -> some View {
-    let selected = workspace.id == activeWorkspace?.id
-    return Button {
-      onWorkspaceTapped(workspace.id)
-    } label: {
-      HStack(spacing: 8) {
-        Image(systemName: workspace.symbolIconName ?? "square.stack.3d.up")
-        Text(workspace.name)
-          .lineLimit(1)
-        if selected {
-          Circle()
-            .fill(Color.accentColor)
-            .frame(width: 6, height: 6)
-        }
-      }
-      .font(.caption.weight(selected ? .semibold : .regular))
-      .padding(.horizontal, 11)
-      .padding(.vertical, 8)
-      .contentShape(.rect)
-    }
-    .buttonStyle(.plain)
-    .background(
-      selected ? Color.accentColor.opacity(0.12) : Color.primary.opacity(0.035),
-      in: .rect(cornerRadius: 9),
-    )
-    .overlay {
-      RoundedRectangle(cornerRadius: 9)
-        .strokeBorder(selected ? Color.accentColor.opacity(0.35) : Color.primary.opacity(0.06))
-    }
-    .accessibilityAddTraits(selected ? .isSelected : [])
   }
 
 }
@@ -1809,66 +1499,35 @@ private struct OnboardingGestureWindowStage: View {
   let selectedWindowIndex: Int
 
   var body: some View {
-    HStack(spacing: 9) {
-      demoWindow(index: 0, fallbackTitle: "Main window")
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-      VStack(spacing: 9) {
-        demoWindow(index: 1, fallbackTitle: "Reference")
-        demoWindow(index: 2, fallbackTitle: "Messages")
+    if let first = apps.first {
+      HStack(spacing: 8) {
+        window(for: first)
+        if apps.count > 1 {
+          VStack(spacing: 8) {
+            ForEach(apps.dropFirst(), id: \.bundleIdentifier) { app in
+              window(for: app)
+            }
+          }
+          .frame(maxWidth: .infinity)
+        }
       }
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
+    } else {
+      Label("No apps assigned yet", systemImage: "macwindow")
+        .font(.callout)
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
   }
 
   // MARK: Private
 
-  private func demoWindow(index: Int, fallbackTitle: String) -> some View {
-    let app = apps.indices.contains(index) ? apps[index] : nil
-    let selected = selectedWindowIndex % 3 == index
-    let title = app?.name ?? fallbackTitle
-    return VStack(spacing: 0) {
-      HStack(spacing: 5) {
-        Circle().fill(Color.red.opacity(0.8)).frame(width: 6, height: 6)
-        Circle().fill(Color.yellow.opacity(0.8)).frame(width: 6, height: 6)
-        Circle().fill(Color.green.opacity(0.8)).frame(width: 6, height: 6)
-        Text(title)
-          .font(.system(size: 9, weight: .medium))
-          .lineLimit(1)
-        Spacer(minLength: 0)
-      }
-      .padding(.horizontal, 8)
-      .frame(height: 25)
-      .background(Color.primary.opacity(0.055))
-
-      VStack(spacing: 7) {
-        if let app {
-          AppIcon(bundleIdentifier: app.bundleIdentifier, iconPath: app.iconPath)
-            .frame(width: 32, height: 32)
-        } else {
-          Image(systemName: index == 0 ? "doc.richtext" : (index == 1 ? "safari" : "bubble.left.and.bubble.right"))
-            .font(.title2)
-            .foregroundStyle(.secondary)
-        }
-        Text(title)
-          .font(.caption.weight(.medium))
-          .lineLimit(1)
-      }
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .background(selected ? Color.accentColor.opacity(0.12) : Color.primary.opacity(0.025))
+  private func window(for app: MacApp) -> some View {
+    let selected = apps.indices.contains(selectedWindowIndex) && apps[selectedWindowIndex] == app
+    return OnboardingPreviewWindow(title: app.name, tint: .accentColor, isFocused: selected) {
+      AppIcon(bundleIdentifier: app.bundleIdentifier, iconPath: app.iconPath)
+        .frame(width: 36, height: 36)
+        .accessibilityHidden(true)
     }
-    .background(.regularMaterial)
-    .compositingGroup()
-    .clipShape(.rect(cornerRadius: 10))
-    .overlay {
-      RoundedRectangle(cornerRadius: 10)
-        .strokeBorder(
-          selected ? Color.accentColor.opacity(0.85) : Color.primary.opacity(0.12),
-          lineWidth: selected ? 2 : 1,
-        )
-    }
-    .shadow(color: .black.opacity(selected ? 0.2 : 0.1), radius: selected ? 8 : 4, y: 3)
-    .accessibilityElement(children: .combine)
-    .accessibilityLabel("\(title)\(selected ? ", focused" : "")")
   }
 
 }
@@ -1992,12 +1651,14 @@ struct OnboardingBorrowDemo: View {
       .clipShape(.rect(cornerRadius: 13))
     }
     .frame(height: 260)
-    .animation(.spring(response: 0.34, dampingFraction: 0.86), value: borrowed)
-    .animation(.spring(response: 0.34, dampingFraction: 0.86), value: edge)
-    .animation(.spring(response: 0.34, dampingFraction: 0.86), value: fraction)
+    .animation(reduceMotion ? nil : OnboardingMotion.transition, value: borrowed)
+    .animation(reduceMotion ? nil : OnboardingMotion.transition, value: edge)
+    .animation(reduceMotion ? nil : OnboardingMotion.transition, value: fraction)
   }
 
   // MARK: Private
+
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   private func region(
     title: String,
@@ -2095,36 +1756,6 @@ struct OnboardingModeCard: View {
     .overlay {
       RoundedRectangle(cornerRadius: 12)
         .strokeBorder(selected ? Color.accentColor.opacity(0.45) : Color.primary.opacity(0.06))
-    }
-  }
-}
-
-// MARK: - OnboardingMetric
-
-struct OnboardingMetric: View {
-  let value: String
-  let label: LocalizedStringResource
-  let icon: String
-
-  var body: some View {
-    HStack(spacing: 12) {
-      Image(systemName: icon)
-        .font(.title3)
-        .foregroundStyle(.tint)
-      VStack(alignment: .leading, spacing: 2) {
-        Text(value)
-          .font(.title2.weight(.semibold).monospacedDigit())
-        Text(label)
-          .font(.caption)
-          .foregroundStyle(.secondary)
-      }
-    }
-    .padding(15)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(Color.primary.opacity(0.04), in: .rect(cornerRadius: 14))
-    .overlay {
-      RoundedRectangle(cornerRadius: 14)
-        .strokeBorder(Color.primary.opacity(0.07))
     }
   }
 }

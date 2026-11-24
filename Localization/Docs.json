@@ -727,41 +727,6 @@
     "zh-Hans": "设置向导",
     "zh-Hant": "設定導覽"
   },
-  "4a814980608feca1": {
-    "en": "**Learn by doing:** First launch walks through Workspaces, switching and gestures, BSP tiling, Borrow and scratchpads, Always on Top / Leave As Is, MFF / FFM, and app / window switching in a safe virtual display.",
-    "ko": "**직접 배우기:** 처음 실행하면 안전한 가상 화면에서 작업 공간, 전환·제스처, BSP 타일링, 빌려오기·임시 공간, 항상 위·그대로 두기, 포커스·포인터 따라가기, 앱·창 전환을 차례로 익혀요.",
-    "ja": "**使いながら学ぶ：** 初回起動時に安全な仮想画面で、作業、切り替え・ジェスチャ、BSP、借りる・一時スペース、手前・そのまま、MFF・FFM、アプリ・ウインドウ切り替えを順に学べます。",
-    "zh-Hans": "**边用边学：** 首次启动时，在安全的虚拟桌面依次学习工作区、切换与手势、BSP 平铺、借用与暂存区、置顶与保持原样、MFF/FFM 和应用窗口切换。",
-    "zh-Hant": "**邊用邊學：** 首次啟動時，在安全的虛擬桌面依序學習工作空間、切換與手勢、BSP 並排、借用與暫存區、置頂與維持原狀、MFF/FFM 和 App 視窗切換。"
-  },
-  "8cb019276eeca530": {
-    "en": "**Built from this Mac:** Start from running-app metadata and connected-display geometry, then organize apps around repeatable work rather than generic categories. No screen contents are captured.",
-    "ko": "**이 Mac에서 시작:** 실행 중인 앱 정보와 연결된 화면을 바탕으로 초안을 만들어요. 일반적인 분류보다 반복하는 작업에 맞춰 구성하고 화면 내용은 수집하지 않아요.",
-    "ja": "**この Mac から開始：** 実行中アプリの情報と接続画面から下書きを作ります。一般的な分類ではなく繰り返す作業に合わせ、画面の内容は取得しません。",
-    "zh-Hans": "**基于这台 Mac：** 使用运行中应用的信息和已连接显示器的几何数据，按重复进行的任务组织应用，而非套用通用分类。不捕获屏幕内容。",
-    "zh-Hant": "**基於這部 Mac：** 使用執行中 App 的資訊與已連接顯示器的幾何資料，依重複進行的工作組織 App，而非套用一般分類。不擷取螢幕內容。"
-  },
-  "96982cd5fa3674fc": {
-    "en": "**Optional AI planning:** Review a task-oriented proposal from ChatGPT, Claude, Gemini, another AI, or the on-device Apple Intelligence model on supported Macs. AI output remains a proposal until you apply it.",
-    "ko": "**선택할 수 있는 AI 구성:** ChatGPT, Claude, Gemini 등 원하는 AI나 지원하는 Mac의 Apple Intelligence가 제안한 구성을 검토해요. 적용하기 전까지는 제안으로만 남아요.",
-    "ja": "**任意の AI 提案：** ChatGPT、Claude、Gemini などや、対応 Mac の Apple Intelligence の作業案を確認できます。適用するまでは提案のままです。",
-    "zh-Hans": "**可选 AI 规划：** 检查 ChatGPT、Claude、Gemini、其他 AI 或支持的 Mac 上设备端 Apple Intelligence 提出的任务配置。应用前始终只是建议。",
-    "zh-Hant": "**可選 AI 規劃：** 檢查 ChatGPT、Claude、Gemini、其他 AI 或支援的 Mac 上裝置端 Apple Intelligence 提出的工作設定。套用前始終只是建議。"
-  },
-  "0fba660cb96d5315": {
-    "en": "**One cumulative practice surface:** Real shortcuts and trackpad gestures control the preview, and every command learned earlier remains available in later lessons.",
-    "ko": "**이어서 연습:** 실제 단축키와 제스처로 미리보기를 조작해요. 다음 단계에서도 앞서 익힌 명령을 계속 쓸 수 있어요.",
-    "ja": "**続けて練習：** 実際のキーやジェスチャでプレビューを操作し、前のレッスンの操作も続けて使えます。",
-    "zh-Hans": "**连续练习界面：** 实际快捷键和触控板手势控制预览，之前学过的命令在后续课程中仍可使用。",
-    "zh-Hant": "**連續練習介面：** 實際快速鍵和觸控式軌跡板手勢控制預覽，之前學過的指令在後續課程中仍可使用。"
-  },
-  "c5b88a4dacd67ea7": {
-    "en": "**Draft first:** Guided Setup does not move real windows or write {0} until **Apply Setup**. Reopen it any time from **Settings → General**.",
-    "ko": "**초안 먼저:** **설정 적용** 전에는 실제 창을 움직이거나 {0}에 쓰지 않아요. **설정 → 일반**에서 언제든 다시 열 수 있어요.",
-    "ja": "**まず下書き：** **設定を適用**するまで実際のウインドウや {0} は変えません。**設定 → 一般**からいつでも再開できます。",
-    "zh-Hans": "**先用草稿：** 点击**应用设置**前，不移动实际窗口或写入 {0}。可随时从**设置 → 通用**重新打开。",
-    "zh-Hant": "**先用草稿：** 點按**套用設定**前，不移動實際視窗或寫入 {0}。可隨時從**設定 → 一般**重新開啟。"
-  },
   "e0cdd07f6a270b82": {
     "en": "Requirements",
     "ko": "필요한 환경",
@@ -1447,13 +1412,6 @@
     "ja": "外部から書く場合は {0} に参加するか、一時ファイルを書いて {1} を原子的に置き換えます。設定トランザクションと競合する置き換えは拒否します。{2} を開いたまま名前変更後も同じ記述子へ書く方法は未対応です。POSIX rename は開いた記述子を新しいファイルへ付け替えません。一時ファイルから原子的に保存するエディタを使えます。",
     "zh-Hans": "外部写入者必须参与 {0}，或先写临时文件，再原子替换 {1}。Tatami 会检测并拒绝与自身配置事务竞争的替换。不支持跨重命名持有活动文件描述符继续写入，例如先打开 {2}，其他进程替换路径后仍截断或写入该描述符；POSIX rename 无法重定向已打开的描述符。采用临时文件与原子替换的编辑器符合约定。",
     "zh-Hant": "外部寫入者必須參與 {0}，或先寫暫存檔，再不可分割地取代 {1}。Tatami 會偵測並拒絕與自身設定交易競爭的取代。不支援跨重新命名持有作用中文件描述符繼續寫入，例如先開啟 {2}，其他程序取代路徑後仍截斷或寫入該描述符；POSIX rename 無法重新導向已開啟的描述符。採用暫存檔與不可分割取代的編輯器符合約定。"
-  },
-  "095e3c962475425c": {
-    "en": "Prefer a guided start? Tatami's first launch opens **Guided Setup**, which builds a draft from app metadata and connected displays and teaches each major feature in a safe virtual display. It writes this file only when you choose **Apply Setup**. Run it again from **Settings → General → Run Guided Setup**.",
-    "ko": "안내를 따라 시작하고 싶다면 처음 실행할 때 열리는 **가이드 설정**을 사용하세요. 앱 정보와 화면으로 초안을 만들고 안전한 가상 화면에서 기능을 익혀요. **설정 적용**을 눌러야 파일에 저장해요. **설정 → 일반 → 가이드 설정 실행**에서 다시 열 수 있어요.",
-    "ja": "案内に沿って始めるなら、初回の**ガイド設定**を使います。アプリ情報と画面から下書きを作り、仮想画面で練習できます。**設定を適用**したときだけ保存します。**設定 → 一般 → ガイド設定を開始**で再開できます。",
-    "zh-Hans": "首次启动会打开**引导设置**，根据应用信息和显示器创建草稿，在安全的虚拟桌面学习功能。选择**应用设置**时才写入文件，可从**设置 → 通用 → 运行引导设置**再次打开。",
-    "zh-Hant": "首次啟動會開啟**引導設定**，依 App 資訊與顯示器建立草稿，在安全的虛擬桌面學習功能。選擇**套用設定**時才寫入檔案，可從**設定 → 一般 → 執行引導設定**再次開啟。"
   },
   "870bff2f9de80465": {
     "en": "The file has four top-level parts:",
@@ -5459,5 +5417,47 @@
     "ja": "ワークスペース全体に広げたウインドウのマーク位置が見えているときに点を表示します。",
     "zh-Hans": "工作区放大窗口的标记角可见时显示圆点。",
     "zh-Hant": "工作空間放大的視窗在標記角可見時會顯示圓點。"
+  },
+  "5951919e6d6ae9a7": {
+    "en": "**Learn with your own apps:** Watch the interactive Welcome walkthrough first, then build workspaces around the tasks you move between. With your permission, Tatami gathers apps onto each display's managed Desktop and guides you through live exercises on your Mac.",
+    "ko": "**내 앱으로 배우기:** 먼저 대화형 환영 둘러보기를 살펴본 뒤 평소 오가는 일에 맞춰 작업 공간을 만들어요. 창 제어를 허용하면 모니터당 하나의 데스크탑으로 앱을 모아 내 Mac에서 직접 실습할 수 있게 안내해요.",
+    "ja": "**自分のアプリで学ぶ：** まず対話式のようこそガイドを見てから、普段切り替える作業に合わせてワークスペースを作ります。許可すると各ディスプレイのデスクトップにアプリを集め、お使いの Mac で実践レッスンを案内します。",
+    "zh-Hans": "**用自己的应用学习：** 先浏览交互式欢迎导览，再围绕经常切换的任务创建工作区。授权后，Tatami 会将应用汇聚到各显示器的桌面中，并引导你在这台 Mac 上完成实操练习。",
+    "zh-Hant": "**用自己的 App 學習：** 先瀏覽互動式歡迎導覽，再依經常切換的工作建立工作空間。允許後，Tatami 會將 App 集中在各顯示器的桌面中，並引導你在這部 Mac 上完成實作練習。"
+  },
+  "3d07920faafeb9fc": {
+    "en": "**Built from this Mac:** Pick your frequent apps and workflow tags, let Guided Setup inspect open windows and connected displays, or group apps by hand.",
+    "ko": "**이 Mac에서 시작:** 자주 쓰는 앱과 작업 방식 태그를 고르면 설정 안내가 열려 있는 창과 연결된 디스플레이를 참고해 구성을 제안해요. 직접 앱을 묶을 수도 있어요.",
+    "ja": "**この Mac から開始：** よく使うアプリと作業タグを選ぶと、開いているウインドウや接続ディスプレイを参考に構成を提案します。手動でまとめることもできます。",
+    "zh-Hans": "**基于这台 Mac：** 选择常用应用和工作流标签，让设置向导结合已打开窗口与连接的显示器生成建议，也可以手动分组。",
+    "zh-Hant": "**基於這部 Mac：** 選擇常用 App 和工作流程標籤，讓設定導覽參考已開啟視窗與連接的顯示器提供建議，也可以手動分組。"
+  },
+  "7a4128217900c6f2": {
+    "en": "**Optional AI planning:** Generate a task-oriented proposal directly from a local coding agent (Codex, Claude Code, Antigravity), copy and paste a prompt with any external AI, or use on-device Apple Intelligence on supported Macs. AI output remains a proposal until you apply it.",
+    "ko": "**선택할 수 있는 AI 구성:** 로컬 에이전트(Codex, Claude Code, Antigravity)에서 바로 작업 구성을 받거나, 프롬프트를 복사해 원하는 외부 AI를 쓸 수 있어요. 지원하는 Mac에서는 Apple Intelligence도 사용할 수 있으며, 적용하기 전까지는 제안으로만 남아요.",
+    "ja": "**任意の AI 提案：** ローカルのコーディングエージェント（Codex、Claude Code、Antigravity）から直接構成案を受け取るか、プロンプトをコピーして外部 AI を使えます。対応 Mac では Apple Intelligence も利用でき、適用するまでは提案のままです。",
+    "zh-Hans": "**可选 AI 规划：** 可直接通过本地编程代理（Codex、Claude Code、Antigravity）生成任务配置方案，也可复制提示词使用任意外部 AI，或在支持的 Mac 上使用设备端 Apple Intelligence。应用前始终只是建议。",
+    "zh-Hant": "**可選 AI 規劃：** 可直接透過本機代理（Codex、Claude Code、Antigravity）產生工作設定建議，也可複製提示詞使用外部 AI，或在支援的 Mac 上使用裝置端 Apple Intelligence。套用前始終只是建議。"
+  },
+  "00f5f4953f1a374f": {
+    "en": "**Live practice on your Mac:** Step through animated previews and hands-on lessons for tiling, Stack Groups, drag-to-place and swap, focus and mouse behavior, Borrow, scratchpads, and window rules. Unconfigured features stay non-destructive with animated overviews.",
+    "ko": "**내 Mac에서 직접 실습:** 타일링, 스택 그룹, 창 끌어 배치·위치 바꾸기, 포커스와 마우스, 빌려오기, 임시 공간, 창 배치 규칙을 애니메이션 미리보기와 실습으로 차례로 익혀요. 아직 설정하지 않은 기능은 구성을 바꾸지 않고 애니메이션 안내로 살펴볼 수 있어요.",
+    "ja": "**お使いの Mac で実践レッスン：** タイル表示、スタックグループ、ドラッグ配置と入れ替え、フォーカスとマウス、借りる操作、一時スペース、ウインドウ配置ルールをアニメーション付きプレビューと実践で学べます。未設定の機能は構成を変えずにアニメーションで確認できます。",
+    "zh-Hans": "**在这台 Mac 上实操练习：** 通过动画预览和上手练习逐步掌握平铺、堆叠组、拖动放置与交换、焦点与鼠标、借用、暂存区和窗口规则。尚未配置的功能会以动画概览展示，不会改动现有配置。",
+    "zh-Hant": "**在這部 Mac 上實作練習：** 透過動畫預覽與動手練習逐步熟悉並排、堆疊群組、拖曳放置與交換、焦點與滑鼠、借用、暫存區和視窗規則。尚未設定的功能會以動畫概覽呈現，不會更動現有設定。"
+  },
+  "6fc481160ce07504": {
+    "en": "**Draft first, apply when ready:** Practice and adjust your draft before saving to {0}, or confirm before switching into live practice. Reopen Guided Setup any time from **Settings → General**.",
+    "ko": "**초안부터 안전하게:** {0}에 저장하기 전에 초안을 다듬거나, 확인을 거친 뒤 라이브 실습으로 넘어갈 수 있어요. **설정 → 일반**에서 언제든 다시 열 수 있어요.",
+    "ja": "**下書きから安全に：** {0} に保存する前に下書きを調整したり、確認してから実践レッスンへ進んだりできます。**設定 → 一般**からいつでも開き直せます。",
+    "zh-Hans": "**先草稿，准备好再应用：** 保存到 {0} 前可以先调整草稿，或在确认后进入实操练习。随时可从**设置 → 通用**重新打开设置向导。",
+    "zh-Hant": "**先草稿，準備好再套用：** 儲存到 {0} 前可先調整草稿，或在確認後進入實作練習。隨時可從**設定 → 一般**重新開啟設定導覽。"
+  },
+  "62a8ed72d3c24978": {
+    "en": "Prefer a guided start? Tatami's first launch opens **Guided Setup**, which introduces core workflows in an interactive Welcome preview, builds a workspace draft from open apps, connected displays, or optional AI planning, and offers guided live practice on your Mac. It writes this file only when you confirm live practice or choose **Apply Setup**. Run it again from **Settings → General → Run Guided Setup**.",
+    "ko": "안내를 따라 시작하고 싶다면 처음 실행할 때 열리는 **설정 안내**를 사용하세요. 대화형 환영 미리보기로 핵심 흐름을 살펴본 뒤 열려 있는 앱, 연결된 디스플레이, 선택형 AI 구성으로 초안을 만들고 내 Mac에서 직접 실습할 수 있어요. 라이브 실습을 확인하거나 **설정 적용**을 눌러야 파일에 저장해요. **설정 → 일반 → 가이드 설정 실행…**에서 언제든 다시 열 수 있어요.",
+    "ja": "案内に沿って始めるなら、初回の**ガイド設定**を使います。対話式のようこそプレビューで基本の流れを確認し、開いているアプリ・接続ディスプレイ・任意の AI 提案から下書きを作って、お使いの Mac で実践レッスンを試せます。実践レッスンを承認するか**設定を適用**したときだけファイルに保存します。**設定 → 一般 → ガイド設定を開始**からいつでも再開できます。",
+    "zh-Hans": "想要按引导开始，可以使用首次启动打开的**设置向导**。它先通过交互式欢迎预览介绍核心流程，再根据已打开应用、连接的显示器或可选 AI 规划生成工作区草稿，并提供本机实操练习。只有在你确认进入实操或选择**应用设置**时才会写入此文件。可随时从**设置 → 通用 → 运行引导设置**再次打开。",
+    "zh-Hant": "想跟著導覽開始，可使用首次啟動開啟的**設定導覽**。它會先透過互動式歡迎預覽介紹核心流程，再依已開啟 App、連接的顯示器或可選 AI 規劃建立工作空間草稿，並提供本機實作練習。只有在你確認進入實作或選擇**套用設定**時才會寫入此檔案。可隨時從**設定 → 一般 → 執行引導設定**再次開啟。"
   }
 }

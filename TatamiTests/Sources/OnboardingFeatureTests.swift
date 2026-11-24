@@ -9,21 +9,290 @@ import Testing
 @MainActor
 struct OnboardingFeatureTests {
   @Test
-  func `focus and cycling is the cumulative step after floating`() {
-    #expect(OnboardingStep.allCases == [
-      .welcome,
-      .environment,
-      .workspaces,
-      .switching,
-      .tiling,
-      .borrow,
-      .floating,
-      .focusAndCycling,
-      .finish,
-    ])
+  func `a layout exercise needs an actual frame change for the same windows`() {
+    let first = WindowKey(pid: 10, windowID: 11, bundleId: "first")
+    let second = WindowKey(pid: 20, windowID: 21, bundleId: "second")
+    let tree = BSPNode<WindowKey>.branch(.init(split: .vertical, ratio: 0.5, left: .leaf(first), right: .leaf(second)))
+    let flipped = tree.applying(.toggleOrientation(branchPath: []))
+    let workspace = UUID()
+    let bounds = CGRect(x: 0, y: 0, width: 1280, height: 800)
+    let before = OnboardingLiveLayoutSample(
+      request: .init(workspaceID: workspace, tree: tree),
+      frames: tree.frames(in: bounds, gap: 0),
+    )
+    let modelOnly = OnboardingLiveLayoutSample(
+      request: .init(workspaceID: workspace, tree: flipped),
+      frames: before.frames,
+    )
+    let nativeChange = OnboardingLiveLayoutSample(
+      request: modelOnly.request,
+      frames: flipped.frames(in: bounds, gap: 0),
+    )
+    let missingWindow = OnboardingLiveLayoutSample(
+      request: modelOnly.request,
+      frames: [first: bounds],
+    )
+
+    #expect(!modelOnly.showsChangedFrames(from: before))
+    #expect(!missingWindow.showsChangedFrames(from: before))
+    #expect(nativeChange.showsChangedFrames(from: before))
+  }
+
+  @Test
+  func `the setup route is independent of optional practice`() {
+    #expect(OnboardingStep.setupSteps == [.welcome, .workspaces, .switching, .finish])
+    #expect(OnboardingStep.welcome.next == .workspaces)
+    #expect(OnboardingStep.workspaces.previous == .welcome)
+    #expect(OnboardingStep.switching.next == .finish)
+    #expect(OnboardingStep.finish.previous == .switching)
+    #expect(OnboardingStep.tiling.previous == nil)
     #expect(OnboardingStep.floating.next == .focusAndCycling)
-    #expect(OnboardingStep.focusAndCycling.previous == .floating)
-    #expect(OnboardingStep.focusAndCycling.next == .finish)
+    #expect(OnboardingStep.environment.next == .controlsAndAutomation)
+    #expect(OnboardingStep.controlsAndAutomation.next == nil)
+    let routedSteps = OnboardingStep.setupSteps + OnboardingStep.optionalSteps
+    #expect(Set(routedSteps) == Set(OnboardingStep.allCases))
+    #expect(routedSteps.count == OnboardingStep.allCases.count)
+  }
+
+  @Test
+  func `saving a fresh preview does not require an overwrite confirmation`() async {
+    let app = MacApp(bundleIdentifier: "editor", name: "Editor")
+    let workspace = Workspace(name: "Write", apps: [AppAssignment(app)])
+    let profile = Profile(name: "Default", workspaces: [Workspace(name: "Empty"), workspace])
+    var state = OnboardingFeature.State()
+    state.draft = AppConfig(profiles: [profile], activeProfileId: profile.id)
+    state.step = .finish
+    let store = TestStore(initialState: state) { OnboardingFeature() }
+
+    await store.send(.applyButtonTapped) { $0.isApplying = true }
+    await store.receive { action in
+      guard case .delegate(.applyRequested(let baseline, let draft)) = action else {
+        return false
+      }
+      return baseline == state.baseline && draft == state.draft
+    }
+    #expect(store.state.alert == nil)
+  }
+
+  @Test
+  func `choosing a file adds the app to the requested workspace and preserves other profiles`() async {
+    let app = MacApp(bundleIdentifier: "editor", name: "Editor")
+    let workspace = Workspace(name: "Write")
+    let otherWorkspace = Workspace(name: "Build", apps: [AppAssignment(app)])
+    let profile = Profile(name: "Default", workspaces: [workspace])
+    let otherProfile = Profile(name: "Desk", workspaces: [otherWorkspace])
+    var state = OnboardingFeature.State()
+    state.draft = AppConfig(profiles: [profile, otherProfile], activeProfileId: profile.id)
+    state.isPresented = true
+    let store = TestStore(initialState: state) { OnboardingFeature() } withDependencies: {
+      $0.appChooser.choose = { app }
+      $0.onboardingProgress.save = { _ in }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.chooseAppButtonTapped(workspaceID: workspace.id))
+    await store.receive(\.chosenAppResponse)
+    #expect(store.state.draft.workspace(id: workspace.id)?.apps.map(\.bundleIdentifier) == [app.bundleIdentifier])
+    #expect(store.state.draft.workspace(id: otherWorkspace.id) == otherWorkspace)
+  }
+
+  @Test(arguments: [false, true])
+  func `window control uses the existing permission or opens the access step`(granted: Bool) async {
+    let app = MacApp(bundleIdentifier: "editor", name: "Editor")
+    let workspace = Workspace(name: "Write", apps: [AppAssignment(app)])
+    let profile = Profile(name: "Default", workspaces: [workspace])
+    var state = OnboardingFeature.State()
+    state.draft = AppConfig(profiles: [profile], activeProfileId: profile.id)
+    state.isPresented = true
+    state.hasAccessibility = granted
+    let store = TestStore(initialState: state) { OnboardingFeature() } withDependencies: {
+      $0.onboardingProgress.save = { _ in }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.beginLiveSetupButtonTapped)
+    #expect(store.state.liveSetupRequested)
+    #expect(store.state.isLiveSetup == granted)
+    #expect(store.state.step == (granted ? .switching : .environment))
+    #expect(store.state.canNavigate(to: .switching) == granted)
+    #expect(store.state.canNavigate(to: .tiling) == granted)
+    #expect(store.state.canNavigate(to: .workspaces))
+    if !granted {
+      await store.send(.stepSelected(.switching))
+      #expect(store.state.step == .environment)
+      await store.send(.stepSelected(.workspaces))
+      #expect(store.state.step == .workspaces)
+    }
+  }
+
+  @Test
+  func `firstWorkspaceToActivate prefers a workspace with at least two running tiled apps`() {
+    let safari = MacApp(bundleIdentifier: "com.apple.Safari", name: "Safari")
+    let xcode = MacApp(bundleIdentifier: "com.apple.dt.Xcode", name: "Xcode")
+    let figma = MacApp(bundleIdentifier: "com.figma.Desktop", name: "Figma")
+    let single = Workspace(name: "Design", apps: [AppAssignment(figma)])
+    let pair = Workspace(name: "Code", apps: [AppAssignment(xcode), AppAssignment(safari)])
+    let profile = Profile(name: "Default", workspaces: [single, pair])
+    let config = AppConfig(profiles: [profile], activeProfileId: profile.id)
+
+    let picked = OnboardingFeature.firstWorkspaceToActivate(
+      in: config,
+      runningApps: [figma, xcode, safari],
+      preferredWorkspaceID: single.id,
+    )
+    #expect(picked?.id == pair.id)
+  }
+
+  @Test
+  func `stack group live trial saves and reverts a workspace stack group`() async throws {
+    let notes = MacApp(bundleIdentifier: "com.apple.Notes", name: "Notes")
+    let textEdit = MacApp(bundleIdentifier: "com.apple.TextEdit", name: "TextEdit")
+    let workspace = Workspace(name: "Write", apps: [AppAssignment(notes), AppAssignment(textEdit)])
+    let profile = Profile(name: "Default", workspaces: [workspace])
+    let config = AppConfig(profiles: [profile], activeProfileId: profile.id)
+    let firstKey = WindowKey(pid: 10, windowID: 1, bundleId: notes.bundleIdentifier)
+    let secondKey = WindowKey(pid: 20, windowID: 2, bundleId: textEdit.bundleIdentifier)
+    var state = OnboardingFeature.State()
+    state.draft = config
+    state.baseline = config
+    state.isPresented = true
+    state.liveSetupRequested = true
+    state.hasAccessibility = true
+    state.step = .tiling
+    var trial = OnboardingLiveTrial(id: UUID(), exercise: .stackGroups)
+    trial.before = OnboardingExerciseSnapshot(
+      workspace: workspace.id,
+      profile: profile.id,
+      display: "Main",
+      displays: ["Main"],
+      activeWorkspaces: ["Main": workspace.id],
+      layout: .branch(.init(split: .vertical, ratio: 0.5, left: .leaf(firstKey), right: .leaf(secondKey))),
+      zoomed: [],
+      windows: [
+        firstKey.windowID: CGRect(x: 0, y: 0, width: 100, height: 100),
+        secondKey.windowID: CGRect(x: 100, y: 0, width: 100, height: 100),
+      ],
+      focused: firstKey,
+      pointer: .zero,
+      pointerDrivenFocusRevision: 0,
+      borrowed: nil,
+      borrowedWindows: [],
+      sharedWindows: [],
+      mirroredWindows: [],
+      visibleWorkspaceWindows: [firstKey.windowID, secondKey.windowID],
+      chainMembers: [],
+    )
+    state.liveTrial = trial
+
+    let store = TestStore(initialState: state) { OnboardingFeature() } withDependencies: {
+      $0.uuid = .incrementing
+      $0.onboardingProgress.save = { _ in }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.liveTrialStackGroupApplied)
+    let group = try #require(store.state.draft.workspace(id: workspace.id)?.stackGroups.first)
+    #expect(Set(group.bundleIdentifiers) == [notes.bundleIdentifier, textEdit.bundleIdentifier])
+    #expect(store.state.liveTrial?.observedInput == true)
+    #expect(store.state.liveTrial?.createdStackGroupID == group.id)
+
+    await store.send(.liveTrialStackGroupReverted(workspace.id, group.id))
+    #expect(store.state.draft.workspace(id: workspace.id)?.stackGroups.isEmpty == true)
+  }
+
+  @Test
+  func `live chain exercise can use connected displays without rewriting workspace pins`() async throws {
+    let app = MacApp(bundleIdentifier: "preview", name: "Preview")
+    let oldPin = DisplayName(uuid: "old", name: "Old display")
+    let first = Workspace(name: "First", displayHint: oldPin, apps: [AppAssignment(app)])
+    let second = Workspace(name: "Second", displayHint: oldPin, apps: [AppAssignment(app)])
+    let profile = Profile(name: "Default", workspaces: [first, second])
+    let config = AppConfig(profiles: [profile], activeProfileId: profile.id)
+    var state = OnboardingFeature.State()
+    state.step = .environment
+    state.isPresented = true
+    state.liveSetupRequested = true
+    state.hasAccessibility = true
+    state.displays = ["One", "Two"]
+    state.draft = config
+    state.baseline = config
+    state.liveTrial = OnboardingLiveTrial(id: UUID(), exercise: .workspaceChain)
+    let store = TestStore(initialState: state) { OnboardingFeature() } withDependencies: {
+      $0.uuid = .incrementing
+      $0.onboardingProgress.save = { _ in }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.liveTrialChainCreated(first.id, second.id))
+
+    let edited = try #require(store.state.draft.activeProfile)
+    let chain = try #require(edited.validateWorkspaceChains().validChains.first)
+    #expect(chain.dynamicWorkspaceIDs == [first.id, second.id])
+    #expect(edited.workspaces[id: first.id]?.displayHint == oldPin)
+    #expect(edited.workspaces[id: second.id]?.displayHint == oldPin)
+  }
+
+  @Test
+  func `pointer experiments change the preview and only apply when chosen`() async {
+    var state = OnboardingFeature.State()
+    state.liveSetupRequested = true
+    state.step = .focusAndCycling
+    state.draft.settings.focus.mouseFollowsFocus = false
+    state.draft.settings.focus.focusFollowsMouse = false
+    let store = TestStore(initialState: state) { OnboardingFeature() } withDependencies: {
+      $0.onboardingProgress.save = { _ in }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.demoFocusSettingsChanged(mouseFollowsFocus: true, focusFollowsMouse: false))
+    #expect(store.state.demoFocusSettings.mouseFollowsFocus)
+    #expect(!store.state.draft.settings.focus.mouseFollowsFocus)
+    await store.send(.stepSelected(.finish))
+    #expect(!store.state.demoFocusSettings.mouseFollowsFocus)
+
+    await store.send(.stepSelected(.focusAndCycling))
+    await store.send(.demoFocusSettingsChanged(mouseFollowsFocus: false, focusFollowsMouse: true))
+    #expect(!store.state.draft.settings.focus.focusFollowsMouse)
+    await store.send(.applyDemoFocusSettingsButtonTapped)
+    #expect(!store.state.draft.settings.focus.mouseFollowsFocus)
+    #expect(store.state.draft.settings.focus.focusFollowsMouse)
+    #expect(store.state.demoFocusSettingsOverride == nil)
+  }
+
+  @Test(arguments: [false, true])
+  func `live assignment commits only after permission and consent`(consented: Bool) {
+    let editor = MacApp(bundleIdentifier: "editor", name: "Editor")
+    let workspace = Workspace(name: "Write")
+    let otherWorkspace = Workspace(name: "Research")
+    let profile = Profile(name: "Default", workspaces: [workspace, otherWorkspace])
+    let config = AppConfig(profiles: [profile], activeProfileId: profile.id)
+    var state = AppFeature.State()
+    state.$config.withLock { $0 = config }
+    state.onboarding.baseline = config
+    state.onboarding.draft = config
+    state.onboarding.step = .workspaces
+    state.onboarding.isPresented = true
+    state.onboarding.liveSetupRequested = consented
+    state.onboarding.hasAccessibility = true
+    state.onboarding.runningApps = [editor]
+
+    _ = AppFeature().body.reduce(into: &state, action: .onboarding(.appDestinationChanged(
+      editor.bundleIdentifier,
+      .workspace(workspace.id),
+    )))
+
+    #expect(state.onboarding.draft.workspace(id: workspace.id)?.apps.first?.bundleIdentifier == editor.bundleIdentifier)
+    #expect(state.config.workspace(id: workspace.id)?.apps.isEmpty == !consented)
+    #expect(state.onboarding.canRunLiveCommands == consented)
+    if consented {
+      #expect(state.config.workspace(id: workspace.id)?.apps.first?.autoOpen == true)
+      #expect(state.onboarding.baseline == state.config)
+    } else {
+      _ = AppFeature().body.reduce(into: &state, action: .onboarding(.beginLiveSetupButtonTapped))
+      #expect(state.onboarding.canRunLiveCommands)
+      #expect(state.config.workspace(id: workspace.id)?.apps.first?.bundleIdentifier == editor.bundleIdentifier)
+      #expect(state.onboarding.baseline == state.config)
+    }
   }
 
   @Test
@@ -41,7 +310,7 @@ struct OnboardingFeatureTests {
   }
 
   @Test
-  func `fresh install builds A starter setup from this mac and presents it`() async throws {
+  func `fresh install builds a starter setup from this mac and presents it`() async {
     let apps = [
       MacApp(bundleIdentifier: "com.apple.dt.Xcode", name: "Xcode"),
       MacApp(bundleIdentifier: "com.tinyspeck.slackmacgap", name: "Slack"),
@@ -72,9 +341,8 @@ struct OnboardingFeatureTests {
     #expect(store.state.normalWorkspaces.map(\.name) == ["Primary", "Secondary"])
     #expect(store.state.normalWorkspaces.compactMap(\.keyEquivalent) == ["1", "2"])
     #expect(store.state.normalWorkspaces.allSatisfy { $0.displayHint == display })
-    #expect(!store.state.hasCustomizedWorkspaceMap)
     #expect(apps.allSatisfy { store.state.destination(for: $0.bundleIdentifier) == .unassigned })
-    #expect(store.state.draft.settings.general.launchAtLogin)
+    #expect(!store.state.draft.settings.general.launchAtLogin)
     #expect(!store.state.draft.settings.focus.focusFollowsMouse)
     #expect(!store.state.draft.settings.gestures.enabled)
     #expect(store.state.draft.settings.gestures.threeFinger.right == .cycleNextWindow)
@@ -90,13 +358,6 @@ struct OnboardingFeatureTests {
     #expect(store.state.draft.settings.shortcuts.recentWorkspaceKey == "\\")
     #expect(store.state.draft.settings.shortcuts.nextWorkspaceKey == ".")
     #expect(store.state.draft.settings.shortcuts.previousWorkspaceKey == ",")
-
-    let firstWorkspace = try #require(
-      store.state.normalWorkspaces.first,
-      "Expected the fresh draft to contain a starter workspace",
-    )
-    await store.send(.workspaceNameChanged(firstWorkspace.id, "Build"))
-    #expect(store.state.hasCustomizedWorkspaceMap)
   }
 
   @Test
@@ -136,6 +397,7 @@ struct OnboardingFeatureTests {
       $0.accessibility.relaunch = {
         calls.withValue { $0.append("relaunch") }
       }
+      $0.onboardingProgress.save = { _ in }
       $0.onboardingProgress.requestResumeAfterRelaunch = {
         calls.withValue { $0.append("resume") }
       }
@@ -173,6 +435,7 @@ struct OnboardingFeatureTests {
     let store = TestStore(initialState: OnboardingFeature.State()) {
       OnboardingFeature()
     } withDependencies: {
+      $0.onboardingProgress.save = { _ in }
       $0.onboardingProgress.requestResumeAfterRelaunch = {
         calls.withValue { $0.append("resume") }
       }
@@ -284,7 +547,10 @@ struct OnboardingFeatureTests {
 
   @Test
   func `switching preview teaches window and workspace gestures independently`() async {
-    let focus = Workspace(name: "Focus")
+    let focus = Workspace(name: "Focus", apps: [
+      AppAssignment(MacApp(bundleIdentifier: "editor", name: "Editor")),
+      AppAssignment(MacApp(bundleIdentifier: "browser", name: "Browser")),
+    ])
     let browse = Workspace(name: "Browse")
     let profile = Profile(name: "Default", workspaces: [focus, browse])
     var state = OnboardingFeature.State()
@@ -622,7 +888,6 @@ struct OnboardingFeatureTests {
       demoLayoutMode: .tiled,
       demoLayoutTree: tree,
       draft: OnboardingConfigSnapshot(config),
-      furthestStepIndex: 4,
       contextStyle: .focused,
       practices: [.fullscreen],
       prefersScratchpads: true,
@@ -946,6 +1211,7 @@ struct OnboardingFeatureTests {
     )
     state.runningApps = [editor, browser, terminal, notes, chat]
     state.demoActiveWorkspaceID = workspace.id
+    state.liveSetupRequested = true
     state.step = .tiling
     let store = TestStore(initialState: state) {
       OnboardingFeature()
@@ -991,6 +1257,7 @@ struct OnboardingFeatureTests {
       tiledBundleIds: [xcode.bundleIdentifier, safari.bundleIdentifier]
     )
     state.demoSelectedSlot = state.demoLayoutTree?.windows.first
+    state.liveSetupRequested = true
     state.step = .tiling
     let original = try #require(state.demoLayoutTree)
     let store = TestStore(initialState: state) {
@@ -1249,7 +1516,7 @@ struct OnboardingFeatureTests {
     await store.send(.aiRecommendationButtonTapped)
     await store.receive(\.aiRecommendationResponse)
     #expect(store.state.destination(for: app.bundleIdentifier) == .unassigned)
-    #expect(store.state.aiRecommendationChangeCount == 2)
+    #expect(store.state.aiRecommendationChanges.count == 2)
 
     await store.send(.aiRecommendationApplyButtonTapped)
     await store.send(.alert(.presented(.confirmRecommendation)))
@@ -1335,7 +1602,655 @@ struct OnboardingFeatureTests {
     #expect(prompt.contains("likely interaction shape"))
     #expect(prompt.contains("sustained canvas or quick glance"))
     #expect(prompt.contains("scratchpad preference permits them but does not require one"))
+    #expect(prompt.contains("symbolIconName"))
     #expect(!prompt.contains("Slack"))
+  }
+
+  @Test
+  func `external AI parser validates SF Symbol names and drops invalid ones`() throws {
+    let xcode = MacApp(bundleIdentifier: "com.apple.dt.Xcode", name: "Xcode")
+    let figma = MacApp(bundleIdentifier: "com.figma.Desktop", name: "Figma")
+    let response = """
+      {
+        "workspaces": [
+          {"name":"Code","kind":"workspace","symbolIconName":"hammer","bundleIdentifiers":["com.apple.dt.Xcode"]},
+          {"name":"Design","kind":"workspace","symbolIconName":"not.a.real.symbol.xyz","bundleIdentifiers":["com.figma.Desktop"]}
+        ]
+      }
+      """
+
+    let recommendation = try OnboardingRecommendationClient.liveValue.parseExternalResponse(
+      response,
+      [xcode, figma],
+    )
+
+    #expect(recommendation.workspaces.map(\.symbolIconName) == ["hammer", nil])
+  }
+
+  @Test
+  func `workflow tags build recommendation context and filter ambient OS noise`() async {
+    let xcode = MacApp(bundleIdentifier: "com.apple.dt.Xcode", name: "Xcode")
+    let slack = MacApp(bundleIdentifier: "com.tinyspeck.slackmacgap", name: "Slack")
+    let stocks = MacApp(bundleIdentifier: "com.apple.stocks", name: "Stocks")
+    let settings = MacApp(bundleIdentifier: "com.apple.systempreferences", name: "System Settings")
+    let capturedPrompt = LockIsolated<String?>(nil)
+    var state = OnboardingFeature.State()
+    state.runningApps = [xcode, slack, stocks, settings]
+    let store = TestStore(initialState: state) {
+      OnboardingFeature()
+    } withDependencies: {
+      $0.onboardingProgress.save = { _ in }
+      $0.clipboard.writeString = { text in
+        capturedPrompt.setValue(text)
+        return true
+      }
+      $0.onboardingRecommendations.makeExternalPrompt = OnboardingRecommendationClient.liveValue.makeExternalPrompt
+    }
+    store.exhaustivity = .off
+
+    #expect(!store.state.canRequestAIRecommendation)
+    await store.send(.workflowRoleTapped(.developer))
+    await store.send(.workflowRoleTapped(.designer))
+    #expect(store.state.selectedWorkflowRoles == [.developer, .designer])
+    #expect(store.state.selectedWorkflowActivities.isEmpty)
+    #expect(store.state.visibleWorkflowActivities.contains(.coding))
+    #expect(store.state.visibleWorkflowActivities.contains(.design))
+    #expect(store.state.canRequestAIRecommendation)
+
+    await store.send(.externalAIPromptCopyButtonTapped)
+    let prompt = capturedPrompt.value ?? ""
+    #expect(prompt.contains("com.apple.dt.Xcode | Xcode | role: coding-ide"))
+    #expect(prompt.contains("com.tinyspeck.slackmacgap | Slack | role: team-messaging"))
+    #expect(!prompt.contains("com.apple.stocks"))
+    #expect(!prompt.contains("com.apple.systempreferences"))
+
+    await store.send(.recommendationAppToggled(slack.bundleIdentifier))
+    await store.send(.externalAIPromptCopyButtonTapped)
+    let selectedOnlyPrompt = capturedPrompt.value ?? ""
+    #expect(selectedOnlyPrompt.contains("com.tinyspeck.slackmacgap | Slack | role: team-messaging"))
+    #expect(!selectedOnlyPrompt.contains("com.apple.dt.Xcode"))
+    #expect(selectedOnlyPrompt.contains("The person explicitly picked every app in the list"))
+    #expect(selectedOnlyPrompt.contains("Do NOT drop selected apps"))
+  }
+
+  @Test
+  func `contextual Tatami habit tags reveal based on selected apps and apply stack groups, floating, and shared apps`(
+  ) async throws {
+    let xcode = MacApp(bundleIdentifier: "com.apple.dt.Xcode", name: "Xcode")
+    let simulator = MacApp(bundleIdentifier: "com.apple.iphonesimulator", name: "Simulator")
+    let terminal = MacApp(bundleIdentifier: "com.apple.Terminal", name: "Terminal")
+    let safari = MacApp(bundleIdentifier: "com.apple.Safari", name: "Safari")
+    let notes = MacApp(bundleIdentifier: "com.apple.Notes", name: "Notes")
+    let slack = MacApp(bundleIdentifier: "com.tinyspeck.slackmacgap", name: "Slack")
+    let kakao = MacApp(bundleIdentifier: "com.kakao.KakaoTalkMac", name: "KakaoTalk")
+    let profile = Profile(name: "Default", workspaces: [Workspace(name: "Primary")])
+    let config = AppConfig(profiles: [profile], activeProfileId: profile.id)
+
+    var state = OnboardingFeature.State()
+    state.draft = config
+    state.baseline = config
+    state.runningApps = [xcode, simulator, terminal, safari, notes, slack, kakao]
+    let store = TestStore(initialState: state) {
+      OnboardingFeature()
+    } withDependencies: {
+      $0.uuid = .incrementing
+      $0.onboardingProgress.save = { _ in }
+    }
+    store.exhaustivity = .off
+
+    // Selecting only Xcode shows the core main-app and multi-window stack habits without unrelated chat/browser habits.
+    await store.send(.recommendationAppToggled(xcode.bundleIdentifier))
+    #expect(store.state.visibleWorkflowHabits == [.keepMainAppLarge, .stackAppWindows])
+
+    // Adding Slack + KakaoTalk reveals chat scratchpad and team/personal separation habits.
+    await store.send(.recommendationAppToggled(slack.bundleIdentifier))
+    await store.send(.recommendationAppToggled(kakao.bundleIdentifier))
+    #expect(store.state.visibleWorkflowHabits.contains(.chatAsScratchpad))
+    #expect(store.state.visibleWorkflowHabits.contains(.separateTeamAndPersonalChat))
+
+    // Adding Safari + Notes reveals shared browser and Always on Top notes habits.
+    await store.send(.recommendationAppToggled(safari.bundleIdentifier))
+    await store.send(.recommendationAppToggled(notes.bundleIdentifier))
+    #expect(store.state.visibleWorkflowHabits.contains(.browserAsSharedApp))
+    #expect(store.state.visibleWorkflowHabits.contains(.notesAlwaysOnTop))
+
+    // Applying a recommendation with Stack Groups, Floating, and Shared Apps persists all three.
+    let response = """
+      {
+        "workspaces": [
+          {
+            "name": "Code",
+            "kind": "workspace",
+            "symbolIconName": "hammer",
+            "bundleIdentifiers": ["com.apple.dt.Xcode", "com.apple.iphonesimulator", "com.apple.Terminal", "com.apple.Notes"],
+            "stackedBundleIdentifiers": ["com.apple.iphonesimulator", "com.apple.Terminal"],
+            "floatingBundleIdentifiers": ["com.apple.Notes"]
+          },
+          {
+            "name": "Comms",
+            "kind": "workspace",
+            "symbolIconName": "bubble.left.and.bubble.right",
+            "bundleIdentifiers": ["com.tinyspeck.slackmacgap"]
+          }
+        ],
+        "sharedBundleIdentifiers": ["com.apple.Safari"]
+      }
+      """
+    let parsed = try OnboardingRecommendationClient.liveValue.parseExternalResponse(
+      response,
+      state.runningApps,
+    )
+    await store.send(.aiRecommendationResponse(.success(parsed)))
+    await store.send(.aiRecommendationApplyButtonTapped)
+    await store.send(.alert(.presented(.confirmRecommendation)))
+
+    let codeWorkspace = try #require(store.state.draft.activeProfile?.workspaces.first { $0.name == "Code" })
+    #expect(codeWorkspace.stackGroups.count == 1)
+    #expect(Set(codeWorkspace.stackGroups[0].bundleIdentifiers) == [simulator.bundleIdentifier, terminal.bundleIdentifier])
+    #expect(codeWorkspace.apps.first { $0.bundleIdentifier == notes.bundleIdentifier }?.layout == .floating)
+    #expect(store.state.draft.sharedApps.map(\.bundleIdentifier) == [safari.bundleIdentifier])
+  }
+
+  @Test
+  func `local AI app decisions bloom after picking apps and feed into the final prompt`() async {
+    let simulator = MacApp(bundleIdentifier: "com.apple.iphonesimulator", name: "Simulator")
+    let terminal = MacApp(bundleIdentifier: "com.apple.Terminal", name: "Terminal")
+    let kakao = MacApp(bundleIdentifier: "com.kakao.KakaoTalkMac", name: "KakaoTalk")
+    let capturedPrompt = LockIsolated<String?>(nil)
+    var state = OnboardingFeature.State()
+    state.aiRecommendationAvailability = .available
+    state.prefersScratchpads = false
+    state.runningApps = [simulator, terminal, kakao]
+    let store = TestStore(initialState: state) {
+      OnboardingFeature()
+    } withDependencies: {
+      $0.continuousClock = ImmediateClock()
+      $0.onboardingProgress.save = { _ in }
+      $0.clipboard.writeString = { text in
+        capturedPrompt.setValue(text)
+        return true
+      }
+      $0.onboardingRecommendations.makeExternalPrompt = OnboardingRecommendationClient.liveValue.makeExternalPrompt
+      $0.onboardingRecommendations.suggestAppDecisions = { _ in
+        [
+          OnboardingAppDecision(
+            kind: .stackTogether,
+            bundleIdentifiers: [simulator.bundleIdentifier, terminal.bundleIdentifier],
+          ),
+          OnboardingAppDecision(
+            kind: .makeScratchpad,
+            bundleIdentifiers: [kakao.bundleIdentifier],
+          ),
+        ]
+      }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.recommendationAppToggled(simulator.bundleIdentifier))
+    await store.send(.recommendationAppToggled(terminal.bundleIdentifier))
+    await store.send(.recommendationAppToggled(kakao.bundleIdentifier))
+    await store.skipReceivedActions()
+
+    #expect(store.state.suggestedAppDecisions.count == 2)
+    let stackID = store.state.suggestedAppDecisions[0].id
+    let scratchpadID = store.state.suggestedAppDecisions[1].id
+    await store.send(.appDecisionToggled(stackID))
+    await store.send(.appDecisionToggled(scratchpadID))
+    #expect(store.state.prefersScratchpads)
+
+    await store.send(.externalAIPromptCopyButtonTapped)
+    let prompt = capturedPrompt.value ?? ""
+    #expect(prompt.contains("Stack Simulator (com.apple.iphonesimulator) and Terminal (com.apple.Terminal)"))
+    #expect(prompt.contains("Put KakaoTalk (com.kakao.KakaoTalkMac) in a single-app borrow-only scratchpad"))
+  }
+
+  @Test
+  func `reconcileRecommendation enforces explicit scratchpad decisions, keeps all selected apps, and stacks companions when main app stays large`(
+  ) throws {
+    let antigravity = MacApp(bundleIdentifier: "com.google.antigravity", name: "Antigravity")
+    let deviceHub = MacApp(bundleIdentifier: "com.apple.dt.Devices", name: "Device Hub")
+    let chatgpt = MacApp(bundleIdentifier: "com.openai.codex", name: "ChatGPT")
+    let figma = MacApp(bundleIdentifier: "com.figma.Desktop", name: "Figma")
+    let notion = MacApp(bundleIdentifier: "notion.id", name: "Notion")
+    let calendar = MacApp(bundleIdentifier: "com.cron.electron", name: "Notion Calendar")
+    let slack = MacApp(bundleIdentifier: "com.tinyspeck.slackmacgap", name: "Slack")
+    let kakao = MacApp(bundleIdentifier: "com.kakao.KakaoTalkMac", name: "KakaoTalk")
+    let apps = [antigravity, deviceHub, chatgpt, figma, notion, calendar, slack, kakao]
+
+    // Simulate an on-device model that dropped ChatGPT, Figma, Slack, and KakaoTalk.
+    let raw = OnboardingRecommendation(
+      workspaces: [
+        .init(name: "코드", kind: .normal, symbolIconName: "hammer"),
+        .init(name: "노트", kind: .normal, symbolIconName: "doc.text"),
+        .init(name: "캘린더", kind: .scratchpad, symbolIconName: "calendar"),
+      ],
+      assignments: [
+        .init(bundleIdentifier: antigravity.bundleIdentifier, workspaceName: "코드"),
+        .init(bundleIdentifier: deviceHub.bundleIdentifier, workspaceName: "코드"),
+        .init(bundleIdentifier: notion.bundleIdentifier, workspaceName: "노트"),
+        .init(bundleIdentifier: calendar.bundleIdentifier, workspaceName: "캘린더"),
+      ],
+    )
+    let context = OnboardingRecommendationContext(
+      role: "Development",
+      recurringWork: "",
+      contextStyle: .focused,
+      prefersScratchpads: true,
+      displays: [],
+      userSelectedApps: true,
+      selectedDecisions: [
+        OnboardingAppDecision(kind: .makeScratchpad, bundleIdentifiers: [kakao.bundleIdentifier])
+      ],
+      selectedHabits: [.keepMainAppLarge],
+    )
+
+    let reconciled = reconcileRecommendation(raw, apps: apps, context: context)
+
+    // KakaoTalk must become a scratchpad as requested.
+    let kakaoAssignment = try #require(reconciled.assignments.first { $0.bundleIdentifier == kakao.bundleIdentifier })
+    let kakaoWorkspace = try #require(reconciled.workspaces.first { $0.name == kakaoAssignment.workspaceName })
+    #expect(kakaoWorkspace.kind == .scratchpad)
+
+    // Every selected app must be placed (none dropped).
+    let placedIDs = Set(reconciled.assignments.map(\.bundleIdentifier)).union(reconciled.sharedBundleIdentifiers)
+    #expect(placedIDs == Set(apps.map(\.bundleIdentifier)))
+
+    // Code workspace gained ChatGPT (3 tiled apps) -> secondary apps auto-stacked so Antigravity stays large.
+    let codeWorkspace = try #require(reconciled.workspaces.first { $0.name == "코드" })
+    #expect(codeWorkspace.stackGroups == [[deviceHub.bundleIdentifier, chatgpt.bundleIdentifier]])
+  }
+
+  @Test
+  func `reconcileRecommendation prunes empty workspaces, enforces habit tags, supports single-app multi-window stacks, and does not stack unknown apps`(
+  ) throws {
+    let antigravity = MacApp(bundleIdentifier: "com.google.antigravity", name: "Antigravity")
+    let chatgpt = MacApp(bundleIdentifier: "com.openai.chat", name: "ChatGPT")
+    let herdr = MacApp(bundleIdentifier: "dev.example.herdr", name: "Herdr")
+    let notion = MacApp(bundleIdentifier: "notion.id", name: "Notion")
+    let calendar = MacApp(bundleIdentifier: "com.cron.electron", name: "Notion Calendar")
+    let safari = MacApp(bundleIdentifier: "com.apple.Safari", name: "Safari")
+    let slack = MacApp(bundleIdentifier: "com.tinyspeck.slackmacgap", name: "Slack")
+    let apps = [antigravity, chatgpt, herdr, notion, calendar, safari, slack]
+
+    // Simulate a faulty 3B response with an empty Calendar workspace, Notion Calendar jammed into Notes,
+    // and Herdr stuck into Coding.
+    let raw = OnboardingRecommendation(
+      workspaces: [
+        .init(name: "코딩", kind: .normal, symbolIconName: "hammer"),
+        .init(name: "노트", kind: .normal, symbolIconName: "doc.text"),
+        .init(name: "캘린더", kind: .normal, symbolIconName: "calendar"),
+      ],
+      assignments: [
+        .init(bundleIdentifier: antigravity.bundleIdentifier, workspaceName: "코딩"),
+        .init(bundleIdentifier: chatgpt.bundleIdentifier, workspaceName: "코딩"),
+        .init(bundleIdentifier: notion.bundleIdentifier, workspaceName: "노트"),
+        .init(bundleIdentifier: calendar.bundleIdentifier, workspaceName: "노트"),
+        .init(bundleIdentifier: safari.bundleIdentifier, workspaceName: "노트"),
+      ],
+    )
+    let context = OnboardingRecommendationContext(
+      role: "Development",
+      recurringWork: "",
+      contextStyle: .focused,
+      prefersScratchpads: true,
+      displays: [],
+      userSelectedApps: true,
+      selectedHabits: [.keepMainAppLarge, .chatAsScratchpad, .notesAsScratchpad, .stackAppWindows],
+    )
+
+    let reconciled = reconcileRecommendation(raw, apps: apps, context: context)
+
+    // No empty workspaces may survive reconciliation.
+    for workspace in reconciled.workspaces {
+      let count = reconciled.assignments.count { $0.workspaceName == workspace.name }
+      #expect(count > 0)
+    }
+
+    // Slack and Notion Calendar both become scratchpads per checked habits.
+    let slackAssignment = try #require(reconciled.assignments.first { $0.bundleIdentifier == slack.bundleIdentifier })
+    let slackWorkspace = try #require(reconciled.workspaces.first { $0.name == slackAssignment.workspaceName })
+    #expect(slackWorkspace.kind == .scratchpad)
+
+    let calendarAssignment = try #require(reconciled.assignments.first { $0.bundleIdentifier == calendar.bundleIdentifier })
+    let calendarWorkspace = try #require(reconciled.workspaces.first { $0.name == calendarAssignment.workspaceName })
+    #expect(calendarWorkspace.kind == .scratchpad)
+
+    // Unknown app Herdr is NOT stacked into Coding.
+    let codingWorkspace = try #require(reconciled.workspaces.first { $0.name == "코딩" })
+    #expect(!codingWorkspace.stackGroups.flatMap(\.self).contains(herdr.bundleIdentifier))
+    // Multi-window app Antigravity receives a single-app stack group.
+    #expect(codingWorkspace.stackGroups.contains([antigravity.bundleIdentifier]))
+  }
+
+  @Test
+  func `multi-display recommendation assigns display hints, workspace chains, and single-app stack groups`(
+  ) async throws {
+    let antigravity = MacApp(bundleIdentifier: "com.google.antigravity", name: "Antigravity")
+    let terminal = MacApp(bundleIdentifier: "com.apple.Terminal", name: "Terminal")
+    let slack = MacApp(bundleIdentifier: "com.tinyspeck.slackmacgap", name: "Slack")
+    let notion = MacApp(bundleIdentifier: "notion.id", name: "Notion")
+    let primaryDisplay = DisplayName("Studio Display")
+    let secondaryDisplay = DisplayName("Built-in Retina Display")
+
+    let profile = Profile(name: "Default", workspaces: [Workspace(name: "Primary")])
+    let config = AppConfig(profiles: [profile], activeProfileId: profile.id)
+    var state = OnboardingFeature.State()
+    state.draft = config
+    state.baseline = config
+    state.displays = [primaryDisplay, secondaryDisplay]
+    state.runningApps = [antigravity, terminal, slack, notion]
+
+    let store = TestStore(initialState: state) {
+      OnboardingFeature()
+    } withDependencies: {
+      $0.uuid = .incrementing
+      $0.onboardingProgress.save = { _ in }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.recommendationAppToggled(antigravity.bundleIdentifier))
+    #expect(store.state.visibleWorkflowHabits.contains(.splitAcrossDisplays))
+    #expect(store.state.visibleWorkflowHabits.contains(.pinReferenceOnSecondaryDisplay))
+    #expect(store.state.visibleWorkflowHabits.contains(.linkDisplaysTogether))
+
+    let raw = OnboardingRecommendation(
+      workspaces: [
+        .init(name: "Code", kind: .normal, symbolIconName: "hammer"),
+        .init(name: "Docs", kind: .normal, symbolIconName: "doc.text"),
+      ],
+      assignments: [
+        .init(bundleIdentifier: antigravity.bundleIdentifier, workspaceName: "Code"),
+        .init(bundleIdentifier: terminal.bundleIdentifier, workspaceName: "Code"),
+        .init(bundleIdentifier: notion.bundleIdentifier, workspaceName: "Docs"),
+        .init(bundleIdentifier: slack.bundleIdentifier, workspaceName: "Docs"),
+      ],
+    )
+    let reconciled = reconcileRecommendation(
+      raw,
+      apps: state.runningApps,
+      context: OnboardingRecommendationContext(
+        role: "Development",
+        recurringWork: "",
+        contextStyle: .balanced,
+        prefersScratchpads: true,
+        displays: [
+          .init(name: primaryDisplay.name, usableWidth: 2560, usableHeight: 1400, isPrimary: true),
+          .init(name: secondaryDisplay.name, usableWidth: 1512, usableHeight: 945, isPrimary: false),
+        ],
+        userSelectedApps: true,
+        selectedHabits: [.splitAcrossDisplays, .pinReferenceOnSecondaryDisplay, .linkDisplaysTogether, .stackAppWindows],
+      ),
+    )
+
+    await store.send(.aiRecommendationResponse(.success(reconciled)))
+    await store.send(.aiRecommendationApplyButtonTapped)
+    await store.send(.alert(.presented(.confirmRecommendation)))
+
+    let appliedProfile = try #require(store.state.draft.activeProfile)
+    let code = try #require(appliedProfile.workspaces.first { $0.name == "Code" })
+    let docs = try #require(appliedProfile.workspaces.first { $0.name == "Docs" })
+    #expect(code.displayHint == primaryDisplay)
+    #expect(docs.displayHint == secondaryDisplay)
+    #expect(code.stackGroups.contains { $0.bundleIdentifiers == [antigravity.bundleIdentifier] })
+    #expect(appliedProfile.workspaceChains.count == 1)
+    #expect(appliedProfile.workspaceChains[0].workspaceIDs == [code.id, docs.id])
+  }
+
+  @Test
+  func `validatedAppDecisions blocks IDE scratchpads, cross-batch duplicate apps, and redundant habits`() {
+    let antigravity = MacApp(bundleIdentifier: "com.google.antigravity", name: "Antigravity")
+    let slack = MacApp(bundleIdentifier: "com.tinyspeck.slackmacgap", name: "Slack")
+    let herdr = MacApp(bundleIdentifier: "dev.example.herdr", name: "Herdr")
+    let apps = [antigravity, slack, herdr]
+
+    let proposed = [
+      OnboardingAppDecision(kind: .makeScratchpad, bundleIdentifiers: [antigravity.bundleIdentifier]),
+      OnboardingAppDecision(kind: .makeScratchpad, bundleIdentifiers: [slack.bundleIdentifier]),
+      OnboardingAppDecision(kind: .floatAlwaysOnTop, bundleIdentifiers: [herdr.bundleIdentifier]),
+      OnboardingAppDecision(kind: .stackOwnWindows, bundleIdentifiers: [antigravity.bundleIdentifier]),
+    ]
+    let valid = validatedAppDecisions(
+      proposed,
+      apps: apps,
+      excluding: ["makeScratchpad:\(herdr.bundleIdentifier)"],
+      selectedHabits: [.chatAsScratchpad],
+    )
+
+    #expect(valid == [
+      OnboardingAppDecision(kind: .stackOwnWindows, bundleIdentifiers: [antigravity.bundleIdentifier])
+    ])
+  }
+
+  @Test
+  func `external AI parser accepts both nested arrays and object-wrapped stackGroups`() throws {
+    let antigravity = MacApp(bundleIdentifier: "com.google.antigravity", name: "Antigravity")
+    let herdr = MacApp(bundleIdentifier: "dev.herdr.app", name: "Herdr")
+    let codex = MacApp(bundleIdentifier: "com.openai.codex", name: "Codex")
+    let deviceHub = MacApp(bundleIdentifier: "com.apple.dt.Devices", name: "Device Hub")
+    let figma = MacApp(bundleIdentifier: "com.figma.Desktop", name: "Figma")
+    let kakao = MacApp(bundleIdentifier: "com.kakao.KakaoTalkMac", name: "KakaoTalk")
+    let apps = [antigravity, herdr, codex, deviceHub, figma, kakao]
+
+    let json = """
+      {
+        "workspaces": [
+          {
+            "name": "코딩",
+            "kind": "workspace",
+            "symbolIconName": "hammer",
+            "displayName": null,
+            "bundleIdentifiers": ["com.google.antigravity", "dev.herdr.app", "com.openai.codex", "com.apple.dt.Devices"],
+            "stackGroups": [
+              { "stackedBundleIdentifiers": ["com.google.antigravity"] },
+              { "stackedBundleIdentifiers": ["dev.herdr.app", "com.openai.codex", "com.apple.dt.Devices"] }
+            ],
+            "floatingBundleIdentifiers": []
+          },
+          {
+            "name": "디자인",
+            "kind": "workspace",
+            "symbolIconName": "paintbrush",
+            "displayName": null,
+            "bundleIdentifiers": ["com.figma.Desktop"],
+            "stackGroups": [],
+            "floatingBundleIdentifiers": []
+          },
+          {
+            "name": "카톡",
+            "kind": "scratchpad",
+            "symbolIconName": "message",
+            "displayName": null,
+            "bundleIdentifiers": ["com.kakao.KakaoTalkMac"],
+            "stackGroups": [],
+            "floatingBundleIdentifiers": []
+          }
+        ],
+        "sharedBundleIdentifiers": [],
+        "workspaceChains": []
+      }
+      """
+
+    let parsed = try OnboardingRecommendationClient.liveValue.parseExternalResponse(json, apps)
+    let coding = try #require(parsed.workspaces.first { $0.name == "코딩" })
+    #expect(coding.stackGroups == [
+      [antigravity.bundleIdentifier],
+      [herdr.bundleIdentifier, codex.bundleIdentifier, deviceHub.bundleIdentifier],
+    ])
+    #expect(parsed.workspaces.first { $0.name == "카톡" }?.kind == .scratchpad)
+  }
+
+  @Test
+  func `local AI CLI agent supports custom binary paths, model and effort overrides, account status, and direct recommendations`(
+  ) async {
+    let antigravity = MacApp(bundleIdentifier: "com.google.antigravity", name: "Antigravity")
+    let slack = MacApp(bundleIdentifier: "com.tinyspeck.slackmacgap", name: "Slack")
+    let capturedCall = LockIsolated<(OnboardingLocalAIAgent, OnboardingLocalAIAgentOverride?)?>(nil)
+    let expected = OnboardingRecommendation(
+      workspaces: [
+        .init(name: "Code", kind: .normal, symbolIconName: "hammer"),
+        .init(name: "Chat", kind: .normal, symbolIconName: "bubble.left.and.bubble.right"),
+      ],
+      assignments: [
+        .init(bundleIdentifier: antigravity.bundleIdentifier, workspaceName: "Code"),
+        .init(bundleIdentifier: slack.bundleIdentifier, workspaceName: "Chat"),
+      ],
+    )
+    var state = OnboardingFeature.State()
+    state.runningApps = [antigravity, slack]
+    let store = TestStore(initialState: state) {
+      OnboardingFeature()
+    } withDependencies: {
+      $0.onboardingProgress.save = { _ in }
+      $0.onboardingRecommendations.detectLocalAgentStatuses = { customPaths in
+        [
+          OnboardingLocalAIAgentStatus(
+            agent: .claudeCode,
+            detectedPath: "/opt/homebrew/bin/claude",
+            customPath: customPaths[.claudeCode],
+            accountState: .signedIn("dev@example.com"),
+            detectedModel: "sonnet",
+            detectedEffort: "xhigh",
+          ),
+          OnboardingLocalAIAgentStatus(
+            agent: .codex,
+            detectedPath: "/opt/homebrew/bin/codex",
+            customPath: customPaths[.codex],
+            accountState: .signedIn("ChatGPT"),
+            detectedModel: "gpt-6.2-sol",
+            detectedEffort: "high",
+          ),
+          OnboardingLocalAIAgentStatus(
+            agent: .antigravity,
+            detectedPath: "/Users/me/.local/share/mise/shims/agy",
+            customPath: customPaths[.antigravity],
+            accountState: .signedIn(nil),
+          ),
+        ]
+      }
+      $0.onboardingRecommendations.recommendWithLocalAgent = { agent, override, _, _ in
+        capturedCall.setValue((agent, override))
+        return expected
+      }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.chosenLocalAIAgentBinaryResponse(.claudeCode, "/custom/bin/claude"))
+    await store.skipReceivedActions()
+    await store.send(.localAIAgentModelChanged(.claudeCode, "opus"))
+    await store.send(.localAIAgentEffortChanged(.claudeCode, "high"))
+    #expect(store.state.customLocalAIAgentPaths[.claudeCode] == "/custom/bin/claude")
+    #expect(store.state.customLocalAIAgentModels[.claudeCode] == "opus")
+    #expect(store.state.customLocalAIAgentEfforts[.claudeCode] == "high")
+    #expect(store.state.availableLocalAIAgentStatuses.count == 3)
+    #expect(store.state.availableLocalAIAgentStatuses[0].accountState == .signedIn("dev@example.com"))
+
+    await store.send(.recommendationAppToggled(antigravity.bundleIdentifier))
+    await store.send(.localAIAgentRecommendationButtonTapped(.claudeCode))
+    await store.skipReceivedActions()
+
+    #expect(capturedCall.value?.0 == .claudeCode)
+    #expect(capturedCall.value?.1 == OnboardingLocalAIAgentOverride(
+      binaryPath: "/custom/bin/claude",
+      model: "opus",
+      effort: "high",
+    ))
+    #expect(store.state.aiRecommendation == expected)
+    #expect(!store.state.isGeneratingRecommendation)
+    #expect(store.state.activeLocalAIAgent == nil)
+  }
+
+  @Test
+  func `guided practice steps through folded Explore More exercises forward, backward, and skips cleanly`() async {
+    let profile = Profile(name: "Default", workspaces: [Workspace(name: "Code")])
+    let config = AppConfig(profiles: [profile], activeProfileId: profile.id)
+    var state = OnboardingFeature.State()
+    state.draft = config
+    state.baseline = config
+    state.step = .switching
+    state.isPresented = true
+    state.liveSetupRequested = true
+    state.hasAccessibility = true
+    let store = TestStore(initialState: state) {
+      OnboardingFeature()
+    } withDependencies: {
+      $0.uuid = .incrementing
+      $0.onboardingProgress.save = { _ in }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.guidedPracticeStarted)
+    await store.skipReceivedActions()
+    #expect(store.state.guidedPracticeExerciseIndex == 0)
+    #expect(store.state.liveTrial?.exercise == OnboardingLiveExercise.guidedSequence[0])
+
+    await store.send(.guidedPracticeNext)
+    await store.skipReceivedActions()
+    #expect(store.state.guidedPracticeExerciseIndex == 1)
+    #expect(store.state.liveTrial?.exercise == OnboardingLiveExercise.guidedSequence[1])
+
+    await store.send(.guidedPracticePrevious)
+    await store.skipReceivedActions()
+    #expect(store.state.guidedPracticeExerciseIndex == 0)
+
+    await store.send(.guidedPracticePrevious)
+    #expect(store.state.guidedPracticeExerciseIndex == nil)
+    #expect(store.state.liveTrial == nil)
+
+    await store.send(.guidedPracticeStarted)
+    await store.skipReceivedActions()
+    await store.send(.guidedPracticeSkipped)
+    #expect(store.state.guidedPracticeExerciseIndex == nil)
+    #expect(store.state.liveTrial == nil)
+    #expect(store.state.step == .finish)
+  }
+
+  @Test
+  func `centered practice HUD suspends global hotkeys and restores them when entering corner practice`() async {
+    let store = TestStore(initialState: OnboardingFeature.State()) {
+      OnboardingFeature()
+    } withDependencies: {
+      $0.onboardingProgress.save = { _ in }
+    }
+
+    await store.send(.practiceHUDCenteredChanged(true)) {
+      $0.isPracticeHUDCentered = true
+    }
+    await store.receive {
+      guard case .delegate(.shortcutRecordingChanged(true)) = $0 else { return false }
+      return true
+    }
+
+    await store.send(.practiceHUDCenteredChanged(false)) {
+      $0.isPracticeHUDCentered = false
+    }
+    await store.receive {
+      guard case .delegate(.shortcutRecordingChanged(false)) = $0 else { return false }
+      return true
+    }
+  }
+
+  @Test
+  func `external AI prompt includes per-app open window counts for multi-window awareness`() {
+    let chatgpt = MacApp(bundleIdentifier: "com.openai.chat", name: "ChatGPT")
+    let figma = MacApp(bundleIdentifier: "com.figma.Desktop", name: "Figma")
+    let prompt = OnboardingRecommendationClient.liveValue.makeExternalPrompt(
+      [chatgpt, figma],
+      OnboardingRecommendationContext(
+        role: "Development",
+        recurringWork: "",
+        contextStyle: .focused,
+        prefersScratchpads: true,
+        displays: [],
+        userSelectedApps: true,
+        openWindowCountsByBundleID: [
+          chatgpt.bundleIdentifier: 3,
+          figma.bundleIdentifier: 1,
+        ],
+      ),
+    )
+
+    #expect(prompt.contains("com.openai.chat | ChatGPT | role: ai-assistant | 3 open windows (multi-window)"))
+    #expect(prompt.contains("com.figma.Desktop | Figma | role: design | 1 open window"))
   }
 
   @Test
@@ -1423,7 +2338,7 @@ struct OnboardingFeatureTests {
     initialState.onboarding.baseline = baseline
     initialState.onboarding.draft = draft
     initialState.onboarding.isPresented = true
-    initialState.onboarding.activateAfterApplying = false
+    initialState.onboarding.mode = .review
     let store = TestStore(initialState: initialState) {
       AppFeature()
     } withDependencies: {
@@ -1465,7 +2380,7 @@ struct OnboardingFeatureTests {
       demoLayoutMode: .tiled,
       demoLayoutTree: nil,
       draft: OnboardingConfigSnapshot(draft),
-      furthestStepIndex: 8,
+      liveSetupRequested: true,
       contextStyle: .focused,
       practices: [],
       prefersScratchpads: true,
@@ -1525,7 +2440,6 @@ struct OnboardingFeatureTests {
     await store.send(.onboarding(.delegate(.applyRequested(
       baseline: baseline,
       draft: draft,
-      activateFirstWorkspace: false,
     ))))
     await store.receive {
       guard case .onboarding(.configurationConflictDetected(let received)) = $0 else {
@@ -1537,5 +2451,336 @@ struct OnboardingFeatureTests {
     #expect(store.state.config == latest)
     #expect(store.state.onboarding.configurationConflict)
     #expect(store.state.onboarding.conflictingConfig == latest)
+  }
+
+  @Test
+  func `editing workspaces during guided practice resumes at the exact exercise`() async throws {
+    let app = MacApp(bundleIdentifier: "com.apple.Safari", name: "Safari")
+    let workspace = Workspace(name: "Work", apps: [AppAssignment(app)])
+    let profile = Profile(name: "Default", workspaces: [workspace])
+    let config = AppConfig(profiles: [profile], activeProfileId: profile.id)
+
+    var state = OnboardingFeature.State()
+    state.isPresented = true
+    state.liveSetupRequested = true
+    state.hasAccessibility = true
+    state.step = .switching
+    state.draft = config
+    state.baseline = config
+    let sharedIndex = try #require(OnboardingLiveExercise.guidedSequence.firstIndex(of: .sharedApps))
+    state.guidedPracticeExerciseIndex = sharedIndex
+    state.liveTrial = OnboardingLiveTrial(id: UUID(), exercise: .sharedApps)
+
+    let store = TestStore(initialState: state) { OnboardingFeature() } withDependencies: {
+      $0.uuid = .incrementing
+      $0.onboardingProgress.save = { _ in }
+      $0.runningApps.current = { [app] }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.editWorkspacesFromPracticeTapped)
+    #expect(store.state.step == .workspaces)
+    #expect(store.state.guidedPracticeExerciseIndex == nil)
+    #expect(store.state.pausedGuidedPracticeExerciseIndex == sharedIndex)
+    #expect(store.state.pausedGuidedPracticeExercise == .sharedApps)
+
+    await store.send(.resumeGuidedPracticeButtonTapped)
+    await store.skipReceivedActions()
+    #expect(store.state.step == .switching)
+    #expect(store.state.guidedPracticeExerciseIndex == sharedIndex)
+    #expect(store.state.pausedGuidedPracticeExerciseIndex == nil)
+    #expect(store.state.liveTrial?.exercise == .sharedApps)
+  }
+
+  @Test
+  func `guided practice restores active exercise after screen recording relaunch`() async throws {
+    let app = MacApp(bundleIdentifier: "com.apple.Safari", name: "Safari")
+    let workspace = Workspace(name: "Work", apps: [AppAssignment(app)])
+    let profile = Profile(name: "Default", workspaces: [workspace])
+    let config = AppConfig(profiles: [profile], activeProfileId: profile.id)
+    let alwaysOnTopIndex = try #require(OnboardingLiveExercise.guidedSequence.firstIndex(of: .alwaysOnTop))
+
+    let savedProgress = LockIsolated<OnboardingProgress?>(nil)
+    var initialState = OnboardingFeature.State()
+    initialState.isPresented = true
+    initialState.liveSetupRequested = true
+    initialState.hasAccessibility = true
+    initialState.hasScreenRecording = false
+    initialState.step = .switching
+    initialState.draft = config
+    initialState.baseline = config
+    initialState.guidedPracticeExerciseIndex = alwaysOnTopIndex
+    initialState.liveTrial = OnboardingLiveTrial(id: UUID(), exercise: .alwaysOnTop)
+    initialState.completedLiveExercises = [.stackGroups, .swap]
+
+    let beforeRelaunch = TestStore(initialState: initialState) { OnboardingFeature() } withDependencies: {
+      $0.onboardingProgress.save = { progress in savedProgress.setValue(progress) }
+      $0.onboardingProgress.requestResumeAfterRelaunch = { }
+      $0.screenRecording.requestAccess = { }
+      $0.screenRecording.openSettings = { }
+    }
+    beforeRelaunch.exhaustivity = .off
+
+    await beforeRelaunch.send(.grantScreenRecordingButtonTapped)
+    await beforeRelaunch.finish()
+    #expect(savedProgress.value?.guidedPracticeExerciseIndex == alwaysOnTopIndex)
+    #expect(savedProgress.value?.completedLiveExercises == [.stackGroups, .swap])
+
+    let afterRelaunch = TestStore(initialState: OnboardingFeature.State()) { OnboardingFeature() } withDependencies: {
+      $0.uuid = .incrementing
+      $0.onboardingProgress.save = { _ in }
+      $0.runningApps.current = { [app] }
+    }
+    afterRelaunch.exhaustivity = .off
+
+    await afterRelaunch.send(.preparationResponse(OnboardingPreparation(
+      apps: [app],
+      config: config,
+      displays: [],
+      hasAccessibility: true,
+      hasScreenRecording: true,
+      mode: .review,
+      progress: savedProgress.value,
+      requestsPresentation: true,
+    )))
+    await afterRelaunch.skipReceivedActions()
+
+    #expect(afterRelaunch.state.step == .switching)
+    #expect(afterRelaunch.state.guidedPracticeExerciseIndex == alwaysOnTopIndex)
+    #expect(afterRelaunch.state.liveTrial?.exercise == .alwaysOnTop)
+    #expect(afterRelaunch.state.completedLiveExercises == [.stackGroups, .swap])
+  }
+
+  @Test
+  func `live trial temporarily enables required settings and restores them on exit`() async throws {
+    let appA = MacApp(bundleIdentifier: "com.apple.Safari", name: "Safari")
+    let appB = MacApp(bundleIdentifier: "com.apple.Notes", name: "Notes")
+    let workspace = Workspace(name: "Work", apps: [AppAssignment(appA), AppAssignment(appB)])
+    let profile = Profile(name: "Default", workspaces: [workspace])
+    var config = AppConfig(profiles: [profile], activeProfileId: profile.id)
+    config.settings.focus.mouseFollowsFocus = false
+    config.settings.focus.focusFollowsMouse = false
+
+    var state = OnboardingFeature.State()
+    state.isPresented = true
+    state.liveSetupRequested = true
+    state.hasAccessibility = true
+    state.step = .switching
+    state.draft = config
+    state.baseline = config
+    state.runningApps = [appA, appB]
+    let mffIndex = try #require(OnboardingLiveExercise.guidedSequence.firstIndex(of: .mouseFollowsFocus))
+    state.guidedPracticeExerciseIndex = mffIndex
+
+    let store = TestStore(initialState: state) { OnboardingFeature() } withDependencies: {
+      $0.uuid = .incrementing
+      $0.onboardingProgress.save = { _ in }
+      $0.runningApps.current = { [appA, appB] }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.liveTrialOpened(.mouseFollowsFocus))
+    #expect(store.state.draft.settings.focus.mouseFollowsFocus == true)
+    #expect(store.state.temporaryTrialRestore?.mouseFollowsFocus == false)
+
+    // Enabling "Keep MFF enabled" persists MFF even after advancing to FFM.
+    await store.send(.liveTrialKeepTemporarySettingToggled(true))
+    #expect(store.state.draft.settings.focus.mouseFollowsFocus == true)
+    #expect(store.state.temporaryTrialRestore == nil)
+
+    // Turning "Keep MFF enabled" back off marks it for restoration on exit again.
+    await store.send(.liveTrialKeepTemporarySettingToggled(false))
+    #expect(store.state.temporaryTrialRestore?.mouseFollowsFocus == false)
+
+    // Advancing to FFM restores MFF back to false and temporarily enables FFM.
+    await store.send(.guidedPracticeNext)
+    await store.skipReceivedActions()
+    #expect(store.state.draft.settings.focus.mouseFollowsFocus == false)
+    #expect(store.state.draft.settings.focus.focusFollowsMouse == true)
+    #expect(store.state.temporaryTrialRestore?.focusFollowsMouse == false)
+
+    // Skipping practice restores FFM back to false too.
+    await store.send(.guidedPracticeSkipped)
+    #expect(store.state.draft.settings.focus.focusFollowsMouse == false)
+    #expect(store.state.temporaryTrialRestore == nil)
+  }
+
+  @Test
+  func `compact display recommendation prompt and reconciler cap simultaneous tiles at 3`() throws {
+    let ide = MacApp(bundleIdentifier: "com.apple.dt.Xcode", name: "Xcode")
+    let term = MacApp(bundleIdentifier: "com.apple.Terminal", name: "Terminal")
+    let ai = MacApp(bundleIdentifier: "com.openai.chat", name: "ChatGPT")
+    let sim = MacApp(bundleIdentifier: "com.apple.iphonesimulator", name: "Simulator")
+    let notes = MacApp(bundleIdentifier: "com.apple.Notes", name: "Notes")
+    let apps = [ide, term, ai, sim, notes]
+    let compactDisplay = OnboardingRecommendationDisplay(
+      name: "Built-in Retina Display",
+      usableWidth: 1512,
+      usableHeight: 944,
+      isPrimary: true,
+    )
+    let context = OnboardingRecommendationContext(
+      role: "Developer",
+      recurringWork: "Coding",
+      contextStyle: .focused,
+      prefersScratchpads: false,
+      displays: [compactDisplay],
+      userSelectedApps: true,
+      openWindowsByBundleID: [
+        ide.bundleIdentifier: [
+          OnboardingOpenWindowInfo(width: 1512, height: 944, displayName: "Built-in Retina Display"),
+          OnboardingOpenWindowInfo(width: 1400, height: 900, displayName: "Built-in Retina Display"),
+        ],
+        term.bundleIdentifier: [
+          OnboardingOpenWindowInfo(width: 720, height: 600, displayName: "Built-in Retina Display")
+        ],
+      ],
+    )
+
+    let prompt = OnboardingRecommendationClient.liveValue.makeExternalPrompt(apps, context)
+    #expect(prompt.contains("1512×944 pt"))
+    #expect(prompt.contains("Built-in Retina Display"))
+    #expect(prompt.contains("<= 3"))
+
+    let raw = """
+      {
+        "workspaces": [
+          {
+            "name": "Code",
+            "kind": "workspace",
+            "symbolIconName": "hammer",
+            "bundleIdentifiers": [
+              "com.apple.dt.Xcode",
+              "com.apple.Terminal",
+              "com.openai.chat",
+              "com.apple.iphonesimulator"
+            ],
+            "stackGroups": [],
+            "floatingBundleIdentifiers": []
+          },
+          {
+            "name": "Notes",
+            "kind": "workspace",
+            "symbolIconName": "doc.text",
+            "bundleIdentifiers": ["com.apple.Notes"],
+            "stackGroups": [],
+            "floatingBundleIdentifiers": []
+          }
+        ],
+        "sharedBundleIdentifiers": [],
+        "workspaceChains": []
+      }
+      """
+    let parsed = try OnboardingRecommendationClient.liveValue.parseExternalResponse(raw, apps)
+    let reconciled = reconcileRecommendation(parsed, apps: apps, context: context)
+    let codeWorkspace = try #require(reconciled.workspaces.first(where: { $0.name == "Code" }))
+    let codeApps = [ide, term, ai, sim]
+    let stacked = Set(codeWorkspace.stackGroups.flatMap(\.self))
+    let counts = context.effectiveOpenWindowCountsByBundleID
+    let unstackedTiles = codeApps
+      .filter { !stacked.contains($0.bundleIdentifier) }
+      .reduce(0) { $0 + max(1, counts[$1.bundleIdentifier] ?? 1) }
+    let simultaneousTiles = codeWorkspace.stackGroups.count + unstackedTiles
+    #expect(simultaneousTiles <= 3)
+  }
+
+  @MainActor
+  @Test
+  func `unconfigured structural exercises do not mutate user config and configured profile switch has no conflict`() throws {
+    let app = MacApp(bundleIdentifier: "com.apple.Safari", name: "Safari")
+    let workspace = Workspace(name: "Work", apps: [AppAssignment(app)])
+    let originalProfile = Profile(name: "Default", workspaces: [workspace])
+    let singleProfileConfig = AppConfig(profiles: [originalProfile], activeProfileId: originalProfile.id)
+
+    #expect(!OnboardingLiveExercise.guidedSequence.contains(.keepPosition))
+    #expect(!OnboardingLiveExercise.guidedSequence.contains(.shortcut))
+    #expect(!OnboardingLiveExercise.guidedSequence.contains(.commandLine))
+    #expect(!OnboardingLiveExercise.guidedSequence.contains(.hook))
+    #expect(!OnboardingLiveExercise.guidedSequence.contains(.feedback))
+
+    var singleState = AppFeature.State()
+    singleState.$config.withLock { $0 = singleProfileConfig }
+    singleState.onboarding.isPresented = true
+    singleState.onboarding.liveSetupRequested = true
+    singleState.onboarding.hasAccessibility = true
+    singleState.onboarding.step = .switching
+    singleState.onboarding.draft = singleProfileConfig
+    singleState.onboarding.baseline = singleProfileConfig
+    singleState.onboarding.runningApps = [app]
+
+    for exercise: OnboardingLiveExercise in [.scratchpad, .sharedApps, .switchProfile, .workspaceChain] {
+      withDependencies {
+        $0.uuid = .incrementing
+        $0.onboardingProgress.save = { _ in }
+        $0.runningApps.current = { [app] }
+        $0.displays.current = { nil }
+      } operation: {
+        _ = AppFeature().body.reduce(into: &singleState, action: .onboarding(.liveTrialOpened(exercise)))
+      }
+      #expect(singleState.onboarding.temporaryTrialRestore == nil)
+      #expect(singleState.onboarding.draft == singleProfileConfig)
+      #expect(singleState.config.profiles.count == 1)
+      #expect(singleState.config.sharedApps.isEmpty)
+    }
+
+    // When two real profiles are configured, switching profile during live practice causes no conflict.
+    let deskProfile = Profile(name: "Desk", workspaces: [Workspace(name: "Desk Work", apps: [AppAssignment(app)])])
+    let twoProfileConfig = AppConfig(profiles: [originalProfile, deskProfile], activeProfileId: originalProfile.id)
+    var appState = AppFeature.State()
+    appState.$config.withLock { $0 = twoProfileConfig }
+    appState.onboarding.isPresented = true
+    appState.onboarding.liveSetupRequested = true
+    appState.onboarding.hasAccessibility = true
+    appState.onboarding.step = .switching
+    appState.onboarding.draft = twoProfileConfig
+    appState.onboarding.baseline = twoProfileConfig
+    appState.onboarding.runningApps = [app]
+    let switchProfileIndex = try #require(OnboardingLiveExercise.guidedSequence.firstIndex(of: .switchProfile))
+    appState.onboarding.guidedPracticeExerciseIndex = switchProfileIndex
+
+    withDependencies {
+      $0.uuid = .incrementing
+      $0.onboardingProgress.save = { _ in }
+      $0.runningApps.current = { [app] }
+      $0.displays.current = { nil }
+    } operation: {
+      _ = AppFeature().body.reduce(into: &appState, action: .onboarding(.liveTrialOpened(.switchProfile)))
+    }
+
+    let before = OnboardingExerciseSnapshot(
+      workspace: workspace.id,
+      profile: originalProfile.id,
+      display: nil,
+      displays: [],
+      activeWorkspaces: [:],
+      layout: nil,
+      zoomed: [],
+      windows: [:],
+      focused: nil,
+      pointer: .zero,
+      pointerDrivenFocusRevision: 0,
+      borrowed: nil,
+      borrowedWindows: [],
+      sharedWindows: [],
+      mirroredWindows: [],
+      visibleWorkspaceWindows: [],
+      chainMembers: [],
+    )
+    appState.onboarding.liveTrial?.latest = before
+    appState.onboarding.liveTrial?.before = before
+
+    withDependencies {
+      $0.uuid = .incrementing
+      $0.onboardingProgress.save = { _ in }
+      $0.runningApps.current = { [app] }
+      $0.displays.current = { nil }
+    } operation: {
+      _ = AppFeature().body.reduce(into: &appState, action: .onboarding(.liveTrialProfileSelected(deskProfile.id)))
+      appState.$config.withLock { $0.activeProfileId = deskProfile.id }
+      _ = AppFeature().body.reduce(into: &appState, action: .onboarding(.guidedPracticeNext))
+    }
+
+    #expect(!appState.onboarding.configurationConflict)
+    #expect(appState.config.profiles.count == 2)
   }
 }

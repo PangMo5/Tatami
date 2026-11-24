@@ -16,6 +16,7 @@ extension WorkspaceActivationFeature {
     followsCursor: Bool = false,
     continuesCLIActivation: Bool = false,
     returnsToManagedDesktop: Bool = true,
+    additionalBundleIDs: Set<String> = [],
     state: inout State,
   ) -> Effect<Action> {
     guard returnsToManagedDesktop else {
@@ -85,6 +86,7 @@ extension WorkspaceActivationFeature {
       continuesCLIActivation: continuesCLIActivation,
       cliRequestID: continuesCLIActivation ? state.pendingCLIActivation?.id : nil,
       requestedAtUptime: ProcessInfo.processInfo.systemUptime,
+      additionalBundleIDs: additionalBundleIDs,
       wasAway: !state.desktops.isAvailable(on: target),
     )
     // A coherent native read owns the next phase. Existing in-flight reads
@@ -114,7 +116,11 @@ extension WorkspaceActivationFeature {
     request.isPreparing = true
     state.pendingManagedDesktopActivation = request
     let capturedRequest = request
-    let bundles = Set(request.workspace.apps.map(\.bundleIdentifier) + state.config.sharedApps.map(\.bundleIdentifier))
+    let bundles = Set(
+      request.workspace.apps.map(\.bundleIdentifier)
+        + state.config.sharedApps.map(\.bundleIdentifier)
+    )
+    .union(request.additionalBundleIDs)
     let preparation = ManagedDesktopPreparation(
       id: request.id,
       display: request.display,
@@ -182,7 +188,9 @@ extension WorkspaceActivationFeature {
     }
     debugLog.log("Space", "prepared workspace=\(request.workspace.name) display=\(request.display.name) request=\(request.id)")
     state.pendingAppFocusDesktopRequest = nil
-    for bundle in request.workspace.apps.map(\.bundleIdentifier) { windowSnapshot.markBundleDirty(bundle) }
+    for bundle in Set(request.workspace.apps.map(\.bundleIdentifier)).union(request.additionalBundleIDs) {
+      windowSnapshot.markBundleDirty(bundle)
+    }
     return .concatenate(update, activateOnManagedDesktop(
       workspaceId: request.workspace.id,
       setFocus: request.setFocus,

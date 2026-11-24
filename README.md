@@ -177,11 +177,11 @@ displays, and automation that work together, with native settings and no SIP cha
 
 <a href="https://tatami.pangmo5.dev/#demo-guided-setup" title="Watch video"><img align="right" src="web/guided-setup.jpg" alt="Learn by doing" width="160" /></a>
 
-- **Learn by doing:** First launch walks through Workspaces, switching and gestures, BSP tiling, Borrow and scratchpads, Always on Top / Leave As Is, MFF / FFM, and app / window switching in a safe virtual display.
-- **Built from this Mac:** Start from running-app metadata and connected-display geometry, then organize apps around repeatable work rather than generic categories. No screen contents are captured.
-- **Optional AI planning:** Review a task-oriented proposal from ChatGPT, Claude, Gemini, another AI, or the on-device Apple Intelligence model on supported Macs. AI output remains a proposal until you apply it.
-- **One cumulative practice surface:** Real shortcuts and trackpad gestures control the preview, and every command learned earlier remains available in later lessons.
-- **Draft first:** Guided Setup does not move real windows or write `config.toml` until **Apply Setup**. Reopen it any time from **Settings → General**.
+- **Learn with your own apps:** Watch the interactive Welcome walkthrough first, then build workspaces around the tasks you move between. With your permission, Tatami gathers apps onto each display's managed Desktop and guides you through live exercises on your Mac.
+- **Built from this Mac:** Pick your frequent apps and workflow tags, let Guided Setup inspect open windows and connected displays, or group apps by hand.
+- **Optional AI planning:** Generate a task-oriented proposal directly from a local coding agent (Codex, Claude Code, Antigravity), copy and paste a prompt with any external AI, or use on-device Apple Intelligence on supported Macs. AI output remains a proposal until you apply it.
+- **Live practice on your Mac:** Step through animated previews and hands-on lessons for tiling, Stack Groups, drag-to-place and swap, focus and mouse behavior, Borrow, scratchpads, and window rules. Unconfigured features stay non-destructive with animated overviews.
+- **Draft first, apply when ready:** Practice and adjust your draft before saving to `config.toml`, or confirm before switching into live practice. Reopen Guided Setup any time from **Settings → General**.
 
 <br clear="right" />
 

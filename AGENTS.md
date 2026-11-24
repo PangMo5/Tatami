@@ -28,6 +28,14 @@ For user-facing copy, follow [docs/LOCALIZATION.md](docs/LOCALIZATION.md). Keep 
 - Explicit workspace selection returns the target display and its requested apps to the managed Desktop before activation and tiling, leaving those apps' native fullscreen on that display when necessary. Preserve unrelated apps, other displays and windows assigned to all Desktops. Automatic/background events must not perform these native mutations.
 - With separate native Spaces, route automatic app-focus activation using fresh native keyboard-focus display evidence. Explicit workspace commands keep their captured pointer placement; a pointer on another display must not redirect an app-focus activation.
 
+## Guided Setup
+
+- Review Guided Setup whenever a user-facing Tatami feature is added, removed, or changed. Update the affected Welcome scenes, previews, and live exercises in the same change. Keep the demonstrated input, visible result, and localized copy aligned with the product. Remove obsolete scenes and instructions.
+- Keep the [Welcome tour sequence](TatamiKit/Sources/Features/Onboarding/OnboardingTourSequence.swift) aligned with the [live exercise inventory](TatamiKit/Sources/Features/Onboarding/OnboardingLiveExercise.swift). Show each exercise once through its visible behavior. Chain related actions through a shared scene and provide accessible descriptions. Teach action HUDs in live practice. Keep the [coverage test](TatamiTests/Sources/OnboardingLiveExerciseTests.swift) passing.
+- Keep Welcome playback in a sample environment. Ask for consent before live exercises change the user's windows or display setup. Verify affected scenes and exercises in Tart using the [VM recording guide](DemoLab/docs/VM-TART.md).
+- Reuse production layout geometry for preview frames. Show the configured input in live practice and derive success from native windows, displays, focus, or command results.
+- Resolve Welcome input cues from the setup draft's effective shortcuts and gesture bindings. Establish the action that opens, closes, or moves a sample window before showing its result.
+
 ## Performance and responsiveness
 
 - Reserve the main thread for input, UI state, and AppKit presentation. Run potentially blocking AX/WindowServer IPC, file I/O, parsing, and image processing on appropriate workers.
@@ -42,5 +50,6 @@ For user-facing copy, follow [docs/LOCALIZATION.md](docs/LOCALIZATION.md). Keep 
 
 ## Demo recording
 
+- Review website demo scenes (`DemoLab/scenes/`), published localized videos and manifests (`web/`), marketing screenshots (`Resources/Marketing/screenshots/`), and website copy (`Localization/Web.json`) whenever a user-facing feature or UI changes. Refresh affected media across all supported locales, or explicitly track the refresh as a follow-up, so `localize-scenes` and `build-site` hashes stay aligned.
 - Follow [the VM recording guide](DemoLab/docs/VM-TART.md) for VM ownership and rendering checks. Passing action assertions, decoding, OCR, and frame-drop checks does not establish visual correctness.
 - Target Tart VMs by exact name. Other projects may have active VMs; never stop all Tart processes or select the first running VM. Confirm ownership before restarting a guest.

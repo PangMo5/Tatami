@@ -47,11 +47,12 @@ struct TatamiApp: App {
 
     Window("Guided Setup", id: "onboarding") {
       OnboardingView(
-        store: appStore.scope(state: \.onboarding, action: \.onboarding)
+        store: appStore.scope(state: \.onboarding, action: \.onboarding),
+        activation: appStore.scope(state: \.activation, action: \.activation),
       )
       .regularWhileOpen(id: "onboarding", coordinator: windowActivation)
     }
-    .defaultSize(width: 1040, height: 720)
+    .defaultSize(width: 1240, height: 872)
     .windowResizability(.contentMinSize)
     .opensOnlyOnRequest()
   }
@@ -209,22 +210,23 @@ private final class ConfigTerminationDelegate: NSObject, NSApplicationDelegate {
     false
   }
 
+  func applicationDidFinishLaunching(_: Notification) {
+    NotificationCenter.default.addObserver(
+      self,
+      selector: #selector(requestRelaunch),
+      name: .tatamiRelaunchRequested,
+      object: nil,
+    )
+  }
+
   func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+    if readyToRelaunch {
+      return .terminateNow
+    }
     guard !isCheckingWrites else { return .terminateLater }
     isCheckingWrites = true
     Task {
-      let failure = await flushConfigurationWrites()
-      let shouldQuit: Bool
-      if let failure {
-        let alert = NSAlert()
-        alert.messageText = String(localized: "Configuration could not be saved")
-        alert.informativeText = failure
-        alert.addButton(withTitle: String(localized: "Keep Tatami Open"))
-        alert.addButton(withTitle: String(localized: "Quit Without Saving"))
-        shouldQuit = alert.runModal() == .alertSecondButtonReturn
-      } else {
-        shouldQuit = true
-      }
+      let shouldQuit = await confirmQuitAfterFlushing()
       isCheckingWrites = false
       sender.reply(toApplicationShouldTerminate: shouldQuit)
     }
@@ -234,5 +236,65 @@ private final class ConfigTerminationDelegate: NSObject, NSApplicationDelegate {
   // MARK: Private
 
   private var isCheckingWrites = false
+  private var readyToRelaunch = false
+
+  @objc
+  private func requestRelaunch() {
+    guard !isCheckingWrites, !readyToRelaunch else { return }
+    isCheckingWrites = true
+    Task {
+      defer { isCheckingWrites = false }
+      guard await confirmQuitAfterFlushing() else { return }
+      do {
+        try startRelaunchProcess()
+        readyToRelaunch = true
+        NSApp.terminate(nil)
+      } catch {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Could not reopen Tatami")
+        alert.informativeText = error.localizedDescription
+        alert.runModal()
+      }
+    }
+  }
+
+  private func confirmQuitAfterFlushing() async -> Bool {
+    guard let failure = await flushConfigurationWrites() else { return true }
+    let alert = NSAlert()
+    alert.messageText = String(localized: "Configuration could not be saved")
+    alert.informativeText = failure
+    alert.addButton(withTitle: String(localized: "Keep Tatami Open"))
+    alert.addButton(withTitle: String(localized: "Quit Without Saving"))
+    return alert.runModal() == .alertSecondButtonReturn
+  }
+
+  private func startRelaunchProcess() throws {
+    // The replacement must see flushed config and a free CLI socket. The
+    // independent helper observes exit before launching the same app.
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: "/bin/sh")
+    process.arguments = [
+      "-c",
+      """
+      remaining=100
+      while kill -0 "$1" 2>/dev/null; do
+        [ "$remaining" -gt 0 ] || exit 1
+        remaining=$((remaining - 1))
+        /bin/sleep 0.05
+      done
+      shift
+      exec /usr/bin/open -n "$@"
+      """,
+      "tatami-relaunch",
+      String(getpid()),
+      Bundle.main.bundlePath,
+    ]
+    let launchArguments = CommandLine.arguments.dropFirst().filter { !$0.hasPrefix("-psn_") }
+    if !launchArguments.isEmpty {
+      process.arguments?.append("--args")
+      process.arguments?.append(contentsOf: launchArguments)
+    }
+    try process.run()
+  }
 
 }

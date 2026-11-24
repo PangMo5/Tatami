@@ -141,15 +141,7 @@ extension WorkspaceActivationFeature {
     targetRect: CGRect,
     fullscreenZoomed: Set<WindowKey>,
   ) -> [WindowKey: CGRect] {
-    let gap = CGFloat(settings.layout.gapInner)
-    let activeZoom = fullscreenZoomed.intersection(Set(tree.windows))
-    guard !activeZoom.isEmpty else {
-      return tree.frames(in: targetRect, gap: gap)
-    }
-    let trimmed = tree.removingAll(activeZoom)
-    var frames = trimmed?.frames(in: targetRect, gap: gap) ?? [:]
-    for key in activeZoom { frames[key] = targetRect }
-    return frames
+    tree.presentationFrames(in: targetRect, gap: CGFloat(settings.layout.gapInner), fullscreenZoomed: fullscreenZoomed)
   }
 
   /// Incremental merge. Removes vanished windows (sibling promotes),
