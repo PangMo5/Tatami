@@ -85,19 +85,55 @@ public enum CLIMessage {
   }
 
   public struct WorkspaceInfo: Codable, Sendable, Equatable {
-    public init(id: UUID, name: String, profileId: UUID, profileName: String, kind: String) {
+
+    // MARK: Lifecycle
+
+    public init(
+      id: UUID,
+      name: String,
+      profileId: UUID,
+      profileName: String,
+      kind: String,
+      excludeFromCycle: Bool = false,
+    ) {
       self.id = id
       self.name = name
       self.profileId = profileId
       self.profileName = profileName
       self.kind = kind
+      self.excludeFromCycle = excludeFromCycle
     }
+
+    public init(from decoder: Decoder) throws {
+      let container = try decoder.container(keyedBy: CodingKeys.self)
+      id = try container.decode(UUID.self, forKey: .id)
+      name = try container.decode(String.self, forKey: .name)
+      profileId = try container.decode(UUID.self, forKey: .profileId)
+      profileName = try container.decode(String.self, forKey: .profileName)
+      kind = try container.decode(String.self, forKey: .kind)
+      excludeFromCycle = try container.decodeIfPresent(Bool.self, forKey: .excludeFromCycle) ?? false
+    }
+
+    // MARK: Public
 
     public let id: UUID
     public let name: String
     public let profileId: UUID
     public let profileName: String
     public let kind: String
+    public let excludeFromCycle: Bool
+
+    // MARK: Private
+
+    private enum CodingKeys: String, CodingKey {
+      case id
+      case name
+      case profileId
+      case profileName
+      case kind
+      case excludeFromCycle
+    }
+
   }
 
   public struct AppInfo: Codable, Sendable, Equatable {

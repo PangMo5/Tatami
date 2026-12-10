@@ -292,6 +292,15 @@ struct WorkspaceListView: View {
           .accessibilityHidden(true)
       }
 
+      if workspace.kind != .scratchpad, workspace.excludeFromCycle {
+        Image(systemName: "target")
+          .foregroundStyle(.secondary)
+          .imageScale(.small)
+          .help("Skipped in Next/Previous workspace switching. Activate directly.")
+          .accessibilityLabel("Skipped in Next/Previous workspace switching")
+          .padding(.top, hasChain ? 2 : 0)
+      }
+
       WorkspaceRuntimeStatusView(
         workspaceID: workspace.id,
         activationStore: activationStore,
@@ -615,6 +624,7 @@ private struct DuplicationReviewSheet: View {
       true
     case .icon,
          .kind,
+         .excludeFromCycle,
          .appToFocus,
          .displayHint,
          .borrowEdge,

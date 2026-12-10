@@ -57,6 +57,13 @@ enum SettingsSearchCatalog {
         detail: "Space between the tiles and the screen edge.",
       ),
       SettingsSearchItem(
+        id: "layout.adaptToAppMinimumSizes",
+        pane: "tiling",
+        title: "Adapt to app minimum sizes automatically",
+        detail: "Applies automatically to all apps during this session whenever an app cannot shrink to its tiled frame.",
+        aliases: "minimum window size min width height Slack Music calibration",
+      ),
+      SettingsSearchItem(
         id: "shortcuts.swapLeft",
         pane: "tiling",
         title: "Swap left",
@@ -548,6 +555,19 @@ enum SettingsSearchCatalog {
         ],
       ),
       SettingsSearchItem(id: "section.tiling.gaps", pane: "tiling", title: "Gaps"),
+      SettingsSearchItem(
+        id: "section.tiling.minimum-window-sizes",
+        pane: "tiling",
+        title: "Minimum Window Sizes",
+        keywords: [
+          "Minimum Window Sizes",
+          "Adapt to app minimum sizes automatically",
+          "Applies automatically to all apps during this session whenever an app cannot shrink to its tiled frame.",
+          "No custom app minimums yet.",
+          "Click + to set a custom minimum width or height for a specific app. Custom sizes override automatic adaptation. Leave a field empty to keep an axis flexible.",
+          "Use Current Size",
+        ],
+      ),
       SettingsSearchItem(id: "section.tiling.move-resize", pane: "tiling", title: "Move & Resize"),
       SettingsSearchItem(id: "section.tiling.toggles", pane: "tiling", title: "Toggles"),
       SettingsSearchItem(

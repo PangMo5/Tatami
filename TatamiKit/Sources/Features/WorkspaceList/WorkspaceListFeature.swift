@@ -820,6 +820,7 @@ public struct WorkspaceListFeature {
       true
     case .icon,
          .kind,
+         .excludeFromCycle,
          .appToFocus,
          .displayHint,
          .borrowEdge,

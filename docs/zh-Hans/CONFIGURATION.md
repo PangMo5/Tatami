@@ -144,6 +144,14 @@ overlayAwareApps = ["notion.id"]
 |`autoBalance`|string|`"none"`|插入全新窗口或移除现有窗口时均衡分割。返回已保存位置的窗口保留恢复的比例。可选 `none`、`horizontal`、`vertical`、`both`。旧 bool 仍可解析：`true` → `both`、`false` → `none`。|
 |`splitType`|string|`"auto"`|新窗口分割区域时的默认轴：`auto`（按宽高比）、`horizontal`、`vertical`。|
 |`windowPlacement`|string|`"second"`|新分割中放置新窗口的一侧：`first`（上、左）或 `second`（下、右）。|
+|`adaptToAppMinimumSizes`|bool|`false`|当应用无法缩小到平铺框大小时，在当前会话中自动调整分割比例。检测到的最小尺寸仅保留在内存中，不会写入 `config.toml`。|
+|`appMinimumSizes`|table[]|`[]`|平铺和借用布局遵循的按应用最小窗口尺寸设置（`[[settings.layout.appMinimumSizes]]`）。每项包含 `bundleIdentifier` 以及可选的 `minWidth` 和 `minHeight`（单位为点）。|
+
+```toml
+[[settings.layout.appMinimumSizes]]
+bundleIdentifier = "com.tinyspeck.slackmacgap"
+minWidth = 760
+```
 
 <a id="window-and-layout-restoration"></a>
 ### 窗口与布局恢复
@@ -484,6 +492,7 @@ id = "00000000-0000-0000-0000-000000000010"
 name = "Browser"
 symbolIconName = "safari.fill"        # any SF Symbol name
 kind = "normal"                        # "normal" | "scratchpad" (borrow-only)
+excludeFromCycle = false               # true: skip in Next/Previous workspace switching
 keyEquivalent = "b"                    # switch/assign/borrow modifier + this key
 borrowEdge = "right"                   # optional: dock to this edge when borrowed
 displayHint = "Built-in Retina Display"           # optional: pin to a display ("<uuid>::<name>" or "<name>")
@@ -560,6 +569,7 @@ dynamicWorkspaceIds = ["00000000-0000-0000-0000-000000000011"]
 |`name`|string|显示名称。|
 |`symbolIconName`|string?|菜单栏和侧边栏使用的 SF Symbol。|
 |`kind`|string|`normal`（默认）或 `scratchpad`。暂存区**仅供借用**，排除普通切换，不单独激活，借到其他工作区旁边时自动打开应用。|
+|`excludeFromCycle`|bool|设为 `true` 时，下一个/上一个工作区切换（以及移至、分配到或借用相邻工作区的操作）会跳过此工作区。你仍可通过快捷键、菜单或 CLI 直接激活它，且它仍可出现在最近工作区中。默认为 `false`。|
 |`keyEquivalent`|string?|此工作区的单字符按键，与切换、分配、借用修饰键组合，见 `[settings.shortcuts]`。省略则禁用其按键操作。|
 |`activateShortcut`|string?|切换组合的显式覆盖。|
 |`assignAppShortcut`|string?|分配组合的显式覆盖：添加聚焦应用，保留其他成员关系并切换到此处。|

@@ -2097,29 +2097,6 @@ private struct ExternalWorkspace: Decodable {
   var floatingBundleIdentifiers: [String]?
 }
 
-// MARK: - GeneratedWorkspaceSymbol
-
-@available(macOS 26.0, *)
-@Generable
-private enum GeneratedWorkspaceSymbol: String, CaseIterable {
-  case hammer
-  case terminal
-  case paintbrush
-  case docText = "doc.text"
-  case book
-  case globe
-  case messaging = "bubble.left.and.bubble.right"
-  case envelope
-  case calendar
-  case checklist
-  case chartBar = "chart.bar"
-  case media = "play.rectangle"
-  case sparkles
-  case tools = "wrench.and.screwdriver"
-  case folder
-  case general = "square.stack.3d.up"
-}
-
 // MARK: - GeneratedWorkspaceRecommendations
 
 @available(macOS 26.0, *)

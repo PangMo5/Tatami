@@ -35,6 +35,26 @@ public struct WorkspaceDetailFeature {
       public var token: Int
     }
 
+    public struct PendingIdentitySuggestion: Equatable, Sendable {
+
+      // MARK: Lifecycle
+
+      public init(name: String? = nil, symbolIconName: String? = nil) {
+        self.name = name
+        self.symbolIconName = symbolIconName
+      }
+
+      // MARK: Public
+
+      public var name: String?
+      public var symbolIconName: String?
+
+      public var isEmpty: Bool {
+        name == nil && symbolIconName == nil
+      }
+
+    }
+
     @Shared(.tatamiConfig) public var config
     public var workspaceId: Workspace.ID
     public var isAppPickerPresented = false
@@ -48,6 +68,11 @@ public struct WorkspaceDetailFeature {
     /// requests for the same app so the view's scroll refires.
     public var appScrollRequest: ScrollRequest?
     public var suppressConfirmation = false
+    public var isIdentitySuggestionAvailable = false
+    public var pendingSuggestion: PendingIdentitySuggestion?
+    public var isSuggestingIdentity = false
+    public var suggestionError: LocalizedStringResource?
+    public var previousSuggestedNames = [String]()
     @Presents public var alert: AlertState<Action.Alert>?
 
     public var workspace: Workspace? {
@@ -81,6 +106,10 @@ public struct WorkspaceDetailFeature {
     // MARK: Internal
 
     var persistenceRequestID: UUID?
+    var suggestionGeneration = 0
+    var suggestionRequestID: Int?
+    var suggestionAppSignature: [String]?
+    var lastSuggestedName: String?
 
     // MARK: Private
 
@@ -112,11 +141,25 @@ public struct WorkspaceDetailFeature {
     case stackAllAssignedAppsChanged(Bool)
     case nameSubmitted(String, workspaceID: Workspace.ID? = nil)
     case symbolIconChanged(String?)
+    case refreshSuggestionAvailability(Locale)
+    case suggestIdentityTapped(Locale)
+    case retrySuggestedIdentity(Locale)
+    case suggestIdentityResponse(
+      requestID: Int,
+      Result<WorkspaceIdentitySuggestion.Result, WorkspaceIdentitySuggestionError>,
+    )
+    case applySuggestedIdentity
+    case applySuggestedName
+    case dismissSuggestedName
+    case applySuggestedIcon
+    case dismissSuggestedIcon
+    case dismissSuggestedIdentity
     case activateShortcutChanged(HotKey?)
     case assignAppShortcutChanged(HotKey?)
     case appToFocusChanged(String?)
     case displayHintChanged(DisplayName?)
     case kindChanged(WorkspaceKind)
+    case excludeFromCycleChanged(Bool)
     case keyEquivalentChanged(String?)
     case borrowShortcutChanged(HotKey?)
     case borrowEdgeChanged(BorrowEdge?)
@@ -178,7 +221,12 @@ public struct WorkspaceDetailFeature {
         state.persistenceRequestID = nil
         switch result {
         case .success:
-          return .send(.delegate(.importApplied(target)))
+          clearIdentitySuggestion(&state)
+          return .merge(
+            .cancel(id: CancelID.identitySuggestion),
+            .send(.delegate(.importApplied(target))),
+          )
+
         case .failure(let error):
           guard state.workspaceId == target else { return .none }
           state.alert = isStaleReview(error) ? configurationChangedAlert() : copyFailedAlert(error)
@@ -221,14 +269,18 @@ public struct WorkspaceDetailFeature {
         state.isAppPickerPresented = false
         state.availableRunningApps = []
         let id = state.workspaceId
+        var didAdd = false
         state.$config.withLock { config in
           config.mutateWorkspace(id) { workspace in
             guard !workspace.apps.contains(where: { $0.bundleIdentifier == app.bundleIdentifier })
             else { return }
             workspace.apps.append(AppAssignment(app))
+            didAdd = true
           }
         }
-        return .none
+        guard didAdd else { return .none }
+        clearIdentitySuggestion(&state)
+        return .cancel(id: CancelID.identitySuggestion)
 
       case .chooseAppFileTapped:
         // Pick an app from disk; route through the same add path as the
@@ -262,7 +314,8 @@ public struct WorkspaceDetailFeature {
             workspace.apps.removeAll { $0.bundleIdentifier == bundleId }
           }
         }
-        return .none
+        clearIdentitySuggestion(&state)
+        return .cancel(id: CancelID.identitySuggestion)
 
       case .autoOpenToggled(let bundleId, let isOn):
         let id = state.workspaceId
@@ -345,18 +398,102 @@ public struct WorkspaceDetailFeature {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return .none }
         let id = workspaceID ?? state.workspaceId
-        guard state.config.workspace(id: id)?.name != trimmed else { return .none }
+        let cancelEffect: Effect<Action> = id == state.workspaceId
+          ? clearPendingSuggestedName(&state)
+          : .none
+        guard state.config.workspace(id: id)?.name != trimmed else { return cancelEffect }
         state.$config.withLock { config in
           config.mutateWorkspace(id) { $0.name = trimmed }
         }
-        return .none
+        return cancelEffect
 
       case .symbolIconChanged(let symbol):
         let id = state.workspaceId
+        let cancelEffect = clearPendingSuggestedIcon(&state)
         state.$config.withLock { config in
           config.mutateWorkspace(id) { $0.symbolIconName = symbol }
         }
+        return cancelEffect
+
+      case .refreshSuggestionAvailability(let locale):
+        state.isIdentitySuggestionAvailable = workspaceSuggestion.isAvailable(locale)
         return .none
+
+      case .suggestIdentityTapped(let locale):
+        return startIdentitySuggestion(state: &state, locale: locale, isRetry: false)
+
+      case .retrySuggestedIdentity(let locale):
+        return startIdentitySuggestion(state: &state, locale: locale, isRetry: true)
+
+      case .suggestIdentityResponse(let requestID, let result):
+        guard
+          state.suggestionRequestID == requestID,
+          state.apps.map(\.bundleIdentifier) == state.suggestionAppSignature
+        else { return .none }
+        state.suggestionRequestID = nil
+        state.isSuggestingIdentity = false
+        switch result {
+        case .success(let suggestion):
+          state.pendingSuggestion = State.PendingIdentitySuggestion(
+            name: suggestion.name,
+            symbolIconName: suggestion.symbolIconName,
+          )
+          state.lastSuggestedName = suggestion.name
+          state.suggestionError = nil
+
+        case .failure(let error):
+          state.pendingSuggestion = nil
+          state.suggestionError = error.errorMessage
+        }
+        return .none
+
+      case .applySuggestedIdentity:
+        guard let pending = state.pendingSuggestion, !pending.isEmpty else { return .none }
+        let trimmedName = pending.name?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let validName = trimmedName?.isEmpty == false ? trimmedName : nil
+        let validSymbol = pending.symbolIconName
+        guard validName != nil || validSymbol != nil else { return .none }
+        let id = state.workspaceId
+        state.$config.withLock { config in
+          config.mutateWorkspace(id) { workspace in
+            if let validName {
+              workspace.name = validName
+            }
+            if let validSymbol {
+              workspace.symbolIconName = validSymbol
+            }
+          }
+        }
+        clearIdentitySuggestion(&state)
+        return .cancel(id: CancelID.identitySuggestion)
+
+      case .applySuggestedName:
+        guard let suggestedName = state.pendingSuggestion?.name else { return .none }
+        let trimmed = suggestedName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return .none }
+        let id = state.workspaceId
+        state.$config.withLock { config in
+          config.mutateWorkspace(id) { $0.name = trimmed }
+        }
+        return clearPendingSuggestedName(&state)
+
+      case .dismissSuggestedName:
+        return clearPendingSuggestedName(&state)
+
+      case .applySuggestedIcon:
+        guard let suggestedSymbol = state.pendingSuggestion?.symbolIconName else { return .none }
+        let id = state.workspaceId
+        state.$config.withLock { config in
+          config.mutateWorkspace(id) { $0.symbolIconName = suggestedSymbol }
+        }
+        return clearPendingSuggestedIcon(&state)
+
+      case .dismissSuggestedIcon:
+        return clearPendingSuggestedIcon(&state)
+
+      case .dismissSuggestedIdentity:
+        clearIdentitySuggestion(&state)
+        return .cancel(id: CancelID.identitySuggestion)
 
       case .activateShortcutChanged(let hotKey):
         let id = state.workspaceId
@@ -390,6 +527,14 @@ public struct WorkspaceDetailFeature {
         let id = state.workspaceId
         state.$config.withLock { config in
           config.mutateWorkspace(id) { $0.kind = kind }
+        }
+        return .none
+
+      case .excludeFromCycleChanged(let excluded):
+        let id = state.workspaceId
+        guard let workspace = state.workspace, workspace.excludeFromCycle != excluded else { return .none }
+        state.$config.withLock { config in
+          config.mutateWorkspace(id) { $0.excludeFromCycle = excluded }
         }
         return .none
 
@@ -508,8 +653,105 @@ public struct WorkspaceDetailFeature {
   @Dependency(\.hotKeys) var hotKeys
   @Dependency(\.appChooser) var appChooser
   @Dependency(\.configPersistence) var configPersistence
+  @Dependency(\.workspaceSuggestion) var workspaceSuggestion
 
   // MARK: Private
+
+  private enum CancelID {
+    case identitySuggestion
+  }
+
+  private func clearIdentitySuggestion(_ state: inout State) {
+    state.pendingSuggestion = nil
+    state.isSuggestingIdentity = false
+    state.suggestionError = nil
+    state.previousSuggestedNames = []
+    state.suggestionRequestID = nil
+    state.suggestionAppSignature = nil
+    state.lastSuggestedName = nil
+  }
+
+  private func clearPendingSuggestedName(_ state: inout State) -> Effect<Action> {
+    guard state.pendingSuggestion?.name != nil else { return .none }
+    state.pendingSuggestion?.name = nil
+    if state.pendingSuggestion?.isEmpty == true {
+      clearIdentitySuggestion(&state)
+      return .cancel(id: CancelID.identitySuggestion)
+    }
+    return .none
+  }
+
+  private func clearPendingSuggestedIcon(_ state: inout State) -> Effect<Action> {
+    guard state.pendingSuggestion?.symbolIconName != nil else { return .none }
+    state.pendingSuggestion?.symbolIconName = nil
+    if state.pendingSuggestion?.isEmpty == true {
+      clearIdentitySuggestion(&state)
+      return .cancel(id: CancelID.identitySuggestion)
+    }
+    return .none
+  }
+
+  private func startIdentitySuggestion(
+    state: inout State,
+    locale: Locale,
+    isRetry: Bool,
+  ) -> Effect<Action> {
+    guard let workspace = state.workspace else { return .none }
+    guard !workspace.apps.isEmpty else {
+      state.pendingSuggestion = nil
+      state.isSuggestingIdentity = false
+      state.suggestionError = WorkspaceIdentitySuggestionError.noApps.errorMessage
+      state.suggestionRequestID = nil
+      state.suggestionAppSignature = nil
+      return .cancel(id: CancelID.identitySuggestion)
+    }
+
+    if let previousName = state.pendingSuggestion?.name ?? (isRetry ? state.lastSuggestedName : nil) {
+      if !state.previousSuggestedNames.contains(previousName) {
+        state.previousSuggestedNames.append(previousName)
+      }
+    } else if !isRetry {
+      state.previousSuggestedNames = []
+    }
+
+    let existingWorkspaceNames: [String] = state.config.profileId(owning: state.workspaceId)
+      .flatMap { profileId in state.config.profiles.first { $0.id == profileId } }?
+      .workspaces
+      .filter { $0.id != state.workspaceId }
+      .map(\.name) ?? []
+
+    let request = WorkspaceIdentitySuggestion.Request(
+      apps: workspace.apps.map(\.app),
+      kind: workspace.kind,
+      stackGroupNames: workspace.stackGroups.map(\.name),
+      existingWorkspaceNames: existingWorkspaceNames,
+      currentName: workspace.name,
+      currentSymbolIconName: workspace.symbolIconName,
+      excludedSuggestions: state.previousSuggestedNames,
+      locale: locale,
+    )
+
+    state.suggestionGeneration += 1
+    let requestID = state.suggestionGeneration
+    state.suggestionRequestID = requestID
+    state.suggestionAppSignature = workspace.apps.map(\.bundleIdentifier)
+    state.isSuggestingIdentity = true
+    state.suggestionError = nil
+
+    return .run { [workspaceSuggestion] send in
+      do {
+        let suggestion = try await workspaceSuggestion.suggest(request)
+        await send(.suggestIdentityResponse(requestID: requestID, .success(suggestion.result)))
+      } catch is CancellationError {
+        return
+      } catch let error as WorkspaceIdentitySuggestionError {
+        await send(.suggestIdentityResponse(requestID: requestID, .failure(error)))
+      } catch {
+        await send(.suggestIdentityResponse(requestID: requestID, .failure(.generationFailed)))
+      }
+    }
+    .cancellable(id: CancelID.identitySuggestion, cancelInFlight: true)
+  }
 
   private func configurationChangedAlert() -> AlertState<Action.Alert> {
     AlertState {

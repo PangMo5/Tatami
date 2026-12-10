@@ -183,6 +183,7 @@ extension ConfirmationKind {
     case .deleteWorkspaceChain: "Workspace Chains"
     case .deleteHook: "Hooks"
     case .removeOverlayException: "Window Visibility Exceptions"
+    case .removeMinimumWindowSize: "Minimum Window Sizes"
     case .copyWorkspace: "Workspace Settings"
     case .copyProfile: "Profile Settings"
     case .resetSetup: "Start Over"
@@ -213,6 +214,7 @@ extension ConfirmationKind {
     case .deleteWorkspaceChain: "Remove the rule that switches linked workspaces together."
     case .deleteHook: "Delete a saved automation hook."
     case .removeOverlayException: "Restore the normal visibility rules for an app."
+    case .removeMinimumWindowSize: "Remove this app's saved minimum window size. Tatami will lay out its windows using the default split proportions."
     case .copyWorkspace,
          .copyProfile: "Apply selected changes that replace or remove existing assignments and settings."
     case .resetSetup: "Discard the saved setup draft and its progress."

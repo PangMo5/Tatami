@@ -142,6 +142,15 @@ struct SettingsView: View {
       ),
     )
     .persistentChangeAlert(
+      $store.scope(state: \.appMinimumSizes.alert, action: \.appMinimumSizes.alert),
+      suppressible: store.appMinimumSizes.alert?.buttons
+        .contains(where: { $0.role == .destructive }) == true,
+      suppress: Binding(
+        get: { store.appMinimumSizes.suppressConfirmation },
+        set: { store.send(.appMinimumSizes(.confirmationSuppressionChanged($0))) },
+      ),
+    )
+    .persistentChangeAlert(
       $store.scope(state: \.alert, action: \.alert),
       suppressible: store.alert?.buttons.contains(where: { $0.role == .destructive }) == true,
       suppress: Binding(
@@ -172,6 +181,29 @@ struct SettingsView: View {
         },
         onCancel: {
           store.send(.overlayAwareApps(.appPickerDismissed))
+        },
+      )
+    }
+    .sheet(
+      isPresented: Binding(
+        get: { store.appMinimumSizes.isAppPickerPresented },
+        set: {
+          if !$0 {
+            store.send(.appMinimumSizes(.appPickerDismissed))
+          }
+        },
+      )
+    ) {
+      AppPickerSheet(
+        apps: store.appMinimumSizes.availableRunningApps,
+        onSelect: {
+          store.send(.appMinimumSizes(.appPickerAppSelected($0)))
+        },
+        onChooseFile: {
+          store.send(.appMinimumSizes(.chooseAppFileTapped))
+        },
+        onCancel: {
+          store.send(.appMinimumSizes(.appPickerDismissed))
         },
       )
     }

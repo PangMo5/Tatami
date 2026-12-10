@@ -75,6 +75,7 @@ public struct AppFeature {
     // MARK: Internal
 
     var appliedMarkerSettings: AppSettings.Marker?
+    var appliedLayoutSettings: AppSettings.Layout?
 
     /// `.task` is driven by the menu bar label, independently of auxiliary
     /// windows. Defend against SwiftUI recreating that label: startup must
@@ -410,6 +411,8 @@ public struct AppFeature {
       case .settingsChanged(let settings):
         let markerChanged = state.appliedMarkerSettings != settings.marker
         state.appliedMarkerSettings = settings.marker
+        let layoutChanged = state.appliedLayoutSettings != nil && state.appliedLayoutSettings != settings.layout
+        state.appliedLayoutSettings = settings.layout
         if markerChanged {
           debugLog.log(
             "Marker",
@@ -427,6 +430,7 @@ public struct AppFeature {
         )
         return .merge(
           markerChanged ? .send(.activation(.refreshWindowMarkers)) : .none,
+          layoutChanged ? .send(.activation(.layoutSettingsChanged)) : .none,
           .run { [client = focusFollowsMouse] _ in
             await client.configure(ffm)
           },

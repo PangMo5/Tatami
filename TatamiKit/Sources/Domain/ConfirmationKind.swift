@@ -23,6 +23,7 @@ public enum ConfirmationKind: String, CaseIterable, CodingKey, Identifiable, Sen
   case deleteWorkspaceChain
   case deleteHook
   case removeOverlayException
+  case removeMinimumWindowSize
   case copyWorkspace
   case copyProfile
   case resetSetup
@@ -87,6 +88,7 @@ public enum ConfirmationKind: String, CaseIterable, CodingKey, Identifiable, Sen
     case .deleteWorkspaceChain: "Delete workspace chains"
     case .deleteHook: "Delete hooks"
     case .removeOverlayException: "Remove overlay exceptions"
+    case .removeMinimumWindowSize: "Remove minimum window sizes"
     case .copyWorkspace: "Copy workspace settings"
     case .copyProfile: "Copy profile settings"
     case .resetSetup: "Start Guided Setup over"
@@ -116,7 +118,8 @@ public enum ConfirmationKind: String, CaseIterable, CodingKey, Identifiable, Sen
          .deleteProfile,
          .deleteWorkspaceChain,
          .deleteHook,
-         .removeOverlayException: .deletion
+         .removeOverlayException,
+         .removeMinimumWindowSize: .deletion
     case .copyWorkspace,
          .copyProfile: .copy
     case .resetSetup,

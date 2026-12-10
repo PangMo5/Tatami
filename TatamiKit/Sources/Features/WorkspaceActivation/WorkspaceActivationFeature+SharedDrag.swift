@@ -86,7 +86,11 @@ extension WorkspaceActivationFeature {
     }
     let zoomed = state.fullscreenZoomed[destination] ?? []
     guard let visible = Self.treeTrimmingZoomed(tree, zoomed: zoomed) else { return nil }
-    let frames = visible.frames(in: area, gap: CGFloat(state.config.settings.layout.gapInner))
+    let frames = visible.frames(
+      in: area,
+      gap: CGFloat(state.config.settings.layout.gapInner),
+      minimumSize: state.minimumSizeLookup(),
+    )
     if
       let workspace = state.presentedWorkspace(destination),
       let target = visible.automaticStackTarget(for: dragged, groupForWindow: state.windowGrouping(in: workspace).group(for:)),

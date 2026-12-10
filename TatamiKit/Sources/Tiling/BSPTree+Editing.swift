@@ -399,18 +399,39 @@ extension DropZone {
 }
 
 extension BorrowEdge {
-  /// The host and guest split a work area using the same gap and axis as BSP.
-  public func regions(in area: CGRect, fraction: CGFloat, gap: CGFloat) -> (host: CGRect, borrower: CGRect) {
+  /// The host and guest split a work area using the same gap and axis as BSP,
+  /// optionally respecting minimum bounding sizes for both blocks.
+  public func regions(
+    in area: CGRect,
+    fraction: CGFloat,
+    gap: CGFloat,
+    hostMinimum: CGSize = .zero,
+    borrowerMinimum: CGSize = .zero,
+  ) -> (host: CGRect, borrower: CGRect) {
     let axis: BSPSplitAxis = self == .left || self == .right ? .vertical : .horizontal
+    let hostMin = axis == .vertical ? hostMinimum.width : hostMinimum.height
+    let guestMin = axis == .vertical ? borrowerMinimum.width : borrowerMinimum.height
     switch self {
     case .left,
          .top:
-      let (guest, host) = axis.subdivide(area, ratio: fraction, gap: gap)
+      let (guest, host) = axis.subdivide(
+        area,
+        ratio: fraction,
+        gap: gap,
+        leftMinimum: guestMin,
+        rightMinimum: hostMin,
+      )
       return (host, guest)
 
     case .right,
          .bottom:
-      let (host, guest) = axis.subdivide(area, ratio: 1 - fraction, gap: gap)
+      let (host, guest) = axis.subdivide(
+        area,
+        ratio: 1 - fraction,
+        gap: gap,
+        leftMinimum: hostMin,
+        rightMinimum: guestMin,
+      )
       return (host, guest)
     }
   }

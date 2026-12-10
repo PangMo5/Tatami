@@ -160,6 +160,14 @@ actions show feedback.
 | `autoBalance` | string | `"none"` | Equalize splits when genuinely new windows are inserted or existing windows are removed. Returning saved windows keep their restored proportions. One of `none`, `horizontal`, `vertical`, `both`. (Legacy bool values still decode: `true` → `both`, `false` → `none`.) |
 | `splitType` | string | `"auto"` | Default split axis when a new window splits a tile: `auto` (aspect-based), `horizontal`, `vertical`. |
 | `windowPlacement` | string | `"second"` | Which child of the new split holds the inserted window: `first` (top/left) or `second` (bottom/right). |
+| `adaptToAppMinimumSizes` | bool | `false` | Automatically adjust splits during the current session when an app refuses to shrink to its tiled frame. Observed minimums stay in memory and are not written to `config.toml`. |
+| `appMinimumSizes` | table[] | `[]` | Per-app minimum window size overrides (`[[settings.layout.appMinimumSizes]]`) respected by tiling and Borrow placement. Each entry has `bundleIdentifier` plus optional `minWidth` and `minHeight` in points. |
+
+```toml
+[[settings.layout.appMinimumSizes]]
+bundleIdentifier = "com.tinyspeck.slackmacgap"
+minWidth = 760
+```
 
 ### Window and layout restoration
 
@@ -618,6 +626,7 @@ id = "00000000-0000-0000-0000-000000000010"
 name = "Browser"
 symbolIconName = "safari.fill"        # any SF Symbol name
 kind = "normal"                        # "normal" | "scratchpad" (borrow-only)
+excludeFromCycle = false               # true: skip in Next/Previous workspace switching
 keyEquivalent = "b"                    # switch/assign/borrow modifier + this key
 borrowEdge = "right"                   # optional: dock to this edge when borrowed
 displayHint = "Built-in Retina Display"           # optional: pin to a display ("<uuid>::<name>" or "<name>")
@@ -720,6 +729,7 @@ Workspace fields:
 | `name` | string | Display name. |
 | `symbolIconName` | string? | SF Symbol used in the menu bar / sidebar. |
 | `kind` | string | `normal` (default) or `scratchpad`. A scratchpad is **borrow-only**: it is excluded from regular switching, never activates alone, and auto-opens its apps when borrowed beside another workspace. |
+| `excludeFromCycle` | bool | When `true`, Next/Previous workspace switching (and adjacent move, assign, and borrow actions) skip this workspace. You can still activate it directly by shortcut, menu, or CLI, and it remains available in Recent workspace. Default `false`. |
 | `keyEquivalent` | string? | One-character key for this workspace, held with the switch / assign / borrow modifiers (see `[settings.shortcuts]`). Omit to disable key-equivalent actions for it. |
 | `activateShortcut` | string? | Explicit override for the switch combo. |
 | `assignAppShortcut` | string? | Explicit override for the assign combo (add the focused app, keeping its other memberships, and switch here). |

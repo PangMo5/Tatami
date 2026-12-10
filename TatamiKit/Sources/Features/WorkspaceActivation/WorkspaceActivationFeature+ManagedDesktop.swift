@@ -41,7 +41,10 @@ extension WorkspaceActivationFeature {
       interactionDisplay: interactionDisplayOverride,
       state: state,
     )
-    let cancellation = cancelManagedDesktopPreparation(state: &state)
+    let cancellation = Effect<Action>.merge(
+      cancelManagedDesktopPreparation(state: &state),
+      cancelPendingReinvocationCheck(state: &state),
+    )
     guard !state.isLayoutSuspended else { return cancellation }
     let row = target.flatMap { state.desktops.snapshot?.space(on: $0) }
     let hasOtherSpaces = row.map { !$0.fullscreenWindows.isEmpty || $0.userDesktops.count > 1 } ?? false

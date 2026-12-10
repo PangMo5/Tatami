@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 PangMo5 and contributors
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import CoreGraphics
 import Dependencies
 import Foundation
 
@@ -631,12 +632,16 @@ extension AppSettings {
       autoBalance: AutoBalanceMode = .none,
       splitType: SplitTypePreference = .auto,
       windowPlacement: WindowPlacement = .second,
+      adaptToAppMinimumSizes: Bool = false,
+      appMinimumSizes: [AppMinimumSize] = [],
     ) {
       self.gapInner = gapInner
       self.gapOuter = gapOuter
       self.autoBalance = autoBalance
       self.splitType = splitType
       self.windowPlacement = windowPlacement
+      self.adaptToAppMinimumSizes = adaptToAppMinimumSizes
+      self.appMinimumSizes = Self.normalizedMinimumSizes(appMinimumSizes)
     }
 
     public init(from decoder: Decoder) throws {
@@ -653,6 +658,8 @@ extension AppSettings {
       }
       splitType = c.decode(.splitType, default: .auto)
       windowPlacement = c.decode(.windowPlacement, default: .second)
+      adaptToAppMinimumSizes = c.decode(.adaptToAppMinimumSizes, default: false)
+      appMinimumSizes = Self.normalizedMinimumSizes(c.decode(.appMinimumSizes, default: []))
     }
 
     // MARK: Public
@@ -672,6 +679,79 @@ extension AppSettings {
     /// `.second` (default) puts new windows on the right / bottom of
     /// the new split.
     public var windowPlacement: WindowPlacement
+    /// When enabled, Tatami observes windows that refuse to shrink to their
+    /// target tiled frame during the session and adapts splits around them.
+    public var adaptToAppMinimumSizes: Bool
+    /// Explicit per-app minimum tiled dimensions (points) configured by the user.
+    public private(set) var appMinimumSizes: [AppMinimumSize]
+
+    public func encode(to encoder: Encoder) throws {
+      var c = encoder.container(keyedBy: CodingKeys.self)
+      try c.encode(gapInner, forKey: .gapInner)
+      try c.encode(gapOuter, forKey: .gapOuter)
+      try c.encode(autoBalance, forKey: .autoBalance)
+      try c.encode(splitType, forKey: .splitType)
+      try c.encode(windowPlacement, forKey: .windowPlacement)
+      try c.encode(adaptToAppMinimumSizes, forKey: .adaptToAppMinimumSizes)
+      if !appMinimumSizes.isEmpty {
+        try c.encode(appMinimumSizes, forKey: .appMinimumSizes)
+      }
+    }
+
+    /// Adds a per-app minimum size entry after trimming whitespace.
+    /// Returns `false` if the bundle identifier is empty or already present.
+    @discardableResult
+    public mutating func addAppMinimumSize(_ entry: AppMinimumSize) -> Bool {
+      let normalized = AppMinimumSize(
+        bundleIdentifier: entry.bundleIdentifier,
+        minWidth: entry.minWidth,
+        minHeight: entry.minHeight,
+      )
+      guard
+        !normalized.bundleIdentifier.isEmpty,
+        !appMinimumSizes.contains(where: { $0.bundleIdentifier == normalized.bundleIdentifier })
+      else { return false }
+      appMinimumSizes.append(normalized)
+      return true
+    }
+
+    /// Updates the minimum dimensions for an existing bundle identifier.
+    /// Non-positive values clear the corresponding axis.
+    public mutating func updateAppMinimumSize(
+      bundleIdentifier: String,
+      minWidth: Int?,
+      minHeight: Int?,
+    ) {
+      let normalizedId = bundleIdentifier.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard let index = appMinimumSizes.firstIndex(where: { $0.bundleIdentifier == normalizedId }) else {
+        return
+      }
+      appMinimumSizes[index].minWidth = AppMinimumSize.normalizedDimension(minWidth)
+      appMinimumSizes[index].minHeight = AppMinimumSize.normalizedDimension(minHeight)
+    }
+
+    public mutating func removeAppMinimumSize(bundleIdentifier: String) {
+      let normalizedId = bundleIdentifier.trimmingCharacters(in: .whitespacesAndNewlines)
+      appMinimumSizes.removeAll { $0.bundleIdentifier == normalizedId }
+    }
+
+    /// Effective configured minimum size in points for `bundleId` (`.zero` when unconstrained).
+    public func minimumSize(for bundleId: String) -> CGSize {
+      appMinimumSizes.first(where: { $0.bundleIdentifier == bundleId })?.cgSize ?? .zero
+    }
+
+    /// Precomputed lookup table for fast O(1) layout walks.
+    public func minimumSizeByBundleId() -> [String: CGSize] {
+      var map = [String: CGSize]()
+      map.reserveCapacity(appMinimumSizes.count)
+      for entry in appMinimumSizes {
+        let size = entry.cgSize
+        if size.width > 0 || size.height > 0 {
+          map[entry.bundleIdentifier] = size
+        }
+      }
+      return map
+    }
 
     // MARK: Private
 
@@ -686,9 +766,91 @@ extension AppSettings {
       case autoBalance
       case splitType
       case windowPlacement
+      case adaptToAppMinimumSizes
+      case appMinimumSizes
+    }
+
+    private static func normalizedMinimumSizes(_ entries: [AppMinimumSize]) -> [AppMinimumSize] {
+      var seen = Set<String>()
+      return entries.compactMap { raw in
+        let normalized = AppMinimumSize(
+          bundleIdentifier: raw.bundleIdentifier,
+          minWidth: raw.minWidth,
+          minHeight: raw.minHeight,
+        )
+        guard
+          !normalized.bundleIdentifier.isEmpty,
+          seen.insert(normalized.bundleIdentifier).inserted
+        else { return nil }
+        return normalized
+      }
     }
 
   }
+}
+
+// MARK: - AppMinimumSize
+
+/// Per-app minimum tiled window dimensions in points.
+/// Either axis may be `nil` to constrain only width or only height.
+public struct AppMinimumSize: Identifiable, Hashable, Sendable, Codable {
+
+  // MARK: Lifecycle
+
+  public init(
+    bundleIdentifier: String,
+    minWidth: Int? = nil,
+    minHeight: Int? = nil,
+  ) {
+    self.bundleIdentifier = bundleIdentifier.trimmingCharacters(in: .whitespacesAndNewlines)
+    self.minWidth = Self.normalizedDimension(minWidth)
+    self.minHeight = Self.normalizedDimension(minHeight)
+  }
+
+  public init(from decoder: Decoder) throws {
+    let c = try decoder.container(keyedBy: CodingKeys.self)
+    bundleIdentifier = try c.decode(String.self, forKey: .bundleIdentifier)
+      .trimmingCharacters(in: .whitespacesAndNewlines)
+    minWidth = Self.normalizedDimension(c.decodeIfValid(.minWidth))
+    minHeight = Self.normalizedDimension(c.decodeIfValid(.minHeight))
+  }
+
+  // MARK: Public
+
+  public var bundleIdentifier: String
+  public var minWidth: Int?
+  public var minHeight: Int?
+
+  public var id: String {
+    bundleIdentifier
+  }
+
+  public var cgSize: CGSize {
+    CGSize(width: CGFloat(minWidth ?? 0), height: CGFloat(minHeight ?? 0))
+  }
+
+  public func encode(to encoder: Encoder) throws {
+    var c = encoder.container(keyedBy: CodingKeys.self)
+    try c.encode(bundleIdentifier, forKey: .bundleIdentifier)
+    try c.encodeIfPresent(Self.normalizedDimension(minWidth), forKey: .minWidth)
+    try c.encodeIfPresent(Self.normalizedDimension(minHeight), forKey: .minHeight)
+  }
+
+  // MARK: Internal
+
+  static func normalizedDimension(_ value: Int?) -> Int? {
+    guard let value, value > 0 else { return nil }
+    return value
+  }
+
+  // MARK: Private
+
+  private enum CodingKeys: String, CodingKey {
+    case bundleIdentifier
+    case minWidth
+    case minHeight
+  }
+
 }
 
 // MARK: - AutoBalanceMode

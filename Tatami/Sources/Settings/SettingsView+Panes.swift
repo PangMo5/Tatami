@@ -222,6 +222,63 @@ extension SettingsView {
     }
     .settingsSearchTarget("section.tiling.gaps")
 
+    Section {
+      Toggle(
+        isOn: Binding(
+          get: { config.settings.layout.adaptToAppMinimumSizes },
+          set: { store.send(.appMinimumSizes(.adaptToAppMinimumSizesChanged($0))) },
+        )
+      ) {
+        Text("Adapt to app minimum sizes automatically")
+        Text("Applies automatically to all apps during this session whenever an app cannot shrink to its tiled frame.")
+      }
+      .settingsSearchTarget("layout.adaptToAppMinimumSizes")
+
+      ForEach(store.appMinimumSizes.rows) { row in
+        AppMinimumSizeRow(
+          row: row,
+          isMeasuring: store.appMinimumSizes.measuringBundleId == row.bundleIdentifier,
+          showsNoWindowNote: store.appMinimumSizes.measurementFeedback
+            == .noVisibleWindow(bundleIdentifier: row.bundleIdentifier),
+          onCommit: { minWidth, minHeight in
+            store.send(.appMinimumSizes(.minimumSizeChanged(
+              bundleIdentifier: row.bundleIdentifier,
+              minWidth: minWidth,
+              minHeight: minHeight,
+            )))
+          },
+          onCaptureCurrentSize: {
+            store.send(.appMinimumSizes(.captureCurrentSizeTapped(bundleIdentifier: row.bundleIdentifier)))
+          },
+          onRemove: {
+            store.send(.appMinimumSizes(.appRemoveRequested(bundleIdentifier: row.bundleIdentifier)))
+          },
+        )
+      }
+    } header: {
+      HStack {
+        Text("Minimum Window Sizes")
+        Spacer()
+        Button {
+          store.send(.appMinimumSizes(.addAppButtonTapped))
+        } label: {
+          Label("Add", systemImage: "plus.circle")
+            .labelStyle(.iconOnly)
+        }
+        .buttonStyle(.borderless)
+      }
+    } footer: {
+      VStack(alignment: .leading, spacing: 4) {
+        if store.appMinimumSizes.rows.isEmpty {
+          Text("No custom app minimums yet.")
+        }
+        Text(
+          "Click + to set a custom minimum width or height for a specific app. Custom sizes override automatic adaptation. Leave a field empty to keep an axis flexible."
+        )
+      }
+    }
+    .settingsSearchTarget("section.tiling.minimum-window-sizes")
+
     Section("Move & Resize") {
       shortcut("Swap left", .swapLeft, \.swapLeft)
         .settingsSearchTarget("shortcuts.swapLeft")
@@ -1313,6 +1370,156 @@ private struct HUDPositionPicker: View {
     case .bottomLeading: "arrow.down.left"
     case .bottom: "arrow.down"
     case .bottomTrailing: "arrow.down.right"
+    }
+  }
+
+}
+
+// MARK: - AppMinimumSizeRow
+
+private struct AppMinimumSizeRow: View {
+
+  // MARK: Internal
+
+  let row: AppMinimumSizesFeature.Row
+  let isMeasuring: Bool
+  let showsNoWindowNote: Bool
+  let onCommit: (_ minWidth: Int?, _ minHeight: Int?) -> Void
+  let onCaptureCurrentSize: () -> Void
+  let onRemove: () -> Void
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 10) {
+        appLabel
+        Spacer()
+        dimensionFields
+        captureButton
+        removeButton
+      }
+      if showsNoWindowNote {
+        Text("Open a window for this app to capture its current size.")
+          .font(.caption)
+          .foregroundStyle(.secondary)
+      }
+    }
+    .onChange(of: row.minWidth, initial: true) { _, newValue in
+      widthText = Self.formatDimension(newValue)
+    }
+    .onChange(of: row.minHeight, initial: true) { _, newValue in
+      heightText = Self.formatDimension(newValue)
+    }
+    .onChange(of: focusedField) { previous, current in
+      if previous != nil, current != previous {
+        commitDimensions()
+      }
+    }
+  }
+
+  // MARK: Private
+
+  private enum Field: Hashable {
+    case width
+    case height
+  }
+
+  @State private var widthText = ""
+  @State private var heightText = ""
+  @FocusState private var focusedField: Field?
+
+  private var appLabel: some View {
+    HStack(spacing: 10) {
+      AppIcon(bundleIdentifier: row.app.bundleIdentifier, iconPath: row.app.iconPath)
+        .frame(width: 22, height: 22)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(row.app.name)
+          .font(.body)
+        if row.app.name != row.app.bundleIdentifier {
+          Text(row.app.bundleIdentifier)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+      }
+    }
+  }
+
+  private var dimensionFields: some View {
+    HStack(spacing: 4) {
+      Text("W")
+        .font(.caption)
+        .foregroundStyle(.secondary)
+      TextField(text: $widthText, prompt: Text("Auto")) {
+        Text("Minimum width in points")
+      }
+      .labelsHidden()
+      .textFieldStyle(.roundedBorder)
+      .monospacedDigit()
+      .multilineTextAlignment(.trailing)
+      .frame(width: 62)
+      .focused($focusedField, equals: .width)
+      .onSubmit(commitDimensions)
+      Text("×")
+        .font(.caption)
+        .foregroundStyle(.secondary)
+      Text("H")
+        .font(.caption)
+        .foregroundStyle(.secondary)
+      TextField(text: $heightText, prompt: Text("Auto")) {
+        Text("Minimum height in points")
+      }
+      .labelsHidden()
+      .textFieldStyle(.roundedBorder)
+      .monospacedDigit()
+      .multilineTextAlignment(.trailing)
+      .frame(width: 62)
+      .focused($focusedField, equals: .height)
+      .onSubmit(commitDimensions)
+      Text("px")
+        .font(.caption)
+        .foregroundStyle(.secondary)
+    }
+  }
+
+  private var captureButton: some View {
+    Button(action: onCaptureCurrentSize) {
+      if isMeasuring {
+        ProgressView()
+          .controlSize(.small)
+      } else {
+        Text("Use Current Size")
+      }
+    }
+    .buttonStyle(.bordered)
+    .controlSize(.small)
+    .disabled(isMeasuring)
+  }
+
+  private var removeButton: some View {
+    Button(role: .destructive, action: onRemove) {
+      Image(systemName: "minus.circle.fill")
+        .foregroundStyle(.red)
+    }
+    .buttonStyle(.borderless)
+  }
+
+  private static func parseDimension(_ raw: String) -> Int? {
+    let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty, let value = Int(trimmed), value > 0 else { return nil }
+    return value
+  }
+
+  private static func formatDimension(_ value: Int?) -> String {
+    guard let value else { return "" }
+    return "\(value)"
+  }
+
+  private func commitDimensions() {
+    let parsedWidth = Self.parseDimension(widthText)
+    let parsedHeight = Self.parseDimension(heightText)
+    widthText = Self.formatDimension(parsedWidth)
+    heightText = Self.formatDimension(parsedHeight)
+    if parsedWidth != row.minWidth || parsedHeight != row.minHeight {
+      onCommit(parsedWidth, parsedHeight)
     }
   }
 

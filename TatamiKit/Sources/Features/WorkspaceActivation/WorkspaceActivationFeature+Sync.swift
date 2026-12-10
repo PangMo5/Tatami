@@ -140,8 +140,14 @@ extension WorkspaceActivationFeature {
     settings: AppSettings,
     targetRect: CGRect,
     fullscreenZoomed: Set<WindowKey>,
+    observedMinimumSizes: ObservedMinimumSizes = ObservedMinimumSizes(),
   ) -> [WindowKey: CGRect] {
-    tree.presentationFrames(in: targetRect, gap: CGFloat(settings.layout.gapInner), fullscreenZoomed: fullscreenZoomed)
+    tree.presentationFrames(
+      in: targetRect,
+      gap: CGFloat(settings.layout.gapInner),
+      fullscreenZoomed: fullscreenZoomed,
+      minimumSize: observedMinimumSizes.minimumSizeLookup(layout: settings.layout),
+    )
   }
 
   /// Incremental merge. Removes vanished windows (sibling promotes),
@@ -448,6 +454,7 @@ extension WorkspaceActivationFeature {
       settings: state.config.settings,
       targetRect: targetRect,
       fullscreenZoomed: state.fullscreenZoomed[workspaceId] ?? [],
+      observedMinimumSizes: state.observedMinimumSizes,
     )
     let expectedFrame = expectedFrames[outgoing]
     let candidates = surfaces.compactMap { windowID, surface -> WindowKey? in
@@ -997,7 +1004,21 @@ extension WorkspaceActivationFeature {
     // return that now-hidden element for one scan (Electron hide-on-close), so
     // do not let it reassert membership. A matching 815 removes the key from
     // this set before requesting its reconciliation.
-    let current = scoped.filter { !state.windowServerHiddenWindows.contains($0) }
+    // Likewise, an unregistered app that is not already in the tree can only
+    // enter as a transient when its surface is actually on screen — AX still
+    // lists windows of hidden apps, so a delayed sync after activation hid an
+    // unregistered app must not fold its off-screen window back into the tree.
+    let isNewUnregisteredTransient = isUnregisteredInActiveProfile
+      && !registeredSet.contains(bundleId)
+      && !sharedTiledSet.contains(bundleId)
+      && !inTree
+    let current = scoped.filter { key in
+      guard !state.windowServerHiddenWindows.contains(key) else { return false }
+      if isNewUnregisteredTransient, !onScreenFrames.isEmpty {
+        return onScreenFrames[key.windowID] != nil
+      }
+      return true
+    }
     if debugLog.isEnabled(), current.count != scoped.count {
       debugLog.log(
         "Scope",
@@ -1027,6 +1048,7 @@ extension WorkspaceActivationFeature {
         settings: settings,
         targetRect: workArea,
         fullscreenZoomed: state.fullscreenZoomed[workspaceId] ?? [],
+        observedMinimumSizes: state.observedMinimumSizes,
       )
     } ?? [:]
     let replacements = Self.surfaceReplacements(
