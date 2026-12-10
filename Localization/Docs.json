@@ -5501,5 +5501,82 @@
     "ja": "{0} の場合、次/前のワークスペース切り替え（および隣接ワークスペースへの移動・割り当て・借りる操作）でこのワークスペースをスキップします。ショートカット、メニュー、CLI から直接開くことができ、最近のワークスペースでも引き続き利用できます。既定値は {1} です。",
     "zh-Hans": "设为 {0} 时，下一个/上一个工作区切换（以及移至、分配到或借用相邻工作区的操作）会跳过此工作区。你仍可通过快捷键、菜单或 CLI 直接激活它，且它仍可出现在最近工作区中。默认为 {1}。",
     "zh-Hant": "設為 {0} 時，下一個/上一個工作空間切換（以及移動、指派至或借用相鄰工作空間的操作）會略過此工作空間。你仍可透過快速鍵、選單或 CLI 直接啟用它，且它仍可在最近工作空間中使用。預設為 {1}。"
+  },
+  "1c858f3ef9c47908": {
+    "en": "Stack Groups, an overhauled Guided Setup, per-app minimum window sizes, and smarter workspace switching.",
+    "ko": "스택 그룹, 전면 개편된 설정 안내, 앱별 최소 창 크기, 더 똑똑해진 작업 공간 전환을 담았어요.",
+    "ja": "スタックグループ、刷新されたガイド設定、アプリごとの最小ウインドウサイズ、より賢いワークスペース切り替えを追加しました。",
+    "zh-Hans": "新增堆叠组、全面焕新的引导设置、按应用最小窗口尺寸以及更智能的工作区切换。",
+    "zh-Hant": "新增堆疊群組、全面翻新的引導設定、個別 App 最小視窗大小與更聰明的工作空間切換。"
+  },
+  "295c7f1098fab2ea": {
+    "en": "**Stack Groups and Tiled (Stacked) layout:** Group related or multi-window apps in a workspace so their tiled windows share a single tile and flip in place without shrinking the rest of the layout. Enable Stack All Assigned Apps to group every tiled app in a workspace, with group colors shown in the window switcher and corner markers.",
+    "ko": "**스택 그룹과 타일(스택) 배치:** 작업 공간의 관련 앱이나 다중 창 앱을 묶어 하나의 타일을 공유하고, 나머지 배치를 줄이지 않고 제자리에서 전환해요. 등록 앱을 한 타일에 모으기를 켜면 작업 공간의 모든 타일 앱을 묶을 수 있으며, 창 전환기와 모서리 표시기에 그룹 색상이 표시돼요.",
+    "ja": "**スタックグループとタイル（スタック）配置:** ワークスペース内の関連アプリや複数ウインドウアプリをまとめ、1つのタイルを共有して他の配置を縮めずにその場で切り替えられます。「登録したアプリを1つのタイルにまとめる」をオンにするとすべてのタイルアプリをまとめられ、ウインドウ切り替えとコーナーマーカーにグループカラーが表示されます。",
+    "zh-Hans": "**堆叠组与平铺（堆叠）布局：** 将工作区中的相关应用或多窗口应用归组，让其平铺窗口共享同一区域并就地切换，不压缩其余布局。启用“将已分配的应用堆叠在一起”可合并工作区内的所有平铺应用，并在窗口切换器和边角标记中显示分组颜色。",
+    "zh-Hant": "**堆疊群組與並排（堆疊）配置：** 將工作空間中的相關 App 或多視窗 App 歸類為群組，讓其並排視窗共用同一區塊並原地切換，不會壓縮其他視窗配置。開啟「將已指派的 App 疊在同一個區塊」可合併工作空間內的所有並排 App，並在視窗切換器與角落標記顯示群組顏色。"
+  },
+  "f9f7b611fa9dddfd": {
+    "en": "**Overhauled Guided Setup:** Learn Tatami with an interactive Welcome walkthrough, build workspaces from your own apps, generate optional AI proposals (local coding agents, copyable prompts, or on-device Apple Intelligence), and practice live on your Mac with explicit consent.",
+    "ko": "**전면 개편된 설정 안내:** 대화형 환영 안내로 Tatami를 익히고, 사용 중인 앱으로 작업 공간을 구성하며, 선택적 AI 제안(로컬 코딩 에이전트, 복사 가능한 프롬프트, 온디바이스 Apple Intelligence)을 받아 동의를 거쳐 Mac에서 직접 실습할 수 있어요.",
+    "ja": "**刷新されたガイド設定:** インタラクティブなようこそウォークスルーで Tatami を学び、自分のアプリからワークスペースを構築し、任意の AI 提案（ローカルコーディングエージェント、コピー用プロンプト、オンデバイス Apple Intelligence）を作成して、明示的な同意のもと Mac 上で直接練習できます。",
+    "zh-Hans": "**全面焕新的引导设置：** 通过交互式欢迎导览了解 Tatami，使用自己的应用构建工作区，按需生成 AI 方案（本地编程助手、可复制提示词或端侧 Apple 智能），并在明确同意后于 Mac 上直接演练。",
+    "zh-Hant": "**全面翻新的引導設定：** 透過互動式歡迎導覽認識 Tatami，以自己的 App 建立工作空間，按需產生 AI 提案（本機程式設計代理、可複製提示詞或裝置端 Apple Intelligence），並在明確同意後於 Mac 上實際練習。"
+  },
+  "47a7a26a499ddcf9": {
+    "en": "**Per-app minimum window sizes and automatic adaptation:** Configure per-app minimum widths or heights in Settings → Tiling ({0}) or capture a running app's dimensions with Use Current Size. Turn on automatic session adaptation ({1}) to adjust BSP splits and Borrow placement when an app cannot shrink to its tiled frame.",
+    "ko": "**앱별 최소 창 크기와 자동 맞춤:** 설정 → 타일링({0})에서 앱별 최소 너비나 높이를 지정하거나, 현재 크기 가져오기로 실행 중인 앱의 크기를 바로 입력할 수 있어요. 자동 맞춤({1})을 켜면 앱이 타일 크기로 줄어들지 않을 때 현재 세션 동안 BSP 분할과 빌려오기 배치를 자동으로 조정해요.",
+    "ja": "**アプリごとの最小ウインドウサイズと自動調整:** 設定 → タイル表示（{0}）でアプリごとの最小幅や最小高さを指定するか、「現在のサイズを取得」で実行中アプリのサイズを取り込めます。自動調整（{1}）をオンにすると、アプリがタイル枠まで縮まらない場合にこのセッション中の BSP 分割と借りる配置を自動で調整します。",
+    "zh-Hans": "**按应用最小窗口尺寸与自动适配：** 在设置 → 平铺（{0}）中为应用设置最小宽度或高度，或点按“使用当前尺寸”直接获取运行中窗口的大小。开启自动适配（{1}）后，当应用无法缩小到平铺框大小时，会在当前会话中自动调整 BSP 分割与借用布局。",
+    "zh-Hant": "**個別 App 最小視窗大小與自動配合：** 在設定 → 並排（{0}）中為 App 指定最小寬度或高度，或按一下「使用目前大小」直接擷取執行中視窗的尺寸。開啟自動配合（{1}）後，當 App 無法縮小至並排區域大小時，會在目前工作階段中自動調整 BSP 分割與借用配置。"
+  },
+  "a9f03ed74bfa8e7c": {
+    "en": "**Exclude workspaces from Next/Previous switching:** Mark a workspace with Skip in Next/Previous Switching ({0}) to keep it out of Next/Previous switching and adjacent move, assign, and borrow actions while keeping direct shortcut, menu, CLI, and Recent workspace access. Excluded workspaces show a subtle sidebar indicator and expose {1} in {2}.",
+    "ko": "**다음/이전 전환에서 작업 공간 제외:** 작업 공간에 다음/이전 전환에서 건너뛰기({0})를 설정하면 다음/이전 전환과 인접 작업 공간 이동·지정·빌려오기 대상에서 제외돼요. 단축키, 메뉴, CLI로 직접 전환하거나 최근 작업 공간으로 이동하는 기능은 그대로 유지돼요. 제외된 작업 공간에는 사이드바에 아이콘이 표시되며 {2} 출력에 {1} 필드가 포함돼요.",
+    "ja": "**次/前の切り替えからワークスペースを除外:** ワークスペースで「次/前の切り替えでスキップ」（{0}）を有効にすると、次/前の切り替えや隣接ワークスペースへの移動・割り当て・借りる操作の対象から外れ、ショートカット・メニュー・CLI からの直接切り替えや最近のワークスペースはそのまま使えます。除外されたワークスペースにはサイドバーにアイコンが表示され、{2} に {1} が含まれます。",
+    "zh-Hans": "**在下一个/上一个切换中排除工作区：** 为工作区开启“在下一个/上一个切换中跳过”（{0}）后，下一个/上一个切换以及移至、分配到或借用相邻工作区的操作会跳过它，同时保留快捷键、菜单、CLI 直接激活和最近工作区访问。已排除的工作区会在侧边栏显示标记，并在 {2} 中输出 {1}。",
+    "zh-Hant": "**在下一個/上一個切換時排除工作空間：** 為工作空間開啟「在下一個/上一個切換時略過」（{0}）後，下一個/上一個切換以及移動、指派至或借用相鄰工作空間的操作會略過它，同時保留快速鍵、選單、CLI 直接啟用與最近工作空間。已排除的工作空間會在側邊欄顯示標記，並在 {2} 中輸出 {1}。"
+  },
+  "e7cb2e013a38b24a": {
+    "en": "**Suggest workspace names and icons with Apple Intelligence:** On macOS 26 or later with Apple Intelligence enabled, suggest a workspace name and SF Symbol from its assigned apps in Workspace Detail, with in-place per-field preview, apply, retry, and dismiss controls.",
+    "ko": "**Apple Intelligence 작업 공간 이름과 아이콘 제안:** Apple Intelligence가 켜진 macOS 26 이상에서 작업 공간 상세 화면의 지정된 앱 구성을 바탕으로 이름과 SF Symbol 아이콘을 제안해요. 이름과 아이콘 위치에 바로 얹히는 미리보기로 항목별 적용, 다시 제안, 닫기를 할 수 있어요.",
+    "ja": "**Apple Intelligence によるワークスペース名とアイコンの提案:** Apple Intelligence が有効な macOS 26 以降では、ワークスペース詳細の割り当て済みアプリから名前と SF Symbol アイコンを提案します。アイコンと名前の行にそのまま重なるプレビューから、項目ごとの適用・再試行・閉じる操作ができます。",
+    "zh-Hans": "**使用 Apple 智能建议工作区名称与图标：** 在开启 Apple 智能的 macOS 26 或更高版本上，可在工作区详情中根据已分配的应用建议名称和 SF Symbol 图标，并在图标与名称行内直接预览、逐项应用、重试或关闭。",
+    "zh-Hant": "**使用 Apple Intelligence 建議工作空間名稱與圖示：** 在啟用 Apple Intelligence 的 macOS 26 或以上版本上，可於工作空間詳細資訊中根據已指派的 App 建議名稱與 SF Symbol 圖示，並在圖示與名稱列原地預覽、個別套用、重試或關閉。"
+  },
+  "31770d657deaa471": {
+    "en": "**Re-activate the active workspace on the focused display:** Re-invoking the workspace already active on the focused display dismisses Borrow, hides non-workspace apps, and restores layout and focus when the display has drifted, while skipping cleanly as a no-op when everything is already settled. Cross-display focus transfers continue preserving Borrow compositions on other monitors.",
+    "ko": "**포커스된 디스플레이의 활성 작업 공간 재호출:** 포커스된 디스플레이에서 이미 활성화된 작업 공간을 다시 호출하면 상태가 어긋난 경우 빌려오기를 해제하고 다른 앱을 숨기며 배치와 포커스를 복원해요. 이미 정돈된 상태라면 불필요한 재실행 없이 조용히 건너뛰어요. 다른 디스플레이로의 포커스 이동은 기존처럼 빌려오기 구성을 유지해요.",
+    "ja": "**フォーカス中ディスプレイのアクティブなワークスペースを再実行:** フォーカス中のディスプレイで既に表示されているワークスペースをもう一度呼び出すと、状態がずれている場合は借りる状態を解除して他のアプリを隠し、配置とフォーカスを復元します。すでに整っている場合は何もせずスキップします。別ディスプレイへのフォーカス移動では引き続き借りる構成を保持します。",
+    "zh-Hans": "**重新激活当前焦点显示器上的活动工作区：** 再次调用当前焦点显示器上已激活的工作区时，若界面状态有变化，会退出借用、隐藏非工作区应用并恢复布局与焦点；若状态已完全就绪，则直接跳过不重复执行。跨显示器切换焦点仍保留其他显示器上的借用布局。",
+    "zh-Hant": "**重新啟用目前焦點顯示器上的作用中工作空間：** 再次呼叫目前焦點顯示器上已啟用的工作空間時，若畫面狀態有變動，會結束借用、隱藏非工作空間 App 並還原配置與焦點；若狀態已完全就緒，則直接略過不重複執行。跨顯示器切換焦點仍會保留其他顯示器上的借用配置。"
+  },
+  "45181f9b4212a1ea": {
+    "en": "**Optional development support link:** Added an optional support link in Settings → About.",
+    "ko": "**선택적 개발 후원 링크:** 설정 → 정보에 선택적 개발 후원 링크를 추가했어요.",
+    "ja": "**任意の開発サポートリンク:** 設定 → このアプリについてに任意の開発サポートリンクを追加しました。",
+    "zh-Hans": "**可选的开发支持链接：** 在设置 → 关于中添加了可选的开发支持链接。",
+    "zh-Hant": "**選用的開發贊助連結：** 在設定 → 關於中加入選用的開發贊助連結。"
+  },
+  "9a71b8f957fb35af": {
+    "en": "**Re-activate the active workspace from the menu bar:** Clicking the currently active workspace in the menu bar now triggers re-activation instead of being ignored.",
+    "ko": "**메뉴 막대에서 활성 작업 공간 재호출:** 메뉴 막대에서 현재 활성화된 작업 공간을 다시 클릭해도 무시되지 않고 재호출돼요.",
+    "ja": "**メニューバーからアクティブなワークスペースを再実行:** メニューバーで現在アクティブなワークスペースをクリックしても無視されず、再実行されるようになりました。",
+    "zh-Hans": "**从菜单栏重新激活当前工作区：** 在菜单栏中点击当前已激活的工作区时，现在会正确触发重新激活而不再被忽略。",
+    "zh-Hant": "**從選單列重新啟用目前工作空間：** 在選單列中點按目前已啟用的工作空間時，現在會正確觸發重新啟用，不再被忽略。"
+  },
+  "3438366deb68a03d": {
+    "en": "**Prevent hidden transient windows from re-entering layouts:** Delayed WindowServer invisibility events after activation hides an unregistered app no longer fold its off-screen window back into the workspace tree.",
+    "ko": "**숨겨진 임시 창이 배치에 다시 들어오지 않도록 수정:** 작업 공간 전환으로 미등록 앱을 숨긴 뒤 WindowServer 비표시 이벤트가 늦게 도착해도 숨겨진 창이 작업 공간 배치에 다시 추가되지 않아요.",
+    "ja": "**非表示にした一時ウインドウが配置へ戻る問題を修正:** アクティベーションで未登録アプリを隠した後に WindowServer の非表示イベントが遅れて届いても、画面外のウインドウがワークスペースの配置へ再追加されなくなりました。",
+    "zh-Hans": "**防止已隐藏的临时窗口重新进入布局：** 激活工作区隐藏未注册应用后，延迟到达的 WindowServer 隐藏事件不再将其屏幕外窗口重新加入工作区布局树。",
+    "zh-Hant": "**防止已隱藏的暫時視窗重新進入配置：** 啟用工作空間隱藏未註冊 App 後，延遲抵達的 WindowServer 隱藏事件不再將其螢幕外視窗重新加入工作空間配置樹。"
+  },
+  "758a389bdd364382": {
+    "en": "**Configuration compatibility:** Existing {0} files upgrade automatically with default values for all new keys ({1}, {2}, {3}, {4}, and {5}). Back up {6} before downgrading: older Tatami versions ignore unknown keys when loading and do not preserve them when saving.",
+    "ko": "**설정 파일 호환성:** 기존 {0} 파일은 새 키({1}, {2}, {3}, {4}, {5})의 기본값으로 자동 업그레이드돼요. 이전 버전으로 되돌리기 전에 {6}을 백업해 두세요. 구버전 Tatami는 알 수 없는 키를 불러올 때 무시하며 저장 시 보존하지 않아요.",
+    "ja": "**設定ファイルの互換性:** 既存の {0} はすべての新しいキー（{1}、{2}、{3}、{4}、{5}）の既定値で自動的にアップグレードされます。ダウングレードする前に {6} をバックアップしてください。古いバージョンの Tatami は未知のキーを読み込み時に無視し、保存時に保持しません。",
+    "zh-Hans": "**配置兼容性：** 现有的 {0} 会自动使用所有新键（{1}、{2}、{3}、{4}、{5}）的默认值完成升级。降级前请先备份 {6}：旧版 Tatami 加载时会忽略未知键，并在保存时不予保留。",
+    "zh-Hant": "**設定相容性：** 現有的 {0} 會自動套用所有新鍵值（{1}、{2}、{3}、{4}、{5}）的預設值完成升級。降級前請先備份 {6}：舊版 Tatami 載入時會忽略未知鍵值，並在儲存時不會保留。"
   }
 }

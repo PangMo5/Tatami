@@ -126,8 +126,7 @@ private struct WhatsNewView: View {
               .font(.title.weight(.semibold))
             Text(
               """
-              Tatami 1.15 helps you find settings, keep your adjusted layouts, and bring the apps you need to the display \
-              where you are working.
+              Tatami 1.16 adds Stack Groups, an interactive Guided Setup, and minimum window size controls.
               """
             )
             .font(.subheadline)
@@ -140,27 +139,27 @@ private struct WhatsNewView: View {
               .font(.headline)
 
             item(
-              icon: "magnifyingglass",
-              title: "Find Settings Faster",
+              icon: "rectangle.stack",
+              title: "Stack Related Windows Together",
               detail: """
-                Search by name, description, or shortcut. Select a result to reveal its setting and briefly highlight \
-                the matching control.
+                Group companion apps or multiple windows into one shared tile with Stack Groups, and cycle through \
+                them without splitting your layout.
                 """,
             )
             item(
-              icon: "rectangle.split.2x1",
-              title: "Keep Your Layouts",
+              icon: "hand.wave",
+              title: "Redesigned Guided Setup",
               detail: """
-                Your adjusted split ratios survive workspace switches and reopened windows. Layout previews follow \
-                the windows that are currently available.
+                Explore Tatami with an interactive Welcome tour, build your workspaces with optional AI \
+                recommendations, and try actions in live practice.
                 """,
             )
             item(
-              icon: "display.2",
-              title: "Continue on Another Display",
+              icon: "arrow.up.left.and.arrow.down.right",
+              title: "Respect App Minimum Sizes",
               detail: """
-                Bring an open scratchpad to the display under the pointer. When an app belongs to several workspaces, \
-                the workspace you select takes priority.
+                Set custom minimum window sizes per app or turn on automatic adaptation so BSP splits and Borrow \
+                give wide apps the space they need.
                 """,
             )
           }
