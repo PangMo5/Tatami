@@ -45912,244 +45912,6 @@
         }
       }
     },
-    "Tatami 1.15 helps you find settings, keep your adjusted layouts, and bring the apps you need to the display where you are working.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tatami 1.15 helps you find settings, keep your adjusted layouts, and bring the apps you need to the display where you are working."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tatami 1.15에서는 설정을 쉽게 찾고 조절한 배치를 유지해요. 필요한 앱을 지금 작업하는 화면으로 가져올 수 있어요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tatami 1.15 では設定を探しやすくなり、調整した配置を保てます。必要なアプリを作業中の画面へ移せます。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tatami 1.15 让你更轻松地查找设置、保留调整后的布局，并将所需应用带到当前工作的显示器。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tatami 1.15 讓你更容易尋找設定、保留調整後的配置，並將需要的 App 帶到目前工作的顯示器。"
-          }
-        }
-      }
-    },
-    "Find Settings Faster": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Find Settings Faster"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "설정을 빠르게 찾아요"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "設定をすばやく探す"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "快速查找设置"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "快速尋找設定"
-          }
-        }
-      }
-    },
-    "Search by name, description, or shortcut. Select a result to reveal its setting and briefly highlight the matching control.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Search by name, description, or shortcut. Select a result to reveal its setting and briefly highlight the matching control."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이름과 설명, 단축키로 설정을 검색해요. 결과를 누르면 해당 설정으로 이동하고 잠깐 강조해요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "名前、説明、ショートカットで設定を検索できます。結果を選ぶと該当する設定へ移動し、一瞬ハイライトします。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按名称、说明或快捷键搜索。选择结果即可跳转到对应设置，并短暂高亮显示。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "依名稱、說明或快速鍵搜尋。選取結果即可前往對應設定，並短暫醒目顯示。"
-          }
-        }
-      }
-    },
-    "Keep Your Layouts": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keep Your Layouts"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "조절한 배치를 유지해요"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "調整した配置を保つ"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保留调整后的布局"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保留調整後的配置"
-          }
-        }
-      }
-    },
-    "Your adjusted split ratios survive workspace switches and reopened windows. Layout previews follow the windows that are currently available.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your adjusted split ratios survive workspace switches and reopened windows. Layout previews follow the windows that are currently available."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "작업 공간을 오가거나 창을 다시 열어도 조절한 비율을 유지해요. 배치 미리보기는 현재 사용할 수 있는 창에 맞춰 표시해요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ワークスペースを切り替えたりウインドウを開き直したりしても、調整した比率を保ちます。配置プレビューには現在使えるウインドウを反映します。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "切换工作区或重新打开窗口后，仍会保留调整后的分割比例。布局预览会反映当前可用的窗口。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "切換工作空間或重新開啟視窗後，仍會保留調整後的分割比例。配置預覽會反映目前可用的視窗。"
-          }
-        }
-      }
-    },
-    "Continue on Another Display": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continue on Another Display"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다른 화면에서도 이어서 작업해요"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "別の画面で作業を続ける"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在其他显示器继续工作"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在其他顯示器繼續工作"
-          }
-        }
-      }
-    },
-    "Bring an open scratchpad to the display under the pointer. When an app belongs to several workspaces, the workspace you select takes priority.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bring an open scratchpad to the display under the pointer. When an app belongs to several workspaces, the workspace you select takes priority."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "열려 있는 임시 공간을 마우스가 있는 화면으로 가져와요. 여러 작업 공간에 등록한 앱은 마지막으로 선택한 작업 공간에서 사용해요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "開いている一時スペースをポインタのある画面へ移せます。複数のワークスペースに登録したアプリは、選んだワークスペースを優先します。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "将已打开的暂存区带到指针所在的显示器。应用属于多个工作区时，优先使用你选择的工作区。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "將已開啟的暫存區帶到游標所在的顯示器。App 屬於多個工作空間時，優先使用你選取的工作空間。"
-          }
-        }
-      }
-    },
     "Couldn't Switch Workspace": {
       "extractionState": "manual",
       "localizations": {
@@ -65757,6 +65519,244 @@
           "stringUnit": {
             "state": "translated",
             "value": "自動"
+          }
+        }
+      }
+    },
+    "Stack Related Windows Together": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stack Related Windows Together"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "관련 창을 한 타일에 모으기"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "関連するウインドウを1つのタイルにまとめる"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将相关窗口堆叠在一起"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將相關視窗疊在同一區塊"
+          }
+        }
+      }
+    },
+    "Group companion apps or multiple windows into one shared tile with Stack Groups, and cycle through them without splitting your layout.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group companion apps or multiple windows into one shared tile with Stack Groups, and cycle through them without splitting your layout."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스택 그룹으로 함께 쓰는 앱이나 여러 창을 하나의 타일에 묶고, 배치를 더 나누지 않고 제자리에서 전환해 보세요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スタックグループで関連アプリや複数ウインドウを1つのタイルにまとめ、レイアウトを細かく分割せずにその場で切り替えられます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用堆叠组将常用搭配应用或多个窗口归入同一个平铺区域，无需再次拆分即可在其中切换。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "透過堆疊群組將相關 App 或多個視窗放入同一並排區塊，不需額外切割版面就能原地切換。"
+          }
+        }
+      }
+    },
+    "Redesigned Guided Setup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redesigned Guided Setup"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새로워진 설정 안내"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しくなったガイド設定"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全面焕新的引导设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全面翻新的引導設定"
+          }
+        }
+      }
+    },
+    "Explore Tatami with an interactive Welcome tour, build your workspaces with optional AI recommendations, and try actions in live practice.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explore Tatami with an interactive Welcome tour, build your workspaces with optional AI recommendations, and try actions in live practice."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대화형 환영 안내로 Tatami를 둘러보고, 선택적 AI 추천으로 작업 공간을 구성한 뒤 실제 Mac에서 바로 연습해 보세요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インタラクティブなようこそツアーで Tatami を体験し、任意の AI 提案を使ってワークスペースを構築し、実際の操作を練習できます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过交互式欢迎导览熟悉 Tatami，结合可选的 AI 建议搭建工作区，并直接动手演练各项操作。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "透過互動式歡迎導覽探索 Tatami，搭配選用的 AI 建議建立工作空間，並立即在實作練習中體驗各項操作。"
+          }
+        }
+      }
+    },
+    "Respect App Minimum Sizes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respect App Minimum Sizes"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱의 최소 창 크기 지키기"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリの最小サイズを尊重"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尊重应用最小窗口尺寸"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尊重 App 最小視窗大小"
+          }
+        }
+      }
+    },
+    "Set custom minimum window sizes per app or turn on automatic adaptation so BSP splits and Borrow give wide apps the space they need.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set custom minimum window sizes per app or turn on automatic adaptation so BSP splits and Borrow give wide apps the space they need."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱별로 최소 창 크기를 지정하거나 자동 맞춤을 켜면, 최소 너비가 큰 앱에도 BSP 분할과 빌려오기가 필요한 공간을 넉넉히 확보해 줘요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリごとに最小ウインドウサイズを指定したり自動調整をオンにしたりすることで、幅が必要なアプリにも BSP 分割と借りる配置が適切なスペースを確保します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为单个应用设置最小窗口尺寸，或开启自动适配，让 BSP 分割和借用布局为较宽的应用留出足够空间。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "為個別 App 指定最小視窗大小，或開啟自動配合，讓 BSP 分割與借用配置為需要較寬空間的 App 保留合適寬度。"
+          }
+        }
+      }
+    },
+    "Tatami 1.16 adds Stack Groups, an interactive Guided Setup, and minimum window size controls.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tatami 1.16 adds Stack Groups, an interactive Guided Setup, and minimum window size controls."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tatami 1.16에 스택 그룹, 대화형 설정 안내, 최소 창 크기 설정이 추가됐어요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tatami 1.16 では、スタックグループ、インタラクティブなガイド設定、最小ウインドウサイズ設定を追加しました。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tatami 1.16 新增了堆叠组、交互式引导设置以及最小窗口尺寸控制。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tatami 1.16 新增堆疊群組、互動式引導設定與最小視窗大小控制。"
           }
         }
       }

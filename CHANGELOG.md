@@ -10,6 +10,28 @@ an Install / Update section when publishing). Sparkle's in-app update dialog
 accumulates every patch in a release's minor series, so each section here only
 needs its own version's changes.
 
+## 1.16.0 (2026-12-10)
+
+Stack Groups, an overhauled Guided Setup, per-app minimum window sizes, and smarter workspace switching.
+
+### New
+- **Stack Groups and Tiled (Stacked) layout:** Group related or multi-window apps in a workspace so their tiled windows share a single tile and flip in place without shrinking the rest of the layout. Enable Stack All Assigned Apps to group every tiled app in a workspace, with group colors shown in the window switcher and corner markers.
+- **Overhauled Guided Setup:** Learn Tatami with an interactive Welcome walkthrough, build workspaces from your own apps, generate optional AI proposals (local coding agents, copyable prompts, or on-device Apple Intelligence), and practice live on your Mac with explicit consent.
+- **Per-app minimum window sizes and automatic adaptation:** Configure per-app minimum widths or heights in Settings → Tiling (`[[settings.layout.appMinimumSizes]]`) or capture a running app's dimensions with Use Current Size. Turn on automatic session adaptation (`adaptToAppMinimumSizes`) to adjust BSP splits and Borrow placement when an app cannot shrink to its tiled frame.
+- **Exclude workspaces from Next/Previous switching:** Mark a workspace with Skip in Next/Previous Switching (`excludeFromCycle`) to keep it out of Next/Previous switching and adjacent move, assign, and borrow actions while keeping direct shortcut, menu, CLI, and Recent workspace access. Excluded workspaces show a subtle sidebar indicator and expose `excludeFromCycle` in `tatami workspace list --json`.
+- **Suggest workspace names and icons with Apple Intelligence:** On macOS 26 or later with Apple Intelligence enabled, suggest a workspace name and SF Symbol from its assigned apps in Workspace Detail, with in-place per-field preview, apply, retry, and dismiss controls.
+
+### Improvements
+- **Re-activate the active workspace on the focused display:** Re-invoking the workspace already active on the focused display dismisses Borrow, hides non-workspace apps, and restores layout and focus when the display has drifted, while skipping cleanly as a no-op when everything is already settled. Cross-display focus transfers continue preserving Borrow compositions on other monitors.
+- **Optional development support link:** Added an optional support link in Settings → About.
+
+### Fixes
+- **Re-activate the active workspace from the menu bar:** Clicking the currently active workspace in the menu bar now triggers re-activation instead of being ignored.
+- **Prevent hidden transient windows from re-entering layouts:** Delayed WindowServer invisibility events after activation hides an unregistered app no longer fold its off-screen window back into the workspace tree.
+
+### Compatibility
+- **Configuration compatibility:** Existing `config.toml` files upgrade automatically with default values for all new keys (`stackGroups`, `stackAllAssignedApps`, `excludeFromCycle`, `adaptToAppMinimumSizes`, and `appMinimumSizes`). Back up `config.toml` before downgrading: older Tatami versions ignore unknown keys when loading and do not preserve them when saving.
+
 ## 1.15.2 (2026-11-18)
 
 Window markers stay with their visible windows.
