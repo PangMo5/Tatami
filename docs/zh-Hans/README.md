@@ -27,7 +27,7 @@ Tatami 把应用组织到虚拟工作区，通过快捷键或自定义触控板�
   <img src="../../Resources/Marketing/screenshots/overview.png" alt="Tatami 设置向导、配置方案与工作区设置，以及平铺工作区旁借来的暂存区。" width="100%">
 </p>
 
-<p align="center"><sub>原图：<a href="../../Resources/Marketing/screenshots/guided-setup.png">引导设置</a> · <a href="../../Resources/Marketing/screenshots/workspaces.png">工作区</a> · <a href="../../Resources/Marketing/screenshots/borrow.png">借用</a><br> 截图来自较早版本，部分标签已更新。</sub></p>
+<p align="center"><sub>原图大小：<a href="../../Resources/Marketing/screenshots/guided-setup.png">引导设置</a> · <a href="../../Resources/Marketing/screenshots/workspaces.png">工作区</a> · <a href="../../Resources/Marketing/screenshots/borrow.png">借用</a></sub></p>
 
 </details>
 
@@ -78,6 +78,8 @@ Tatami 把应用组织到虚拟工作区，通过快捷键或自定义触控板�
 <a href="https://tatami.pangmo5.dev/zh-Hans/#demo-tiling" title="观看视频"><img align="right" src="../../web/media/zh-Hans/tiling.jpg" alt="让新窗口找到位置" width="160"></a>
 
 - **自动 BSP 布局：** 将新窗口放在当前插入目标或焦点窗口所在区域的旁边。两者都不可用时，使用树中层级最浅的区域。
+- **堆叠组：** 将工作区中的相关应用或多窗口应用归为一组，让平铺窗口共享同一区域并原地切换，不再把布局越分越小，窗口切换器中也会显示分组颜色（[观看演示](https://tatami.pangmo5.dev/zh-Hans/#demo-stack-groups)）。
+- **窗口边角标记：** 可选的边角徽章让你一眼区分堆叠、共享、借用、置顶和缩放中的窗口。
 - **键盘操作：** 使用推荐快捷键时，按住 `ctrl + alt`，配合 `h`、`j`、`k` 或 `l` 移动焦点，配合方向键交换窗口，配合 `=` 或 `-` 放大或缩小焦点窗口所在的区域。
 - **交互式窗口切换：** 轻按立即切换，按住修饰键显示紧凑的应用与窗口列表。范围限定为指针所在显示器，可包含共享应用；可查看状态并用键盘或指针选择准确目标。
 - **放大与分割：** 让一个窗口铺满工作区，或切换分割方向。

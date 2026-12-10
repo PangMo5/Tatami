@@ -264,6 +264,37 @@
       "video": "layouts.mp4"
     },
     {
+      "bytes": 1215632,
+      "capturedSceneSHA256": "e00a213378213de58f5f4a6915e5562305bf25778ea10ec3f14d1e5665ab07ab",
+      "description": "Group related apps so their tiled windows share a single tile and flip in place without shrinking the layout.",
+      "durationSeconds": 20.37,
+      "locale": "en",
+      "maxMB": 16,
+      "maxSeconds": 32,
+      "poster": "stack-groups.jpg",
+      "relatedSettings": [
+        {
+          "anchor": "profiles-and-workspaces",
+          "key": "profiles.workspaces.stackGroups"
+        },
+        {
+          "anchor": "settingsmarker",
+          "key": "settings.marker"
+        }
+      ],
+      "scene": "stack-groups",
+      "sceneSHA256": "e00a213378213de58f5f4a6915e5562305bf25778ea10ec3f14d1e5665ab07ab",
+      "section": "tiling",
+      "seedOptions": [
+        "--keep-window"
+      ],
+      "sha256": "0d976dab07fde357f036f2f0ea647f4ea5fc47fd5d7690633a7fe3d62a1b0ec4",
+      "sourceSHA256": "9238db8483def536a686a90feda5eb9fd6bfc29068ae04986a08eaa11e2a80d6",
+      "tatamiVersion": "1.15.2",
+      "title": "Share one tile with Stack Groups",
+      "video": "stack-groups.mp4"
+    },
+    {
       "bytes": 999519,
       "capturedSceneSHA256": "a84979e2a5f7beaa136334a80060c5456df757acdf2827c3543320d1796355d4",
       "description": "Resize a split, switch workspaces, and reopen an app without losing the proportions.",
@@ -742,10 +773,10 @@
       "video": "layout-editor.mp4"
     },
     {
-      "bytes": 874051,
-      "capturedSceneSHA256": "6e9e3382b0287684297e38428dce361ed79b422fae33bbe4367829c32fab202d",
-      "description": "Preview gesture actions and practise real shortcuts without moving the live desktop. Physical trackpad input is not shown.",
-      "durationSeconds": 29,
+      "bytes": 1327726,
+      "capturedSceneSHA256": "295e22f140f36081bfa06e1e8f1d774fd02e41d707ce9b8fbc4f6d707e2cf394",
+      "description": "Explore the interactive Welcome preview, build workspaces from your apps, and practice live commands on your Mac.",
+      "durationSeconds": 20.1,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 45,
@@ -761,14 +792,14 @@
         }
       ],
       "scene": "guided-setup",
-      "sceneSHA256": "158a47fca59792bf3e0e8916fd6b066f6f03bb81e1d73f4408aea016f63eedd4",
+      "sceneSHA256": "295e22f140f36081bfa06e1e8f1d774fd02e41d707ce9b8fbc4f6d707e2cf394",
       "section": "guided-setup",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "0939c9aaff1c54242c8b8da74a159197ca1c3f7ebccf92a094525ea2323844e6",
-      "sourceSHA256": "8bb0eef9c38f265f053b651d465844bc30007b0ca551c2178230561ffc62082d",
-      "tatamiVersion": "1.13.0",
+      "sha256": "9b04aa9c2565a7d351a0de321f3b982d04311c74e674c8991860afaf52bdf530",
+      "sourceSHA256": "e721f002b0c1e64799f0b0c8bcb4d648ec325650b58f7997d7547de2220e6105",
+      "tatamiVersion": "1.15.2",
       "title": "Learn by doing",
       "video": "guided-setup.mp4"
     },
@@ -800,10 +831,10 @@
       "video": "settings-search.mp4"
     },
     {
-      "bytes": 717269,
-      "capturedSceneSHA256": "c7e0b22146d69de5b3b6af4d573161af575dffa2eb715b601f71eb752db06637",
-      "description": "Validate an example AI proposal and apply it to the draft. No external AI service is called in this recording.",
-      "durationSeconds": 16,
+      "bytes": 1060195,
+      "capturedSceneSHA256": "fd20924c4d914c4242c2abcd07c39e3f325d3201273b5428f29038afb2fa159c",
+      "description": "Validate an example AI proposal with Stack Groups and a scratchpad, then apply it to the draft without touching your desktop.",
+      "durationSeconds": 19.1,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 32,
@@ -819,14 +850,14 @@
         }
       ],
       "scene": "ai-draft",
-      "sceneSHA256": "c7e0b22146d69de5b3b6af4d573161af575dffa2eb715b601f71eb752db06637",
+      "sceneSHA256": "fd20924c4d914c4242c2abcd07c39e3f325d3201273b5428f29038afb2fa159c",
       "section": "guided-setup",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "1f04842ddd51db42871ea215c39144930032fbcb37d3badc5464f78aa0a5f12b",
-      "sourceSHA256": "cd8a10e673782520869412f0e34ae4e84f8f3d1a7aa771e5d679d7f910d26375",
-      "tatamiVersion": "1.14.0",
+      "sha256": "bdef5f869ce1f092b01a4bc511acfd473d82000d53144b3b16e359097a211575",
+      "sourceSHA256": "d3443bec4395f37e3eaa71a5b39d14f96b33c70c88d02bc7110c8fd3d61a668b",
+      "tatamiVersion": "1.15.2",
       "title": "Review a suggested setup",
       "video": "ai-draft.mp4"
     }

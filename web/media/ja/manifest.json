@@ -264,6 +264,37 @@
       "video": "layouts.mp4"
     },
     {
+      "bytes": 1302246,
+      "capturedSceneSHA256": "9334969fb37ec5cb2969c7c0508f1955376c0c7eff580efbab35be0e196d5a5e",
+      "description": "関連するアプリをまとめて同じタイルを共有し、画面を狭めずにその場で切り替えます。",
+      "durationSeconds": 19.73,
+      "locale": "ja",
+      "maxMB": 16,
+      "maxSeconds": 32,
+      "poster": "stack-groups.jpg",
+      "relatedSettings": [
+        {
+          "anchor": "profiles-and-workspaces",
+          "key": "profiles.workspaces.stackGroups"
+        },
+        {
+          "anchor": "settingsmarker",
+          "key": "settings.marker"
+        }
+      ],
+      "scene": "stack-groups",
+      "sceneSHA256": "9334969fb37ec5cb2969c7c0508f1955376c0c7eff580efbab35be0e196d5a5e",
+      "section": "tiling",
+      "seedOptions": [
+        "--keep-window"
+      ],
+      "sha256": "8672a03aa730a58a3a3e8f03c7fc60170273c88c8c0cdd07b18a1e3dcef8d27e",
+      "sourceSHA256": "35756632e7dad26d1ebdceeb3e041d921be7f8dee60f30c1debbf197992b3ad8",
+      "tatamiVersion": "1.15.2",
+      "title": "スタックグループでタイルを共有",
+      "video": "stack-groups.mp4"
+    },
+    {
       "bytes": 1028307,
       "capturedSceneSHA256": "af7652c5f03cc88a91180800e57a7155e6ce51c4d7f72daca38a478efbfcf25a",
       "description": "比率を調整し、ワークスペースを切り替えてアプリを開き直しても配置を保ちます。",
@@ -742,10 +773,10 @@
       "video": "layout-editor.mp4"
     },
     {
-      "bytes": 899806,
-      "capturedSceneSHA256": "ce29cc847f45838604a747371730ea57273392f7cf8a88f316862addaaca1825",
-      "description": "実際の画面を動かさずに、ジェスチャのプレビューとショートカットを練習します。実機のトラックパッド入力は含みません。",
-      "durationSeconds": 29.73,
+      "bytes": 1367679,
+      "capturedSceneSHA256": "357deca95065336266b475788ab83bdafe96cfb39feb90b97060ebd04de1ad2d",
+      "description": "対話式のようこそプレビューで流れをつかみ、自分のアプリでワークスペースを作って Mac で実践できます。",
+      "durationSeconds": 19.5,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 45,
@@ -761,14 +792,14 @@
         }
       ],
       "scene": "guided-setup",
-      "sceneSHA256": "beaa5e2c101978fa2cac8d5a5440507346f4cd869e14d973468bd92f2614cf82",
+      "sceneSHA256": "357deca95065336266b475788ab83bdafe96cfb39feb90b97060ebd04de1ad2d",
       "section": "guided-setup",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "02b8779efbf68992d4e76b65301fa0626b91498e885dddaad036a0f9c1f76395",
-      "sourceSHA256": "c338879d5687a9a75caea2591b0bb5d46a1650a7aceffc54a887f5ac7c0de4d6",
-      "tatamiVersion": "1.13.0",
+      "sha256": "f20c928e83b0d6700759286df37b33388cba95a6ba33216b1cbb731b254389ab",
+      "sourceSHA256": "d9f0b9e6e754effba1d0739223c9cab64919019d81f30bf6280236cb968339bc",
+      "tatamiVersion": "1.15.2",
       "title": "使いながら覚える",
       "video": "guided-setup.mp4"
     },
@@ -800,10 +831,10 @@
       "video": "settings-search.mp4"
     },
     {
-      "bytes": 927080,
-      "capturedSceneSHA256": "f8556312459e6e0e27f6415b32bd0ae2c71a65b43a3aee83c96977daaa7c899f",
-      "description": "AI 提案の例を検証し、下書きに反映します。この録画では外部の AI サービスを呼び出していません。",
-      "durationSeconds": 17.3,
+      "bytes": 1069740,
+      "capturedSceneSHA256": "4440946caffa89e6c0949a2d19ba37bdadbd89d42b6f20d0dd763cff80ca2c89",
+      "description": "スタックグループと一時スペースを含む AI 案を検証し、デスクトップを変えずに下書きへ反映します。",
+      "durationSeconds": 19.9,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 32,
@@ -819,14 +850,14 @@
         }
       ],
       "scene": "ai-draft",
-      "sceneSHA256": "f8556312459e6e0e27f6415b32bd0ae2c71a65b43a3aee83c96977daaa7c899f",
+      "sceneSHA256": "4440946caffa89e6c0949a2d19ba37bdadbd89d42b6f20d0dd763cff80ca2c89",
       "section": "guided-setup",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "3c534ae42c3195fbd2db0744469e14a5f0fc04b5c2114d243892e0f26ec30c6d",
-      "sourceSHA256": "1707f9614441e4a7b5abacea5e82cb7458ba7e7e2053346eaffaa9747472f1d1",
-      "tatamiVersion": "1.14.0",
+      "sha256": "ddccbf0aa665f0ece7e1f3107e88b4dec117313df726c6587064ae8b36fb5306",
+      "sourceSHA256": "407a43917f8ecdeabc58fea0915020b8aa51e6418cc221e5e9726a39affc4bf3",
+      "tatamiVersion": "1.15.2",
       "title": "提案された構成を確認する",
       "video": "ai-draft.mp4"
     }

@@ -1,0 +1,108 @@
+{
+  "name" : "stack-groups",
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "kind" : "prepareSettings"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "text:Studio",
+      "kind" : "click"
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "스택 그룹"
+    },
+    {
+      "kind" : "caption",
+      "text" : "관련 앱을 스택 그룹으로 묶으면 타일 하나를 함께 써요."
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2000
+    },
+    {
+      "kind" : "closeSettings"
+    },
+    {
+      "kind" : "caption",
+      "text" : "작업 공간을 열면 Canvas 옆에 Reference 스택 타일이 깔끔하게 배치돼요."
+    },
+    {
+      "chord" : "ctrl + alt + shift - 7",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Studio"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs",
+        "Editor"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1400
+    },
+    {
+      "chord" : "ctrl + alt - h",
+      "kind" : "key"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 700
+    },
+    {
+      "kind" : "caption",
+      "text" : "창 전환 단축키를 길게 누르면 스택 그룹 색상이 함께 보여요."
+    },
+    {
+      "gapMs" : 850,
+      "keys" : [
+        "tab",
+        "tab"
+      ],
+      "kind" : "hold",
+      "modifiers" : "alt",
+      "releaseAfterMs" : 1400
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1200
+    },
+    {
+      "kind" : "caption",
+      "text" : "화면을 더 나누지 않고 같은 타일 자리에서 스택 창만 번갈아 전환해요."
+    },
+    {
+      "chord" : "alt - tab",
+      "kind" : "key"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1400
+    },
+    {
+      "chord" : "alt - tab",
+      "kind" : "key"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    }
+  ],
+  "summary" : "관련 앱을 묶어 한 타일을 공유하고, 화면을 더 쪼개지 않고 제자리에서 번갈아 봐요.",
+  "title" : "스택 그룹으로 한 타일 공유하기"
+}

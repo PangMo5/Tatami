@@ -1,6 +1,7 @@
 {
   "name": "guided-setup",
-  "title": "Learn with a safe virtual desktop",
+  "title": "Learn by doing",
+  "summary": "Explore the interactive Welcome preview, build workspaces from your apps, and practice live commands on your Mac.",
   "requires": {
     "displays": 1
   },
@@ -9,9 +10,16 @@
       "kind": "clearOverlay"
     },
     {
+      "kind": "prepareSettings"
+    },
+    {
       "kind": "click",
       "app": "Tatami",
       "identifier": "gearshape"
+    },
+    {
+      "kind": "beat",
+      "ms": 500
     },
     {
       "kind": "click",
@@ -19,19 +27,12 @@
       "identifier": "description:Run Guided Setup…"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "description:Continue"
+      "kind": "beat",
+      "ms": 400
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "description:Continue"
-    },
-    {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "description:Continue"
+      "kind": "closeWindow",
+      "app": "Tatami"
     }
   ],
   "steps": [
@@ -41,147 +42,83 @@
     },
     {
       "kind": "caption",
-      "text": "Guided Setup lets you practise without moving your real windows."
+      "text": "Explore Tatami’s core flows in the interactive Welcome preview first."
     },
     {
       "kind": "beat",
-      "ms": 1400
+      "ms": 3400
     },
     {
       "kind": "caption",
-      "text": "Preview gesture actions with the built-in controls."
+      "text": "Build workspaces from your open apps, workflow tags, or optional AI planning."
     },
     {
       "kind": "click",
       "app": "Tatami",
-      "identifier": "description:3F →"
+      "identifier": "description:Build Workspaces",
+      "activate": false
     },
     {
       "kind": "beat",
-      "ms": 1100
+      "ms": 2200
+    },
+    {
+      "kind": "caption",
+      "text": "Guided Setup asks before practicing directly with your open windows."
     },
     {
       "kind": "click",
       "app": "Tatami",
-      "identifier": "description:4F →"
+      "identifier": "description:Practice in My Setup",
+      "activate": false
+    },
+    {
+      "kind": "expectEnabled",
+      "app": "Tatami",
+      "identifier": "sheet:button:Continue with My Windows",
+      "enabled": true
     },
     {
       "kind": "beat",
-      "ms": 1100
+      "ms": 1500
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "sheet:button:Continue with My Windows",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 2400
     },
     {
       "kind": "caption",
-      "text": "Practise the configured shortcuts inside the preview."
+      "text": "Try real commands on your Mac with instant visual confirmation."
+    },
+    {
+      "kind": "expectEnabled",
+      "app": "Tatami",
+      "identifier": "button:Try on My Mac",
+      "enabled": true
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "button:Try on My Mac",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 700
     },
     {
       "kind": "key",
-      "chord": "ctrl + alt + shift - 1"
+      "chord": "ctrl + alt - s"
     },
     {
       "kind": "beat",
-      "ms": 1100
-    },
-    {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "description:Continue"
-    },
-    {
-      "kind": "expectValue",
-      "app": "Tatami",
-      "identifier": "text:5 of 9",
-      "value": "5 of 9"
-    },
-    {
-      "kind": "caption",
-      "text": "Try tiling controls on the virtual windows first."
-    },
-    {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "help:Focus right"
-    },
-    {
-      "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "help:Swap left"
-    },
-    {
-      "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "help:Next window"
-    },
-    {
-      "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "help:Grow window"
-    },
-    {
-      "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "help:Flip split"
-    },
-    {
-      "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "arrow.up.left.and.arrow.down.right"
-    },
-    {
-      "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "arrow.up.left.and.arrow.down.right"
-    },
-    {
-      "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "help:Balance layout"
-    },
-    {
-      "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "expectValue",
-      "app": "Tatami",
-      "identifier": "text:You exercised the full tiling toolset",
-      "value": "You exercised the full tiling toolset"
-    },
-    {
-      "kind": "caption",
-      "text": "Nothing changes until you apply the draft."
-    },
-    {
-      "kind": "beat",
-      "ms": 2100
+      "ms": 2800
     }
-  ],
-  "summary": "Preview gesture actions and practise real shortcuts without moving the live desktop. Physical trackpad input is not shown."
+  ]
 }

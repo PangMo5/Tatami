@@ -27,7 +27,7 @@ Tatami는 앱을 가상 작업 공간에 모으고, 단축키나 설정한 트�
   <img src="../../Resources/Marketing/screenshots/overview.png" alt="Tatami 시작 안내, 프로필과 작업 공간 설정, 타일링한 작업 공간 옆에 빌려온 임시 공간이에요." width="100%">
 </p>
 
-<p align="center"><sub>원본 크기: <a href="../../Resources/Marketing/screenshots/guided-setup.png">가이드 설정</a> · <a href="../../Resources/Marketing/screenshots/workspaces.png">작업 공간</a> · <a href="../../Resources/Marketing/screenshots/borrow.png">빌려오기</a><br> 이전 버전에서 촬영했어요. 일부 문구는 현재 버전과 달라요.</sub></p>
+<p align="center"><sub>원본 크기: <a href="../../Resources/Marketing/screenshots/guided-setup.png">가이드 설정</a> · <a href="../../Resources/Marketing/screenshots/workspaces.png">작업 공간</a> · <a href="../../Resources/Marketing/screenshots/borrow.png">빌려오기</a></sub></p>
 
 </details>
 
@@ -78,6 +78,8 @@ Mission Control을 계속 쓰면서 작업 공간과 창을 더 자유롭게 다
 <a href="https://tatami.pangmo5.dev/ko/#demo-tiling" title="영상 보기"><img align="right" src="../../web/media/ko/tiling.jpg" alt="새 창이 제자리를 찾도록 하기" width="160"></a>
 
 - **자동 BSP 배치:** 새 창을 현재 삽입 지점이나 포커스된 타일 옆에 배치해요. 둘 다 없으면 트리에서 가장 얕은 타일을 사용해요.
+- **스택 그룹:** 작업 공간에서 관련 앱이나 멀티 윈도우 앱을 묶어 한 타일을 공유하고, 화면을 더 쪼개지 않고 제자리에서 번갈아 전환해요. 창 전환기에서 그룹 색상도 함께 볼 수 있어요 ([데모 보기](https://tatami.pangmo5.dev/ko/#demo-stack-groups)).
+- **창 모서리 표시:** 스택, 공용, 빌려오기, 항상 위, 확대된 창을 모서리 배지로 한눈에 구분할 수 있어요.
 - **키보드 조작:** 권장 단축키에서는 `ctrl + alt`과 `h`, `j`, `k`, `l`로 포커스를 옮기고, 화살표 키로 창 위치를 바꾸며, `=` 또는 `-`으로 포커스된 타일을 키우거나 줄여요.
 - **창 선택:** 전환 단축키를 짧게 누르면 바로 전환하고, 보조키를 길게 누르면 앱·창 목록이 나타나요. 포인터가 있는 화면 안에서 동작하고 공용 앱도 포함할 수 있어요. 각 창의 상태를 보며 키보드나 마우스로 정확히 고를 수 있어요.
 - **확대와 분할:** 창 하나를 작업 공간 크기로 펼치거나 나누는 방향을 바꿔요.

@@ -27,7 +27,7 @@ Tatami 把 App 整理到虛擬工作空間，透過快速鍵或自訂觸控式�
   <img src="../../Resources/Marketing/screenshots/overview.png" alt="Tatami 設定導覽、設定組合與工作空間設定，以及並排工作空間旁借來的暫存區。" width="100%">
 </p>
 
-<p align="center"><sub>原圖：<a href="../../Resources/Marketing/screenshots/guided-setup.png">引導設定</a> · <a href="../../Resources/Marketing/screenshots/workspaces.png">工作空間</a> · <a href="../../Resources/Marketing/screenshots/borrow.png">借用</a><br> 截圖來自較早版本，部分標籤已更新。</sub></p>
+<p align="center"><sub>完整尺寸：<a href="../../Resources/Marketing/screenshots/guided-setup.png">引導設定</a> · <a href="../../Resources/Marketing/screenshots/workspaces.png">工作空間</a> · <a href="../../Resources/Marketing/screenshots/borrow.png">借用</a></sub></p>
 
 </details>
 
@@ -78,6 +78,8 @@ Tatami 把 App 整理到虛擬工作空間，透過快速鍵或自訂觸控式�
 <a href="https://tatami.pangmo5.dev/zh-Hant/#demo-tiling" title="觀看影片"><img align="right" src="../../web/media/zh-Hant/tiling.jpg" alt="讓新視窗找到位置" width="160"></a>
 
 - **自動 BSP 配置：** 將新視窗放在目前插入目標或取得焦點的區塊旁。兩者都不可用時，使用樹狀結構中最淺層的區塊。
+- **堆疊群組：** 將工作空間中的相關 App 或多視窗 App 歸為一組，讓並排視窗共用同一個區域並原地切換，不再把版面越切越小，視窗切換器中也會顯示群組顏色（[觀看示範](https://tatami.pangmo5.dev/zh-Hant/#demo-stack-groups)）。
+- **視窗角落標記：** 可選的角落徽章讓你一眼辨識堆疊、共用、借用、置頂與縮放中的視窗。
 - **鍵盤操作：** 使用建議快速鍵時，按住 `ctrl + alt`，搭配 `h`、`j`、`k` 或 `l` 移動焦點，搭配方向鍵交換視窗，搭配 `=` 或 `-` 放大或縮小取得焦點的區塊。
 - **互動式視窗切換：** 輕按立即切換，按住輔助鍵顯示精簡的 App 與視窗清單。範圍限定為游標所在顯示器，可包含共用 App；可查看狀態並用鍵盤或游標選擇確切目標。
 - **放大與分割：** 讓一個視窗鋪滿工作空間，或切換分割方向。

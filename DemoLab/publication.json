@@ -179,6 +179,27 @@
       ]
     },
     {
+      "scene": "stack-groups",
+      "title": "Share one tile with Stack Groups",
+      "description": "Group related apps so their tiled windows share a single tile and flip in place without shrinking the layout.",
+      "section": "tiling",
+      "maxSeconds": 32,
+      "maxMB": 16,
+      "seedOptions": [
+        "--keep-window"
+      ],
+      "relatedSettings": [
+        {
+          "key": "profiles.workspaces.stackGroups",
+          "anchor": "profiles-and-workspaces"
+        },
+        {
+          "key": "settings.marker",
+          "anchor": "settingsmarker"
+        }
+      ]
+    },
+    {
       "scene": "layout-memory",
       "title": "Return to your adjusted layout",
       "description": "Resize a split, switch workspaces, and reopen an app without losing the proportions.",
@@ -490,7 +511,7 @@
     {
       "scene": "guided-setup",
       "title": "Learn by doing",
-      "description": "Preview gesture actions and practise real shortcuts without moving the live desktop. Physical trackpad input is not shown.",
+      "description": "Explore the interactive Welcome preview, build workspaces from your apps, and practice live commands on your Mac.",
       "section": "guided-setup",
       "maxSeconds": 45,
       "maxMB": 16,
@@ -528,7 +549,7 @@
     {
       "scene": "ai-draft",
       "title": "Review a suggested setup",
-      "description": "Validate an example AI proposal and apply it to the draft. No external AI service is called in this recording.",
+      "description": "Validate an example AI proposal with Stack Groups and a scratchpad, then apply it to the draft without touching your desktop.",
       "section": "guided-setup",
       "maxSeconds": 32,
       "maxMB": 16,

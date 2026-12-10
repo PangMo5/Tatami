@@ -973,5 +973,89 @@
     "ja": "Buy Me a Coffeeで開発を支援する",
     "zh-Hans": "在 Buy Me a Coffee 上支持开发",
     "zh-Hant": "前往 Buy Me a Coffee 贊助開發"
+  },
+  "0096161a8f962324": {
+    "en": "Automatic BSP & Stack Groups",
+    "ko": "BSP 자동 배치와 스택 그룹",
+    "ja": "BSP 自動配置とスタックグループ",
+    "zh-Hans": "BSP 自动布局与堆叠组",
+    "zh-Hant": "BSP 自動排列與堆疊群組"
+  },
+  "7eac980696d2fb0b": {
+    "en": "Tatami makes room for new windows by splitting a tile, with configurable inner and outer gaps. Group related apps into Stack Groups so their windows share one tile and flip in place, and show optional corner markers for stacked, shared, borrowed, always-on-top, or zoomed windows.",
+    "ko": "새 창이 열리면 타일을 나눠 자리를 만들고 안쪽과 바깥쪽 여백을 원하는 대로 조절해요. 관련 앱을 스택 그룹으로 묶으면 한 타일에서 제자리 전환할 수 있고, 스택·공용·빌려오기·항상 위·확대 상태를 모서리 배지로 표시해요.",
+    "ja": "新しいウインドウを開くとタイルを分割してスペースを作り、内側と外側の余白も調整できます。関連アプリをスタックグループにまとめれば 1 つのタイル内で切り替えられ、スタック・共有・一時表示・最前面・拡大の状態も角マーカーで表示できます。",
+    "zh-Hans": "打开新窗口时会自动分割平铺区域，并支持调整内外边距。将相关应用归入堆叠组即可共享同一区域并原地切换，还可显示堆叠、共享、借用、置顶或缩放状态的边角标记。",
+    "zh-Hant": "開啟新視窗時會自動分割並排區域，並支援調整內外間距。將相關 App 歸入堆疊群組即可共用同一個區域並原地切換，還可顯示堆疊、共用、借用、置頂或縮放狀態的角落標記。"
+  },
+  "1649a490bfc1f199": {
+    "en": "Start with an interactive Welcome walkthrough, organize your apps and workflow tags into workspaces, then practice live commands directly on your Mac with instant visual feedback. Nothing moves until you confirm.",
+    "ko": "대화형 환영 미리보기로 핵심 흐름을 살펴보고, 자주 쓰는 앱과 작업 태그로 작업 공간을 구성한 뒤 내 Mac에서 실제 명령을 바로 실습해요. 확인하기 전까지는 어떤 창도 움직이지 않아요.",
+    "ja": "インタラクティブなようこそプレビューで流れをつかみ、使うアプリとワークフロータグからワークスペースを作成して、自分の Mac 上で実際の操作を視覚的な確認付きで練習できます。確認するまでウインドウは動きません。",
+    "zh-Hans": "先通过交互式欢迎预览了解核心流程，再用常用应用和工作流标签组织工作区，随后直接在你的 Mac 上练习真实命令并获得即时视觉反馈。确认之前不会移动任何窗口。",
+    "zh-Hant": "先透過互動式歡迎預覽了解核心流程，再用常用 App 與工作流程標籤整理工作空間，接著直接在你的 Mac 上練習真實指令並獲得即時視覺回饋。確認之前不會移動任何視窗。"
+  },
+  "5c311918f95d2753": {
+    "en": "Pick the apps you use most, group them into workspaces, Stack Groups, and scratchpads, and carry that setup straight into switching, tiling, Borrow, focus, and window-rule exercises.",
+    "ko": "자주 쓰는 앱을 골라 작업 공간과 스택 그룹, 임시 공간으로 묶고, 그 구성을 그대로 전환·타일링·빌려오기·포커스·창 규칙 실습에 이어서 써요.",
+    "ja": "よく使うアプリを選んでワークスペース、スタックグループ、スクラッチパッドにまとめ、その構成のまま切り替え・タイル配置・一時表示・フォーカス・ウインドウルールの練習へ進めます。",
+    "zh-Hans": "挑选最常用的应用，按工作区、堆叠组和暂存区分组，并直接用这套配置进行切换、平铺、借用、焦点与窗口规则练习。",
+    "zh-Hant": "挑選最常用的 App，依工作空間、堆疊群組與暫存區分組，並直接用這套設定進行切換、並排、借用、焦點與視窗規則練習。"
+  },
+  "c297d090193b3447": {
+    "en": "Live practice on your Mac",
+    "ko": "내 Mac에서 바로 실습",
+    "ja": "自分の Mac で実践練習",
+    "zh-Hans": "在你的 Mac 上实时练习",
+    "zh-Hant": "在你的 Mac 上即時練習"
+  },
+  "db47ddbb4eba00e6": {
+    "en": "Step through animated previews and try real shortcuts, gestures, and drags directly with your open windows. Unconfigured features stay non-destructive with animated overviews.",
+    "ko": "애니메이션 미리보기를 보며 열려 있는 창에서 실제 단축키, 제스처, 드래그를 바로 따라 해보세요. 아직 설정하지 않은 기능은 변경 없이 애니메이션 설명으로 살펴볼 수 있어요.",
+    "ja": "アニメーション付きプレビューを見ながら、開いているウインドウで実際のショートカットやジェスチャー、ドラッグを試せます。未設定の機能は環境を変えずにアニメーション概要で確認できます。",
+    "zh-Hans": "配合动画预览，直接在已打开的窗口上尝试真实快捷键、手势和拖移操作。尚未配置的功能会以动画概览呈现，不改动现有环境。",
+    "zh-Hant": "搭配動畫預覽，直接在已開啟的視窗上嘗試真實快速鍵、手勢與拖移操作。尚未設定的功能會以動畫概覽呈現，不更動現有環境。"
+  },
+  "8952050c38afee9a": {
+    "en": "Generate a workspace proposal directly from a local coding agent (Codex, Claude Code, Antigravity), copy and paste a prompt with ChatGPT, Claude, or Gemini, or use on-device Apple Intelligence on supported Macs. Tatami shares app metadata and display geometry, never screen contents.",
+    "ko": "로컬 코딩 에이전트(Codex, Claude Code, Antigravity)에서 바로 작업 공간 제안을 받거나, ChatGPT·Claude·Gemini에 프롬프트를 복사해 붙여넣거나, 지원하는 Mac의 기기 내 Apple Intelligence를 쓸 수 있어요. 앱 정보와 화면 크기만 공유하고 화면 내용은 보내지 않아요.",
+    "ja": "ローカルのコーディングエージェント (Codex、Claude Code、Antigravity) から直接提案を受け取ったり、ChatGPT・Claude・Gemini にプロンプトを貼り付けたり、対応 Mac ではオンデバイスの Apple Intelligence を使ったりできます。共有されるのはアプリ情報と画面サイズのみで、画面内容は送信されません。",
+    "zh-Hans": "可直接由本地编程代理（Codex、Claude Code、Antigravity）生成工作区方案，也可以将提示词复制到 ChatGPT、Claude 或 Gemini，或在支持的 Mac 上使用端侧 Apple Intelligence。Tatami 只共享应用元数据和显示器尺寸，从不发送屏幕内容。",
+    "zh-Hant": "可直接由本機程式代理（Codex、Claude Code、Antigravity）產生工作空間建議，也可以將提示詞複製到 ChatGPT、Claude 或 Gemini，或在支援的 Mac 上使用裝置端 Apple Intelligence。Tatami 只會分享 App 中繼資料與顯示器尺寸，絕不傳送畫面內容。"
+  },
+  "97ddb256d0e3b461": {
+    "en": "Share one tile with Stack Groups",
+    "ko": "스택 그룹으로 한 타일 공유하기",
+    "ja": "スタックグループで 1 つのタイルを共有する",
+    "zh-Hans": "用堆叠组共享同一平铺区域",
+    "zh-Hant": "用堆疊群組共用同一個並排區域"
+  },
+  "2a3317fecefe4ca2": {
+    "en": "Watch Share one tile with Stack Groups",
+    "ko": "스택 그룹으로 한 타일 공유하기 영상 보기",
+    "ja": "スタックグループで 1 つのタイルを共有するを見る",
+    "zh-Hans": "观看用堆叠组共享同一平铺区域",
+    "zh-Hant": "觀看用堆疊群組共用同一個並排區域"
+  },
+  "5bb0267589615d0d": {
+    "en": "Group related apps so their tiled windows share a single tile and flip in place without shrinking the layout.",
+    "ko": "관련 앱을 묶어 한 타일을 공유하고, 화면을 더 쪼개지 않고 제자리에서 번갈아 봐요.",
+    "ja": "関連するアプリをまとめて同じタイルを共有し、画面を狭めずにその場で切り替えます。",
+    "zh-Hans": "将相关应用归入堆叠组，共享同一平铺区域并原地切换，不再把屏幕越分越小。",
+    "zh-Hant": "將相關 App 歸入堆疊群組，共用同一個並排區域並原地切換，不再把螢幕越切越小。"
+  },
+  "e9f2b497edeb6fb6": {
+    "en": "Explore the interactive Welcome preview, build workspaces from your apps, and practice live commands directly on your Mac.",
+    "ko": "대화형 환영 미리보기로 흐름을 익히고, 내 앱으로 작업 공간을 만든 뒤 Mac에서 바로 실습해요.",
+    "ja": "インタラクティブなようこそプレビューで流れをつかみ、自分のアプリでワークスペースを作って Mac 上でそのまま練習できます。",
+    "zh-Hans": "先体验交互式欢迎预览，再基于常用应用建立工作区，并在你的 Mac 上直接练习真实操作。",
+    "zh-Hant": "先體驗互動式歡迎預覽，再以常用 App 建立工作空間，並在你的 Mac 上直接練習真實操作。"
+  },
+  "76ebb8c530878c0c": {
+    "en": "Validate an example AI proposal with Stack Groups and a scratchpad, then apply it to the draft. No external AI service is called in this recording.",
+    "ko": "스택 그룹과 임시 공간이 포함된 예시 AI 제안을 검증하고 초안에 적용해요. 이 녹화에서는 외부 AI 서비스를 호출하지 않아요.",
+    "ja": "スタックグループとスクラッチパッドを含むサンプル AI 提案を検証し、下書きへ適用します。この録画では外部 AI サービスを呼び出していません。",
+    "zh-Hans": "验证包含堆叠组和暂存区的示例 AI 方案，并将其应用到草稿。本录制未调用任何外部 AI 服务。",
+    "zh-Hant": "驗證包含堆疊群組與暫存區的範例 AI 方案，並套用到草稿。這段錄影未呼叫任何外部 AI 服務。"
   }
 }

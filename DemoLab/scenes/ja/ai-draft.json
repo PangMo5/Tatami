@@ -25,18 +25,22 @@
       "kind" : "click"
     },
     {
-      "app" : "Tatami",
-      "identifier" : "description:続ける",
-      "kind" : "click"
+      "kind" : "beat",
+      "ms" : 400
     },
     {
       "app" : "Tatami",
-      "identifier" : "description:続ける",
+      "kind" : "closeWindow"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:ワークスペースを作る",
       "kind" : "click"
     },
     {
       "kind" : "clipboard",
-      "text" : "{\n  \"workspaces\": [\n    {\n      \"name\": \"Design review\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Canvas\",\n        \"dev.PangMo5.DemoLab.Docs\"\n      ]\n    },\n    {\n      \"name\": \"Writing\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Editor\"\n      ]\n    },\n    {\n      \"name\": \"Conversation\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Chat\"\n      ]\n    },\n    {\n      \"name\": \"Quick notes\",\n      \"kind\": \"scratchpad\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Notes\"\n      ]\n    }\n  ]\n}\n"
+      "text" : "{\n  \"workspaces\": [\n    {\n      \"name\": \"Design review\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Canvas\",\n        \"dev.PangMo5.DemoLab.Docs\",\n        \"dev.PangMo5.DemoLab.Review\"\n      ],\n      \"stackGroups\": [\n        {\n          \"name\": \"Reference\",\n          \"stackedBundleIdentifiers\": [\n            \"dev.PangMo5.DemoLab.Docs\",\n            \"dev.PangMo5.DemoLab.Review\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"Writing\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Editor\"\n      ]\n    },\n    {\n      \"name\": \"Conversation\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Chat\"\n      ]\n    },\n    {\n      \"name\": \"Quick notes\",\n      \"kind\": \"scratchpad\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Notes\"\n      ]\n    }\n  ]\n}\n"
     }
   ],
   "steps" : [
@@ -46,15 +50,26 @@
     },
     {
       "kind" : "caption",
-      "text" : "AI が提案した構成を、適用する前に確認できます。"
+      "text" : "AI 提案を開き、作業タグを選ぶか提案結果を貼り付けます。"
     },
     {
       "kind" : "saveLayout",
       "text" : "desktop"
     },
     {
+      "activate" : false,
       "app" : "Tatami",
-      "identifier" : "description:3. 結果を貼り付け",
+      "identifier" : "description:AIでワークスペースを提案",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1000
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:3. 結果を貼り付け",
       "kind" : "click"
     },
     {
@@ -65,24 +80,25 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1300
+      "ms" : 1500
     },
     {
       "kind" : "caption",
-      "text" : "提案された各ワークスペースに、どのアプリが割り当てられたか確認します。"
+      "text" : "提案されたワークスペース、スタックグループ、一時スペースを適用前に確認します。"
     },
     {
       "app" : "Tatami",
-      "identifier" : "description:プランを下書きに反映",
+      "identifier" : "button:このワークスペース構成を使う",
       "kind" : "hover"
     },
     {
       "kind" : "beat",
-      "ms" : 2000
+      "ms" : 1800
     },
     {
+      "activate" : false,
       "app" : "Tatami",
-      "identifier" : "description:プランを下書きに反映",
+      "identifier" : "button:このワークスペース構成を使う",
       "kind" : "click"
     },
     {
@@ -97,9 +113,10 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1800
+      "ms" : 1600
     },
     {
+      "activate" : false,
       "app" : "Tatami",
       "identifier" : "sheet:button:続ける",
       "kind" : "click"
@@ -119,9 +136,9 @@
     },
     {
       "kind" : "beat",
-      "ms" : 2300
+      "ms" : 2200
     }
   ],
-  "summary" : "AI 提案の例を検証し、下書きに反映します。この録画では外部の AI サービスを呼び出していません。",
+  "summary" : "スタックグループと一時スペースを含む AI 案を検証し、デスクトップを変えずに下書きへ反映します。",
   "title" : "提案された構成を確認する"
 }

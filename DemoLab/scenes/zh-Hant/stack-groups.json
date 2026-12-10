@@ -1,0 +1,108 @@
+{
+  "name" : "stack-groups",
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "kind" : "prepareSettings"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "text:Studio",
+      "kind" : "click"
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "堆疊群組"
+    },
+    {
+      "kind" : "caption",
+      "text" : "將相關 App 加入堆疊群組，讓它們共用同一個並排區域。"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2000
+    },
+    {
+      "kind" : "closeSettings"
+    },
+    {
+      "kind" : "caption",
+      "text" : "啟用工作空間後，Canvas 與 Reference 堆疊區域並排呈現。"
+    },
+    {
+      "chord" : "ctrl + alt + shift - 7",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Studio"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs",
+        "Editor"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1400
+    },
+    {
+      "chord" : "ctrl + alt - h",
+      "kind" : "key"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 700
+    },
+    {
+      "kind" : "caption",
+      "text" : "按住視窗切換快速鍵，就能依顏色查看同一堆疊群組中的視窗。"
+    },
+    {
+      "gapMs" : 850,
+      "keys" : [
+        "tab",
+        "tab"
+      ],
+      "kind" : "hold",
+      "modifiers" : "alt",
+      "releaseAfterMs" : 1400
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1200
+    },
+    {
+      "kind" : "caption",
+      "text" : "不必繼續切割螢幕，在原位置即可切換堆疊中的視窗。"
+    },
+    {
+      "chord" : "alt - tab",
+      "kind" : "key"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1400
+    },
+    {
+      "chord" : "alt - tab",
+      "kind" : "key"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    }
+  ],
+  "summary" : "將相關 App 歸入堆疊群組，共用同一個並排區域並原地切換，不再把螢幕越切越小。",
+  "title" : "用堆疊群組共用同一個並排區域"
+}

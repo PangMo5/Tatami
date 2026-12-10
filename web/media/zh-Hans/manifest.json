@@ -264,6 +264,37 @@
       "video": "layouts.mp4"
     },
     {
+      "bytes": 1243568,
+      "capturedSceneSHA256": "89a383de9f9bd186a1f6233a688cc52911d06b8a05ecce26ab80b30ea034d270",
+      "description": "将相关应用归入堆叠组，共享同一平铺区域并原地切换，不再把屏幕越分越小。",
+      "durationSeconds": 20.1,
+      "locale": "zh-Hans",
+      "maxMB": 16,
+      "maxSeconds": 32,
+      "poster": "stack-groups.jpg",
+      "relatedSettings": [
+        {
+          "anchor": "profiles-and-workspaces",
+          "key": "profiles.workspaces.stackGroups"
+        },
+        {
+          "anchor": "settingsmarker",
+          "key": "settings.marker"
+        }
+      ],
+      "scene": "stack-groups",
+      "sceneSHA256": "89a383de9f9bd186a1f6233a688cc52911d06b8a05ecce26ab80b30ea034d270",
+      "section": "tiling",
+      "seedOptions": [
+        "--keep-window"
+      ],
+      "sha256": "3dead5a2ca7d4e606408afa47c0f35adf2ad3bb9176988d10a6ce35c0055544b",
+      "sourceSHA256": "bb181991a6670840017d82a446e34a528aa05097bee0a02bc8ee1215f3cff2fa",
+      "tatamiVersion": "1.15.2",
+      "title": "用堆叠组共享同一平铺区域",
+      "video": "stack-groups.mp4"
+    },
+    {
       "bytes": 1019338,
       "capturedSceneSHA256": "2879c58c0c606585288c7a7bc0a4455c4e495e8260de9bf249ab2065b4370c36",
       "description": "调整分割比例后，切换工作区或重新打开应用仍会保留布局。",
@@ -742,10 +773,10 @@
       "video": "layout-editor.mp4"
     },
     {
-      "bytes": 812743,
-      "capturedSceneSHA256": "e2fb845ce727ed8718da75191c9c5aea6274d34f6030aca9802a47816a02280b",
-      "description": "不移动实际桌面，预览手势操作并练习快捷键。本片不展示物理触控板输入。",
-      "durationSeconds": 29.43,
+      "bytes": 1304451,
+      "capturedSceneSHA256": "7b8b80de4e45735ba9ab8159477fd1a011aa421f37b370fc4757376be74dd1c4",
+      "description": "先浏览交互式欢迎预览，再基于自己的应用建立工作区，并在这台 Mac 上实操命令。",
+      "durationSeconds": 19.43,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 45,
@@ -761,14 +792,14 @@
         }
       ],
       "scene": "guided-setup",
-      "sceneSHA256": "e63c1c20dde13153d7a3e0e69997b7c49e9ab43ebbad17b35d280da76b703f97",
+      "sceneSHA256": "7b8b80de4e45735ba9ab8159477fd1a011aa421f37b370fc4757376be74dd1c4",
       "section": "guided-setup",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "5306548eab92120202e164494217c1075fa997576f2e0f6786b32ae2c823955b",
-      "sourceSHA256": "7520634ecc1b4afe7de60ed569a4231079a8d0ee2cdae7d8c39f1dd4400518bb",
-      "tatamiVersion": "1.13.0",
+      "sha256": "1135a1ae1118ff490f9155137a96f9f8200b8f9d7f384e53c2be5d9a2b05f560",
+      "sourceSHA256": "13028afb706d8272aade4222590b7e42ed2b833545d6d1be942aabd3fca44164",
+      "tatamiVersion": "1.15.2",
       "title": "边用边学",
       "video": "guided-setup.mp4"
     },
@@ -800,10 +831,10 @@
       "video": "settings-search.mp4"
     },
     {
-      "bytes": 688437,
-      "capturedSceneSHA256": "2e4e9dd6156171f9c55800bad9e73bca6ac1c71d3a611123101be5a2ecbd046a",
-      "description": "验证示例 AI 建议并应用到草稿。本次录制未调用外部 AI 服务。",
-      "durationSeconds": 16.1,
+      "bytes": 1011804,
+      "capturedSceneSHA256": "0ce972b8a8b3896c8366a4bfc94a38d5c3bdb4dd1934524e862eb60d628dfe2d",
+      "description": "验证包含堆叠组和暂存区的示例 AI 方案，并在不影响桌面的情况下应用到草稿。",
+      "durationSeconds": 19.67,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 32,
@@ -819,14 +850,14 @@
         }
       ],
       "scene": "ai-draft",
-      "sceneSHA256": "2e4e9dd6156171f9c55800bad9e73bca6ac1c71d3a611123101be5a2ecbd046a",
+      "sceneSHA256": "0ce972b8a8b3896c8366a4bfc94a38d5c3bdb4dd1934524e862eb60d628dfe2d",
       "section": "guided-setup",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "6e86393d5590f62fe46f141d2fb9e4ac499e1524a1ba6cb2f1fd8538f9f67c70",
-      "sourceSHA256": "6c581d8bd19244702b56d9df21e9056c1a553c2d9c94e40165f67f2fc3effb3a",
-      "tatamiVersion": "1.14.0",
+      "sha256": "60a05881b3a495d25b76916654962f88960fafed36535bd0a6c84a46a23b5790",
+      "sourceSHA256": "f213bbf947e29063fbaeed43ed4de5a340604257fec775f03bff27685c249e9a",
+      "tatamiVersion": "1.15.2",
       "title": "检查建议的配置",
       "video": "ai-draft.mp4"
     }

@@ -120,6 +120,13 @@
       "zh-Hans": "激活工作区后，刚才编辑的布局会应用到实际窗口。",
       "zh-Hant": "啟用工作空間後，剛才編輯的排列會套用至實際視窗。"
     },
+    "Activating the workspace tiles Canvas beside the stacked Reference tile.": {
+      "en": "Activating the workspace tiles Canvas beside the stacked Reference tile.",
+      "ko": "작업 공간을 열면 Canvas 옆에 Reference 스택 타일이 깔끔하게 배치돼요.",
+      "ja": "ワークスペースを開くと、Canvas の横に Reference のスタックタイルが並びます。",
+      "zh-Hans": "激活工作区后，Canvas 与 Reference 堆叠区域并排排列。",
+      "zh-Hant": "啟用工作空間後，Canvas 與 Reference 堆疊區域並排呈現。"
+    },
     "Add a follow-up in a borrow-only workspace. It is still there the next time you summon it.": {
       "en": "Add a follow-up in a borrow-only workspace. It is still there the next time you summon it.",
       "ko": "빌려오기 전용 임시 공간에 다음 할 일을 적어요. 다시 꺼내도 그대로 남아 있어요.",
@@ -224,6 +231,13 @@
       "ja": "CLI で集中できる環境を用意する",
       "zh-Hans": "用 CLI 准备专注环境",
       "zh-Hant": "用 CLI 準備專注環境"
+    },
+    "Build workspaces from your open apps, workflow tags, or optional AI planning.": {
+      "en": "Build workspaces from your open apps, workflow tags, or optional AI planning.",
+      "ko": "열려 있는 앱과 작업 태그, 또는 선택형 AI 제안으로 작업 공간을 구성해요.",
+      "ja": "開いているアプリや作業タグ、任意の AI 提案からワークスペースを組み立てます。",
+      "zh-Hans": "基于已打开应用、工作流标签或可选 AI 规划来组织工作区。",
+      "zh-Hant": "依已開啟 App、工作流程標籤或可選 AI 規劃來整理工作空間。"
     },
     "COMMAND LINE": {
       "en": "COMMAND LINE",
@@ -498,6 +512,20 @@
       "zh-Hans": "退出放大，恢复原来的窗口布局。",
       "zh-Hant": "取消放大後，恢復原本的視窗排列。"
     },
+    "Explore Tatami’s core flows in the interactive Welcome preview first.": {
+      "en": "Explore Tatami’s core flows in the interactive Welcome preview first.",
+      "ko": "먼저 대화형 환영 미리보기에서 Tatami의 핵심 흐름을 살펴봐요.",
+      "ja": "まずは対話式のようこそプレビューで Tatami の基本の流れを確認します。",
+      "zh-Hans": "先在交互式欢迎预览中了解 Tatami 的核心流程。",
+      "zh-Hant": "先在互動式歡迎預覽中了解 Tatami 的核心流程。"
+    },
+    "Explore the interactive Welcome preview, build workspaces from your apps, and practice live commands on your Mac.": {
+      "en": "Explore the interactive Welcome preview, build workspaces from your apps, and practice live commands on your Mac.",
+      "ko": "대화형 환영 미리보기로 흐름을 익히고, 내 앱으로 작업 공간을 만든 뒤 Mac에서 바로 실습해요.",
+      "ja": "対話式のようこそプレビューで流れをつかみ、自分のアプリでワークスペースを作って Mac で実践できます。",
+      "zh-Hans": "先浏览交互式欢迎预览，再基于自己的应用建立工作区，并在这台 Mac 上实操命令。",
+      "zh-Hant": "先瀏覽互動式歡迎預覽，再依自己的 App 建立工作空間，並在這部 Mac 上實作指令。"
+    },
     "FOCUS & POINTER": {
       "en": "FOCUS & POINTER",
       "ko": "포커스와 포인터",
@@ -511,6 +539,13 @@
       "ja": "必要な設定を探す",
       "zh-Hans": "找到所需设置",
       "zh-Hant": "找到需要的設定"
+    },
+    "Flip between stacked windows in place without splitting the screen further.": {
+      "en": "Flip between stacked windows in place without splitting the screen further.",
+      "ko": "화면을 더 나누지 않고 같은 타일 자리에서 스택 창만 번갈아 전환해요.",
+      "ja": "画面をさらに分割せず、同じタイルの位置でスタック内のウインドウを切り替えます。",
+      "zh-Hans": "无需继续分割屏幕，在原位置即可切换堆叠中的窗口。",
+      "zh-Hant": "不必繼續切割螢幕，在原位置即可切換堆疊中的視窗。"
     },
     "Flip the top and bottom positions in the layout preview.": {
       "en": "Flip the top and bottom positions in the layout preview.",
@@ -540,12 +575,33 @@
       "zh-Hans": "设置向导",
       "zh-Hant": "設定導覽"
     },
+    "Group related apps so their tiled windows share a single tile and flip in place without shrinking the layout.": {
+      "en": "Group related apps so their tiled windows share a single tile and flip in place without shrinking the layout.",
+      "ko": "관련 앱을 묶어 한 타일을 공유하고, 화면을 더 쪼개지 않고 제자리에서 번갈아 봐요.",
+      "ja": "関連するアプリをまとめて同じタイルを共有し、画面を狭めずにその場で切り替えます。",
+      "zh-Hans": "将相关应用归入堆叠组，共享同一平铺区域并原地切换，不再把屏幕越分越小。",
+      "zh-Hant": "將相關 App 歸入堆疊群組，共用同一個並排區域並原地切換，不再把螢幕越切越小。"
+    },
+    "Group related apps so their tiled windows share a single tile.": {
+      "en": "Group related apps so their tiled windows share a single tile.",
+      "ko": "관련 앱을 스택 그룹으로 묶으면 타일 하나를 함께 써요.",
+      "ja": "関連するアプリをスタックグループにすると、1つのタイルを共有できます。",
+      "zh-Hans": "将相关应用加入堆叠组，让它们共享同一平铺区域。",
+      "zh-Hant": "將相關 App 加入堆疊群組，讓它們共用同一個並排區域。"
+    },
     "Grow the focused tile along its current split.": {
       "en": "Grow the focused tile along its current split.",
       "ko": "선택한 창이 속한 영역을 더 크게 늘려요.",
       "ja": "選択中のウインドウの領域を広げます。",
       "zh-Hans": "扩大当前选中窗口所占的区域。",
       "zh-Hant": "擴大目前選取視窗所占的區域。"
+    },
+    "Guided Setup asks before practicing directly with your open windows.": {
+      "en": "Guided Setup asks before practicing directly with your open windows.",
+      "ko": "실제 창으로 실습하기 전에 먼저 동의를 구해요.",
+      "ja": "開いている実際のウインドウで練習する前に、必ず確認を求めます。",
+      "zh-Hans": "直接用已打开窗口练习前，设置向导会先征求你的确认。",
+      "zh-Hant": "直接以已開啟視窗練習前，設定導覽會先徵求你的確認。"
     },
     "Guided Setup lets you practise without moving your real windows.": {
       "en": "Guided Setup lets you practise without moving your real windows.",
@@ -574,6 +630,13 @@
       "ja": "切り替えキーを長く押してウインドウを確認し、短く押して戻れます。",
       "zh-Hans": "按住切换快捷键查看当前窗口，轻按即可快速返回。",
       "zh-Hant": "按住切換快速鍵查看目前視窗，輕按即可快速返回。"
+    },
+    "Hold the window switcher to see stacked windows grouped by color.": {
+      "en": "Hold the window switcher to see stacked windows grouped by color.",
+      "ko": "창 전환 단축키를 길게 누르면 스택 그룹 색상이 함께 보여요.",
+      "ja": "ウインドウ切り替えを長押しすると、スタックグループが色付きで見えます。",
+      "zh-Hans": "按住窗口切换快捷键，可按颜色查看同一堆叠组中的窗口。",
+      "zh-Hant": "按住視窗切換快速鍵，就能依顏色查看同一堆疊群組中的視窗。"
     },
     "Hooks notify external tools when the workspace changes.": {
       "en": "Hooks notify external tools when the workspace changes.",
@@ -813,6 +876,13 @@
       "zh-Hans": "只修改草稿，实际桌面保持不变。",
       "zh-Hant": "只修改草稿，實際桌面保持不變。"
     },
+    "Open AI planning to pick workflow tags or paste a proposal.": {
+      "en": "Open AI planning to pick workflow tags or paste a proposal.",
+      "ko": "AI 작업 공간 추천을 열어 태그를 고르거나 제안을 붙여넣어요.",
+      "ja": "AI 提案を開き、作業タグを選ぶか提案結果を貼り付けます。",
+      "zh-Hans": "打开 AI 规划，选择工作流标签或粘贴方案结果。",
+      "zh-Hant": "開啟 AI 規劃，選擇工作流程標籤或貼上方案結果。"
+    },
     "Open Duplicate from a profile’s context menu.": {
       "en": "Open Duplicate from a profile’s context menu.",
       "ko": "프로필을 오른쪽 클릭해 복제를 선택해요.",
@@ -1009,6 +1079,13 @@
       "zh-Hans": "应用 AI 建议的配置之前，先进行检查。",
       "zh-Hant": "套用 AI 建議的設定之前，先進行檢查。"
     },
+    "Review proposed workspaces, Stack Groups, and scratchpads first.": {
+      "en": "Review proposed workspaces, Stack Groups, and scratchpads first.",
+      "ko": "제안된 작업 공간과 스택 그룹, 임시 공간을 적용 전에 먼저 확인해요.",
+      "ja": "提案されたワークスペース、スタックグループ、一時スペースを適用前に確認します。",
+      "zh-Hans": "先检查建议的工作区、堆叠组和暂存区。",
+      "zh-Hant": "先檢查建議的工作空間、堆疊群組與暫存區。"
+    },
     "Review the changes before copying them into this workspace.": {
       "en": "Review the changes before copying them into this workspace.",
       "ko": "현재 작업 공간에 복사할 변경 내용을 먼저 확인해요.",
@@ -1051,6 +1128,13 @@
       "zh-Hans": "共享应用",
       "zh-Hant": "共用 App"
     },
+    "STACK GROUPS": {
+      "en": "STACK GROUPS",
+      "ko": "스택 그룹",
+      "ja": "スタックグループ",
+      "zh-Hans": "堆叠组",
+      "zh-Hant": "堆疊群組"
+    },
     "Search Settings, then jump straight to the matching control.": {
       "en": "Search Settings, then jump straight to the matching control.",
       "ko": "설정을 검색하고 해당 항목으로 바로 이동해요.",
@@ -1092,6 +1176,13 @@
       "ja": "キーボードで配置を整える",
       "zh-Hans": "用键盘调整布局",
       "zh-Hant": "用鍵盤調整排列"
+    },
+    "Share one tile with Stack Groups": {
+      "en": "Share one tile with Stack Groups",
+      "ko": "스택 그룹으로 한 타일 공유하기",
+      "ja": "スタックグループでタイルを共有",
+      "zh-Hans": "用堆叠组共享同一平铺区域",
+      "zh-Hant": "用堆疊群組共用同一個並排區域"
     },
     "Shared membership keeps it in place when workspaces change.": {
       "en": "Shared membership keeps it in place when workspaces change.",
@@ -1324,6 +1415,13 @@
       "zh-Hans": "即使放大一个平铺窗口，共享窗口仍然可见。",
       "zh-Hant": "即使放大一個並排視窗，共用視窗仍然可見。"
     },
+    "Try real commands on your Mac with instant visual confirmation.": {
+      "en": "Try real commands on your Mac with instant visual confirmation.",
+      "ko": "내 Mac에서 실제 단축키를 눌러보고 동작 전후 결과를 바로 확인해요.",
+      "ja": "お使いの Mac で実際の操作を試し、前後の変化をその場で確認できます。",
+      "zh-Hans": "在这台 Mac 上执行真实操作，并即时查看前后变化对比。",
+      "zh-Hant": "在這部 Mac 上執行真實操作，並即時查看前後變化對照。"
+    },
     "Try tiling controls on the virtual windows first.": {
       "en": "Try tiling controls on the virtual windows first.",
       "ko": "가상 창으로 타일링 동작을 먼저 익혀요.",
@@ -1372,6 +1470,13 @@
       "ja": "AI 提案の例を検証し、下書きに反映します。この録画では外部の AI サービスを呼び出していません。",
       "zh-Hans": "验证示例 AI 建议并应用到草稿。本次录制未调用外部 AI 服务。",
       "zh-Hant": "驗證範例 AI 建議並套用到草稿。本次錄製未呼叫外部 AI 服務。"
+    },
+    "Validate an example AI proposal with Stack Groups and a scratchpad, then apply it to the draft without touching your desktop.": {
+      "en": "Validate an example AI proposal with Stack Groups and a scratchpad, then apply it to the draft without touching your desktop.",
+      "ko": "스택 그룹과 임시 공간이 담긴 AI 제안을 검증하고, 실제 화면은 건드리지 않은 채 초안에만 반영해요.",
+      "ja": "スタックグループと一時スペースを含む AI 案を検証し、デスクトップを変えずに下書きへ反映します。",
+      "zh-Hans": "验证包含堆叠组和暂存区的示例 AI 方案，并在不影响桌面的情况下应用到草稿。",
+      "zh-Hant": "驗證包含堆疊群組與暫存區的範例 AI 方案，並在不影響桌面的情況下套用到草稿。"
     },
     "WINDOW SWITCHER": {
       "en": "WINDOW SWITCHER",

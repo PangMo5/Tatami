@@ -1,187 +1,124 @@
 {
-  "name": "guided-setup",
-  "title": "邊用邊學",
-  "requires": {
-    "displays": 1
+  "name" : "guided-setup",
+  "requires" : {
+    "displays" : 1
   },
-  "setup": [
+  "setup" : [
     {
-      "kind": "clearOverlay"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "gearshape"
+      "kind" : "prepareSettings"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "description:執行引導設定…"
+      "app" : "Tatami",
+      "identifier" : "gearshape",
+      "kind" : "click"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "description:繼續"
+      "kind" : "beat",
+      "ms" : 500
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "description:繼續"
+      "app" : "Tatami",
+      "identifier" : "description:執行引導設定…",
+      "kind" : "click"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "description:繼續"
+      "kind" : "beat",
+      "ms" : 400
+    },
+    {
+      "app" : "Tatami",
+      "kind" : "closeWindow"
     }
   ],
-  "steps": [
+  "steps" : [
     {
-      "kind": "chapter",
-      "text": "設定導覽"
+      "kind" : "chapter",
+      "text" : "設定導覽"
     },
     {
-      "kind": "caption",
-      "text": "在引導設定中練習功能，不會移動實際視窗。"
+      "kind" : "caption",
+      "text" : "先在互動式歡迎預覽中了解 Tatami 的核心流程。"
     },
     {
-      "kind": "beat",
-      "ms": 1400
+      "kind" : "beat",
+      "ms" : 3400
     },
     {
-      "kind": "caption",
-      "text": "用導覽內的按鈕預覽手勢操作。"
+      "kind" : "caption",
+      "text" : "依已開啟 App、工作流程標籤或可選 AI 規劃來整理工作空間。"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "description:3F →"
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:建立工作空間",
+      "kind" : "click"
     },
     {
-      "kind": "beat",
-      "ms": 1100
+      "kind" : "beat",
+      "ms" : 2200
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "description:4F →"
+      "kind" : "caption",
+      "text" : "直接以已開啟視窗練習前，設定導覽會先徵求你的確認。"
     },
     {
-      "kind": "beat",
-      "ms": 1100
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:在我的環境中練習",
+      "kind" : "click"
     },
     {
-      "kind": "caption",
-      "text": "在預覽中練習已設定的快速鍵。"
+      "app" : "Tatami",
+      "enabled" : true,
+      "identifier" : "sheet:button:使用我的視窗繼續",
+      "kind" : "expectEnabled"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 1"
+      "kind" : "beat",
+      "ms" : 1500
     },
     {
-      "kind": "beat",
-      "ms": 1100
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "sheet:button:使用我的視窗繼續",
+      "kind" : "click"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "description:繼續"
+      "kind" : "beat",
+      "ms" : 2400
     },
     {
-      "kind": "expectValue",
-      "app": "Tatami",
-      "identifier": "text:5/9",
-      "value": "5/9"
+      "kind" : "caption",
+      "text" : "在這部 Mac 上執行真實操作，並即時查看前後變化對照。"
     },
     {
-      "kind": "caption",
-      "text": "先用虛擬視窗練習並排操作。"
+      "app" : "Tatami",
+      "enabled" : true,
+      "identifier" : "button:在我的 Mac 上試試",
+      "kind" : "expectEnabled"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "help:向右聚焦"
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:在我的 Mac 上試試",
+      "kind" : "click"
     },
     {
-      "kind": "beat",
-      "ms": 700
+      "kind" : "beat",
+      "ms" : 700
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "help:與左側交換"
+      "chord" : "ctrl + alt - s",
+      "kind" : "key"
     },
     {
-      "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "help:下一個視窗"
-    },
-    {
-      "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "help:放大視窗"
-    },
-    {
-      "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "help:翻轉分割區"
-    },
-    {
-      "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "arrow.up.left.and.arrow.down.right"
-    },
-    {
-      "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "arrow.up.left.and.arrow.down.right"
-    },
-    {
-      "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "help:平衡佈局"
-    },
-    {
-      "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "expectValue",
-      "app": "Tatami",
-      "identifier": "text:你已體驗完整的並排工具組",
-      "value": "你已體驗完整的並排工具組"
-    },
-    {
-      "kind": "caption",
-      "text": "套用草稿前，實際桌面保持不變。"
-    },
-    {
-      "kind": "beat",
-      "ms": 2100
+      "kind" : "beat",
+      "ms" : 2800
     }
   ],
-  "summary": "不移動實際桌面，預覽手勢操作並練習快速鍵。本片不展示實體觸控式軌跡板輸入。"
+  "summary" : "先瀏覽互動式歡迎預覽，再依自己的 App 建立工作空間，並在這部 Mac 上實作指令。",
+  "title" : "邊用邊學"
 }

@@ -1,0 +1,108 @@
+{
+  "name": "stack-groups",
+  "title": "Share one tile with Stack Groups",
+  "summary": "Group related apps so their tiled windows share a single tile and flip in place without shrinking the layout.",
+  "requires": {
+    "displays": 1
+  },
+  "setup": [
+    {
+      "kind": "clearOverlay"
+    },
+    {
+      "kind": "prepareSettings"
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "text:Studio"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "chapter",
+      "text": "STACK GROUPS"
+    },
+    {
+      "kind": "caption",
+      "text": "Group related apps so their tiled windows share a single tile."
+    },
+    {
+      "kind": "beat",
+      "ms": 2000
+    },
+    {
+      "kind": "closeSettings"
+    },
+    {
+      "kind": "caption",
+      "text": "Activating the workspace tiles Canvas beside the stacked Reference tile."
+    },
+    {
+      "kind": "key",
+      "chord": "ctrl + alt + shift - 7"
+    },
+    {
+      "kind": "waitWorkspace",
+      "workspace": "Studio"
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Canvas",
+        "Docs",
+        "Editor"
+      ]
+    },
+    {
+      "kind": "beat",
+      "ms": 1400
+    },
+    {
+      "kind": "key",
+      "chord": "ctrl + alt - h"
+    },
+    {
+      "kind": "beat",
+      "ms": 700
+    },
+    {
+      "kind": "caption",
+      "text": "Hold the window switcher to see stacked windows grouped by color."
+    },
+    {
+      "kind": "hold",
+      "modifiers": "alt",
+      "keys": [
+        "tab",
+        "tab"
+      ],
+      "gapMs": 850,
+      "releaseAfterMs": 1400
+    },
+    {
+      "kind": "beat",
+      "ms": 1200
+    },
+    {
+      "kind": "caption",
+      "text": "Flip between stacked windows in place without splitting the screen further."
+    },
+    {
+      "kind": "key",
+      "chord": "alt - tab"
+    },
+    {
+      "kind": "beat",
+      "ms": 1400
+    },
+    {
+      "kind": "key",
+      "chord": "alt - tab"
+    },
+    {
+      "kind": "beat",
+      "ms": 1800
+    }
+  ]
+}

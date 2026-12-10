@@ -401,6 +401,7 @@ public final class SceneRunner {
 
     case .prepareSettings:
       _ = try Shell.require(URL(fileURLWithPath: "/usr/bin/open"), ["-a", client.install.bundle.path])
+      try NativeInteractionDriver.ensureSettingsWindowOpen(bundleIdentifier: client.install.bundleIdentifier)
       try activate(app: "Tatami")
       try NativeInteractionDriver.prepareSettingsWindow(bundleIdentifier: client.install.bundleIdentifier)
 
