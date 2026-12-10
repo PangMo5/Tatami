@@ -234,9 +234,9 @@ struct OnboardingLayoutEditor: View {
       }
     }
     .frame(height: height)
-    .animation(.spring(response: 0.32, dampingFraction: 0.86), value: tree)
-    .animation(.spring(response: 0.32, dampingFraction: 0.86), value: fullscreenSlots)
-    .animation(.spring(response: 0.32, dampingFraction: 0.86), value: specialMode)
+    .animation(reduceMotion ? nil : OnboardingMotion.interaction, value: tree)
+    .animation(reduceMotion ? nil : OnboardingMotion.interaction, value: fullscreenSlots)
+    .animation(reduceMotion ? nil : OnboardingMotion.interaction, value: specialMode)
     .onChange(of: pointerLocation) { _, newValue in
       guard tracksPointerPosition, livePointerLocation != newValue else { return }
       livePointerLocation = newValue
@@ -245,6 +245,7 @@ struct OnboardingLayoutEditor: View {
 
   // MARK: Private
 
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var pendingRatio: (path: [BSPSide], ratio: CGFloat)?
   @State private var tileDrag: (source: [BSPSide], location: CGPoint)?
   @State private var lastHoveredSlot: SlotID?

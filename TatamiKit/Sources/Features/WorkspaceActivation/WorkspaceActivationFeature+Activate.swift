@@ -634,15 +634,7 @@ extension WorkspaceActivationFeature {
       dx: CGFloat(settings.layout.gapOuter),
       dy: CGFloat(settings.layout.gapOuter),
     )
-    let gap = CGFloat(settings.layout.gapInner)
-    let activeZoom = fullscreenZoomed.intersection(Set(tree.windows))
-    if !activeZoom.isEmpty {
-      let trimmed = tree.removingAll(activeZoom)
-      var frames = trimmed?.frames(in: workArea, gap: gap) ?? [:]
-      for key in activeZoom { frames[key] = workArea }
-      return frames
-    }
-    return tree.frames(in: workArea, gap: gap)
+    return tree.presentationFrames(in: workArea, gap: CGFloat(settings.layout.gapInner), fullscreenZoomed: fullscreenZoomed)
   }
 
   /// Split a work area into (host, borrowed) sub-rects for a borrow docked
@@ -653,19 +645,8 @@ extension WorkspaceActivationFeature {
     fraction: CGFloat,
     gap: CGFloat,
   ) -> (host: CGRect, borrowed: CGRect) {
-    let axis: BSPNode<WindowKey>.SplitAxis =
-      (edge == .left || edge == .right) ? .vertical : .horizontal
-    switch edge {
-    case .left,
-         .top:
-      let (b, h) = axis.subdivide(workArea, ratio: fraction, gap: gap)
-      return (host: h, borrowed: b)
-
-    case .right,
-         .bottom:
-      let (h, b) = axis.subdivide(workArea, ratio: 1 - fraction, gap: gap)
-      return (host: h, borrowed: b)
-    }
+    let regions = edge.regions(in: workArea, fraction: fraction, gap: gap)
+    return (regions.host, regions.borrower)
   }
 
   /// SF Symbol for a borrow docked to `edge` — a filled half-rectangle on the
@@ -4185,7 +4166,7 @@ extension SplitTypePreference {
   /// Translate the user-facing preference to the internal split axis
   /// used by `BSPNode.inserting(...)`. `.auto` returns nil so the
   /// aspect-ratio heuristic kicks in.
-  func bspSplitAxis() -> BSPNode<WindowKey>.SplitAxis? {
+  public func bspSplitAxis() -> BSPNode<WindowKey>.SplitAxis? {
     switch self {
     case .auto: nil
     case .horizontal: .horizontal

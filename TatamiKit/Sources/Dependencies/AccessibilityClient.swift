@@ -5,7 +5,6 @@ import AppKit
 import Dependencies
 import DependenciesMacros
 import Foundation
-import OSLog
 
 // MARK: - AccessibilityClient
 
@@ -93,19 +92,7 @@ extension AccessibilityClient: DependencyKey {
       },
       relaunch: {
         await MainActor.run {
-          // `open -n` runs independently, so it survives this process exiting.
-          let task = Process()
-          task.executableURL = URL(fileURLWithPath: "/usr/bin/open")
-          task.arguments = ["-n", Bundle.main.bundleURL.path]
-          do {
-            try task.run()
-          } catch {
-            // Don't terminate if the relauncher never started — that would
-            // turn "relaunch" into a plain quit with no explanation.
-            logger.error("relaunch failed to spawn open: \(error.localizedDescription, privacy: .public)")
-            return
-          }
-          NSApp.terminate(nil)
+          NotificationCenter.default.post(name: .tatamiRelaunchRequested, object: nil)
         }
       },
       changes: {
@@ -144,4 +131,6 @@ extension DependencyValues {
   }
 }
 
-private let logger = Logger(subsystem: "dev.PangMo5.Tatami", category: "Accessibility")
+extension Notification.Name {
+  public static let tatamiRelaunchRequested = Self("dev.PangMo5.Tatami.relaunchRequested")
+}

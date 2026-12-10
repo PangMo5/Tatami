@@ -751,6 +751,9 @@ struct WindowSnapshotClient: Sendable {
     @Sendable () -> [CGWindowID: WindowServerSurface] = { [:] }
   var onScreenWindowSurfacesAsync:
     @Sendable () async -> AsyncWindowSnapshot<[CGWindowID: WindowServerSurface]> = { .unavailable }
+  /// Preserves WindowServer's front-to-back order for the onboarding diagrams.
+  var onScreenWindowsInStackingOrder:
+    @Sendable () async -> [WindowServerWindow]? = { nil }
   /// The frontmost app (bundle id + localized name), if any.
   var frontmostApp: @Sendable () -> FrontmostApp?
   var frontmostAppAsync: @Sendable () async -> AsyncWindowSnapshot<FrontmostApp?> = { .unavailable }
@@ -1172,6 +1175,9 @@ extension WindowSnapshotClient: DependencyKey {
         let windows = await windowServerWindows([.optionOnScreenOnly, .excludeDesktopElements])
         return .value(Dictionary(uniqueKeysWithValues: windows.map { ($0.id, $0.surface) }))
       },
+      onScreenWindowsInStackingOrder: {
+        await windowServerWindowsIfAvailable([.optionOnScreenOnly, .excludeDesktopElements])
+      },
       frontmostApp: {
         MainActor.assumeIsolated {
           NSWorkspace.shared.frontmostApplication.flatMap { app in
@@ -1243,6 +1249,7 @@ extension WindowSnapshotClient: DependencyKey {
     placementSnapshotAsync: { _ in .unavailable },
     onScreenWindowSurfaces: { [:] },
     onScreenWindowSurfacesAsync: { .unavailable },
+    onScreenWindowsInStackingOrder: { nil },
     frontmostApp: { nil },
     frontmostAppAsync: { .unavailable },
     frontmostWorkWindowAsync: { _, _ in nil },

@@ -957,6 +957,16 @@ extension BSPNode {
     return out
   }
 
+  /// Tatami's fullscreen zoom leaves the saved split tree intact. Unzoomed
+  /// windows tile in the reduced tree behind windows that fill the work area.
+  public func presentationFrames(in area: CGRect, gap: CGFloat, fullscreenZoomed: Set<WindowID>) -> [WindowID: CGRect] {
+    let zoomed = fullscreenZoomed.intersection(windows)
+    guard !zoomed.isEmpty else { return frames(in: area, gap: gap) }
+    var result = removingAll(zoomed)?.frames(in: area, gap: gap) ?? [:]
+    for window in zoomed { result[window] = area }
+    return result
+  }
+
   // MARK: Private
 
   private func layout(

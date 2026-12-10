@@ -72,11 +72,11 @@ private final class DragPreviewController {
     if lastZone != zone || lastEmpty != isEmpty {
       lastEmpty = isEmpty
       lastZone = zone
-      if let hosting = panel.contentView as? NSHostingView<DragPreviewView> {
-        hosting.rootView = DragPreviewView(isSwap: zone == .swap && !isEmpty)
+      if let hosting = panel.contentView as? NSHostingView<DragPreviewHighlight> {
+        hosting.rootView = DragPreviewHighlight(zone: zone, isEmpty: isEmpty)
       }
     }
-    let cocoa = AXWindowGeometry.flipToCocoa(Self.highlightRect(in: targetRect, zone: zone))
+    let cocoa = AXWindowGeometry.flipToCocoa(zone.highlightRect(in: targetRect))
     panel.setFrame(cocoa, display: true, animate: false)
     if !panel.isVisible {
       panel.orderFrontRegardless()
@@ -94,24 +94,6 @@ private final class DragPreviewController {
   private var lastEmpty = false
   private var lastZone: DropZone?
 
-  /// Sub-rect of the target tile to highlight: the whole tile for a swap,
-  /// or the half the dragged window would occupy after a directional insert.
-  /// Coordinates are AX top-left, so `top` is the smaller-Y half.
-  private static func highlightRect(in rect: CGRect, zone: DropZone) -> CGRect {
-    switch zone {
-    case .swap:
-      rect
-    case .left:
-      CGRect(x: rect.minX, y: rect.minY, width: rect.width / 2, height: rect.height)
-    case .right:
-      CGRect(x: rect.midX, y: rect.minY, width: rect.width / 2, height: rect.height)
-    case .top:
-      CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: rect.height / 2)
-    case .bottom:
-      CGRect(x: rect.minX, y: rect.midY, width: rect.width, height: rect.height / 2)
-    }
-  }
-
   private func makePanel() -> NSPanel {
     let panel = NSPanel(
       contentRect: .zero,
@@ -125,7 +107,7 @@ private final class DragPreviewController {
     panel.ignoresMouseEvents = true
     panel.level = .floating
     panel.collectionBehavior = [.canJoinAllSpaces, .ignoresCycle, .transient]
-    panel.contentView = NSHostingView(rootView: DragPreviewView(isSwap: true))
+    panel.contentView = NSHostingView(rootView: DragPreviewHighlight(zone: .swap))
     return panel
   }
 
@@ -134,14 +116,14 @@ private final class DragPreviewController {
 
 }
 
-// MARK: - DragPreviewView
+// MARK: - DragPreviewHighlight
 
-private struct DragPreviewView: View {
-  /// Swap drops use one accent (blue); directional inserts another (green),
-  /// so the action reads at a glance.
-  let isSwap: Bool
+public struct DragPreviewHighlight: View {
+  public init(zone: DropZone, isEmpty: Bool = false) {
+    isSwap = zone == .swap && !isEmpty
+  }
 
-  var body: some View {
+  public var body: some View {
     let tint: Color = isSwap ? .blue : .green
     RoundedRectangle(cornerRadius: 8)
       .fill(tint.opacity(0.22))
@@ -151,4 +133,6 @@ private struct DragPreviewView: View {
       )
       .padding(2)
   }
+
+  private let isSwap: Bool
 }

@@ -384,4 +384,34 @@ extension DropZone {
     case (true, false): return .left
     }
   }
+
+  /// The target tile for a swap, or the half that a directional insert will occupy.
+  /// The top half has the smaller Y coordinate in AX and SwiftUI drawing space.
+  public func highlightRect(in rect: CGRect) -> CGRect {
+    switch self {
+    case .swap: rect
+    case .left: rect.divided(atDistance: rect.width / 2, from: .minXEdge).slice
+    case .right: rect.divided(atDistance: rect.width / 2, from: .maxXEdge).slice
+    case .top: rect.divided(atDistance: rect.height / 2, from: .minYEdge).slice
+    case .bottom: rect.divided(atDistance: rect.height / 2, from: .maxYEdge).slice
+    }
+  }
+}
+
+extension BorrowEdge {
+  /// The host and guest split a work area using the same gap and axis as BSP.
+  public func regions(in area: CGRect, fraction: CGFloat, gap: CGFloat) -> (host: CGRect, borrower: CGRect) {
+    let axis: BSPSplitAxis = self == .left || self == .right ? .vertical : .horizontal
+    switch self {
+    case .left,
+         .top:
+      let (guest, host) = axis.subdivide(area, ratio: fraction, gap: gap)
+      return (host, guest)
+
+    case .right,
+         .bottom:
+      let (host, guest) = axis.subdivide(area, ratio: 1 - fraction, gap: gap)
+      return (host, guest)
+    }
+  }
 }

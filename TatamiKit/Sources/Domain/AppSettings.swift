@@ -988,6 +988,11 @@ extension AppSettings {
 
     // MARK: Public
 
+    public static let recommended = Self(
+      threeFinger: .init(left: .cyclePreviousWindow, right: .cycleNextWindow),
+      fourFinger: .workspaceSwitch,
+    )
+
     /// Enable the gesture event tap and dispatch configured bindings.
     public var enabled: Bool
     public var threeFinger: GestureBindings
@@ -1026,6 +1031,18 @@ extension AppSettings {
       default: return .none
       }
       return bindings[gesture.direction]
+    }
+
+    public func binding(for action: GestureAction) -> TrackpadGesture? {
+      for count in [3, 4] {
+        for direction in GestureDirection.allCases {
+          let gesture = TrackpadGesture(fingerCount: count, direction: direction)
+          if self.action(for: gesture) == action {
+            return gesture
+          }
+        }
+      }
+      return nil
     }
 
     public func encode(to encoder: Encoder) throws {

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 PangMo5 and contributors
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import AppKit
 import ComposableArchitecture
 import Foundation
 import Perception
@@ -80,6 +81,7 @@ public struct AppFeature {
     /// run once per process because the subscriptions below consume
     /// process-singleton `AsyncStream`s that support a single consumer.
     var didStartUp = false
+    var didStartUpdaterSchedule = false
     /// Records the process launch event even when no matching hook existed at
     /// startup, so adding one later cannot replay an event from the past.
     var didPublishTatamiLaunched = false
@@ -151,6 +153,11 @@ public struct AppFeature {
     }
     Scope(state: \.onboarding, action: \.onboarding) {
       OnboardingFeature()
+    }
+    .onChange(of: \.onboarding.draft) { _, _ in
+      Reduce { state, action in
+        commitLiveOnboardingEdit(action, state: &state)
+      }
     }
     Reduce { state, action in
       switch action {
@@ -232,10 +239,10 @@ public struct AppFeature {
           },
           .merge(
             .run { [whatsNew] _ in await whatsNew.showIfNeeded(hasExistingConfig) },
-            .send(.onboarding(.appStarted(
-              config: state.config,
-              hasExistingConfig: hasExistingConfig,
-            ))),
+            .run { send in
+              let config = await MainActor.run { sharedConfig.wrappedValue }
+              await send(.onboarding(.appStarted(config: config, hasExistingConfig: hasExistingConfig)))
+            },
             .send(.hotKeys(.onAppear)),
             .send(.cli(.start)),
             .send(.hooks(.start)),
@@ -280,16 +287,6 @@ public struct AppFeature {
                 await send(.settingsChanged(settings))
               }
             },
-            // Apply the saved preferences before Sparkle starts its schedule,
-            // then keep them synchronized with live settings changes.
-            .run { [updater, sharedConfig] _ in
-              for await general in Perceptions({ @MainActor in sharedConfig.wrappedValue.settings.general }) {
-                await updater.configure(
-                  automaticallyChecks: general.checkForUpdatesAutomatically,
-                  interval: general.checkInterval.seconds,
-                )
-              }
-            },
             // Keep the login-item registration in sync with the setting.
             .run { [loginItem, sharedConfig] _ in
               for await enabled in Perceptions({ @MainActor in
@@ -327,6 +324,14 @@ public struct AppFeature {
         return .run { [updater] _ in await updater.checkForUpdates() }
 
       case .actionHUDPresented(let presentation):
+        if
+          state.onboarding.liveTrial?.exercise == .feedback,
+          let old = state.onboarding.liveTrial?.before?.workspace,
+          state.onboarding.liveTrial?.pending == true,
+          state.config.activeProfile?.workspaces.contains(where: { $0.id != old && $0.name == presentation.title }) == true
+        {
+          state.onboarding.liveTrial?.observedInput = true
+        }
         guard
           state.config.hasEnabledHook(for: .hud),
           let profile = state.config.activeProfile
@@ -440,27 +445,68 @@ public struct AppFeature {
       case .gesturePerformed(let gesture):
         if
           state.onboarding.isPresented,
+          state.onboarding.liveTrial == nil,
+          !state.onboarding.isLiveSetup || OnboardingStep.optionalSteps.contains(state.onboarding.step),
           state.onboarding.draft.settings.gestures.enabled
         {
           return .send(.onboarding(.demoGesturePerformed(gesture)))
         }
-        guard state.config.settings.gestures.enabled else { return .none }
+        guard
+          !state.onboarding.isPresented || canRunOnboardingCommands(state),
+          state.config.settings.gestures.enabled
+        else { return .none }
         let action = state.config.settings.gestures.action(for: gesture)
         guard let hotKeyAction = action.hotKeyAction else { return .none }
+        if
+          isTrialWorkspaceInput(hotKeyAction),
+          state.onboarding.liveTrial?.exercise == .gesture,
+          state.onboarding.liveTrial?.before != nil
+        {
+          state.onboarding.liveTrial?.observedInput = true
+        }
         debugLog.log(
           "Gesture",
           "dispatch fingers=\(gesture.fingerCount) direction=\(gesture.direction) "
             + "action=\(action.id)",
         )
+        if let practice = practiceSplitEffect(hotKeyAction, state: state) {
+          return practice
+        }
         return route(
           hotKeyAction,
           config: state.config,
-          interactionDisplay: commandInteractionDisplay(state: state),
+          interactionDisplay: practiceDisplay(for: hotKeyAction, state: state)
+            ?? commandInteractionDisplay(state: state),
         )
 
       case .hotKeys(.actionTriggered(let hotKeyAction)):
         if state.onboarding.isPresented {
-          return .send(.onboarding(.demoShortcutPerformed(hotKeyAction)))
+          if
+            state.onboarding.liveTrial == nil,
+            !state.onboarding.isLiveSetup || OnboardingStep.optionalSteps.contains(state.onboarding.step)
+          {
+            return .send(.onboarding(.demoShortcutPerformed(hotKeyAction)))
+          }
+          guard canRunOnboardingCommands(state) else { return .none }
+        }
+        if
+          let trial = state.onboarding.liveTrial,
+          trial.before != nil,
+          isTrialShortcut(hotKeyAction, exercise: trial.exercise)
+        {
+          let needsResolvedWindowCycle = trial.exercise == .mouseFollowsFocus
+            && (hotKeyAction == .cycleNextWindow || hotKeyAction == .cyclePreviousWindow)
+          if needsResolvedWindowCycle || trial.exercise == .feedback || trial.exercise == .hook {
+            state.onboarding.liveTrial?.pending = true
+            if trial.exercise == .hook {
+              state.onboarding.liveTrial?.hookFailed = false
+            }
+          } else {
+            state.onboarding.liveTrial?.observedInput = true
+          }
+        }
+        if let practice = practiceSplitEffect(hotKeyAction, state: state) {
+          return practice
         }
         let holdModifiers: HotKeyModifiers? =
           switch hotKeyAction {
@@ -475,11 +521,25 @@ public struct AppFeature {
           hotKeyAction,
           config: state.config,
           windowCycleHoldModifiers: holdModifiers,
-          interactionDisplay: commandInteractionDisplay(state: state),
+          interactionDisplay: practiceDisplay(for: hotKeyAction, state: state)
+            ?? commandInteractionDisplay(state: state),
         )
 
+      case .activation(.cycleWindowResolved(let key, _, _, _, let generation)),
+           .activation(.cycleWindowShortcutResolved(let key, _, _, _, _, let generation)):
+        guard
+          state.onboarding.liveTrial?.exercise == .mouseFollowsFocus,
+          state.onboarding.liveTrial?.pending == true,
+          generation == nil || generation == state.activation.activationGeneration,
+          let key
+        else { return .none }
+        state.onboarding.liveTrial?.before?.focused = key
+        state.onboarding.liveTrial?.observedInput = true
+        state.onboarding.liveTrial?.pending = false
+        return .none
+
       case .activation(.borrowChordKey(let key)):
-        guard state.onboarding.isPresented else { return .none }
+        guard state.onboarding.isPresented, !canRunOnboardingCommands(state) else { return .none }
         return .send(.onboarding(.demoBorrowChordKey(key)))
 
       case .activateProfile(let id, let focus, let interactionDisplay):
@@ -500,29 +560,209 @@ public struct AppFeature {
           state: &state,
         )
 
-      case .onboarding(.delegate(.applyRequested(let baseline, let draft, let activate))):
+      case .onboarding(.delegate(.launchGuideSkipped)),
+           .onboarding(.viewDisappeared):
+        // A scheduled update can present a window as soon as Sparkle starts.
+        // Give first-run setup the window until the guide closes or is skipped.
+        guard state.didStartUp, !state.didStartUpdaterSchedule else { return .none }
+        state.didStartUpdaterSchedule = true
+        return .run { [updater, config = state.$config] _ in
+          for await general in Perceptions({ @MainActor in config.wrappedValue.settings.general }) {
+            await updater.configure(
+              automaticallyChecks: general.checkForUpdatesAutomatically,
+              interval: general.checkInterval.seconds,
+            )
+          }
+        }
+
+      case .onboarding(.beginLiveSetupButtonTapped),
+           .onboarding(.accessibilityChanged),
+           .onboarding(.viewAppeared),
+           .onboarding(.preparationResponse),
+           .onboarding(.nextButtonTapped),
+           .onboarding(.stepSelected(.switching)):
+        guard
+          state.onboarding.isLiveSetup,
+          state.onboarding.step == .workspaces || state.onboarding.step == .switching,
+          let workspace = OnboardingFeature.firstWorkspaceToActivate(
+            in: state.onboarding.draft,
+            runningApps: state.onboarding.runningApps,
+            preferredWorkspaceID: state.activation.primaryActiveWorkspaceID,
+          )
+        else { return .none }
+        let enteringPractice = state.onboarding.step == .switching
+        if !state.onboarding.draft.hasSamePersistedContent(as: state.onboarding.baseline) {
+          return commitLiveOnboardingDraft(
+            target: workspace.id,
+            setFocus: enteringPractice,
+            state: &state,
+          )
+        }
+        if enteringPractice {
+          return .send(.onboarding(.liveWorkspaceSelected(workspace.id, setFocus: true)))
+        }
+        return .none
+
+      case .onboarding(.liveWorkspaceSelected(let id, let setFocus)):
+        guard
+          canRunOnboardingCommands(state),
+          let profile = state.config.activeProfile,
+          let workspace = profile.workspaces[id: id],
+          workspace.kind == .normal,
+          !workspace.apps.isEmpty
+        else { return .none }
+        let targetDisplay = workspace.displayHint ?? commandInteractionDisplay(state: state)
+        let additionalBundleIDs = Set(
+          profile.workspaces
+            .filter { candidate in
+              candidate.kind == .scratchpad
+                || candidate.displayHint == nil
+                || targetDisplay.map { candidate.displayHint?.matches($0) == true } ?? true
+            }
+            .flatMap { $0.apps.map(\.bundleIdentifier) }
+        )
+        return .send(.activation(.activateAndGatherManagedDesktop(
+          workspaceId: id,
+          setFocus: setFocus,
+          interactionDisplay: commandInteractionDisplay(state: state),
+          additionalBundleIDs: additionalBundleIDs,
+        )))
+
+      case .onboarding(.liveLayoutSampleRequested(let request)):
+        guard
+          canPracticeOnboardingLayout(request.workspaceID, state: state),
+          state.activation.tilingTrees[request.workspaceID] == request.tree,
+          let workspace = state.config.activeProfile?.workspaces[id: request.workspaceID]
+        else { return .none }
+        let tiledApps = Set(workspace.apps.filter { $0.layout == .tiled }.map(\.bundleIdentifier))
+        let keys = Set(request.tree.windows.filter { tiledApps.contains($0.bundleId) })
+          .subtracting(state.activation.fullscreenZoomed[request.workspaceID] ?? [])
+        return .run { [windowSnapshot] send in
+          let nativeFrames = await windowSnapshot.onScreenWindowFramesOffMain()
+          guard !Task.isCancelled else { return }
+          let frames = Dictionary(uniqueKeysWithValues: keys.compactMap { key in
+            nativeFrames[key.windowID].map { (key, $0) }
+          })
+          await send(.onboarding(.liveLayoutSampleResolved(.init(request: request, frames: frames))))
+        }
+
+      case .onboarding(.liveSplitTapped(let id)):
+        guard
+          canPracticeOnboardingLayout(id, state: state),
+          let sample = state.onboarding.liveLayoutSample,
+          sample.request.workspaceID == id,
+          sample.request.tree == state.activation.tilingTrees[id],
+          sample.frames.count >= 2
+        else { return .none }
+        return .send(.activation(.layoutEdited(workspaceId: id, op: .toggleOrientation(branchPath: []))))
+
+      case .onboarding(.liveBalanceRestored(let id)):
+        guard canPracticeOnboardingLayout(id, state: state) else { return .none }
+        return .send(.activation(.bspBalance))
+
+      case .onboarding(.liveNextWindowTapped(let id)):
+        guard
+          canPracticeOnboardingLayout(id, state: state),
+          let display = state.activation.activeWorkspacesByDisplay.first(where: { $0.value == id })?.key
+        else { return .none }
+        return .send(.activation(.cycleWindow(.next, interactionDisplay: display)))
+
+      case .onboarding(.liveBorrowTapped(let id, let hostID)):
+        guard
+          canRunOnboardingCommands(state),
+          let workspace = state.config.activeProfile?.workspaces[id: id],
+          !workspace.apps.isEmpty,
+          hostID != id,
+          let display = state.activation.activeWorkspacesByDisplay.first(where: { $0.value == hostID })?.key
+        else { return .none }
+        return .send(.activation(.borrow(
+          workspaceId: id,
+          edge: workspace.borrowEdge ?? state.config.settings.switching.borrowDefaultEdge ?? .right,
+          interactionDisplay: display,
+        )))
+
+      case .onboarding(.liveReturnTapped(let hostID)):
+        guard
+          canRunOnboardingCommands(state),
+          let display = state.activation.activeWorkspacesByDisplay.first(where: { $0.value == hostID })?.key,
+          state.activation.compositionsByDisplay[display]?.borrowed.isEmpty == false
+        else { return .none }
+        return .send(.activation(.dismissBorrow(display: display)))
+
+      case .onboarding(.liveTrialReadRequested(let id)):
+        return readOnboardingTrial(id, state: state)
+
+      case .onboarding(.liveTrialPrimaryTapped):
+        return performOnboardingTrial(state: &state)
+
+      case .onboarding(.liveTrialBorrowTapped(let workspace, let edge)):
+        return borrowForOnboardingTrial(workspace, edge: edge, state: state)
+
+      case .onboarding(.liveTrialProfileSelected(let profile)):
+        guard
+          canRunOnboardingCommands(state),
+          let trial = state.onboarding.liveTrial,
+          trial.exercise == .switchProfile,
+          let before = trial.before,
+          !trial.completed,
+          profile != before.profile,
+          state.config.profiles.contains(where: { $0.id == profile })
+        else { return .none }
+        state.onboarding.draft.activeProfileId = profile
+        state.onboarding.baseline.activeProfileId = profile
+        return .send(.activateProfile(profile, focus: nil, interactionDisplay: before.display))
+
+      case .onboarding(.liveTrialRead(let id, let snapshot)):
+        return autoPrepareOnboardingTrialLayout(id: id, snapshot: snapshot, state: &state)
+
+      case .onboarding(.liveTrialOpened(let exercise)):
+        var effects: [Effect<Action>] = [
+          .send(.onboarding(.liveTrialConfigurationRefreshed(state.config)))
+        ]
+        if exercise != .returnBorrow {
+          for (display, composition) in state.activation.compositionsByDisplay where !composition.borrowed.isEmpty {
+            effects.append(.send(.activation(.dismissBorrow(display: display))))
+          }
+        }
+        let keepsActiveBorrow = exercise == .returnBorrow
+          && state.activation.compositionsByDisplay.values.contains { !$0.borrowed.isEmpty }
+        if
+          state.onboarding.isLiveSetup,
+          state.onboarding.liveTrial != nil,
+          !keepsActiveBorrow,
+          let workspace = OnboardingFeature.preferredWorkspace(
+            for: exercise,
+            in: state.onboarding.draft,
+            runningApps: state.onboarding.runningApps,
+            preferredWorkspaceID: state.activation.primaryActiveWorkspaceID,
+            tilingTrees: state.activation.tilingTrees,
+          )
+        {
+          let alreadyActiveWithTiles = state.activation.primaryActiveWorkspaceID == workspace.id
+            && !(state.activation.tilingTrees[workspace.id]?.windows.isEmpty ?? true)
+          if !alreadyActiveWithTiles {
+            effects.append(.send(.onboarding(.liveWorkspaceSelected(workspace.id, setFocus: true))))
+          }
+        }
+        return .merge(effects)
+
+      case .onboarding(.liveTrialClosed):
+        return .send(.onboarding(.liveTrialConfigurationRefreshed(state.config)))
+
+      case .onboarding(.delegate(.applyRequested(let baseline, let draft))):
         // Startup restores the active profile after the onboarding baseline
         // is captured. Session-only changes must not invalidate that draft.
         guard state.config.hasSamePersistedContent(as: baseline) else {
           return .send(.onboarding(.configurationConflictDetected(state.config)))
         }
         state.$config.withLock { $0 = draft }
-        var effects: [Effect<Action>] = [
+        return .merge(
           .send(.hotKeys(.refreshBindings)),
           .send(.onboarding(.configurationApplied)),
           .run { [profileSessionStore] _ in
             await profileSessionStore.saveActiveProfileId(draft.activeProfileId)
           },
-        ]
-        if
-          activate,
-          let workspace = draft.activeProfile?.workspaces.first(where: { $0.kind == .normal })
-        {
-          effects.append(
-            .send(.activation(.activate(workspaceId: workspace.id, setFocus: true)))
-          )
-        }
-        return .merge(effects)
+        )
 
       case .onboarding(.delegate(.gesturePreviewChanged(let enabled, let threshold))):
         return .run { [gestures] _ in
@@ -547,6 +787,7 @@ public struct AppFeature {
         }
 
       case .onboarding(.delegate(.shortcutPreviewChanged(let draft))):
+        guard !state.onboarding.isLiveSetup else { return .none }
         return .run { [hotKeys] _ in
           await hotKeys.register(draft.hotKeyBindings)
         }
@@ -592,6 +833,13 @@ public struct AppFeature {
         // The CLI drives the same cross-profile activation pipeline as hotkeys.
         guard let owner = state.config.profileId(owning: workspaceId) else {
           return .run { _ in complete("The requested workspace no longer exists") }
+        }
+        if
+          state.onboarding.liveTrial?.exercise == .commandLine,
+          state.onboarding.liveTrial?.before != nil,
+          owner == state.config.activeProfile?.id
+        {
+          state.onboarding.liveTrial?.observedInput = true
         }
         let request = WorkspaceActivationFeature.CLIActivationRequest(
           target: .workspace(workspaceId),
@@ -709,20 +957,38 @@ public struct AppFeature {
         }
 
       case .activation(.activationCompleted(let workspaceId, let display, let generation, _)):
+        let trialHook = state.onboarding.liveTrial.flatMap { trial in
+          trial.exercise == .hook && trial.pending && trial.before?.workspace != workspaceId ? trial : nil
+        }
+        let hasConfiguredHook = state.config.hasEnabledHook(for: .workspaceActivated)
         guard
           state.activation.activeActivationGeneration == generation,
-          state.config.hasEnabledHook(for: .workspaceActivated),
+          hasConfiguredHook || trialHook != nil,
           let profileID = state.config.profileId(owning: workspaceId),
           let profile = state.config.profiles.first(where: { $0.id == profileID }),
           let workspace = profile.workspaces[id: workspaceId]
         else { return .none }
-        return .send(.hooks(.emit(HookInvocation(
+        let invocation = HookInvocation(
           event: .workspaceActivated,
           occurredAt: now,
           profile: .init(profile),
           workspace: .init(workspace),
           display: display.map(HookInvocation.DisplaySnapshot.init),
-        ))))
+        )
+        let configured: Effect<Action> = hasConfiguredHook
+          ? .send(.hooks(.emit(invocation)))
+          : .none
+        guard let trial = trialHook else { return configured }
+        state.onboarding.liveTrial?.pending = false
+        return .merge(configured, .run { [hookRunner] send in
+          let check = HookDefinition(
+            id: "onboarding-\(trial.id.uuidString)",
+            event: .workspaceActivated,
+            command: OnboardingPracticeHook.command,
+          )
+          let succeeded = await hookRunner.run(check, invocation) == .success(stdout: OnboardingPracticeHook.stdout, stderr: "")
+          await send(.onboarding(.liveTrialHookFinished(trial.id, succeeded)))
+        })
 
       case .workspaceList(.detail(.stackGroupsApplied(let bundleIds))):
         guard let id = state.workspaceList.detail?.workspaceId else { return .none }
@@ -836,6 +1102,8 @@ public struct AppFeature {
   @Dependency(\.debugLog) var debugLog
   @Dependency(\.errorReporter) var errorReporter
   @Dependency(\.workspaceHUD) var workspaceHUD
+  @Dependency(\.mouse) var mouse
+  @Dependency(\.hookRunner) var hookRunner
   @Dependency(\.hotKeys) var hotKeys
   @Dependency(\.profileSessionStore) var profileSessionStore
   @Dependency(\.date.now) var now
@@ -845,6 +1113,625 @@ public struct AppFeature {
   /// Identifies the app-lifetime subscription bundle so a duplicate
   /// `.task` (defensive; see `didStartUp`) replaces rather than doubles it.
   private enum CancelID { case startupSubscriptions }
+
+  /// Returns true when every internal split in a 3+ tile tree shares the same
+  /// axis (for example 3 flat horizontal rows), indicating the layout has
+  /// collapsed away from canonical 2D BSP.
+  private static func isSingleAxisStrip(_ node: BSPNode<WindowKey>) -> Bool {
+    var hasVertical = false
+    var hasHorizontal = false
+    func collect(_ current: BSPNode<WindowKey>) {
+      if case .branch(let branch) = current {
+        switch branch.split {
+        case .vertical: hasVertical = true
+        case .horizontal: hasHorizontal = true
+        }
+        collect(branch.left)
+        collect(branch.right)
+      }
+    }
+    collect(node)
+    return hasVertical != hasHorizontal
+  }
+
+  private func isTrialWorkspaceInput(_ action: HotKeyAction) -> Bool {
+    switch action {
+    case .activateWorkspace,
+         .switchToNextWorkspace,
+         .switchToPreviousWorkspace,
+         .switchToRecentWorkspace:
+      true
+    default:
+      false
+    }
+  }
+
+  private func isTrialShortcut(_ action: HotKeyAction, exercise: OnboardingLiveExercise) -> Bool {
+    switch (exercise, action) {
+    case (.stackGroups, .cycleNextWindow),
+         (.stackGroups, .cyclePreviousWindow),
+         (.swap, .swapLeft),
+         (.swap, .swapRight),
+         (.swap, .swapUp),
+         (.swap, .swapDown),
+         (.resize, .resizeGrow),
+         (.resize, .resizeShrink),
+         (.balance, .balance),
+         (.zoom, .toggleFullscreen),
+         (.unzoom, .toggleFullscreen),
+         (.mouseFollowsFocus, .cycleNextWindow),
+         (.mouseFollowsFocus, .cyclePreviousWindow),
+         (.mouseFollowsFocus, .focusLeft),
+         (.mouseFollowsFocus, .focusRight),
+         (.mouseFollowsFocus, .focusUp),
+         (.mouseFollowsFocus, .focusDown),
+         (.focusDisplay, .focusNextDisplay),
+         (.focusDisplay, .focusPreviousDisplay):
+      true
+    case (.shortcut, _),
+         (.feedback, _),
+         (.hook, _):
+      isTrialWorkspaceInput(action)
+    default:
+      false
+    }
+  }
+
+  private func readOnboardingTrial(_ id: UUID, state: State) -> Effect<Action> {
+    guard
+      state.onboarding.isLiveSetup,
+      state.onboarding.liveTrial?.id == id,
+      state.onboarding.liveTrial?.completed != true,
+      !state.activation.isActivating,
+      state.activation.activeLayoutWriteGenerations.isEmpty,
+      state.activation.borrowHydrationsByDisplay.isEmpty
+    else { return .none }
+
+    let workspace = state.activation.primaryActiveWorkspaceID
+    let layout = workspace.flatMap { state.activation.tilingTrees[$0] }
+    let display = workspace.flatMap { state.activation.displayShowing($0) }
+    let borrowed = display.flatMap { state.activation.compositionsByDisplay[$0]?.borrowed.first?.workspace }
+    let borrowedKeys = borrowed.flatMap { state.activation.tilingTrees[$0]?.windows } ?? []
+    let members = state.config.activeProfile?.validateWorkspaceChains().validChains
+      .first { chain in workspace.map(chain.workspaceIDs.contains) == true }?.workspaceIDs ?? []
+    let shared = Set(state.config.sharedApps.map(\.bundleIdentifier))
+    let assigned = Set(workspace.flatMap { state.config.workspace(id: $0)?.apps.map(\.bundleIdentifier) } ?? [])
+    let displayTiles = state.activation.activeWorkspacesByDisplay.mapValues {
+      state.activation.tilingTrees[$0]?.windows.map(\.windowID) ?? []
+    }
+    let snapshot = OnboardingExerciseSnapshot(
+      workspace: workspace,
+      profile: state.config.activeProfile?.id,
+      display: state.activation.focusedDisplay ?? display,
+      displays: state.activation.connectedDisplays.sorted { ($0.uuid ?? $0.name) < ($1.uuid ?? $1.name) },
+      activeWorkspaces: state.activation.activeWorkspacesByDisplay,
+      layout: layout,
+      layoutWorkArea: workspace.map { WorkspaceActivationFeature().tilingContext(for: $0, state: state.activation).rect },
+      zoomed: workspace.flatMap { state.activation.fullscreenZoomed[$0] } ?? [],
+      windows: [:],
+      activeTileIDs: Set(displayTiles.values.joined()),
+      focused: state.activation.lastObservedFocusedWindow,
+      pointer: .zero,
+      pointerDrivenFocusRevision: state.activation.pointerDrivenFocusRevision,
+      borrowed: borrowed,
+      borrowedWindows: [],
+      sharedWindows: [],
+      mirroredWindows: [],
+      visibleWorkspaceWindows: [],
+      chainMembers: Set(members),
+    )
+    return .run { [windowSnapshot, mouse] send in
+      // An unavailable census must not look like every window vanished.
+      guard let windows = await windowSnapshot.onScreenWindowsInStackingOrder() else { return }
+      guard !Task.isCancelled else { return }
+      let surfaces = Dictionary(uniqueKeysWithValues: windows.map { ($0.id, $0.surface) })
+      let (pointer, appIDs, appNames, workAreas) = await MainActor.run {
+        let apps = NSWorkspace.shared.runningApplications
+        let ids = Dictionary(uniqueKeysWithValues: apps.compactMap { app in
+          app.bundleIdentifier.map { (app.processIdentifier, $0) }
+        })
+        let names = Dictionary(uniqueKeysWithValues: apps.compactMap { app in
+          app.localizedName.map { (app.processIdentifier, $0) }
+        })
+        let workAreas = Dictionary(uniqueKeysWithValues: snapshot.displays.compactMap { display in
+          DisplayResolver.connectedScreen(for: display).map { _ in (display, ScreenGeometry.workArea(for: display)) }
+        })
+        return (mouse.axLocation(), ids, names, workAreas)
+      }
+      var result = snapshot
+      result.pointer = pointer
+      result.windows = surfaces.mapValues(\.frame)
+      let mirrors = MirrorWindowRegistry.shared.allTargets()
+      var seen = Set<CGWindowID>()
+      result.windowStack = windows.compactMap { window in
+        guard window.alpha > 0 else { return nil }
+        let id = mirrors[window.id]?.windowID ?? window.id
+        return seen.insert(id).inserted ? id : nil
+      }
+      result.windowNames = surfaces.compactMapValues { appNames[$0.ownerPID] }
+      result.windowAppIDs = surfaces.compactMapValues { appIDs[$0.ownerPID] }
+      result.displayWorkAreas = workAreas
+      result.displaysWithVisibleTiles = Set(displayTiles.compactMap { display, ids in
+        guard let area = workAreas[display], ids.contains(where: { id in
+          surfaces[id].map { area.contains(CGPoint(x: $0.frame.midX, y: $0.frame.midY)) } == true
+        }) else { return nil }
+        return display
+      })
+      result.borrowedWindows = Set(borrowedKeys.compactMap { key in
+        surfaces[key.windowID]?.ownerPID == key.pid ? key.windowID : nil
+      })
+      result.sharedWindows = Set(surfaces.compactMap { id, surface in
+        guard surface.layer == 0, let bundle = appIDs[surface.ownerPID], shared.contains(bundle) else { return nil }
+        return id
+      })
+      result.visibleWorkspaceWindows = Set(surfaces.compactMap { id, surface in
+        guard surface.layer == 0, let bundle = appIDs[surface.ownerPID], assigned.contains(bundle) else { return nil }
+        return id
+      })
+      result.mirroredWindows = Set(mirrors.compactMap { id, target in
+        surfaces[id] != nil ? target.windowID : nil
+      })
+      var stacked = Set<WindowKey>()
+      layout?.collectAutomaticallyStackedWindows(into: &stacked)
+      result.stackedWindows = Set(stacked.compactMap { key in
+        surfaces[key.windowID]?.ownerPID == key.pid ? key.windowID : nil
+      })
+      await send(.onboarding(.liveTrialRead(id, result)))
+    }
+  }
+
+  private func performOnboardingTrial(state: inout State) -> Effect<Action> {
+    guard
+      canRunOnboardingCommands(state),
+      let trial = state.onboarding.liveTrial,
+      let before = trial.before,
+      !trial.completed,
+      !state.activation.isActivating,
+      state.activation.activeLayoutWriteGenerations.isEmpty
+    else { return .none }
+
+    let display = before.display
+    let workspace = state.activation.primaryActiveWorkspaceID
+    if
+      let id = before.workspace,
+      workspace == id,
+      let tree = state.activation.tilingTrees[id],
+      let operation = trial.exercise.layoutEdit(in: tree)
+    {
+      state.onboarding.liveTrial?.observedInput = true
+      return .send(.activation(.layoutEdited(workspaceId: id, op: operation)))
+    }
+
+    switch trial.exercise {
+    case .stackGroups:
+      guard before.stackedWindows.count >= 2, workspace == before.workspace else { return .none }
+      state.onboarding.liveTrial?.observedInput = true
+      return .send(.activation(.cycleWindow(.next, interactionDisplay: display)))
+
+    case .zoom,
+         .unzoom:
+      guard
+        let target = trial.exercise == .unzoom ? (before.zoomed.first ?? before.focused) : before.focused,
+        let workspace,
+        workspace == before.workspace,
+        state.activation.workspaceOwning(target) == workspace,
+        state.activation.tilingTrees[workspace]?.windows.contains(target) == true
+      else { return .none }
+      state.onboarding.liveTrial?.observedInput = true
+      // The HUD has its own panel. Keep the native window selected while
+      // arming the trial instead of resolving focus again after the click.
+      return .send(.activation(.bspOpResolved(windowKey: target, op: .toggleZoomFullscreen)))
+
+    case .mouseFollowsFocus:
+      guard state.config.settings.focus.mouseFollowsFocus, workspace == before.workspace else { return .none }
+      state.onboarding.liveTrial?.pending = true
+      return .send(.activation(.cycleWindow(.next, interactionDisplay: display)))
+
+    case .returnBorrow:
+      guard let display, state.activation.compositionsByDisplay[display] != nil else { return .none }
+      return .send(.activation(.dismissBorrow(display: display)))
+
+    case .focusDisplay:
+      guard state.activation.connectedDisplays.count > 1 else { return .none }
+      return .send(.activation(.focusAdjacentDisplay(direction: 1, interactionDisplay: display)))
+
+    case .sharedApps,
+         .hook,
+         .feedback:
+      if trial.exercise == .hook || trial.exercise == .feedback {
+        state.onboarding.liveTrial?.pending = true
+        state.onboarding.liveTrial?.hookFailed = false
+      }
+      return route(.switchToNextWorkspace, config: state.config, interactionDisplay: display)
+
+    default:
+      return .none
+    }
+  }
+
+  private func borrowForOnboardingTrial(_ workspace: Workspace.ID, edge: BorrowEdge, state: State) -> Effect<Action> {
+    guard
+      canRunOnboardingCommands(state),
+      let trial = state.onboarding.liveTrial,
+      !trial.completed,
+      trial.exercise == .borrow || trial.exercise == .scratchpad,
+      let before = trial.before,
+      let display = before.display,
+      let host = before.workspace,
+      state.activation.activeWorkspace(on: display) == host,
+      state.activation.compositionsByDisplay[display]?.borrowed.isEmpty != false,
+      let target = state.config.activeProfile?.workspaces[id: workspace],
+      target.id != host,
+      target.kind == (trial.exercise == .scratchpad ? .scratchpad : .normal),
+      target.apps.contains(where: { $0.layout == .tiled }),
+      state.activation.displayShowing(target.id) == nil
+    else { return .none }
+    return .send(.activation(.borrow(workspaceId: target.id, edge: edge, interactionDisplay: display)))
+  }
+
+  private func canRunOnboardingCommands(_ state: State) -> Bool {
+    state.onboarding.canRunLiveCommands
+      && state.config.hasSamePersistedContent(as: state.onboarding.baseline)
+      && (state.onboarding.liveTrial != nil || state.config.activeProfile?.id == state.onboarding.draft.activeProfile?.id)
+  }
+
+  private func practiceSplitEffect(_ action: HotKeyAction, state: State) -> Effect<Action>? {
+    guard
+      action == .toggleOrientation,
+      state.onboarding.step == .switching,
+      let sample = state.onboarding.liveLayoutSample,
+      state.onboarding.isPresented,
+      state.onboarding.isLiveSetup
+    else { return nil }
+    return .send(.onboarding(.liveSplitTapped(sample.request.workspaceID)))
+  }
+
+  private func practiceDisplay(for action: HotKeyAction, state: State) -> DisplayName? {
+    guard
+      state.onboarding.isPresented,
+      state.onboarding.isLiveSetup,
+      state.onboarding.step == .switching,
+      let workspaceID = state.activation.primaryActiveWorkspaceID
+    else { return nil }
+    switch action {
+    case .cycleNextWindow,
+         .cyclePreviousWindow,
+         .borrowWorkspace,
+         .dismissBorrow:
+      return state.activation.activeWorkspacesByDisplay.first { $0.value == workspaceID }?.key
+    default:
+      return nil
+    }
+  }
+
+  private func canPracticeOnboardingLayout(_ id: Workspace.ID, state: State) -> Bool {
+    canRunOnboardingCommands(state)
+      && state.onboarding.step == .switching
+      && state.activation.primaryActiveWorkspaceID == id
+      && state.activation.layoutWorkspaceIDs.contains(id)
+      && state.activation.activeLayoutWriteGenerations.isEmpty
+      && !state.activation.isActivating
+  }
+
+  private func commitLiveOnboardingEdit(_ action: Action, state: inout State) -> Effect<Action> {
+    guard case .onboarding(let onboardingAction) = action else { return .none }
+    let isDisappearing =
+      if case .viewDisappeared = onboardingAction {
+        true
+      } else {
+        false
+      }
+    guard
+      state.onboarding.isPresented || isDisappearing,
+      state.onboarding.isLiveSetup,
+      state.onboarding.canApply
+    else { return .none }
+
+    let draft = state.onboarding.draft
+    let target: Workspace.ID?
+    switch onboardingAction {
+    case .preparationResponse,
+         .liveTrialConfigurationRefreshed,
+         .alert(.presented(.confirmReload)):
+      return .none
+
+    case .liveTrialWindowRuleApplied:
+      target = state.onboarding.liveTrial?.before?.workspace
+
+    case .liveTrialStackGroupApplied,
+         .liveTrialStackGroupReverted:
+      target = nil
+
+    case .appDestinationChanged(_, .workspace(let id)),
+         .chosenAppResponse(_, workspaceID: .some(let id)),
+         .liveTrialWorkspacePlaced(let id, _):
+      target = id
+
+    case .appDestinationChanged,
+         .demoLayoutModeChanged,
+         .alert(.presented(.confirmDeleteWorkspace)):
+      target = state.activation.primaryActiveWorkspaceID.flatMap { draft.workspace(id: $0) == nil
+        ? OnboardingFeature.firstWorkspaceToActivate(in: draft)?.id
+        : $0
+      }
+
+    case .alert(.presented(.confirmRecommendation)):
+      target = OnboardingFeature.firstWorkspaceToActivate(in: draft)?.id
+
+    default:
+      target = nil
+    }
+
+    return commitLiveOnboardingDraft(
+      target: target,
+      allowWhenDismissing: isDisappearing,
+      state: &state,
+    )
+  }
+
+  private func commitLiveOnboardingDraft(
+    target: Workspace.ID?,
+    setFocus: Bool = false,
+    allowWhenDismissing: Bool = false,
+    state: inout State,
+  ) -> Effect<Action> {
+    guard
+      state.onboarding.isPresented || allowWhenDismissing,
+      state.onboarding.isLiveSetup,
+      state.onboarding.canApply
+    else {
+      return .none
+    }
+    let draft = state.onboarding.draft
+    let previousConfig = state.config
+    var committed = false
+    let baseline = state.onboarding.baseline
+    state.$config.withLock { configuration in
+      guard configuration.hasSamePersistedContent(as: baseline) else { return }
+      configuration = draft
+      committed = true
+    }
+    guard committed else {
+      return .send(.onboarding(.configurationConflictDetected(state.config)))
+    }
+
+    state.onboarding.baseline = draft
+    var effects: [Effect<Action>] = [
+      .send(.onboarding(.liveConfigurationCommitted)),
+      .send(.hotKeys(.refreshBindings)),
+    ]
+    if previousConfig.settings.gestures != draft.settings.gestures {
+      let nextGestures = draft.settings.gestures
+      effects.append(.run { [gestures] _ in
+        await gestures.stop()
+        if nextGestures.enabled {
+          await gestures.start(nextGestures.threshold)
+        }
+      })
+    }
+    if
+      let previousProfileID = previousConfig.activeProfile?.id,
+      let nextProfileID = draft.activeProfile?.id,
+      previousProfileID != nextProfileID
+    {
+      effects.append(.send(.activateProfile(
+        nextProfileID,
+        focus: nil,
+        interactionDisplay: commandInteractionDisplay(state: state),
+      )))
+    }
+    for newWorkspace in draft.activeProfile?.workspaces ?? [] {
+      guard
+        let oldWorkspace = previousConfig.workspace(id: newWorkspace.id),
+        oldWorkspace.stackGroups != newWorkspace.stackGroups
+      else { continue }
+      let bundleIDs = Set(newWorkspace.apps.map(\.bundleIdentifier))
+      if !bundleIDs.isEmpty {
+        effects.append(.send(.activation(.windowGroupingChanged(
+          bundleIds: bundleIDs,
+          workspaceId: newWorkspace.id,
+        ))))
+      }
+    }
+    if
+      target == nil,
+      let activeWorkspaceID = state.activation.primaryActiveWorkspaceID,
+      let oldWorkspace = previousConfig.workspace(id: activeWorkspaceID),
+      let newWorkspace = draft.workspace(id: activeWorkspaceID),
+      Dictionary(oldWorkspace.apps.map { ($0.bundleIdentifier, $0.layout) }, uniquingKeysWith: { _, new in new })
+      != Dictionary(newWorkspace.apps.map { ($0.bundleIdentifier, $0.layout) }, uniquingKeysWith: { _, new in new })
+    {
+      effects.append(.send(.onboarding(.liveWorkspaceSelected(activeWorkspaceID, setFocus: false))))
+    }
+    if
+      let target,
+      let workspace = draft.activeProfile?.workspaces[id: target],
+      workspace.kind == .normal,
+      !workspace.apps.isEmpty,
+      state.onboarding.step == .workspaces || state.onboarding.step == .switching || state.onboarding.liveTrial != nil
+    {
+      effects.append(.send(.onboarding(.liveWorkspaceSelected(target, setFocus: setFocus))))
+    }
+    return .merge(effects)
+  }
+
+  private func autoPrepareOnboardingTrialLayout(
+    id: UUID,
+    snapshot: OnboardingExerciseSnapshot,
+    state: inout State,
+  ) -> Effect<Action> {
+    guard
+      canRunOnboardingCommands(state),
+      let trial = state.onboarding.liveTrial,
+      trial.id == id,
+      trial.before == nil,
+      !trial.completed,
+      !trial.didAutoPrepareLayout,
+      !state.activation.isActivating,
+      state.activation.activeLayoutWriteGenerations.isEmpty,
+      state.activation.borrowHydrationsByDisplay.isEmpty
+    else { return .none }
+
+    let needsUnzoomedSplit =
+      switch trial.exercise {
+      case .stackGroups,
+           .swap,
+           .resize,
+           .drag,
+           .zoom,
+           .balance,
+           .mouseFollowsFocus,
+           .focusFollowsMouse,
+           .alwaysOnTop,
+           .keepPosition:
+        true
+      default:
+        false
+      }
+
+    if
+      trial.exercise != .returnBorrow,
+      snapshot.borrowed != nil,
+      let display = snapshot.display
+    {
+      // Dismiss any leftover borrow (e.g. after Scratchpad) before preparing
+      // the next exercise so the full display work area is restored.
+      return .send(.activation(.dismissBorrow(display: display)))
+    }
+
+    if
+      needsUnzoomedSplit,
+      let workspaceID = snapshot.workspace,
+      let zoomedWindow = snapshot.zoomed.first,
+      state.activation.workspaceOwning(zoomedWindow) == workspaceID
+    {
+      // Keep `didAutoPrepareLayout` false so exercises like `.balance` can
+      // still skew the split ratio once the unzoom finishes.
+      return .send(.activation(.bspOpResolved(windowKey: zoomedWindow, op: .toggleZoomFullscreen)))
+    }
+
+    switch trial.exercise {
+    case .unzoom:
+      if snapshot.zoomed.isEmpty {
+        guard
+          let workspaceID = snapshot.workspace,
+          let tree = snapshot.layout,
+          let target = snapshot.focused.flatMap({ tree.windows.contains($0) ? $0 : nil }) ?? tree.windows.first,
+          state.activation.workspaceOwning(target) == workspaceID
+        else { return .none }
+        let attempts = (state.onboarding.liveTrial?.autoPrepareAttempts ?? 0) + 1
+        state.onboarding.liveTrial?.autoPrepareAttempts = attempts
+        if attempts >= 3 {
+          state.onboarding.liveTrial?.didAutoPrepareLayout = true
+        }
+        return .send(.activation(.bspOpResolved(windowKey: target, op: .toggleZoomFullscreen)))
+      }
+      state.onboarding.liveTrial?.didAutoPrepareLayout = true
+      return .none
+
+    case .balance:
+      guard
+        let workspaceID = snapshot.workspace,
+        let tree = snapshot.layout,
+        tree.windows.count >= 2
+      else {
+        state.onboarding.liveTrial?.didAutoPrepareLayout = true
+        return .none
+      }
+      let area = snapshot.layoutWorkArea
+        ?? snapshot.display.flatMap { d in snapshot.displayWorkAreas.first { $0.key.matches(d) }?.value }
+        ?? snapshot.displayWorkAreas.values.first
+        ?? CGRect(x: 0, y: 0, width: 1440, height: 900)
+      let layoutSettings = state.config.settings.layout
+      let balanced = tree.balancedForCommand(
+        autoBalance: layoutSettings.autoBalance,
+        in: area,
+        gap: CGFloat(layoutSettings.gapInner),
+        splitAxis: layoutSettings.splitType.bspSplitAxis(),
+      )
+      if balanced == tree {
+        let attempts = (state.onboarding.liveTrial?.autoPrepareAttempts ?? 0) + 1
+        state.onboarding.liveTrial?.autoPrepareAttempts = attempts
+        if attempts >= 3 {
+          state.onboarding.liveTrial?.didAutoPrepareLayout = true
+        }
+        return .send(.activation(.layoutEdited(workspaceId: workspaceID, op: .setRatio(path: [], ratio: 0.34))))
+      }
+      state.onboarding.liveTrial?.didAutoPrepareLayout = true
+      return .none
+
+    case .swap,
+         .resize,
+         .drag,
+         .mouseFollowsFocus,
+         .focusFollowsMouse:
+      // Keep canonical 2D BSP topology intact across tiling/focus exercises:
+      // if 3+ tiles collapsed into a single-axis strip (e.g. after flipping
+      // orientation or dragging), rebalance back to 2D BSP before starting.
+      if
+        let tree = snapshot.layout,
+        OnboardingLiveTrial.leafCount(in: tree) >= 3,
+        Self.isSingleAxisStrip(tree)
+      {
+        let attempts = (state.onboarding.liveTrial?.autoPrepareAttempts ?? 0) + 1
+        state.onboarding.liveTrial?.autoPrepareAttempts = attempts
+        if attempts >= 2 {
+          state.onboarding.liveTrial?.didAutoPrepareLayout = true
+        }
+        return .send(.activation(.bspBalance))
+      }
+      state.onboarding.liveTrial?.didAutoPrepareLayout = true
+      return .none
+
+    case .borrow,
+         .scratchpad:
+      if snapshot.borrowed != nil, let display = snapshot.display {
+        state.onboarding.liveTrial?.didAutoPrepareLayout = true
+        return .send(.activation(.dismissBorrow(display: display)))
+      }
+      state.onboarding.liveTrial?.didAutoPrepareLayout = true
+      return .none
+
+    case .zoom,
+         .alwaysOnTop,
+         .keepPosition:
+      state.onboarding.liveTrial?.didAutoPrepareLayout = true
+      guard let workspaceID = snapshot.workspace, let tree = snapshot.layout, !tree.windows.isEmpty else {
+        return .none
+      }
+      let assignedBundles = Set(
+        state.config.workspace(id: workspaceID)?.apps.map(\.bundleIdentifier) ?? []
+      )
+      let validFocus: Bool =
+        if let focused = snapshot.focused, snapshot.tiledFrames[focused.windowID] != nil {
+          trial.exercise == .zoom || assignedBundles.contains(focused.bundleId)
+        } else {
+          false
+        }
+      if !validFocus {
+        return .send(.activation(.cycleWindow(.next, interactionDisplay: snapshot.display)))
+      }
+      return .none
+
+    case .focusDisplay:
+      state.onboarding.liveTrial?.didAutoPrepareLayout = true
+      guard snapshot.displays.count >= 2, snapshot.activeWorkspaces.count < 2 else { return .none }
+      let unoccupiedDisplay = snapshot.displays.first { display in
+        !snapshot.activeWorkspaces.keys.contains { $0.matches(display) }
+      }
+      let availableWorkspace = state.onboarding.normalWorkspaces.first { workspace in
+        !workspace.apps.isEmpty && !snapshot.activeWorkspaces.values.contains(workspace.id)
+      }
+      if let unoccupiedDisplay, let availableWorkspace {
+        return .send(.onboarding(.liveTrialWorkspacePlaced(availableWorkspace.id, unoccupiedDisplay)))
+      }
+      return .none
+
+    default:
+      state.onboarding.liveTrial?.didAutoPrepareLayout = true
+      return .none
+    }
+  }
 
   /// Publishes startup work only after profile restoration and the CLI
   /// listener's terminal result. Launch precedes the initial `profileChanged`

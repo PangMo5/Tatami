@@ -26,9 +26,11 @@ file. Editors that save through a temporary file and atomic replace satisfy the
 supported contract.
 
 Prefer a guided start? Tatami's first launch opens **Guided Setup**, which
-builds a draft from app metadata and connected displays and teaches each major
-feature in a safe virtual display. It writes this file only when you choose
-**Apply Setup**. Run it again from **Settings → General → Run Guided Setup**.
+introduces core workflows in an interactive Welcome preview, builds a workspace
+draft from open apps, connected displays, or optional AI planning, and offers
+guided live practice on your Mac. It writes this file only when you confirm live
+practice or choose **Apply Setup**. Run it again from **Settings → General →
+Run Guided Setup**.
 
 The file has four top-level parts:
 

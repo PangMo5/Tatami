@@ -485,6 +485,10 @@ final class RecorderField: NSView {
     true
   }
 
+  override var needsPanelToBecomeKey: Bool {
+    true
+  }
+
   override var intrinsicContentSize: NSSize {
     NSSize(width: 150, height: 24)
   }
@@ -500,6 +504,9 @@ final class RecorderField: NSView {
   }
 
   override func accessibilityPerformPress() -> Bool {
+    if let panel = window as? NSPanel, panel.styleMask.contains(.nonactivatingPanel) {
+      panel.makeKey()
+    }
     window?.makeFirstResponder(self)
     startRecording()
     return true
@@ -547,7 +554,7 @@ final class RecorderField: NSView {
       bold = true
       leadingSymbol = "exclamationmark.triangle.fill"
     } else if isRecording {
-      text = "Press shortcut\u{2026}"
+      text = String(localized: "Press Shortcut…")
       color = .secondaryLabelColor
       bold = false
       leadingSymbol = nil
@@ -557,7 +564,7 @@ final class RecorderField: NSView {
       bold = true
       leadingSymbol = nil
     } else {
-      text = "Set shortcut"
+      text = String(localized: "Set Shortcut")
       color = .secondaryLabelColor
       bold = false
       leadingSymbol = nil
@@ -662,8 +669,8 @@ final class RecorderField: NSView {
       return true
     }
     hotKey = candidate
-    onChange?(candidate)
     stopRecording()
+    onChange?(candidate)
     return true
   }
 

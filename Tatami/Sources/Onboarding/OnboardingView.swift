@@ -5,6 +5,14 @@ import ComposableArchitecture
 import SwiftUI
 import TatamiKit
 
+// MARK: - OnboardingScrollAnchor
+
+private enum OnboardingScrollAnchor: Hashable {
+  case top
+  case aiRecommendation
+  case aiError
+}
+
 // MARK: - OnboardingView
 
 struct OnboardingView: View {
@@ -13,33 +21,127 @@ struct OnboardingView: View {
 
   @Bindable var store: StoreOf<OnboardingFeature>
 
+  let activation: StoreOf<WorkspaceActivationFeature>
+
   var body: some View {
+    let isLivePractice = store.isLiveSetup && (store.step == .switching || store.liveTrial != nil)
     HStack(spacing: 0) {
       OnboardingSidebar(store: store)
       Divider()
       VStack(spacing: 0) {
-        OnboardingHeader(step: store.step)
-        Divider()
         ScrollViewReader { proxy in
           ScrollView {
             Color.clear
               .frame(height: 0)
-              .id(ScrollAnchor.top)
-            OnboardingStepContent(store: store)
-              .frame(maxWidth: 900, alignment: .topLeading)
-              .padding(.horizontal, 36)
-              .padding(.vertical, 30)
-              .frame(maxWidth: .infinity, alignment: .top)
+              .id(OnboardingScrollAnchor.top)
+            VStack(alignment: .leading, spacing: 22) {
+              if store.step != .welcome {
+                OnboardingHeader(
+                  step: store.step,
+                  needsWindowAccess: store.liveSetupRequested && !store.hasAccessibility,
+                )
+              }
+              if store.configurationConflict {
+                OnboardingConfigurationConflict(store: store)
+              }
+              if
+                store.step == .workspaces,
+                store.isLiveSetup,
+                let pausedIndex = store.pausedGuidedPracticeExerciseIndex,
+                let pausedExercise = store.pausedGuidedPracticeExercise
+              {
+                HStack(spacing: 12) {
+                  Image(systemName: "play.circle.fill")
+                    .font(.title3)
+                    .foregroundStyle(Color.accentColor)
+                    .accessibilityHidden(true)
+                  VStack(alignment: .leading, spacing: 2) {
+                    let currentNumber = 6 + pausedIndex + 1
+                    let totalLessons = 6 + OnboardingLiveExercise.guidedSequence.count
+                    HStack(spacing: 6) {
+                      Text("\(currentNumber) / \(totalLessons)")
+                        .font(.caption.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(Color.accentColor)
+                      Text(pausedExercise.title)
+                        .font(.callout.weight(.semibold))
+                    }
+                    Text("Edit your workspaces freely, then return right where you left off.")
+                      .font(.caption)
+                      .foregroundStyle(.secondary)
+                  }
+                  Spacer(minLength: 8)
+                  Button("Return to Practice") {
+                    store.send(.resumeGuidedPracticeButtonTapped)
+                  }
+                  .buttonStyle(.borderedProminent)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(Color.accentColor.opacity(0.08), in: .rect(cornerRadius: 12, style: .continuous))
+                .overlay {
+                  RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(Color.accentColor.opacity(0.24))
+                }
+              }
+              if !isLivePractice {
+                if
+                  OnboardingStep.optionalSteps.contains(store.step),
+                  !(store.step == .environment && store.liveSetupRequested && !store.hasAccessibility)
+                {
+                  OnboardingLiveExercisePicker(store: store)
+                  DisclosureGroup("Preview & Settings", isExpanded: $showsOptionalPreview) {
+                    OnboardingStepContent(store: store)
+                      .padding(.top, 12)
+                  }
+                  .onChange(of: store.step, initial: true) { _, _ in
+                    showsOptionalPreview = !store.isLiveSetup
+                  }
+                  .onChange(of: store.isLiveSetup) { _, isLive in
+                    showsOptionalPreview = !isLive
+                  }
+                } else {
+                  OnboardingStepContent(store: store)
+                }
+              }
+            }
+            .frame(maxWidth: 920, alignment: .topLeading)
+            .padding(.horizontal, 32)
+            .padding(.vertical, 28)
+            .frame(maxWidth: .infinity, alignment: .top)
           }
           .onChange(of: store.step) { _, _ in
-            proxy.scrollTo(ScrollAnchor.top, anchor: .top)
+            proxy.scrollTo(OnboardingScrollAnchor.top, anchor: .top)
+          }
+          .onChange(of: store.aiRecommendation != nil) { wasShowing, isShowing in
+            guard !wasShowing, isShowing else { return }
+            withAnimation(.easeInOut(duration: 0.25)) {
+              proxy.scrollTo(OnboardingScrollAnchor.aiRecommendation, anchor: .top)
+            }
+          }
+          .onChange(of: store.aiRecommendationError) { _, error in
+            guard error != nil else { return }
+            withAnimation(.easeInOut(duration: 0.25)) {
+              proxy.scrollTo(OnboardingScrollAnchor.aiError, anchor: .bottom)
+            }
           }
         }
         Divider()
+        if store.step == .workspaces, !store.liveSetupRequested {
+          OnboardingWindowAccessSummary()
+        }
         OnboardingFooter(store: store)
       }
     }
-    .frame(minWidth: 1_040, minHeight: 720)
+    .frame(minWidth: 880, minHeight: 620)
+    .background {
+      OnboardingPracticePanel(
+        isPresented: store.isPresented && isLivePractice && !store.configurationConflict && store.alert == nil,
+        keepsGuideAboveWindows: store.isPresented ? store.isLiveSetup : nil,
+        store: store,
+        activation: activation,
+      )
+      .allowsHitTesting(false)
+    }
     .persistentChangeAlert(
       $store.scope(state: \.alert, action: \.alert),
       suppressible: store.alert?.buttons.contains(where: { $0.role == .destructive }) == true,
@@ -49,6 +151,9 @@ struct OnboardingView: View {
       ),
     )
     .task { store.send(.viewAppeared) }
+    .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
+      store.send(.displayTopologyChanged)
+    }
     .onDisappear {
       dismissalIsPending = false
       store.send(.viewDisappeared)
@@ -75,12 +180,9 @@ struct OnboardingView: View {
 
   // MARK: Private
 
-  private enum ScrollAnchor {
-    case top
-  }
-
   @Environment(\.dismissWindow) private var dismissWindow
   @State private var dismissalIsPending = false
+  @State private var showsOptionalPreview = false
 
   private func dismissOnboardingWindow() {
     dismissalIsPending = false
@@ -92,134 +194,255 @@ struct OnboardingView: View {
 // MARK: - OnboardingSidebar
 
 private struct OnboardingSidebar: View {
+
+  // MARK: Internal
+
   let store: StoreOf<OnboardingFeature>
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      VStack(alignment: .leading, spacing: 3) {
-        Text("Tatami")
-          .font(.title2.weight(.semibold))
-        Text("Guided Setup")
-          .font(.callout)
-          .foregroundStyle(.secondary)
+    VStack(alignment: .leading, spacing: 0) {
+      HStack(spacing: 10) {
+        Image(nsImage: NSApp.applicationIconImage)
+          .resizable()
+          .frame(width: 36, height: 36)
+          .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 2) {
+          Text("Tatami").font(.headline)
+          Text("Guided Setup")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
       }
-      .padding(.horizontal, 12)
-      .padding(.bottom, 14)
+      .padding(.horizontal, 8)
+      .padding(.vertical, 17)
 
-      ForEach(OnboardingStep.allCases) { step in
-        Button {
-          store.send(.stepSelected(step))
-        } label: {
-          HStack(spacing: 11) {
-            Image(systemName: step.icon)
-              .frame(width: 19)
-            Text(step.title)
-            Spacer()
-            if step.index < store.step.index || step.index < store.furthestStepIndex {
-              Image(systemName: "checkmark")
-                .font(.caption.bold())
-                .foregroundStyle(.secondary)
+      ScrollView {
+        VStack(alignment: .leading, spacing: 4) {
+          ForEach(OnboardingStep.setupSteps) { step in
+            stepButton(step)
+            if step == .workspaces, needsWindowAccess {
+              stepButton(.environment, title: "Window Access")
             }
           }
-          .padding(.horizontal, 12)
-          .padding(.vertical, 9)
-          .contentShape(.rect)
-          .background(
-            store.step == step ? Color.accentColor.opacity(0.14) : .clear,
-            in: .rect(cornerRadius: 10),
-          )
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(store.step == step ? .isSelected : [])
       }
+      .scrollIndicators(.hidden)
 
-      Spacer()
-
-      Button {
-        store.send(.resetButtonTapped)
-      } label: {
-        Label("Start Over", systemImage: "arrow.counterclockwise")
+      if !store.liveSetupRequested {
+        Button {
+          store.send(.resetButtonTapped)
+        } label: {
+          Label("Start Over", systemImage: "arrow.counterclockwise")
+            .font(.callout)
+        }
+        .buttonStyle(.borderless)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 14)
       }
-      .buttonStyle(.plain)
-      .foregroundStyle(.secondary)
-      .padding(.horizontal, 12)
     }
-    .padding(16)
-    .frame(width: 224)
+    .padding(.horizontal, 12)
+    .frame(width: 196)
     .background(.thinMaterial)
   }
+
+  // MARK: Private
+
+  private var needsWindowAccess: Bool {
+    store.liveSetupRequested && !store.hasAccessibility
+  }
+
+  private func stepButton(_ step: OnboardingStep, title: LocalizedStringResource? = nil) -> some View {
+    let selected = step == store.step
+    let allowed = store.state.canNavigate(to: step)
+    return Button {
+      store.send(.stepSelected(step))
+    } label: {
+      HStack(spacing: 6) {
+        Label {
+          Text(title ?? step.navigationTitle)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } icon: {
+          Image(systemName: step.icon)
+            .foregroundStyle(selected ? Color.accentColor : .secondary)
+            .frame(width: 18)
+        }
+        if !allowed {
+          Image(systemName: "lock.fill")
+            .font(.caption2)
+            .foregroundStyle(.tertiary)
+            .accessibilityHidden(true)
+        }
+      }
+      .font(.callout.weight(selected ? .semibold : .regular))
+      .padding(.horizontal, 8)
+      .padding(.vertical, 8)
+      .background(selected ? Color.accentColor.opacity(0.12) : .clear, in: .rect(cornerRadius: 8))
+      .opacity(allowed ? 1 : 0.5)
+      .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .disabled(!allowed)
+    .help(allowed ? "" : String(localized: "Allow window control first to practice with your own apps."))
+    .accessibilityAddTraits(selected ? .isSelected : [])
+  }
+
 }
 
 // MARK: - OnboardingHeader
 
 private struct OnboardingHeader: View {
   let step: OnboardingStep
+  let needsWindowAccess: Bool
 
   var body: some View {
-    HStack(alignment: .center, spacing: 20) {
-      VStack(alignment: .leading, spacing: 3) {
-        Text(step.title)
-          .font(.title2.weight(.semibold))
-        Text(step.subtitle)
-          .font(.callout)
+    VStack(alignment: .leading, spacing: 8) {
+      if let position = OnboardingStep.setupSteps.firstIndex(of: step) {
+        Text("\(position + 1) of \(OnboardingStep.setupSteps.count)")
+          .font(.caption.monospacedDigit().weight(.medium))
+          .foregroundStyle(.secondary)
+      } else if !(needsWindowAccess && step == .environment) {
+        Text("Explore More")
+          .font(.caption.weight(.medium))
           .foregroundStyle(.secondary)
       }
-      Spacer()
-      VStack(alignment: .trailing, spacing: 6) {
-        Text("\(step.index + 1) of \(OnboardingStep.allCases.count)")
-          .font(.caption.monospacedDigit())
-          .foregroundStyle(.secondary)
-        ProgressView(value: Double(step.index + 1), total: Double(OnboardingStep.allCases.count))
-          .frame(width: 112)
-      }
+      Text(needsWindowAccess && step == .environment ? "Allow Tatami to arrange windows" : step.heading)
+        .font(.system(size: 32, weight: .semibold))
+        .accessibilityAddTraits(.isHeader)
+      Text(needsWindowAccess && step == .environment
+        ? "macOS asks for Accessibility access when an app moves or focuses other windows."
+        : step.subtitle)
+        .font(.title3)
+        .foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
     }
-    .padding(.horizontal, 28)
-    .padding(.vertical, 17)
   }
 }
 
 // MARK: - OnboardingFooter
 
 private struct OnboardingFooter: View {
+
+  // MARK: Internal
+
   let store: StoreOf<OnboardingFeature>
 
   var body: some View {
     HStack(spacing: 12) {
-      if let validationMessage = store.validationMessage {
-        Label(validationMessage, systemImage: "exclamationmark.triangle.fill")
+      if store.step == .welcome {
+        Button("Skip Setup") { store.send(.skipSetupButtonTapped) }
+          .buttonStyle(.borderless)
+      } else if let validationMessage = store.validationMessage {
+        Label(validationMessage, systemImage: "exclamationmark.triangle")
           .font(.caption)
           .foregroundStyle(.orange)
-      } else {
-        Label("Nothing changes until you apply the draft.", systemImage: "lock.fill")
+      } else if store.isLiveSetup, store.step != .switching {
+        Label("Changes are saved as you go.", systemImage: "checkmark.circle")
+          .font(.caption)
+          .foregroundStyle(.secondary)
+      } else if !store.liveSetupRequested, store.step != .welcome {
+        Label("Nothing changes until you apply the draft.", systemImage: "lock")
           .font(.caption)
           .foregroundStyle(.secondary)
       }
-      Spacer()
-      Button("Back") { store.send(.backButtonTapped) }
-        .disabled(store.step.previous == nil)
-      if store.step == .finish {
-        Button {
-          store.send(.applyButtonTapped)
-        } label: {
-          if store.isApplying {
-            ProgressView()
-              .controlSize(.small)
-              .frame(width: 82)
-          } else {
-            Text("Apply Setup")
-          }
-        }
-        .buttonStyle(.borderedProminent)
-        .keyboardShortcut(.defaultAction)
-        .disabled(store.isApplying || !store.canApply)
-      } else {
-        Button("Continue") { store.send(.nextButtonTapped) }
+
+      Spacer(minLength: 8)
+
+      if store.step == .welcome {
+        Button("Build Workspaces") { store.send(.nextButtonTapped) }
           .buttonStyle(.borderedProminent)
           .keyboardShortcut(.defaultAction)
+      } else if store.liveSetupRequested, !store.hasAccessibility {
+        Button("Back") { store.send(.stepSelected(.workspaces)) }
+      } else if store.step == .workspaces, !store.isLiveSetup {
+        Button("Back") { store.send(.backButtonTapped) }
+        Button(store.hasAccessibility ? "Practice With My Apps" : "Allow Window Control") {
+          showsLivePracticeConsent = true
+        }
+        .buttonStyle(.borderedProminent)
+        .disabled(!store.canApply || !store.normalWorkspaces.contains { !$0.apps.isEmpty })
+        .alert("Practice with your open windows?", isPresented: $showsLivePracticeConsent) {
+          Button("Continue with My Windows") { store.send(.beginLiveSetupButtonTapped) }
+          Button("Cancel", role: .cancel) { }
+        } message: {
+          Text(
+            "During practice, Tatami brings your workspace apps onto one Desktop per display, then opens, hides, moves, and focuses them. Workspace and shortcut changes are saved as you go."
+          )
+        }
+      } else if OnboardingStep.optionalSteps.contains(store.step) {
+        Button("Review Setup") { store.send(.stepSelected(.finish)) }
+          .buttonStyle(.borderedProminent)
+          .keyboardShortcut(.defaultAction)
+      } else {
+        if store.step.previous != nil {
+          Button("Back") { store.send(.backButtonTapped) }
+        }
+
+        if store.step == .finish {
+          if store.isLiveSetup {
+            Button("Finish Setup") { store.send(.finishLiveSetupButtonTapped) }
+              .buttonStyle(.borderedProminent)
+              .keyboardShortcut(.defaultAction)
+              .disabled(!store.canApply)
+          } else {
+            Button {
+              store.send(.applyButtonTapped)
+            } label: {
+              if store.isApplying {
+                ProgressView().controlSize(.small)
+              } else {
+                Text("Save Setup")
+              }
+            }
+            .buttonStyle(.borderedProminent)
+            .keyboardShortcut(.defaultAction)
+            .disabled(store.isApplying || !store.canApply)
+          }
+        } else if let next = store.step.next {
+          if store.isLiveSetup, next == .switching, store.pausedGuidedPracticeExercise != nil {
+            Button("Return to Practice") {
+              store.send(.resumeGuidedPracticeButtonTapped)
+            }
+            .buttonStyle(.borderedProminent)
+            .keyboardShortcut(.defaultAction)
+          } else {
+            Button(store.isLiveSetup && next == .switching ? "Practice With My Apps" : next.navigationTitle) {
+              store.send(.nextButtonTapped)
+            }
+            .buttonStyle(.borderedProminent)
+            .keyboardShortcut(.defaultAction)
+          }
+        }
       }
     }
-    .padding(.horizontal, 28)
-    .padding(.vertical, 14)
+    .padding(.horizontal, 24)
+    .padding(.vertical, 13)
+  }
+
+  // MARK: Private
+
+  @State private var showsLivePracticeConsent = false
+
+}
+
+// MARK: - OnboardingWindowAccessSummary
+
+private struct OnboardingWindowAccessSummary: View {
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text("Try it with your own apps")
+        .font(.callout.weight(.semibold))
+      HStack(alignment: .top, spacing: 16) {
+        Label("Open and arrange apps", systemImage: "rectangle.split.2x1")
+        Label("Hide apps from other workspaces", systemImage: "eye.slash")
+        Label("Live practice saves changes automatically", systemImage: "checkmark.circle")
+      }
+      .font(.caption)
+      .foregroundStyle(.secondary)
+      .fixedSize(horizontal: false, vertical: true)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(.horizontal, 24)
+    .padding(.top, 13)
   }
 }
 
@@ -232,22 +455,41 @@ private struct OnboardingStepContent: View {
     switch store.step {
     case .welcome:
       OnboardingWelcomeStep(store: store)
+
     case .environment:
-      OnboardingEnvironmentStep(store: store)
+      if store.liveSetupRequested, !store.hasAccessibility {
+        OnboardingAccessStep(store: store)
+      } else {
+        OnboardingEnvironmentStep(store: store)
+      }
+
     case .workspaces:
       OnboardingWorkspacesStep(store: store)
+
     case .switching:
       OnboardingSwitchingStep(store: store)
+
     case .tiling:
       OnboardingTilingStep(store: store)
+
     case .borrow:
       OnboardingBorrowStep(store: store)
+
     case .floating:
       OnboardingFloatingStep(store: store)
+
     case .focusAndCycling:
       OnboardingFocusCyclingStep(store: store)
+
     case .finish:
       OnboardingFinishStep(store: store)
+
+    case .controlsAndAutomation:
+      VStack(alignment: .leading, spacing: 20) {
+        OnboardingAutomationScenario(store: store)
+        OnboardingFeedbackScenario(store: store)
+        OnboardingSwitchingStep(store: store)
+      }
     }
   }
 }
@@ -258,55 +500,71 @@ private struct OnboardingWelcomeStep: View {
   let store: StoreOf<OnboardingFeature>
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 28) {
-      VStack(alignment: .leading, spacing: 10) {
-        Text("Switch tasks, not windows.")
-          .font(.largeTitle.weight(.bold))
-        Text(
-          "Tatami groups the apps for a task, remembers their layout, and brings the whole context back with one key or gesture."
-        )
-        .font(.title3)
-        .foregroundStyle(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
+    VStack(alignment: .leading, spacing: 18) {
+      VStack(alignment: .leading, spacing: 6) {
+        Text("Pick up where you left off.")
+          .font(.system(size: 38, weight: .semibold))
+          .accessibilityAddTraits(.isHeader)
+        Text("Group apps into workspaces and tile them automatically, right alongside macOS Desktops and Mission Control.")
+          .font(.callout)
+          .foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
       }
 
-      HStack(alignment: .top, spacing: 16) {
-        OnboardingPhilosophyCard(
-          icon: "square.stack.3d.up",
-          title: "Contexts over desktops",
-          detail: "A workspace represents a repeatable activity such as deep work, research, review, or conversation.",
-        )
-        OnboardingPhilosophyCard(
-          icon: "rectangle.split.2x2",
-          title: "Memory with control",
-          detail: "Routine placement is automatic. Focus, swap, resize, and borrow stay explicit.",
-        )
-        OnboardingPhilosophyCard(
-          icon: "lock.shield",
-          title: "Native and inspectable",
-          detail: "Keep SIP enabled, use native controls, and retain a readable TOML configuration.",
-        )
-      }
+      OnboardingWorkspaceTour(config: store.draft, shortcutFor: store.state.shortcut(for:))
 
-      OnboardingSection(title: "Built from this Mac", subtitle: "Only app metadata and display names are used during setup.") {
-        HStack(spacing: 28) {
-          Label(
-            store.displays.count == 1
-              ? "\(store.displays.count) display"
-              : "\(store.displays.count) displays",
-            systemImage: "display",
-          )
-          Label("\(store.runningApps.count) running apps", systemImage: "app.badge")
-          Label("No screen contents captured", systemImage: "eye.slash")
+      DisclosureGroup("About Window Access") {
+        VStack(alignment: .leading, spacing: 4) {
+          Text("Tatami uses open app names and display information to help plan your setup.")
+          Text("Tatami works with your macOS desktops and Mission Control. System Integrity Protection stays on.")
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .padding(.top, 4)
       }
-
-      OnboardingRecommendationCallout(
-        "The right workspace count depends on your role. First create the contexts you enter independently. Later, after learning temporary Borrow, you can add a special one-app quick-access context for brief side work."
-      )
+      .font(.callout)
+      .fixedSize(horizontal: false, vertical: true)
     }
   }
+}
+
+// MARK: - OnboardingAccessStep
+
+private struct OnboardingAccessStep: View {
+
+  // MARK: Internal
+
+  let store: StoreOf<OnboardingFeature>
+
+  var body: some View {
+    OnboardingSection(title: "Accessibility") {
+      Text(openedSettings
+        ? "Once Tatami is enabled, reopen it to continue here."
+        : "Enable Tatami in System Settings to let it arrange your windows.")
+        .font(.callout)
+        .foregroundStyle(.secondary)
+
+      if openedSettings {
+        HStack {
+          Button("Relaunch Tatami") { store.send(.relaunchButtonTapped) }
+            .buttonStyle(.borderedProminent)
+          Button("Open System Settings") { store.send(.grantAccessibilityButtonTapped) }
+            .buttonStyle(.borderless)
+        }
+      } else {
+        Button("Open System Settings") {
+          openedSettings = true
+          store.send(.grantAccessibilityButtonTapped)
+        }
+        .buttonStyle(.borderedProminent)
+      }
+    }
+  }
+
+  // MARK: Private
+
+  @State private var openedSettings = false
+
 }
 
 // MARK: - OnboardingEnvironmentStep
@@ -316,17 +574,11 @@ private struct OnboardingEnvironmentStep: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 24) {
+      OnboardingDisplayScenarios(store: store)
+
       OnboardingSection(title: "Permissions", subtitle: "Tatami asks only for capabilities used by the features you enable.") {
         VStack(spacing: 14) {
-          OnboardingPermissionRow(
-            title: "Accessibility",
-            detail: store.hasAccessibility
-              ? "Granted — Tatami can move, resize, and focus windows."
-              : "Required for workspace switching and tiling.",
-            granted: store.hasAccessibility,
-            buttonTitle: store.hasAccessibility ? nil : "Grant…",
-            action: { store.send(.grantAccessibilityButtonTapped) },
-          )
+          OnboardingAccessibilityRow(store: store)
           Divider()
           OnboardingPermissionRow(
             title: "Screen Recording",
@@ -389,182 +641,576 @@ private struct OnboardingWorkspacesStep: View {
 
   // MARK: Internal
 
-  @Bindable var store: StoreOf<OnboardingFeature>
+  let store: StoreOf<OnboardingFeature>
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 24) {
-      OnboardingSection(
-        title: store.hasCustomizedWorkspaceMap
-          ? "Your setup so far"
-          : "See a useful workspace before making yours",
-        subtitle: store.hasCustomizedWorkspaceMap
-          ? "This map now follows the names and app membership in your draft."
-          : "Start with a role example, then shape your own named tasks and the apps that should arrive together.",
-      ) {
-        VStack(spacing: 12) {
-          if store.hasCustomizedWorkspaceMap {
-            OnboardingDemoMonitor(
-              title: String(localized: "Your Workspace Map"),
-              status: String(localized: "Your draft"),
-            ) {
-              OnboardingWorkspaceMap(
-                groups: store.workspaceAppGroups,
-                sharedApps: store.sharedKnownApps,
-                unmanagedCount: store.unassignedApps.count,
-              )
-            }
-          } else {
-            OnboardingRoleBlueprintGallery()
-          }
-          OnboardingLessonPrompt(
-            step: "Foundation",
-            title: "Group by work you enter, not by app category",
-            detail: "A Workspace is the unit Tatami switches, lays out, hides, and restores. Shared apps appear in every context; Not managed apps are discovered but Tatami never moves them.",
-          )
-        }
-      }
-
-      OnboardingAIRecommendationSection(store: store)
-
-      OnboardingSection(
-        title: "Workspace shortcuts",
-        subtitle: "Review the proposed contexts, then adjust names, keys, or displays.",
-      ) {
-        LazyVGrid(columns: workspaceColumns, alignment: .leading, spacing: 12) {
-          ForEach(store.normalWorkspaces) { workspace in
-            OnboardingWorkspaceEditorRow(
-              workspace: workspace,
-              displays: store.displays,
-              canDelete: store.normalWorkspaces.count > 1,
-              switchModifiers: switchModifiers,
-              assignModifiers: assignModifiers,
-              borrowModifiers: borrowModifiers,
-              onNameChanged: { store.send(.workspaceNameChanged(workspace.id, $0)) },
-              onKeyChanged: { store.send(.workspaceKeyChanged(workspace.id, $0)) },
-              onDisplayChanged: { store.send(.workspaceDisplayChanged(workspace.id, $0)) },
-              onDelete: { store.send(.deleteWorkspaceButtonTapped(workspace.id)) },
-            )
-          }
-        }
-        if !store.scratchpads.isEmpty {
-          Divider()
-          VStack(alignment: .leading, spacing: 4) {
-            Text("One-app quick access")
-              .font(.callout.weight(.semibold))
-            Text("These stay out of normal cycling. The Borrow lesson later introduces the name and behavior in context.")
-              .font(.caption)
-              .foregroundStyle(.secondary)
-          }
-          LazyVGrid(columns: workspaceColumns, alignment: .leading, spacing: 12) {
-            ForEach(store.scratchpads) { workspace in
-              OnboardingWorkspaceEditorRow(
-                workspace: workspace,
-                displays: store.displays,
-                canDelete: true,
-                switchModifiers: switchModifiers,
-                assignModifiers: assignModifiers,
-                borrowModifiers: borrowModifiers,
-                onNameChanged: { store.send(.workspaceNameChanged(workspace.id, $0)) },
-                onKeyChanged: { store.send(.workspaceKeyChanged(workspace.id, $0)) },
-                onDisplayChanged: { store.send(.workspaceDisplayChanged(workspace.id, $0)) },
-                onDelete: { store.send(.deleteWorkspaceButtonTapped(workspace.id)) },
-              )
-            }
-          }
-        }
-        HStack {
-          Button {
-            store.send(.addWorkspaceButtonTapped)
-          } label: {
-            Label("Add Workspace", systemImage: "plus")
-          }
-          Spacer()
-        }
-      }
-
-      VStack(alignment: .leading, spacing: 14) {
-        Text("Apps by workspace")
-          .font(.headline)
-        Text("Every app appears under its current destination. Use its menu to move it without losing the overview.")
-          .font(.callout)
-          .foregroundStyle(.secondary)
-
-        ForEach(store.workspaceAppGroups) { group in
-          OnboardingAppGroup(
-            title: group.workspace.kind == .scratchpad
-              ? String(localized: "\(group.workspace.name) · one-app quick access")
-              : group.workspace.name,
-            icon: group.workspace.symbolIconName ?? "square.stack.3d.up",
-            tint: group.workspace.kind == .scratchpad ? .purple : .accentColor,
-            apps: group.apps,
-            emptyMessage: "No apps assigned yet",
-            workspaces: store.activeWorkspaces,
-            destination: { store.appDestinations[$0.bundleIdentifier] ?? .unassigned },
-            onDestinationChanged: { app, destination in
-              store.send(.appDestinationChanged(app.bundleIdentifier, destination))
-            },
-          )
-        }
-
-        if !store.sharedKnownApps.isEmpty {
-          OnboardingAppGroup(
-            title: String(localized: "Shared Apps"),
-            icon: "square.on.square",
-            tint: .purple,
-            apps: store.sharedKnownApps,
-            emptyMessage: "No shared apps",
-            workspaces: store.activeWorkspaces,
-            destination: { store.appDestinations[$0.bundleIdentifier] ?? .unassigned },
-            onDestinationChanged: { app, destination in
-              store.send(.appDestinationChanged(app.bundleIdentifier, destination))
-            },
-          )
-        }
-
-        OnboardingAppGroup(
-          title: String(localized: "Not managed"),
-          icon: "minus.circle",
-          tint: .secondary,
-          apps: store.unassignedApps,
-          emptyMessage: "Every discovered app has a destination",
-          workspaces: store.activeWorkspaces,
-          destination: { store.appDestinations[$0.bundleIdentifier] ?? .unassigned },
-          onDestinationChanged: { app, destination in
-            store.send(.appDestinationChanged(app.bundleIdentifier, destination))
-          },
+    let hasConfiguredWorkspaces = store.activeWorkspaces.contains { !$0.apps.isEmpty }
+    VStack(alignment: .leading, spacing: 20) {
+      if hasConfiguredWorkspaces {
+        OnboardingConfiguredWorkspacesSummary(
+          store: store,
+          isEditing: $showsManualEditor,
         )
 
-        Button {
-          store.send(.chooseAppButtonTapped)
+        if showsManualEditor {
+          manualEditorContent
+        }
+
+        OnboardingWorkflowPlanner(store: store, hasConfiguredWorkspaces: true)
+      } else {
+        OnboardingWorkflowPlanner(store: store, hasConfiguredWorkspaces: false)
+
+        DisclosureGroup(isExpanded: $showsManualEditor) {
+          manualEditorContent
+            .padding(.top, 12)
         } label: {
-          Label("Choose an App from Files…", systemImage: "folder")
+          Text("Set Up Manually Instead")
+            .font(.callout.weight(.medium))
+            .foregroundStyle(.secondary)
         }
       }
-
-      OnboardingRecommendationCallout(
-        "Prefer activity names that make sense for your role over catch-all app categories. Keep Shared Apps rare and leave utilities unmanaged when Tatami should not move them."
-      )
+    }
+    .onChange(of: hasConfiguredWorkspaces) { wasConfigured, isConfigured in
+      if !wasConfigured, isConfigured {
+        showsManualEditor = false
+      }
     }
   }
 
   // MARK: Private
 
-  private var workspaceColumns: [GridItem] {
-    [GridItem(.adaptive(minimum: 320, maximum: 520), spacing: 12)]
+  @State private var showsManualEditor = false
+
+  private var manualEditorContent: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      ForEach(store.workspaceAppGroups) { group in
+        OnboardingWorkspaceDraftCard(
+          group: group,
+          store: store,
+        )
+      }
+
+      Button {
+        store.send(.addWorkspaceButtonTapped)
+      } label: {
+        Label("Add Workspace", systemImage: "plus")
+      }
+
+      DisclosureGroup("Manage All Apps") {
+        VStack(alignment: .leading, spacing: 12) {
+          OnboardingAppGroup(
+            title: String(localized: "Not managed"),
+            icon: "minus.circle",
+            tint: .secondary,
+            apps: store.unassignedApps,
+            emptyMessage: "Every discovered app has a destination",
+            workspaces: store.activeWorkspaces,
+            destination: { _ in .unassigned },
+            onDestinationChanged: assign,
+          )
+
+          if !store.sharedKnownApps.isEmpty {
+            OnboardingAppGroup(
+              title: String(localized: "Shared Apps"),
+              icon: "square.on.square",
+              tint: .purple,
+              apps: store.sharedKnownApps,
+              emptyMessage: "No shared apps",
+              workspaces: store.activeWorkspaces,
+              destination: { _ in .shared },
+              onDestinationChanged: assign,
+            )
+          }
+
+          Button {
+            store.send(.chooseAppButtonTapped(workspaceID: nil))
+          } label: {
+            Label("Choose an App from Files…", systemImage: "folder")
+          }
+        }
+        .padding(.top, 10)
+      }
+
+      DisclosureGroup("See Workspace Examples") {
+        OnboardingRoleBlueprintGallery()
+          .padding(.top, 10)
+      }
+    }
   }
 
-  private var switchModifiers: String {
-    HotKey.modifierSymbols(from: store.draft.settings.shortcuts.keyEquivalentModifiers)
+  private func assign(_ app: MacApp, to destination: OnboardingAppDestination) {
+    store.send(.appDestinationChanged(app.bundleIdentifier, destination))
   }
 
-  private var assignModifiers: String {
-    HotKey.modifierSymbols(from: store.draft.settings.shortcuts.assignModifiers)
+}
+
+// MARK: - OnboardingConfiguredWorkspacesSummary
+
+private struct OnboardingConfiguredWorkspacesSummary: View {
+  let store: StoreOf<OnboardingFeature>
+
+  @Binding var isEditing: Bool
+
+  var body: some View {
+    OnboardingSection(
+      title: "Your Workspaces",
+      subtitle: "Ready to use as-is, or customize names, apps, and keys anytime.",
+    ) {
+      VStack(spacing: 8) {
+        ForEach(store.workspaceAppGroups) { group in
+          let workspace = group.workspace
+          let symbol = workspace.symbolIconName
+            ?? (workspace.kind == .scratchpad ? "rectangle.righthalf.inset.filled" : "square.stack.3d.up")
+          HStack(spacing: 11) {
+            Image(systemName: symbol)
+              .font(.callout.weight(.semibold))
+              .foregroundStyle(Color.accentColor)
+              .frame(width: 30, height: 30)
+              .background(Color.accentColor.opacity(0.12), in: .rect(cornerRadius: 8, style: .continuous))
+              .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+              HStack(spacing: 6) {
+                Text(workspace.name)
+                  .font(.callout.weight(.semibold))
+                if workspace.kind == .scratchpad {
+                  Text("Scratchpad")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(Color.accentColor)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Color.accentColor.opacity(0.12), in: .capsule)
+                }
+                if store.displays.count > 1, workspace.kind == .normal, let displayHint = workspace.displayHint {
+                  Label(displayHint.name, systemImage: "display")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.blue)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Color.blue.opacity(0.12), in: .capsule)
+                    .lineLimit(1)
+                }
+                ForEach(workspace.stackGroups) { stackGroup in
+                  let isSingleApp = stackGroup.bundleIdentifiers.count == 1
+                  Label(
+                    isSingleApp
+                      ? LocalizedStringResource("\(stackGroup.name) windows")
+                      : LocalizedStringResource(stringLiteral: stackGroup.name),
+                    systemImage: isSingleApp ? "square.stack.3d.down.right" : "rectangle.stack.fill",
+                  )
+                  .font(.caption2.weight(.semibold))
+                  .foregroundStyle(.green)
+                  .padding(.horizontal, 6)
+                  .padding(.vertical, 2)
+                  .background(Color.green.opacity(0.13), in: .capsule)
+                  .lineLimit(1)
+                }
+                if workspace.apps.contains(where: { $0.layout == .floating }) {
+                  Text("Always on Top")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.orange)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Color.orange.opacity(0.13), in: .capsule)
+                }
+                if let key = workspace.keyEquivalent?.uppercased() {
+                  Text(verbatim: key)
+                    .font(.caption2.monospaced().weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 1.5)
+                    .background(Color.primary.opacity(0.06), in: .rect(cornerRadius: 4))
+                }
+              }
+              if group.apps.isEmpty {
+                Text("No apps assigned yet")
+                  .font(.caption)
+                  .foregroundStyle(.secondary)
+              } else {
+                Text(group.apps.map(\.name).formatted(.list(type: .and)))
+                  .font(.caption)
+                  .foregroundStyle(.secondary)
+              }
+            }
+            Spacer(minLength: 8)
+            HStack(spacing: 5) {
+              ForEach(group.apps, id: \.bundleIdentifier) { app in
+                AppIcon(bundleIdentifier: app.bundleIdentifier, iconPath: app.iconPath)
+                  .frame(width: 24, height: 24)
+                  .shadow(color: .black.opacity(0.14), radius: 2, y: 1)
+                  .accessibilityHidden(true)
+              }
+            }
+          }
+          .padding(.horizontal, 12)
+          .padding(.vertical, 10)
+          .background(Color.primary.opacity(0.03), in: .rect(cornerRadius: 11, style: .continuous))
+          .overlay {
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+              .strokeBorder(Color.primary.opacity(0.07))
+          }
+        }
+        if store.displays.count > 1, let chains = store.activeProfile?.workspaceChains, !chains.isEmpty {
+          let nameByID = Dictionary(uniqueKeysWithValues: store.activeWorkspaces.map { ($0.id, $0.name) })
+          let chainDescriptions = chains.compactMap { chain -> String? in
+            let names = chain.workspaceIDs.compactMap { nameByID[$0] }
+            return names.count >= 2 ? names.joined(separator: " ↔ ") : nil
+          }
+          if !chainDescriptions.isEmpty {
+            HStack(spacing: 11) {
+              Image(systemName: "link")
+                .font(.callout.weight(.semibold))
+                .foregroundStyle(.blue)
+                .frame(width: 30, height: 30)
+                .background(Color.blue.opacity(0.12), in: .rect(cornerRadius: 8, style: .continuous))
+                .accessibilityHidden(true)
+              VStack(alignment: .leading, spacing: 3) {
+                Text("Linked Displays")
+                  .font(.callout.weight(.semibold))
+                Text(chainDescriptions.joined(separator: " · "))
+                  .font(.caption)
+                  .foregroundStyle(.secondary)
+              }
+              Spacer(minLength: 8)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(Color.blue.opacity(0.05), in: .rect(cornerRadius: 11, style: .continuous))
+            .overlay {
+              RoundedRectangle(cornerRadius: 11, style: .continuous)
+                .strokeBorder(Color.blue.opacity(0.20), lineWidth: 1)
+            }
+          }
+        }
+      }
+
+      HStack {
+        Button {
+          withAnimation(OnboardingMotion.interaction) {
+            isEditing.toggle()
+          }
+        } label: {
+          Label(
+            isEditing ? "Hide Editor" : "Customize Workspaces",
+            systemImage: isEditing ? "chevron.up" : "slider.horizontal.3",
+          )
+        }
+        Spacer()
+      }
+      .padding(.top, 2)
+    }
+  }
+}
+
+// MARK: - OnboardingWorkspaceDraftCard
+
+private struct OnboardingWorkspaceDraftCard: View {
+  let group: OnboardingWorkspaceAppGroup
+  let store: StoreOf<OnboardingFeature>
+
+  var body: some View {
+    let workspace = group.workspace
+    VStack(alignment: .leading, spacing: 10) {
+      OnboardingWorkspaceEditorRow(
+        workspace: workspace,
+        displays: store.displays,
+        canDelete: workspace.kind == .scratchpad || store.normalWorkspaces.count > 1,
+        onNameChanged: { store.send(.workspaceNameChanged(workspace.id, $0)) },
+        onKeyChanged: { store.send(.workspaceKeyChanged(workspace.id, $0)) },
+        onDisplayChanged: { store.send(.workspaceDisplayChanged(workspace.id, $0)) },
+        onDelete: { store.send(.deleteWorkspaceButtonTapped(workspace.id)) },
+      )
+
+      HStack {
+        Menu {
+          ForEach(store.unassignedApps, id: \.bundleIdentifier) { app in
+            Button(app.name) {
+              store.send(.appDestinationChanged(app.bundleIdentifier, .workspace(workspace.id)))
+            }
+          }
+          if !store.unassignedApps.isEmpty {
+            Divider()
+          }
+          Button("Choose an App from Files…") {
+            store.send(.chooseAppButtonTapped(workspaceID: workspace.id))
+          }
+        } label: {
+          Label("Add App", systemImage: "plus")
+        }
+        Spacer()
+      }
+
+      if !group.apps.isEmpty {
+        OnboardingAppGrid(
+          apps: group.apps,
+          workspaces: store.activeWorkspaces,
+          destination: { _ in .workspace(workspace.id) },
+          onDestinationChanged: { app, destination in
+            store.send(.appDestinationChanged(app.bundleIdentifier, destination))
+          },
+        )
+      }
+    }
+    .padding(14)
+    .background(.background, in: .rect(cornerRadius: 12))
+    .overlay {
+      RoundedRectangle(cornerRadius: 12)
+        .strokeBorder(Color.primary.opacity(0.09))
+        .allowsHitTesting(false)
+    }
+  }
+}
+
+// MARK: - OnboardingWorkflowPlanner
+
+private struct OnboardingWorkflowPlanner: View {
+
+  // MARK: Internal
+
+  let store: StoreOf<OnboardingFeature>
+  let hasConfiguredWorkspaces: Bool
+
+  var body: some View {
+    OnboardingSection(
+      title: "Shape Your Daily Workflow",
+      subtitle: "Pick the tags and apps that match how you work, and let AI draft your workspaces.",
+    ) {
+      DisclosureGroup(isExpanded: $showsAIPlanner) {
+        OnboardingAIRecommendationSection(store: store)
+          .padding(.top, 14)
+      } label: {
+        Label("Get AI Workspace Suggestions", systemImage: "sparkles")
+          .font(.callout.weight(.semibold))
+          .foregroundStyle(.primary)
+      }
+      .onAppear {
+        if !didInitializeDisclosure {
+          didInitializeDisclosure = true
+          showsAIPlanner = !hasConfiguredWorkspaces
+        }
+      }
+      .onChange(of: hasConfiguredWorkspaces) { wasConfigured, isConfigured in
+        if !wasConfigured, isConfigured {
+          showsAIPlanner = false
+        }
+      }
+
+      if let recommendation = store.aiRecommendation {
+        Divider()
+          .padding(.vertical, 4)
+        OnboardingWorkflowProposal(
+          recommendation: recommendation,
+          changes: store.aiRecommendationChanges,
+          sharedApps: store.aiRecommendationSharedApps,
+          onDismiss: { store.send(.aiRecommendationDismissButtonTapped) },
+          onApply: { store.send(.aiRecommendationApplyButtonTapped) },
+        )
+        .id(OnboardingScrollAnchor.aiRecommendation)
+      }
+    }
   }
 
-  private var borrowModifiers: String {
-    HotKey.modifierSymbols(from: store.draft.settings.shortcuts.borrowModifiers)
-  }
+  // MARK: Private
 
+  @State private var showsAIPlanner = true
+  @State private var didInitializeDisclosure = false
+
+}
+
+// MARK: - OnboardingWorkflowProposal
+
+private struct OnboardingWorkflowProposal: View {
+  let recommendation: OnboardingRecommendation
+  let changes: [OnboardingRecommendationChange]
+  let sharedApps: [MacApp]
+  let onDismiss: () -> Void
+  let onApply: () -> Void
+
+  var body: some View {
+    let aiGradient = LinearGradient(
+      colors: [.indigo, .purple, .pink],
+      startPoint: .topLeading,
+      endPoint: .bottomTrailing,
+    )
+    VStack(alignment: .leading, spacing: 11) {
+      HStack(spacing: 7) {
+        Image(systemName: "sparkles")
+          .font(.callout.weight(.semibold))
+          .foregroundStyle(aiGradient)
+          .accessibilityHidden(true)
+        Text("Suggested Workspaces")
+          .font(.headline)
+      }
+      VStack(spacing: 8) {
+        ForEach(recommendation.workspaces, id: \.name) { workspace in
+          let apps = changes.filter { $0.destinationName == workspace.name }.map(\.app)
+          let appNameByID = Dictionary(uniqueKeysWithValues: apps.map { ($0.bundleIdentifier, $0.name) })
+          let stackGroupLabels: [(names: [String], isSingleApp: Bool)] = workspace.stackGroups.compactMap { group in
+            let names = group.compactMap { appNameByID[$0] }
+            guard !names.isEmpty else { return nil }
+            return (names, names.count == 1)
+          }
+          let floatingNames = apps
+            .filter { workspace.floatingBundleIdentifiers.contains($0.bundleIdentifier) }
+            .map(\.name)
+          let symbol = workspace.symbolIconName
+            ?? (workspace.kind == .scratchpad ? "rectangle.righthalf.inset.filled" : "square.stack.3d.up")
+          HStack(spacing: 11) {
+            Image(systemName: symbol)
+              .font(.callout.weight(.semibold))
+              .foregroundStyle(Color.accentColor)
+              .frame(width: 30, height: 30)
+              .background(Color.accentColor.opacity(0.12), in: .rect(cornerRadius: 8, style: .continuous))
+              .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+              HStack(spacing: 6) {
+                Text(workspace.name)
+                  .font(.callout.weight(.semibold))
+                if workspace.kind == .scratchpad {
+                  Text("Scratchpad")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(Color.accentColor)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Color.accentColor.opacity(0.12), in: .capsule)
+                }
+                if let displayName = workspace.displayName {
+                  Label(displayName, systemImage: "display")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.blue)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Color.blue.opacity(0.12), in: .capsule)
+                    .lineLimit(1)
+                }
+                ForEach(Array(stackGroupLabels.enumerated()), id: \.offset) { _, group in
+                  Label(
+                    group.isSingleApp
+                      ? LocalizedStringResource("\(group.names[0]) windows")
+                      : LocalizedStringResource(stringLiteral: group.names.formatted(.list(type: .and))),
+                    systemImage: group.isSingleApp ? "square.stack.3d.down.right" : "rectangle.stack.fill",
+                  )
+                  .font(.caption2.weight(.semibold))
+                  .foregroundStyle(.green)
+                  .padding(.horizontal, 6)
+                  .padding(.vertical, 2)
+                  .background(Color.green.opacity(0.13), in: .capsule)
+                  .lineLimit(1)
+                }
+                if !floatingNames.isEmpty {
+                  Label(
+                    floatingNames.formatted(.list(type: .and)),
+                    systemImage: "macwindow.on.rectangle",
+                  )
+                  .font(.caption2.weight(.semibold))
+                  .foregroundStyle(.orange)
+                  .padding(.horizontal, 6)
+                  .padding(.vertical, 2)
+                  .background(Color.orange.opacity(0.13), in: .capsule)
+                  .lineLimit(1)
+                }
+              }
+              if apps.isEmpty {
+                Text("No apps assigned yet")
+                  .font(.caption)
+                  .foregroundStyle(.secondary)
+              } else {
+                Text(apps.map(\.name).formatted(.list(type: .and)))
+                  .font(.caption)
+                  .foregroundStyle(.secondary)
+              }
+            }
+            Spacer(minLength: 8)
+            HStack(spacing: 5) {
+              ForEach(apps, id: \.bundleIdentifier) { app in
+                AppIcon(bundleIdentifier: app.bundleIdentifier, iconPath: app.iconPath)
+                  .frame(width: 24, height: 24)
+                  .shadow(color: .black.opacity(0.14), radius: 2, y: 1)
+                  .accessibilityHidden(true)
+              }
+            }
+          }
+          .padding(.horizontal, 12)
+          .padding(.vertical, 10)
+          .background(Color.primary.opacity(0.03), in: .rect(cornerRadius: 11, style: .continuous))
+          .overlay {
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+              .strokeBorder(aiGradient.opacity(0.24), lineWidth: 1)
+          }
+        }
+
+        if !recommendation.workspaceChains.isEmpty {
+          HStack(spacing: 11) {
+            Image(systemName: "link")
+              .font(.callout.weight(.semibold))
+              .foregroundStyle(.blue)
+              .frame(width: 30, height: 30)
+              .background(Color.blue.opacity(0.12), in: .rect(cornerRadius: 8, style: .continuous))
+              .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+              Text("Linked Displays")
+                .font(.callout.weight(.semibold))
+              Text(
+                recommendation.workspaceChains
+                  .lazy.map { $0.joined(separator: " ↔ ") }
+                  .joined(separator: " · ")
+              )
+              .font(.caption)
+              .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 8)
+          }
+          .padding(.horizontal, 12)
+          .padding(.vertical, 10)
+          .background(Color.blue.opacity(0.05), in: .rect(cornerRadius: 11, style: .continuous))
+          .overlay {
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+              .strokeBorder(Color.blue.opacity(0.22), lineWidth: 1)
+          }
+        }
+
+        if !sharedApps.isEmpty {
+          HStack(spacing: 11) {
+            Image(systemName: "person.2.fill")
+              .font(.callout.weight(.semibold))
+              .foregroundStyle(.teal)
+              .frame(width: 30, height: 30)
+              .background(Color.teal.opacity(0.14), in: .rect(cornerRadius: 8, style: .continuous))
+              .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+              Text("Shared Apps")
+                .font(.callout.weight(.semibold))
+              Text(sharedApps.map(\.name).formatted(.list(type: .and)))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 8)
+            HStack(spacing: 5) {
+              ForEach(sharedApps, id: \.bundleIdentifier) { app in
+                AppIcon(bundleIdentifier: app.bundleIdentifier, iconPath: app.iconPath)
+                  .frame(width: 24, height: 24)
+                  .shadow(color: .black.opacity(0.14), radius: 2, y: 1)
+                  .accessibilityHidden(true)
+              }
+            }
+          }
+          .padding(.horizontal, 12)
+          .padding(.vertical, 10)
+          .background(Color.teal.opacity(0.05), in: .rect(cornerRadius: 11, style: .continuous))
+          .overlay {
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+              .strokeBorder(Color.teal.opacity(0.24), lineWidth: 1)
+          }
+        }
+      }
+      HStack {
+        Spacer()
+        Button("Dismiss", action: onDismiss)
+        Button("Use These Workspaces", action: onApply)
+          .buttonStyle(.borderedProminent)
+      }
+      .padding(.top, 2)
+    }
+  }
 }
 
 // MARK: - OnboardingAIRecommendationSection
@@ -573,189 +1219,1050 @@ private struct OnboardingAIRecommendationSection: View {
   @Bindable var store: StoreOf<OnboardingFeature>
 
   var body: some View {
-    OnboardingSection(
-      title: "Design my setup with AI",
-      subtitle: "Describe your work in plain language. Tatami infers durable contexts instead of copying your list.",
-    ) {
-      VStack(alignment: .leading, spacing: 14) {
-        HStack(spacing: 14) {
-          VStack(alignment: .leading, spacing: 6) {
-            Text("Role or kind of work")
-              .font(.caption.weight(.medium))
-              .foregroundStyle(.secondary)
-            TextField("e.g. iOS developer, designer, student", text: $store.roleDescription)
-          }
-          VStack(alignment: .leading, spacing: 6) {
-            Text("What fills a typical week?")
-              .font(.caption.weight(.medium))
-              .foregroundStyle(.secondary)
-            TextField("e.g. ship features, review PRs, explore ideas, coordinate releases", text: $store.recurringWork)
-          }
-        }
-        Picker("Context density", selection: $store.contextStyle) {
-          ForEach(OnboardingContextStyle.allCases) { style in
-            Text(style.displayName).tag(style)
-          }
-        }
-        .pickerStyle(.segmented)
-        Text(store.contextStyle.detail)
-          .font(.caption)
-          .foregroundStyle(.secondary)
-        VStack(alignment: .leading, spacing: 4) {
-          Toggle("Include a one-app quick-access context for brief side work", isOn: $store.prefersScratchpads)
-          Text(
-            "This stays out of normal cycling and is summoned temporarily. AI only uses it when that app remains useful beside another workspace on your available screen space."
-          )
-          .font(.caption)
-          .foregroundStyle(.secondary)
-        }
+    let selectedTagCount =
+      store.selectedWorkflowRoles.count
+        + store.selectedWorkflowActivities.count
+        + store.selectedWorkflowHabits.count
+        + store.selectedAppDecisionIDs.count
+    let appByID = Dictionary(uniqueKeysWithValues: store.allKnownApps.map { ($0.bundleIdentifier, $0) })
 
-        Divider()
-
+    VStack(alignment: .leading, spacing: 18) {
+      if store.displays.count > 1 {
         HStack(spacing: 8) {
-          Label("Use any AI", systemImage: "sparkles.rectangle.stack")
+          Image(systemName: "display.2")
             .font(.callout.weight(.semibold))
-          Text("Recommended")
+            .foregroundStyle(.blue)
+            .accessibilityHidden(true)
+          Text("\(store.displays.count) displays connected")
             .font(.caption.weight(.semibold))
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(Color.accentColor.opacity(0.1), in: .capsule)
-            .foregroundStyle(Color.accentColor)
-          Spacer()
-        }
-        Text(
-          "Tatami prepares the prompt and validates the result. You choose ChatGPT, Claude, Gemini, or another AI — no account connection required."
-        )
-        .font(.caption)
-        .foregroundStyle(.secondary)
-        HStack(spacing: 10) {
-          Button {
-            store.send(.externalAIPromptCopyButtonTapped)
-          } label: {
-            Label(
-              store.externalAIPromptCopied ? "1. Prompt Copied" : "1. Copy Prompt",
-              systemImage: store.externalAIPromptCopied ? "checkmark" : "doc.on.doc",
-            )
-          }
-          .disabled(!store.canRequestAIRecommendation)
-
-          Label("2. Ask your AI", systemImage: "arrow.up.right")
-            .font(.callout)
-            .foregroundStyle(.secondary)
-
-          Button {
-            store.send(.externalAIResponsePasteButtonTapped)
-          } label: {
-            Label("3. Paste Result", systemImage: "doc.on.clipboard")
-          }
-          Spacer()
-        }
-
-        Label(
-          "The prompt contains only these answers, app metadata, and connected display names and sizes — never screen contents.",
-          systemImage: "lock.shield",
-        )
-        .font(.caption)
-        .foregroundStyle(.secondary)
-
-        Divider()
-
-        HStack(spacing: 10) {
-          Label("Quick local draft", systemImage: "apple.intelligence")
-            .font(.callout.weight(.medium))
-          Text("On-device")
-            .font(.caption.weight(.semibold))
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(Color.green.opacity(0.12), in: .capsule)
-            .foregroundStyle(.green)
-          Spacer()
-          Button {
-            store.send(.aiRecommendationButtonTapped)
-          } label: {
-            if store.isGeneratingRecommendation {
-              HStack(spacing: 7) {
-                ProgressView().controlSize(.small)
-                Text("Thinking…")
+            .foregroundStyle(.primary)
+          FlowLayout(spacing: 6) {
+            ForEach(Array(store.displays.enumerated()), id: \.element) { index, display in
+              HStack(spacing: 4) {
+                Text(display.name)
+                  .font(.caption2.weight(.medium))
+                if index == 0 {
+                  Text("Main")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.blue)
+                }
               }
-            } else {
-              Label("Try on This Mac", systemImage: "sparkles")
+              .padding(.horizontal, 7)
+              .padding(.vertical, 3)
+              .background(Color.blue.opacity(0.09), in: .capsule)
             }
           }
-          .disabled(
-            store.aiRecommendationAvailability != .available
-              || !store.canRequestAIRecommendation
-              || store.isGeneratingRecommendation
+          Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(Color.blue.opacity(0.05), in: .rect(cornerRadius: 10, style: .continuous))
+        .overlay {
+          RoundedRectangle(cornerRadius: 10, style: .continuous)
+            .strokeBorder(Color.blue.opacity(0.18), lineWidth: 1)
+        }
+      }
+
+      VStack(alignment: .leading, spacing: 9) {
+        HStack(spacing: 8) {
+          Text("Apps you use often")
+            .font(.callout.weight(.semibold))
+          if !store.selectedRecommendationAppIDs.isEmpty {
+            Text(verbatim: "\(store.selectedRecommendationAppIDs.count)")
+              .font(.caption2.monospacedDigit().weight(.semibold))
+              .foregroundStyle(Color.accentColor)
+              .padding(.horizontal, 6)
+              .padding(.vertical, 2)
+              .background(Color.accentColor.opacity(0.12), in: .capsule)
+          }
+          Spacer()
+          if !store.selectedRecommendationAppIDs.isEmpty {
+            Button("Clear") {
+              store.send(.clearRecommendationAppsButtonTapped)
+            }
+            .buttonStyle(.borderless)
+            .font(.caption.weight(.medium))
+            .foregroundStyle(.secondary)
+          }
+        }
+        VStack(alignment: .leading, spacing: 10) {
+          FlowLayout(spacing: 8) {
+            ForEach(store.recommendationAppChoices, id: \.bundleIdentifier) { app in
+              let selected = store.selectedRecommendationAppIDs.contains(app.bundleIdentifier)
+              OnboardingAppChip(app: app, selected: selected) {
+                store.send(.recommendationAppToggled(app.bundleIdentifier))
+              }
+            }
+            OnboardingAddAppChip {
+              store.send(.chooseRecommendationAppButtonTapped)
+            }
+          }
+          Text(
+            store.selectedRecommendationAppIDs.isEmpty
+              ? "Pick the apps you use most, and matching workflow tags will appear below."
+              : "AI will organize the \(store.selectedRecommendationAppIDs.count) selected apps into workspaces."
           )
+          .font(.caption)
+          .foregroundStyle(.secondary)
         }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.primary.opacity(0.028), in: .rect(cornerRadius: 12, style: .continuous))
+        .overlay {
+          RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .strokeBorder(Color.primary.opacity(0.07))
+        }
+      }
 
-        if !store.canRequestAIRecommendation {
-          Text("Add your role or describe a typical week to guide the draft.")
+      VStack(alignment: .leading, spacing: 9) {
+        HStack(spacing: 8) {
+          Text("Tags that fit your workflow")
+            .font(.callout.weight(.semibold))
+          if selectedTagCount > 0 {
+            Text(verbatim: "\(selectedTagCount)")
+              .font(.caption2.monospacedDigit().weight(.semibold))
+              .foregroundStyle(Color.accentColor)
+              .padding(.horizontal, 6)
+              .padding(.vertical, 2)
+              .background(Color.accentColor.opacity(0.12), in: .capsule)
+          }
+          if store.isSuggestingAppDecisions {
+            HStack(spacing: 5) {
+              ProgressView()
+                .controlSize(.mini)
+              Text("Tailoring for your apps…")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            .transition(.opacity)
+          }
+        }
+        .animation(OnboardingMotion.interaction, value: store.isSuggestingAppDecisions)
+
+        FlowLayout(spacing: 8) {
+          ForEach(OnboardingWorkflowRole.allCases) { role in
+            let selected = store.selectedWorkflowRoles.contains(role)
+            OnboardingTagChip(
+              title: role.displayName,
+              icon: role.icon,
+              selected: selected,
+            ) {
+              store.send(.workflowRoleTapped(role))
+            }
+          }
+          ForEach(store.visibleWorkflowActivities) { activity in
+            let selected = store.selectedWorkflowActivities.contains(activity)
+            OnboardingTagChip(
+              title: activity.displayName,
+              icon: activity.icon,
+              selected: selected,
+            ) {
+              store.send(.workflowActivityToggled(activity))
+            }
+            .transition(.scale(scale: 0.92).combined(with: .opacity))
+          }
+          ForEach(store.visibleWorkflowHabits) { habit in
+            let selected = store.selectedWorkflowHabits.contains(habit)
+            OnboardingTagChip(
+              title: habit.displayName,
+              icon: habit.icon,
+              selected: selected,
+            ) {
+              store.send(.workflowHabitToggled(habit))
+            }
+            .transition(.scale(scale: 0.92).combined(with: .opacity))
+          }
+          ForEach(store.suggestedAppDecisions) { decision in
+            let apps = decision.bundleIdentifiers.compactMap { appByID[$0] }
+            if !apps.isEmpty {
+              let selected = store.selectedAppDecisionIDs.contains(decision.id)
+              OnboardingAIDecisionChip(
+                decision: decision,
+                apps: apps,
+                selected: selected,
+              ) {
+                store.send(.appDecisionToggled(decision.id))
+              }
+              .transition(.scale(scale: 0.90).combined(with: .opacity))
+            }
+          }
+        }
+        .animation(OnboardingMotion.interaction, value: store.visibleWorkflowActivities)
+        .animation(OnboardingMotion.interaction, value: store.visibleWorkflowHabits)
+        .animation(OnboardingMotion.interaction, value: store.suggestedAppDecisions)
+      }
+
+      TextField(
+        "Optional note (e.g. peek at chat only when needed)",
+        text: $store.recurringWork,
+      )
+      .textFieldStyle(.roundedBorder)
+
+      if !store.availableLocalAIAgentStatuses.isEmpty {
+        OnboardingLocalAIAgentCard(
+          allStatuses: store.localAIAgentStatuses,
+          availableStatuses: store.availableLocalAIAgentStatuses,
+          customPaths: store.customLocalAIAgentPaths,
+          customModels: store.customLocalAIAgentModels,
+          customEfforts: store.customLocalAIAgentEfforts,
+          activeAgent: store.activeLocalAIAgent,
+          isGenerating: store.isGeneratingRecommendation,
+          canRequest: store.canRequestAIRecommendation,
+          onSelectAgent: { store.send(.localAIAgentRecommendationButtonTapped($0)) },
+          onCancel: { store.send(.aiRecommendationCancelButtonTapped) },
+          onPathChanged: { store.send(.localAIAgentPathChanged($0, $1)) },
+          onModelChanged: { store.send(.localAIAgentModelChanged($0, $1)) },
+          onEffortChanged: { store.send(.localAIAgentEffortChanged($0, $1)) },
+          onChooseBinary: { store.send(.chooseLocalAIAgentBinaryButtonTapped($0)) },
+          onResetPath: { store.send(.resetLocalAIAgentPathButtonTapped($0)) },
+        )
+      } else {
+        OnboardingExternalAIRecommendationCard(
+          canCopyPrompt: store.canRequestAIRecommendation,
+          promptCopied: store.externalAIPromptCopied,
+          isPrimary: true,
+          onCopyPrompt: { store.send(.externalAIPromptCopyButtonTapped) },
+          onPasteResult: { store.send(.externalAIResponsePasteButtonTapped) },
+        )
+      }
+
+      HStack(spacing: 12) {
+        Image(systemName: "desktopcomputer")
+          .font(.callout.weight(.semibold))
+          .foregroundStyle(.secondary)
+          .frame(width: 28, height: 28)
+          .background(Color.primary.opacity(0.05), in: .rect(cornerRadius: 7, style: .continuous))
+          .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 2) {
+          Text("Quick suggestion on this Mac")
+            .font(.callout.weight(.medium))
+          if case .unavailable(let reason) = store.aiRecommendationAvailability {
+            Text(reason)
+              .font(.caption)
+              .foregroundStyle(.secondary)
+          } else {
+            Text("Runs privately offline with Apple Intelligence.")
+              .font(.caption)
+              .foregroundStyle(.secondary)
+          }
+        }
+        Spacer(minLength: 8)
+        Button {
+          store.send(.aiRecommendationButtonTapped)
+        } label: {
+          if store.isGeneratingRecommendation, store.activeLocalAIAgent == nil {
+            HStack(spacing: 6) {
+              ProgressView().controlSize(.small)
+              Text("Thinking…")
+            }
+          } else {
+            Label("Suggest on This Mac", systemImage: "sparkles")
+          }
+        }
+        .buttonStyle(.bordered)
+        .disabled(
+          store.aiRecommendationAvailability != .available
+            || !store.canRequestAIRecommendation
+            || store.isGeneratingRecommendation
+        )
+      }
+      .padding(.horizontal, 12)
+      .padding(.vertical, 10)
+      .background(Color.primary.opacity(0.025), in: .rect(cornerRadius: 11, style: .continuous))
+      .overlay {
+        RoundedRectangle(cornerRadius: 11, style: .continuous)
+          .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+      }
+
+      if !store.availableLocalAIAgentStatuses.isEmpty {
+        DisclosureGroup("Or Copy Prompt for Web AI") {
+          OnboardingExternalAIRecommendationCard(
+            canCopyPrompt: store.canRequestAIRecommendation,
+            promptCopied: store.externalAIPromptCopied,
+            isPrimary: false,
+            onCopyPrompt: { store.send(.externalAIPromptCopyButtonTapped) },
+            onPasteResult: { store.send(.externalAIResponsePasteButtonTapped) },
+          )
+          .padding(.top, 8)
+        }
+      } else {
+        DisclosureGroup("Set Custom AI CLI Paths") {
+          OnboardingLocalAIAgentPathsEditor(
+            statuses: store.localAIAgentStatuses,
+            customPaths: store.customLocalAIAgentPaths,
+            customModels: store.customLocalAIAgentModels,
+            customEfforts: store.customLocalAIAgentEfforts,
+            onPathChanged: { store.send(.localAIAgentPathChanged($0, $1)) },
+            onModelChanged: { store.send(.localAIAgentModelChanged($0, $1)) },
+            onEffortChanged: { store.send(.localAIAgentEffortChanged($0, $1)) },
+            onChooseBinary: { store.send(.chooseLocalAIAgentBinaryButtonTapped($0)) },
+            onResetPath: { store.send(.resetLocalAIAgentPathButtonTapped($0)) },
+          )
+          .padding(.top, 8)
+        }
+      }
+
+      DisclosureGroup("Suggestion Options") {
+        VStack(alignment: .leading, spacing: 8) {
+          Picker("Context density", selection: $store.contextStyle) {
+            ForEach(OnboardingContextStyle.allCases) { style in
+              Text(style.displayName).tag(style)
+            }
+          }
+          .pickerStyle(.segmented)
+          Text(store.contextStyle.detail)
             .font(.caption)
             .foregroundStyle(.secondary)
-        }
-
-        if case .unavailable(let reason) = store.aiRecommendationAvailability {
-          Text("Local option unavailable: \(reason)")
+          VStack(alignment: .leading, spacing: 4) {
+            Toggle("Include a one-app quick-access context for brief side work", isOn: $store.prefersScratchpads)
+            Text(
+              "This stays out of normal cycling and is summoned temporarily. AI only uses it when that app remains useful beside another workspace on your available screen space."
+            )
             .font(.caption)
             .foregroundStyle(.secondary)
+          }
         }
+        .padding(.top, 8)
+      }
 
-        if let error = store.aiRecommendationError {
-          Label(error, systemImage: "exclamationmark.triangle.fill")
-            .font(.caption)
-            .foregroundStyle(.orange)
-        }
+      if let error = store.aiRecommendationError {
+        Label(error, systemImage: "exclamationmark.triangle.fill")
+          .font(.caption)
+          .foregroundStyle(.orange)
+          .id(OnboardingScrollAnchor.aiError)
+      }
+    }
+  }
+}
 
-        if let recommendation = store.aiRecommendation {
-          Divider()
-          VStack(alignment: .leading, spacing: 10) {
-            Text("Review \(recommendation.workspaces.count) workspaces and \(store.aiRecommendationChangeCount) app placements")
+// MARK: - OnboardingLocalAIAgentCard
+
+private struct OnboardingLocalAIAgentCard: View {
+
+  // MARK: Internal
+
+  let allStatuses: [OnboardingLocalAIAgentStatus]
+  let availableStatuses: [OnboardingLocalAIAgentStatus]
+  let customPaths: [OnboardingLocalAIAgent: String]
+  let customModels: [OnboardingLocalAIAgent: String]
+  let customEfforts: [OnboardingLocalAIAgent: String]
+  let activeAgent: OnboardingLocalAIAgent?
+  let isGenerating: Bool
+  let canRequest: Bool
+  let onSelectAgent: (OnboardingLocalAIAgent) -> Void
+  let onCancel: () -> Void
+  let onPathChanged: (OnboardingLocalAIAgent, String) -> Void
+  let onModelChanged: (OnboardingLocalAIAgent, String?) -> Void
+  let onEffortChanged: (OnboardingLocalAIAgent, String?) -> Void
+  let onChooseBinary: (OnboardingLocalAIAgent) -> Void
+  let onResetPath: (OnboardingLocalAIAgent) -> Void
+
+  var body: some View {
+    let aiGradient = LinearGradient(
+      colors: [.cyan, .indigo, .purple, .pink],
+      startPoint: .topLeading,
+      endPoint: .bottomTrailing,
+    )
+
+    VStack(alignment: .leading, spacing: 12) {
+      HStack(alignment: .top, spacing: 10) {
+        Image(systemName: "sparkles")
+          .font(.callout.weight(.bold))
+          .foregroundStyle(aiGradient)
+          .frame(width: 28, height: 28)
+          .background(aiGradient.opacity(0.12), in: .rect(cornerRadius: 8, style: .continuous))
+          .accessibilityHidden(true)
+
+        VStack(alignment: .leading, spacing: 3) {
+          HStack(spacing: 6) {
+            Text("Ask Your Installed AI CLI")
               .font(.callout.weight(.semibold))
-            FlowLayout(spacing: 8) {
-              ForEach(recommendation.workspaces, id: \.name) { workspace in
-                Label(
-                  workspace.name,
-                  systemImage: workspace.kind == .scratchpad
-                    ? "rectangle.righthalf.inset.filled"
-                    : "square.stack.3d.up",
-                )
-                .font(.caption.weight(.medium))
-                .padding(.horizontal, 9)
-                .padding(.vertical, 6)
-                .background(
-                  workspace.kind == .scratchpad
-                    ? Color.purple.opacity(0.1)
-                    : Color.accentColor.opacity(0.09),
-                  in: .capsule,
-                )
+            Text("Recommended")
+              .font(.caption2.weight(.semibold))
+              .foregroundStyle(Color.accentColor)
+              .padding(.horizontal, 6)
+              .padding(.vertical, 2)
+              .background(Color.accentColor.opacity(0.14), in: .capsule)
+          }
+          Text("Runs directly through your local CLI with your existing sign-in, no copy-paste needed.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+
+        Spacer(minLength: 4)
+
+        Button {
+          withAnimation(OnboardingMotion.interaction) {
+            showsPathEditor.toggle()
+          }
+        } label: {
+          Label("CLI Settings", systemImage: "slider.horizontal.3")
+            .font(.caption.weight(.medium))
+            .foregroundStyle(showsPathEditor ? Color.accentColor : .secondary)
+        }
+        .buttonStyle(.borderless)
+      }
+
+      FlowLayout(spacing: 8) {
+        ForEach(availableStatuses) { status in
+          let agent = status.agent
+          let isRunningThis = isGenerating && activeAgent == agent
+          let modelSummary = activeModelEffortSummary(for: status)
+          Button {
+            onSelectAgent(agent)
+          } label: {
+            HStack(spacing: 8) {
+              if isRunningThis {
+                ProgressView()
+                  .controlSize(.small)
+              } else {
+                agentIcon(for: agent)
+              }
+              VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 5) {
+                  Text(verbatim: agent.displayName)
+                    .font(.callout.weight(.semibold))
+                  if let modelSummary {
+                    Text(verbatim: modelSummary)
+                      .font(.caption2.weight(.medium))
+                      .foregroundStyle(.secondary)
+                      .padding(.horizontal, 5)
+                      .padding(.vertical, 1)
+                      .background(Color.primary.opacity(0.06), in: .capsule)
+                      .lineLimit(1)
+                  }
+                }
+                accountBadge(for: status.accountState)
               }
             }
-            ForEach(store.aiRecommendationChanges) { change in
-              HStack(spacing: 9) {
-                AppIcon(bundleIdentifier: change.app.bundleIdentifier, iconPath: change.app.iconPath)
-                  .frame(width: 22, height: 22)
-                Text(change.app.name)
-                Spacer()
-                Image(systemName: "arrow.right")
-                  .foregroundStyle(.tertiary)
-                Text(change.destinationName)
-                  .foregroundStyle(.secondary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .foregroundStyle(isRunningThis ? Color.accentColor : .primary)
+            .background(
+              isRunningThis ? Color.accentColor.opacity(0.16) : Color.primary.opacity(0.06),
+              in: .rect(cornerRadius: 10, style: .continuous),
+            )
+            .overlay {
+              RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(
+                  isRunningThis ? Color.accentColor.opacity(0.55) : Color.primary.opacity(0.12),
+                  lineWidth: 1,
+                )
+            }
+          }
+          .buttonStyle(.plain)
+          .disabled(!canRequest || isGenerating)
+          .opacity((!canRequest || (isGenerating && !isRunningThis)) ? 0.5 : 1)
+          .help(status.effectivePath ?? "")
+        }
+
+        if isGenerating, let activeAgent {
+          HStack(spacing: 8) {
+            Text("Asking \(activeAgent.displayName)…")
+              .font(.caption)
+              .foregroundStyle(.secondary)
+            Button("Cancel", action: onCancel)
+              .buttonStyle(.borderless)
+              .font(.caption.weight(.medium))
+          }
+          .padding(.leading, 4)
+        }
+      }
+
+      if showsPathEditor {
+        Divider()
+          .opacity(0.6)
+        OnboardingLocalAIAgentPathsEditor(
+          statuses: allStatuses,
+          customPaths: customPaths,
+          customModels: customModels,
+          customEfforts: customEfforts,
+          onPathChanged: onPathChanged,
+          onModelChanged: onModelChanged,
+          onEffortChanged: onEffortChanged,
+          onChooseBinary: onChooseBinary,
+          onResetPath: onResetPath,
+        )
+      }
+    }
+    .padding(14)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background {
+      RoundedRectangle(cornerRadius: 13, style: .continuous)
+        .fill(Color.primary.opacity(0.03))
+        .overlay {
+          RoundedRectangle(cornerRadius: 13, style: .continuous)
+            .fill(aiGradient.opacity(0.05))
+        }
+    }
+    .overlay {
+      RoundedRectangle(cornerRadius: 13, style: .continuous)
+        .strokeBorder(aiGradient.opacity(0.34), lineWidth: 1.1)
+    }
+  }
+
+  // MARK: Private
+
+  @State private var showsPathEditor = false
+
+  private func activeModelEffortSummary(for status: OnboardingLocalAIAgentStatus) -> String? {
+    let model = customModels[status.agent] ?? status.detectedModel
+    let effort = customEfforts[status.agent] ?? status.detectedEffort
+    let parts = [model, effort].compactMap { value -> String? in
+      guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else {
+        return nil
+      }
+      return trimmed
+    }
+    return parts.isEmpty ? nil : parts.joined(separator: " · ")
+  }
+
+  @ContentBuilder
+  private func agentIcon(for agent: OnboardingLocalAIAgent) -> some View {
+    if NSWorkspace.shared.urlForApplication(withBundleIdentifier: agent.companionAppBundleIdentifier) != nil {
+      AppIcon(bundleIdentifier: agent.companionAppBundleIdentifier, iconPath: nil)
+        .frame(width: 20, height: 20)
+        .shadow(color: .black.opacity(0.14), radius: 1.5, y: 0.5)
+        .accessibilityHidden(true)
+    } else {
+      Image(systemName: "terminal.fill")
+        .font(.callout.weight(.semibold))
+        .foregroundStyle(Color.accentColor)
+        .frame(width: 20, height: 20)
+        .accessibilityHidden(true)
+    }
+  }
+
+  @ContentBuilder
+  private func accountBadge(for accountState: OnboardingLocalAIAgentStatus.AccountState) -> some View {
+    switch accountState {
+    case .signedIn(let detail):
+      HStack(spacing: 4) {
+        Circle()
+          .fill(.green)
+          .frame(width: 5.5, height: 5.5)
+        if let detail, !detail.isEmpty {
+          Text(verbatim: detail)
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+        } else {
+          Text("Signed in")
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+        }
+      }
+
+    case .signedOut:
+      HStack(spacing: 4) {
+        Circle()
+          .fill(.orange)
+          .frame(width: 5.5, height: 5.5)
+        Text("Not signed in")
+          .font(.caption2)
+          .foregroundStyle(.orange)
+      }
+
+    case .unknown:
+      Text("Ready")
+        .font(.caption2)
+        .foregroundStyle(.secondary)
+    }
+  }
+
+}
+
+// MARK: - OnboardingLocalAIAgentPathsEditor
+
+private struct OnboardingLocalAIAgentPathsEditor: View {
+  let statuses: [OnboardingLocalAIAgentStatus]
+  let customPaths: [OnboardingLocalAIAgent: String]
+  let customModels: [OnboardingLocalAIAgent: String]
+  let customEfforts: [OnboardingLocalAIAgent: String]
+  let onPathChanged: (OnboardingLocalAIAgent, String) -> Void
+  let onModelChanged: (OnboardingLocalAIAgent, String?) -> Void
+  let onEffortChanged: (OnboardingLocalAIAgent, String?) -> Void
+  let onChooseBinary: (OnboardingLocalAIAgent) -> Void
+  let onResetPath: (OnboardingLocalAIAgent) -> Void
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      ForEach(statuses) { status in
+        let agent = status.agent
+        let pathBinding = Binding(
+          get: { customPaths[agent] ?? "" },
+          set: { onPathChanged(agent, $0) },
+        )
+        let modelBinding = Binding<String>(
+          get: { customModels[agent] ?? "" },
+          set: { onModelChanged(agent, $0.isEmpty ? nil : $0) },
+        )
+        let effortBinding = Binding<String>(
+          get: { customEfforts[agent] ?? "" },
+          set: { onEffortChanged(agent, $0.isEmpty ? nil : $0) },
+        )
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 8) {
+            Text(verbatim: agent.displayName)
+              .font(.caption.weight(.semibold))
+              .frame(width: 82, alignment: .leading)
+            TextField(
+              status.detectedPath ?? String(localized: "Not found in PATH"),
+              text: pathBinding,
+            )
+            .textFieldStyle(.roundedBorder)
+            .font(.caption.monospaced())
+            Button("Choose…") {
+              onChooseBinary(agent)
+            }
+            .controlSize(.small)
+            if customPaths[agent]?.isEmpty == false {
+              Button("Reset") {
+                onResetPath(agent)
               }
-              .font(.callout)
+              .buttonStyle(.borderless)
+              .font(.caption)
             }
-            HStack {
-              Spacer()
-              Button("Dismiss") { store.send(.aiRecommendationDismissButtonTapped) }
-              Button("Apply Plan to Draft") { store.send(.aiRecommendationApplyButtonTapped) }
-                .buttonStyle(.borderedProminent)
-                .disabled(recommendation.workspaces.isEmpty)
+          }
+
+          HStack(spacing: 10) {
+            Spacer()
+              .frame(width: 82)
+            HStack(spacing: 6) {
+              Text("Model")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+              Picker("Model", selection: modelBinding) {
+                if let detected = status.detectedModel {
+                  Text("Default (\(detected))").tag("")
+                } else {
+                  Text("CLI Default").tag("")
+                }
+                ForEach(status.availableModels) { option in
+                  Text(verbatim: option.displayName).tag(option.id)
+                }
+              }
+              .labelsHidden()
+              .controlSize(.small)
+              .frame(maxWidth: 190)
             }
+
+            HStack(spacing: 6) {
+              Text("Effort")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+              Picker("Effort", selection: effortBinding) {
+                if let detected = status.detectedEffort {
+                  Text("Default (\(detected))").tag("")
+                } else {
+                  Text("CLI Default").tag("")
+                }
+                ForEach(status.supportedEfforts, id: \.self) { effort in
+                  Text(verbatim: effort).tag(effort)
+                }
+              }
+              .labelsHidden()
+              .controlSize(.small)
+              .frame(maxWidth: 120)
+            }
+            Spacer(minLength: 0)
           }
         }
       }
     }
   }
+}
+
+// MARK: - OnboardingExternalAIRecommendationCard
+
+private struct OnboardingExternalAIRecommendationCard: View {
+
+  // MARK: Internal
+
+  let canCopyPrompt: Bool
+  let promptCopied: Bool
+  let isPrimary: Bool
+  let onCopyPrompt: () -> Void
+  let onPasteResult: () -> Void
+
+  var body: some View {
+    let aiGradient = LinearGradient(
+      colors: [.cyan, .indigo, .purple, .pink],
+      startPoint: .topLeading,
+      endPoint: .bottomTrailing,
+    )
+
+    VStack(alignment: .leading, spacing: 12) {
+      HStack(alignment: .top, spacing: 10) {
+        Image(systemName: "sparkles")
+          .font(.callout.weight(.bold))
+          .foregroundStyle(aiGradient)
+          .frame(width: 28, height: 28)
+          .background(aiGradient.opacity(0.12), in: .rect(cornerRadius: 8, style: .continuous))
+          .accessibilityHidden(true)
+
+        VStack(alignment: .leading, spacing: 3) {
+          HStack(spacing: 6) {
+            Text("Ask ChatGPT, Claude, or Gemini")
+              .font(.callout.weight(.semibold))
+            if isPrimary {
+              Text("Recommended")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(Color.accentColor)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(Color.accentColor.opacity(0.14), in: .capsule)
+            }
+          }
+          Text("Best results for custom apps, multi-window stacks, and multi-display setups.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+      }
+
+      FlowLayout(spacing: 8) {
+        if promptCopied {
+          Button(action: onCopyPrompt) {
+            Label("1. Prompt Copied", systemImage: "checkmark.circle.fill")
+          }
+          .buttonStyle(.bordered)
+          .tint(.green)
+          .disabled(!canCopyPrompt)
+        } else {
+          Button(action: onCopyPrompt) {
+            Label("1. Copy Prompt", systemImage: "doc.on.doc")
+          }
+          .buttonStyle(.borderedProminent)
+          .disabled(!canCopyPrompt)
+        }
+
+        HStack(spacing: 5) {
+          Text(verbatim: "2.")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+          externalAILink(title: "ChatGPT", urlString: "https://chatgpt.com")
+          externalAILink(title: "Claude", urlString: "https://claude.ai")
+          externalAILink(title: "Gemini", urlString: "https://gemini.google.com")
+        }
+
+        if promptCopied {
+          Button(action: onPasteResult) {
+            Label("3. Paste Result", systemImage: "doc.on.clipboard")
+          }
+          .buttonStyle(.borderedProminent)
+        } else {
+          Button(action: onPasteResult) {
+            Label("3. Paste Result", systemImage: "doc.on.clipboard")
+          }
+          .buttonStyle(.bordered)
+        }
+      }
+    }
+    .padding(14)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background {
+      RoundedRectangle(cornerRadius: 13, style: .continuous)
+        .fill(Color.primary.opacity(0.03))
+        .overlay {
+          RoundedRectangle(cornerRadius: 13, style: .continuous)
+            .fill(aiGradient.opacity(0.045))
+        }
+    }
+    .overlay {
+      RoundedRectangle(cornerRadius: 13, style: .continuous)
+        .strokeBorder(aiGradient.opacity(0.32), lineWidth: 1.1)
+    }
+  }
+
+  // MARK: Private
+
+  @ContentBuilder
+  private func externalAILink(title: String, urlString: String) -> some View {
+    if let url = URL(string: urlString) {
+      Link(destination: url) {
+        HStack(spacing: 3) {
+          Text(verbatim: title)
+            .font(.caption.weight(.medium))
+          Image(systemName: "arrow.up.right")
+            .font(.system(size: 9, weight: .semibold))
+            .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .foregroundStyle(.primary)
+        .background(Color.primary.opacity(0.055), in: .capsule)
+        .overlay {
+          Capsule()
+            .strokeBorder(Color.primary.opacity(0.10), lineWidth: 1)
+        }
+      }
+      .buttonStyle(.plain)
+    }
+  }
+
+}
+
+// MARK: - OnboardingAddAppChip
+
+private struct OnboardingAddAppChip: View {
+
+  // MARK: Internal
+
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      Label("Add App…", systemImage: "plus")
+        .font(.callout.weight(.medium))
+        .padding(.horizontal, 11)
+        .padding(.vertical, 6)
+        .foregroundStyle(isHovered ? .primary : .secondary)
+        .background(Color.primary.opacity(isHovered ? 0.07 : 0.03), in: .capsule)
+        .overlay {
+          Capsule()
+            .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+            .foregroundStyle(Color.primary.opacity(isHovered ? 0.30 : 0.18))
+        }
+        .contentShape(.capsule)
+        .animation(reduceMotion ? nil : OnboardingMotion.interaction, value: isHovered)
+    }
+    .buttonStyle(.plain)
+    .onHover { isHovered = $0 }
+  }
+
+  // MARK: Private
+
+  @State private var isHovered = false
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+}
+
+// MARK: - OnboardingAppChip
+
+private struct OnboardingAppChip: View {
+
+  // MARK: Internal
+
+  let app: MacApp
+  let selected: Bool
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      HStack(spacing: 6) {
+        AppIcon(bundleIdentifier: app.bundleIdentifier, iconPath: app.iconPath)
+          .frame(width: 18, height: 18)
+          .shadow(color: .black.opacity(0.14), radius: 1.5, y: 0.5)
+          .accessibilityHidden(true)
+        Text(app.name)
+          .font(.callout.weight(selected ? .semibold : .regular))
+          .lineLimit(1)
+        if selected {
+          Image(systemName: "checkmark.circle.fill")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(Color.accentColor)
+            .transition(.scale.combined(with: .opacity))
+            .accessibilityHidden(true)
+        }
+      }
+      .padding(.leading, 8)
+      .padding(.trailing, selected ? 9 : 11)
+      .padding(.vertical, 5)
+      .foregroundStyle(selected ? Color.accentColor : .primary)
+      .background(
+        selected
+          ? Color.accentColor.opacity(0.13)
+          : Color.primary.opacity(isHovered ? 0.07 : 0.04),
+        in: .capsule,
+      )
+      .overlay {
+        Capsule()
+          .strokeBorder(
+            selected
+              ? Color.accentColor.opacity(0.55)
+              : Color.primary.opacity(isHovered ? 0.16 : 0.09),
+            lineWidth: selected ? 1.25 : 1,
+          )
+      }
+      .contentShape(.capsule)
+      .animation(reduceMotion ? nil : OnboardingMotion.interaction, value: selected)
+      .animation(reduceMotion ? nil : OnboardingMotion.interaction, value: isHovered)
+    }
+    .buttonStyle(.plain)
+    .onHover { isHovered = $0 }
+    .accessibilityAddTraits(selected ? .isSelected : [])
+  }
+
+  // MARK: Private
+
+  @State private var isHovered = false
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+}
+
+// MARK: - OnboardingAIDecisionChip
+
+private struct OnboardingAIDecisionChip: View {
+
+  // MARK: Internal
+
+  let decision: OnboardingAppDecision
+  let apps: [MacApp]
+  let selected: Bool
+  let action: () -> Void
+
+  var body: some View {
+    let aiGradient = LinearGradient(
+      colors: [.cyan, .indigo, .purple, .pink],
+      startPoint: .topLeading,
+      endPoint: .bottomTrailing,
+    )
+    Button(action: action) {
+      HStack(spacing: 6) {
+        Image(systemName: "sparkles")
+          .font(.caption2.weight(.bold))
+          .foregroundStyle(selected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(aiGradient))
+          .accessibilityHidden(true)
+        HStack(spacing: -4) {
+          ForEach(apps, id: \.bundleIdentifier) { app in
+            AppIcon(bundleIdentifier: app.bundleIdentifier, iconPath: app.iconPath)
+              .frame(width: 16, height: 16)
+              .shadow(color: .black.opacity(0.16), radius: 1.5, y: 0.5)
+              .accessibilityHidden(true)
+          }
+        }
+        Text(label)
+          .font(.callout.weight(selected ? .semibold : .medium))
+          .lineLimit(1)
+        if selected {
+          Image(systemName: "checkmark.circle.fill")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(Color.accentColor)
+            .transition(.scale.combined(with: .opacity))
+            .accessibilityHidden(true)
+        }
+      }
+      .padding(.leading, 9)
+      .padding(.trailing, selected ? 9 : 11)
+      .padding(.vertical, 6)
+      .foregroundStyle(selected ? Color.accentColor : .primary)
+      .background {
+        if selected {
+          Capsule()
+            .fill(Color.accentColor.opacity(0.16))
+        } else {
+          Capsule()
+            .fill(Color.primary.opacity(isHovered ? 0.06 : 0.03))
+            .overlay {
+              Capsule()
+                .fill(aiGradient.opacity(isHovered ? 0.11 : 0.06))
+            }
+        }
+      }
+      .overlay {
+        Capsule()
+          .strokeBorder(
+            selected
+              ? AnyShapeStyle(Color.accentColor.opacity(0.65))
+              : AnyShapeStyle(aiGradient.opacity(isHovered ? 0.72 : 0.45)),
+            lineWidth: selected ? 1.4 : 1.1,
+          )
+      }
+      .contentShape(.capsule)
+      .animation(reduceMotion ? nil : OnboardingMotion.interaction, value: selected)
+      .animation(reduceMotion ? nil : OnboardingMotion.interaction, value: isHovered)
+    }
+    .buttonStyle(.plain)
+    .onHover { isHovered = $0 }
+    .accessibilityAddTraits(selected ? .isSelected : [])
+  }
+
+  // MARK: Private
+
+  @State private var isHovered = false
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  private var label: LocalizedStringResource {
+    let first = apps.first?.name ?? ""
+    let second = apps.dropFirst().first?.name ?? ""
+    return switch decision.kind {
+    case .stackTogether:
+      "Flip \(first) & \(second) in the same spot"
+    case .stackOwnWindows:
+      "Stack \(first) windows in one spot"
+    case .pairInWorkspace:
+      "Use \(first) & \(second) side by side"
+    case .makeScratchpad:
+      "Peek at \(first) only when needed"
+    case .makeShared:
+      "Keep \(first) with me everywhere"
+    case .floatAlwaysOnTop:
+      "Keep \(first) floating over other windows"
+    }
+  }
+
+}
+
+// MARK: - OnboardingTagChip
+
+private struct OnboardingTagChip: View {
+
+  // MARK: Internal
+
+  let title: LocalizedStringResource
+  let icon: String
+  let selected: Bool
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      HStack(spacing: 6) {
+        Image(systemName: icon)
+          .font(.caption.weight(.semibold))
+          .foregroundStyle(selected ? Color.accentColor : .secondary)
+          .accessibilityHidden(true)
+        Text(title)
+          .font(.callout.weight(selected ? .semibold : .regular))
+        if selected {
+          Image(systemName: "checkmark")
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(Color.accentColor)
+            .transition(.scale.combined(with: .opacity))
+            .accessibilityHidden(true)
+        }
+      }
+      .padding(.horizontal, 11)
+      .padding(.vertical, 6)
+      .foregroundStyle(selected ? Color.accentColor : .primary)
+      .background(
+        selected
+          ? Color.accentColor.opacity(0.13)
+          : Color.primary.opacity(isHovered ? 0.07 : 0.04),
+        in: .capsule,
+      )
+      .overlay {
+        Capsule()
+          .strokeBorder(
+            selected
+              ? Color.accentColor.opacity(0.55)
+              : Color.primary.opacity(isHovered ? 0.16 : 0.09),
+            lineWidth: selected ? 1.25 : 1,
+          )
+      }
+      .contentShape(.capsule)
+      .animation(reduceMotion ? nil : OnboardingMotion.interaction, value: selected)
+      .animation(reduceMotion ? nil : OnboardingMotion.interaction, value: isHovered)
+    }
+    .buttonStyle(.plain)
+    .onHover { isHovered = $0 }
+    .accessibilityAddTraits(selected ? .isSelected : [])
+  }
+
+  // MARK: Private
+
+  @State private var isHovered = false
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
 }
 
 // MARK: - OnboardingSwitchingStep
@@ -768,118 +2275,84 @@ private struct OnboardingSwitchingStep: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 24) {
-      HStack(alignment: .top, spacing: 16) {
-        OnboardingShortcutCard(
-          title: "Switch",
-          symbols: HotKey.modifierSymbols(from: store.draft.settings.shortcuts.keyEquivalentModifiers)
-            + (store.activeDemoWorkspace?.keyEquivalent?.uppercased() ?? "–"),
-          detail: "Open the selected workspace",
-        )
-        OnboardingShortcutCard(
-          title: "Assign",
-          symbols: HotKey.modifierSymbols(from: store.draft.settings.shortcuts.assignModifiers)
-            + (store.activeDemoWorkspace?.keyEquivalent?.uppercased() ?? "–"),
-          detail: "Move the focused app there",
-        )
-        OnboardingShortcutCard(
-          title: "Borrow",
-          symbols: HotKey.modifierSymbols(from: store.draft.settings.shortcuts.borrowModifiers)
-            + (store.activeDemoWorkspace?.keyEquivalent?.uppercased() ?? "–"),
-          detail: "Dock it beside the current one",
-        )
+      OnboardingGesturePractice(
+        enabled: store.draft.settings.gestures.enabled,
+        workspaces: store.normalWorkspaces,
+        activeWorkspace: store.activeDemoWorkspace,
+        apps: store.gestureDemoApps,
+        switchModifiers: HotKey.modifierSymbols(from: store.draft.settings.shortcuts.keyEquivalentModifiers),
+        selectedWindowIndex: store.demoGestureWindowIndex,
+        actionResult: store.demoActionResult,
+        onWorkspaceTapped: { store.send(.demoWorkspaceTapped($0)) },
+        onSimulate: { store.send(.demoGesturePerformed($0)) },
+        onGesturesEnabled: { store.send(.demoGestureEnabledChanged($0)) },
+      )
+
+      if store.gestureDemoApps.isEmpty {
+        Button("Edit Workspaces") { store.send(.stepSelected(.workspaces)) }
       }
 
-      if let shortcut = store.demoLastShortcut {
-        Label("Recognized \(shortcut.title(in: store.draft))", systemImage: "checkmark.circle.fill")
-          .font(.callout.weight(.semibold))
-          .foregroundStyle(.green)
-      }
+      DisclosureGroup("Switching Options") {
+        VStack(alignment: .leading, spacing: 16) {
+          OnboardingSection(
+            title: "Use the real workspace shortcuts",
+            subtitle: "Press either shortcut while Guided Setup is open. The virtual display follows the same loop and skip-empty rules as Tatami.",
+          ) {
+            VStack(spacing: 9) {
+              shortcutRow(
+                "Next workspace",
+                "Move forward through normal workspaces without memorizing each workspace key",
+                .switchToNextWorkspace,
+              )
+              shortcutRow(
+                "Previous workspace",
+                "Move backward through the same workspace cycle",
+                .switchToPreviousWorkspace,
+              )
+            }
+          }
 
-      OnboardingSection(
-        title: "Learn switching in a virtual display",
-        subtitle: "Nothing outside Guided Setup moves. Watch one window change first, then replace the whole workspace.",
-      ) {
-        VStack(alignment: .leading, spacing: 14) {
-          Toggle(
-            "Enable trackpad gestures",
-            isOn: Binding(
-              get: { store.draft.settings.gestures.enabled },
-              set: { store.send(.demoGestureEnabledChanged($0)) },
-            ),
-          )
-          OnboardingGesturePractice(
-            enabled: store.draft.settings.gestures.enabled,
-            workspaces: store.normalWorkspaces,
-            activeWorkspace: store.activeDemoWorkspace,
-            apps: store.gestureDemoApps,
-            selectedWindowIndex: store.demoGestureWindowIndex,
-            lastGesture: store.demoLastGesture,
-            actionResult: store.demoActionResult,
-            windowGestureCompleted: store.practices.contains(.windowGesture),
-            workspaceGestureCompleted: store.practices.contains(.workspaceGesture),
-            onWorkspaceTapped: { store.send(.demoWorkspaceTapped($0)) },
-            onSimulate: { store.send(.demoGesturePerformed($0)) },
-          )
-        }
-      }
-
-      OnboardingSection(
-        title: "Use the real workspace shortcuts",
-        subtitle: "Press either shortcut while Guided Setup is open. The virtual display follows the same loop and skip-empty rules as Tatami.",
-      ) {
-        VStack(spacing: 9) {
-          shortcutRow(
-            "Next workspace",
-            "Move forward through normal workspaces without memorizing each workspace key",
-            .switchToNextWorkspace,
-          )
-          shortcutRow(
-            "Previous workspace",
-            "Move backward through the same workspace cycle",
-            .switchToPreviousWorkspace,
-          )
-        }
-      }
-
-      OnboardingSection(title: "Switching behavior", subtitle: "These defaults keep cycling predictable as your contexts grow.") {
-        VStack(alignment: .leading, spacing: 11) {
-          OnboardingSettingToggle(
-            title: "Loop around",
-            detail: "Going past the last workspace returns to the first, so repeated Next/Previous commands never dead-end.",
-            isOn: $store.draft.settings.switching.loop,
-          )
-          Divider()
-          OnboardingSettingToggle(
-            title: "Follow app focus",
-            detail: "If you focus a managed app that belongs to another workspace, Tatami follows it to the owning context instead of exposing mixed contexts.",
-            isOn: $store.draft.settings.switching.followAppFocus,
-          )
-          Divider()
-          OnboardingSettingToggle(
-            title: "Skip empty workspaces",
-            detail: "Normal cycling ignores contexts with no assigned apps. Their direct shortcut still remains available.",
-            isOn: $store.draft.settings.switching.skipEmpty,
-          )
-          if store.displays.count > 1 {
-            Divider()
-            OnboardingSettingToggle(
-              title: "Cycle across all displays",
-              detail: "Next/Previous walks the full profile rather than staying on the pointer display's workspace list.",
-              isOn: $store.draft.settings.switching.cycleAcrossDisplays,
-            )
-            Divider()
-            OnboardingSettingToggle(
-              title: "Recent workspace crosses displays",
-              detail: "Recent may jump to the last context used on another monitor; Off keeps the recall local to one display.",
-              isOn: $store.draft.settings.switching.recentAcrossDisplays,
-            )
+          OnboardingSection(
+            title: "Switching behavior",
+            subtitle: "These defaults keep cycling predictable as your contexts grow.",
+          ) {
+            VStack(alignment: .leading, spacing: 11) {
+              OnboardingSettingToggle(
+                title: "Loop around",
+                detail: "Going past the last workspace returns to the first, so repeated Next/Previous commands never dead-end.",
+                isOn: $store.draft.settings.switching.loop,
+              )
+              Divider()
+              OnboardingSettingToggle(
+                title: "Follow app focus",
+                detail: "If you focus a managed app that belongs to another workspace, Tatami follows it to the owning context instead of exposing mixed contexts.",
+                isOn: $store.draft.settings.switching.followAppFocus,
+              )
+              Divider()
+              OnboardingSettingToggle(
+                title: "Skip empty workspaces",
+                detail: "Normal cycling ignores contexts with no assigned apps. Their direct shortcut still remains available.",
+                isOn: $store.draft.settings.switching.skipEmpty,
+              )
+              if store.displays.count > 1 {
+                Divider()
+                OnboardingSettingToggle(
+                  title: "Cycle across all displays",
+                  detail: "Next/Previous walks the full profile rather than staying on the pointer display's workspace list.",
+                  isOn: $store.draft.settings.switching.cycleAcrossDisplays,
+                )
+                Divider()
+                OnboardingSettingToggle(
+                  title: "Recent workspace crosses displays",
+                  detail: "Recent may jump to the last context used on another monitor; Off keeps the recall local to one display.",
+                  isOn: $store.draft.settings.switching.recentAcrossDisplays,
+                )
+              }
+            }
           }
         }
+        .padding(.top, 12)
       }
-
-      OnboardingRecommendationCallout(
-        "Use four fingers for the larger decision — changing context — and three fingers for the local decision of cycling windows inside it."
-      )
     }
   }
 
@@ -1297,7 +2770,7 @@ private struct OnboardingBorrowStep: View {
             }
             Spacer()
             if store.scratchpads.isEmpty {
-              Button("Add Quick Look") { store.send(.addScratchpadButtonTapped) }
+              Button("Add Scratchpad") { store.send(.addScratchpadButtonTapped) }
             } else {
               Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(.green)
@@ -1387,6 +2860,8 @@ private struct OnboardingFloatingStep: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 24) {
+      OnboardingSharedAppsScenario(store: store)
+
       OnboardingSection(
         title: "Choose a workspace and app",
         subtitle: "Handling is saved on that app assignment inside this draft workspace.",
@@ -1574,11 +3049,105 @@ private struct OnboardingFocusCyclingStep: View {
   @Bindable var store: StoreOf<OnboardingFeature>
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 24) {
-      OnboardingSection(
-        title: "Window cycling stays inside the visible Tatami context",
-        subtitle: "A borrowed block joins its host's cycle until dismissed. Tatami, ⌘Tab, and ⌘` still search three different sets of windows.",
-      ) {
+    VStack(alignment: .leading, spacing: 20) {
+      OnboardingSection(title: "Preview") {
+        HStack(alignment: .top, spacing: 18) {
+          OnboardingPointerPreviewControl(
+            title: "Mouse follows focus (MFF)",
+            input: "Next window",
+            inputSymbol: "keyboard",
+            output: "Pointer Moves",
+            outputSymbol: "cursorarrow",
+            enabled: Binding(get: { store.demoFocusSettings.mouseFollowsFocus }) { enabled in
+              store.send(.demoFocusSettingsChanged(
+                mouseFollowsFocus: enabled,
+                focusFollowsMouse: store.demoFocusSettings.focusFollowsMouse,
+              ))
+            },
+          )
+          OnboardingPointerPreviewControl(
+            title: "Focus follows mouse (FFM)",
+            input: "Move the Pointer",
+            inputSymbol: "cursorarrow",
+            output: "Keyboard Focus Changes",
+            outputSymbol: "scope",
+            enabled: Binding(get: { store.demoFocusSettings.focusFollowsMouse }) { enabled in
+              store.send(.demoFocusSettingsChanged(
+                mouseFollowsFocus: store.demoFocusSettings.mouseFollowsFocus,
+                focusFollowsMouse: enabled,
+              ))
+            },
+          )
+        }
+
+        OnboardingWorkspaceContextPicker(
+          workspaces: store.workspaceAppGroups,
+          selectedID: store.demoActiveWorkspaceID,
+          onSelect: { store.send(.demoWorkspaceSelectionChanged($0)) },
+        )
+
+        if store.demoLayoutTree == nil {
+          OnboardingInlineNotice(
+            icon: "rectangle.3.group.bubble.left.fill",
+            title: "Assign an app to a normal workspace first",
+            detail: "This lab uses the layout and window handling you configured in the earlier steps.",
+            tint: .orange,
+            buttonTitle: "Edit Workspaces",
+            action: { store.send(.stepSelected(.workspaces)) },
+          )
+        } else {
+          HStack {
+            Button {
+              store.send(.demoShortcutPerformed(.cycleNextWindow))
+            } label: {
+              Label("Next window", systemImage: "keyboard")
+            }
+            Button {
+              if store.demoBorrowed {
+                store.send(.demoShortcutPerformed(.dismissBorrow))
+              } else {
+                store.send(.demoBorrowButtonTapped)
+              }
+            } label: {
+              Text(store.demoBorrowed ? "Dismiss Borrow" : "Borrow")
+            }
+            .disabled(!store.demoBorrowed && store.demoBorrowWorkspace == nil)
+            Spacer()
+            Button("Apply Focus Settings") { store.send(.applyDemoFocusSettingsButtonTapped) }
+              .buttonStyle(.borderedProminent)
+              .disabled(store.demoFocusSettings == store.draft.settings.focus)
+          }
+
+          OnboardingDemoMonitor(
+            title: store.activeDemoWorkspace?.name ?? String(localized: "Focus & Cycling Lab"),
+            status: String(localized: "Preview"),
+            hud: store.demoActionResult,
+          ) {
+            OnboardingCumulativeLayoutStage(store: store)
+          }
+
+          if store.demoBorrowPendingWorkspaceID != nil {
+            HStack(spacing: 8) {
+              Label("Choose where the borrowed workspace should dock", systemImage: "rectangle.split.2x1")
+                .font(.caption.weight(.semibold))
+              Spacer()
+              borrowDirectionButton("Left", symbol: "arrow.left", edge: .left)
+              borrowDirectionButton("Bottom", symbol: "arrow.down", edge: .bottom)
+              borrowDirectionButton("Top", symbol: "arrow.up", edge: .top)
+              borrowDirectionButton("Right", symbol: "arrow.right", edge: .right)
+              Button("Cancel") { store.send(.demoBorrowCancelButtonTapped) }
+                .controlSize(.small)
+            }
+          }
+
+          DisclosureGroup("Tiling controls") {
+            OnboardingLayoutToolbar { store.send(.demoCommandTapped($0)) }
+              .padding(.top, 8)
+          }
+        }
+      }
+
+      DisclosureGroup("Focus & Switching") {
         VStack(alignment: .leading, spacing: 13) {
           OnboardingWindowCyclingComparison(
             tatamiShortcut: store.state.shortcut(for: .cycleNextWindow)?.symbols
@@ -1591,188 +3160,12 @@ private struct OnboardingFocusCyclingStep: View {
             isOn: $store.draft.settings.switching.cycleSameAppWindows,
           )
         }
+        .padding(.top, 10)
       }
-
-      OnboardingSection(
-        title: "Focus and pointer on your finished layout",
-        subtitle: "This final lab reuses your draft workspace. Every shortcut and gesture introduced earlier still controls the same virtual display.",
-      ) {
-        VStack(alignment: .leading, spacing: 16) {
-          HStack(alignment: .top, spacing: 18) {
-            OnboardingSettingToggle(
-              title: "Mouse follows focus (MFF)",
-              detail: "When Tatami changes the focused managed window, the pointer follows it—even across the host and a borrowed block. Focus and Cycle move it to the new window; Swap keeps it attached to that same window in its new tile.",
-              isOn: $store.draft.settings.focus.mouseFollowsFocus,
-            )
-            OnboardingSettingToggle(
-              title: "Focus follows mouse (FFM)",
-              detail: "When the pointer enters any managed preview window, including a borrowed one, Tatami gives it keyboard focus. Pointer movement leads; focus follows afterward.",
-              isOn: $store.draft.settings.focus.focusFollowsMouse,
-            )
-          }
-
-          OnboardingWorkspaceContextPicker(
-            workspaces: store.workspaceAppGroups,
-            selectedID: store.demoActiveWorkspaceID,
-            onSelect: { store.send(.demoWorkspaceSelectionChanged($0)) },
-          )
-
-          if store.demoLayoutTree == nil {
-            OnboardingInlineNotice(
-              icon: "rectangle.3.group.bubble.left.fill",
-              title: "Assign an app to a normal workspace first",
-              detail: "This lab uses the layout and window handling you configured in the earlier steps.",
-              tint: .orange,
-              buttonTitle: nil,
-              action: { },
-            )
-          } else {
-            if (store.demoLayoutTree?.windows.count ?? 0) < 2 {
-              OnboardingInlineNotice(
-                icon: "rectangle.split.2x1",
-                title: "A second app makes focus and cycling visible",
-                detail: "The controls remain available with one app, but MFF, FFM, Cycle, and directional focus are easiest to understand with at least two managed windows.",
-                tint: .orange,
-                buttonTitle: nil,
-                action: { },
-              )
-            }
-
-            OnboardingDemoMonitor(
-              title: store.activeDemoWorkspace?.name
-                ?? String(localized: "Focus & Cycling Lab"),
-              status: monitorStatus,
-              hud: store.demoActionResult,
-            ) {
-              OnboardingCumulativeLayoutStage(store: store)
-            }
-
-            if store.demoBorrowPendingWorkspaceID != nil {
-              HStack(spacing: 8) {
-                Label("Choose where the borrowed workspace should dock", systemImage: "rectangle.split.2x1")
-                  .font(.caption.weight(.semibold))
-                Spacer()
-                borrowDirectionButton("Left", symbol: "arrow.left", edge: .left)
-                borrowDirectionButton("Bottom", symbol: "arrow.down", edge: .bottom)
-                borrowDirectionButton("Top", symbol: "arrow.up", edge: .top)
-                borrowDirectionButton("Right", symbol: "arrow.right", edge: .right)
-                Button("Cancel") { store.send(.demoBorrowCancelButtonTapped) }
-                  .controlSize(.small)
-              }
-              .padding(10)
-              .background(Color.accentColor.opacity(0.07), in: .rect(cornerRadius: 10))
-            }
-
-            OnboardingLessonPrompt(
-              step: focusLesson.step,
-              title: focusLesson.title,
-              detail: focusLesson.detail,
-              completed: focusLesson.completed,
-            )
-
-            OnboardingDemoControlPanel(
-              title: "Everything learned so far",
-              detail: "Use these buttons or press the real shortcuts and trackpad gestures you configured. Borrow focuses the visiting block; directional Focus can cross its shared edge, while Cycle and tiling commands stay inside the currently focused block.",
-            ) {
-              VStack(spacing: 12) {
-                HStack(spacing: 8) {
-                  Button {
-                    store.send(.demoShortcutPerformed(.switchToPreviousWorkspace))
-                  } label: {
-                    Label("Previous workspace", systemImage: "chevron.backward.2")
-                  }
-                  Button {
-                    store.send(.demoShortcutPerformed(.switchToNextWorkspace))
-                  } label: {
-                    Label("Next workspace", systemImage: "chevron.forward.2")
-                  }
-                  Button {
-                    if store.demoBorrowed {
-                      store.send(.demoShortcutPerformed(.dismissBorrow))
-                    } else {
-                      store.send(.demoBorrowButtonTapped)
-                    }
-                  } label: {
-                    Label(
-                      store.demoBorrowed ? "Dismiss Borrow" : "Borrow",
-                      systemImage: store.demoBorrowed ? "rectangle" : "rectangle.righthalf.inset.filled",
-                    )
-                  }
-                  .disabled(!store.demoBorrowed && store.demoBorrowWorkspace == nil)
-                  Button {
-                    store.send(.demoShortcutPerformed(.toggleFloating))
-                  } label: {
-                    Label("Toggle Floating", systemImage: "rectangle.on.rectangle")
-                  }
-                  Spacer()
-                }
-                Divider()
-                OnboardingLayoutToolbar { store.send(.demoCommandTapped($0)) }
-              }
-            }
-          }
-        }
-      }
-
-      OnboardingRecommendationCallout(
-        "MFF and FFM are independent. Start with both Off if you want explicit keyboard and pointer control; enable only the direction of automation that feels natural after trying it here."
-      )
     }
   }
 
   // MARK: Private
-
-  private var monitorStatus: String {
-    let borrow = store.demoBorrowed
-      ? String(
-        localized:
-        "Borrowed \(store.demoBorrowWorkspace?.name ?? String(localized: "workspace"))"
-      )
-      : String(localized: store.demoLayoutMode.displayName)
-    let mff = store.draft.settings.focus.mouseFollowsFocus
-      ? String(localized: "On")
-      : String(localized: "Off")
-    let ffm = store.draft.settings.focus.focusFollowsMouse
-      ? String(localized: "On")
-      : String(localized: "Off")
-    return String(localized: "MFF \(mff) · FFM \(ffm) · \(borrow)")
-  }
-
-  private var focusLesson: (
-    step: LocalizedStringResource,
-    title: LocalizedStringResource,
-    detail: LocalizedStringResource,
-    completed: Bool,
-  ) {
-    if !store.practices.contains(.mouseFollowsFocus) {
-      return (
-        "Step 1 of 2",
-        "Let the pointer follow a Tatami focus change",
-        store.draft.settings.focus.mouseFollowsFocus
-          ? "Use Cycle, directional Focus, or Swap. Borrow a workspace too: its MRU window receives focus, and the virtual pointer follows across the block boundary."
-          :
-          "Turn MFF On, then use Cycle, directional Focus, or Swap. With MFF Off, keyboard focus can change while the virtual pointer deliberately stays behind.",
-        false,
-      )
-    }
-    if !store.practices.contains(.focusFollowsMouse) {
-      return (
-        "Step 2 of 2",
-        "Let keyboard focus follow the pointer",
-        store.draft.settings.focus.focusFollowsMouse
-          ? "Move your real pointer over another host or borrowed window. Its focus ring follows without a click, and that window becomes the block's new MRU target."
-          :
-          "Turn FFM On, then move your real pointer over another preview window. With FFM Off, hovering does not change keyboard focus.",
-        false,
-      )
-    }
-    return (
-      "Complete",
-      "You separated MFF from FFM",
-      "MFF starts from a Tatami focus change and moves the pointer. FFM starts from pointer movement and changes keyboard focus. Every earlier command remains available in this same lab.",
-      true,
-    )
-  }
 
   private func borrowDirectionButton(
     _ title: LocalizedStringResource,
@@ -1782,15 +3175,41 @@ private struct OnboardingFocusCyclingStep: View {
     Button {
       store.send(.demoBorrowDirectionTapped(edge))
     } label: {
-      Label {
-        Text(title)
-      } icon: {
-        Image(systemName: symbol)
-      }
+      Label(title, systemImage: symbol)
     }
     .controlSize(.small)
   }
 
+}
+
+// MARK: - OnboardingPointerPreviewControl
+
+private struct OnboardingPointerPreviewControl: View {
+  let title: LocalizedStringResource
+  let input: LocalizedStringResource
+  let inputSymbol: String
+  let output: LocalizedStringResource
+  let outputSymbol: String
+
+  @Binding var enabled: Bool
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 7) {
+      Toggle(isOn: $enabled) {
+        Text(title).font(.callout.weight(.semibold))
+      }
+      .toggleStyle(.switch)
+      HStack(spacing: 6) {
+        Label(input, systemImage: inputSymbol)
+        Image(systemName: "arrow.forward")
+          .accessibilityHidden(true)
+        Label(output, systemImage: outputSymbol)
+      }
+      .font(.caption)
+      .foregroundStyle(.secondary)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
 }
 
 // MARK: - OnboardingCumulativeLayoutStage
@@ -1844,7 +3263,7 @@ private struct OnboardingCumulativeLayoutStage: View {
         )
       }
     }
-    .frame(height: 330)
+    .frame(height: 220)
   }
 
   // MARK: Private
@@ -1987,24 +3406,64 @@ private struct OnboardingFinishStep: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 24) {
-      if store.configurationConflict {
-        OnboardingInlineNotice(
-          icon: "exclamationmark.triangle.fill",
-          title: "Configuration changed while Guided Setup was open",
-          detail: "Reload the latest config so no external edit is overwritten.",
-          tint: .orange,
-          buttonTitle: "Reload",
-          action: { store.send(.reloadConfigurationButtonTapped) },
-        )
-      }
+      OnboardingSetupSummary(
+        workspaces: store.activeWorkspaces,
+        sharedApps: store.draft.sharedApps.map(\.app),
+        switchModifiers: HotKey.modifierSymbols(from: store.draft.settings.shortcuts.keyEquivalentModifiers),
+        borrowModifiers: HotKey.modifierSymbols(from: store.draft.settings.shortcuts.borrowModifiers),
+        onEdit: { store.send(.stepSelected(.workspaces)) },
+      )
 
-      HStack(spacing: 14) {
-        OnboardingMetric(value: "\(store.draft.profiles.count)", label: "Profiles", icon: "display.2")
-        OnboardingMetric(value: "\(store.normalWorkspaces.count)", label: "Workspaces", icon: "square.stack.3d.up")
-        OnboardingMetric(value: "\(store.draft.sharedApps.count)", label: "Shared Apps", icon: "square.on.square")
-        OnboardingMetric(value: "\(store.practices.count)", label: "Features Tried", icon: "checkmark.circle")
+      DisclosureGroup("More Setup Options") {
+        OnboardingFinishOptions(store: store)
+          .padding(.top, 12)
       }
+    }
+  }
+}
 
+// MARK: - OnboardingAccessibilityRow
+
+private struct OnboardingAccessibilityRow: View {
+  let store: StoreOf<OnboardingFeature>
+
+  var body: some View {
+    OnboardingPermissionRow(
+      title: "Accessibility",
+      detail: store.hasAccessibility
+        ? "Tatami can move, resize, and focus windows."
+        : "Required for workspace switching and tiling.",
+      granted: store.hasAccessibility,
+      buttonTitle: store.hasAccessibility ? nil : "Open System Settings",
+      action: { store.send(.grantAccessibilityButtonTapped) },
+    )
+  }
+}
+
+// MARK: - OnboardingConfigurationConflict
+
+struct OnboardingConfigurationConflict: View {
+  let store: StoreOf<OnboardingFeature>
+
+  var body: some View {
+    OnboardingInlineNotice(
+      icon: "exclamationmark.triangle.fill",
+      title: "Configuration changed while Guided Setup was open",
+      detail: "Reload the latest config so no external edit is overwritten.",
+      tint: .orange,
+      buttonTitle: "Reload",
+      action: { store.send(.reloadConfigurationButtonTapped) },
+    )
+  }
+}
+
+// MARK: - OnboardingFinishOptions
+
+private struct OnboardingFinishOptions: View {
+  @Bindable var store: StoreOf<OnboardingFeature>
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 18) {
       OnboardingSection(
         title: "Profiles",
         subtitle: "Keep one setup for the laptop, or add another for a desk display arrangement.",
@@ -2045,84 +3504,41 @@ private struct OnboardingFinishStep: View {
         }
       }
 
-      OnboardingSection(
-        title: "Complete command map",
-        subtitle: "Every keyboard-driven Tatami action is listed here. Labs teach the state change; this map covers every directional and navigation variant.",
-      ) {
-        VStack(spacing: 12) {
-          OnboardingCommandReference(
-            config: store.draft,
-            shortcut: { store.state.shortcut(for: $0) },
+      DisclosureGroup("Keyboard Shortcut Reference") {
+        OnboardingCommandReference(
+          config: store.draft,
+          shortcut: { store.state.shortcut(for: $0) },
+        )
+        .padding(.top, 10)
+      }
+
+      OnboardingSection(title: "Daily behavior", subtitle: "Recommended defaults; every item stays editable in Settings.") {
+        VStack(alignment: .leading, spacing: 11) {
+          OnboardingSettingToggle(
+            title: "Refocus when a window closes",
+            detail: "When the focused window disappears, Tatami selects the next managed window instead of leaving keyboard focus nowhere.",
+            isOn: $store.draft.settings.focus.refocusOnClose,
           )
-          OnboardingLessonPrompt(
-            step: "Reference",
-            title: "Learn a family once, then keep its variants nearby",
-            detail: "The virtual Labs demonstrate context switching, window focus, split-tree edits, Borrow, and handling modes. This map explains the remaining direction, display, profile, membership, pause, and Shared Apps variants without touching real windows.",
+          Divider()
+          OnboardingSettingToggle(
+            title: "Mouse follows focus (MFF)",
+            detail: "Keep the pointer attached to the focused managed window. It moves to that window's center after Tatami focus/cycle and workspace changes, focus changes caused by open/close, or a Swap that relocates the focused tile. Clicking a window preserves the click position.",
+            isOn: $store.draft.settings.focus.mouseFollowsFocus,
+          )
+          Divider()
+          OnboardingSettingToggle(
+            title: "Focus follows mouse (FFM)",
+            detail: "Moving the pointer over a managed window gives it keyboard focus. Leave this Off if you prefer clicks and shortcuts to control focus explicitly.",
+            isOn: $store.draft.settings.focus.focusFollowsMouse,
+          )
+          Divider()
+          OnboardingSettingToggle(
+            title: "Check for updates automatically",
+            detail: "Sparkle checks in the background on Tatami's configured schedule; installing an update still remains explicit.",
+            isOn: $store.draft.settings.general.checkForUpdatesAutomatically,
           )
         }
       }
-
-      HStack(alignment: .top, spacing: 18) {
-        OnboardingSection(title: "Daily behavior", subtitle: "Recommended defaults; every item stays editable in Settings.") {
-          VStack(alignment: .leading, spacing: 11) {
-            OnboardingSettingToggle(
-              title: "Refocus when a window closes",
-              detail: "When the focused window disappears, Tatami selects the next managed window instead of leaving keyboard focus nowhere.",
-              isOn: $store.draft.settings.focus.refocusOnClose,
-            )
-            Divider()
-            OnboardingSettingToggle(
-              title: "Mouse follows focus (MFF)",
-              detail: "Keep the pointer attached to the focused managed window. It moves to that window's center after Tatami focus/cycle and workspace changes, focus changes caused by open/close, or a Swap that relocates the focused tile. Clicking a window preserves the click position.",
-              isOn: $store.draft.settings.focus.mouseFollowsFocus,
-            )
-            Divider()
-            OnboardingSettingToggle(
-              title: "Focus follows mouse (FFM)",
-              detail: "Moving the pointer over a managed window gives it keyboard focus. Leave this Off if you prefer clicks and shortcuts to control focus explicitly.",
-              isOn: $store.draft.settings.focus.focusFollowsMouse,
-            )
-            Divider()
-            OnboardingSettingToggle(
-              title: "Show workspace icon",
-              detail: "The menu bar shows the active workspace's symbol so you can identify context at a glance.",
-              isOn: $store.draft.settings.menuBar.showWorkspaceIcon,
-            )
-            Divider()
-            OnboardingSettingToggle(
-              title: "Show workspace name",
-              detail: "Adds the active workspace name beside its icon. Useful while learning; it can be hidden later to save menu-bar space.",
-              isOn: $store.draft.settings.menuBar.showWorkspaceName,
-            )
-            Divider()
-            OnboardingSettingToggle(
-              title: "Show action HUDs",
-              detail: "Brief overlays confirm focus, swap, resize, workspace, and layout commands without opening Settings.",
-              isOn: $store.draft.settings.hud.enabled,
-            )
-            Divider()
-            OnboardingSettingToggle(
-              title: "Check for updates automatically",
-              detail: "Sparkle checks in the background on Tatami's configured schedule; installing an update still remains explicit.",
-              isOn: $store.draft.settings.general.checkForUpdatesAutomatically,
-            )
-          }
-        }
-        OnboardingSection(title: "After applying", subtitle: "The first real activation happens only after the draft is saved.") {
-          Toggle(isOn: $store.activateAfterApplying) {
-            VStack(alignment: .leading, spacing: 3) {
-              Text("Activate my first workspace")
-              Text(store.hasAccessibility
-                ? "After saving the TOML draft, activate the first workspace once so its real windows adopt the layout you just reviewed."
-                : "Accessibility is required because this final step focuses, moves, and resizes real windows.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            }
-          }
-          .disabled(!store.hasAccessibility)
-        }
-      }
-
       Label(
         "Your final configuration remains readable at ~/.config/tatami/config.toml.",
         systemImage: "doc.text",
@@ -2134,17 +3550,43 @@ private struct OnboardingFinishStep: View {
 }
 
 extension OnboardingStep {
+  fileprivate var navigationTitle: LocalizedStringResource {
+    switch self {
+    case .welcome: "Welcome"
+    case .workspaces: "Build Workspaces"
+    case .switching: "Try Switching"
+    case .finish: "Review Setup"
+    case .floating: "Window Rules"
+    case .environment: "Displays & Profiles"
+    case .focusAndCycling: "Focus & Mouse"
+    default: title
+    }
+  }
+
+  fileprivate var heading: LocalizedStringResource {
+    switch self {
+    case .workspaces: "Group apps by task"
+    case .switching: "Bring the whole task back"
+    case .finish: "Make it yours"
+    case .floating,
+         .environment,
+         .focusAndCycling: navigationTitle
+    default: title
+    }
+  }
+
   fileprivate var subtitle: LocalizedStringResource {
     switch self {
-    case .welcome: "Switch tasks, not windows."
-    case .environment: "Prepare Tatami for this Mac without unnecessary access."
-    case .workspaces: "Turn the apps you use into clear, independent working contexts."
-    case .switching: "Choose how a whole context should arrive."
-    case .tiling: "Shape the split-tree layout Tatami remembers for each workspace."
-    case .borrow: "Bring one context beside another without mixing layouts."
-    case .floating: "Choose what Tatami tiles, floats, or leaves untouched."
-    case .focusAndCycling: "Compare focus models and rehearse the complete setup in one virtual display."
-    case .finish: "Review the draft and apply everything at once."
+    case .welcome: ""
+    case .environment: "Manage access, startup, and displays."
+    case .controlsAndAutomation: "Switch workspaces with shortcuts, gestures, and automation."
+    case .workspaces: "Think of the work you switch between during the day. Give each task its own workspace and group the apps you use together."
+    case .switching: "Click a workspace or press its shortcut. Your real windows stay where they are."
+    case .tiling: "Drag windows and adjust their size. Tatami remembers the layout."
+    case .borrow: "Bring another workspace beside the one you’re using."
+    case .floating: "Choose which windows tile, stay on top, or keep their position."
+    case .focusAndCycling: "Try different ways to focus and switch windows."
+    case .finish: "Check the workspaces and shortcuts you’ll use day to day. You can edit them anytime in Settings."
     }
   }
 }

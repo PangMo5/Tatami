@@ -17,6 +17,7 @@ public enum OnboardingStep: String, CaseIterable, Codable, Hashable, Identifiabl
   case floating
   case focusAndCycling
   case finish
+  case controlsAndAutomation
 
   // MARK: Public
 
@@ -35,6 +36,7 @@ public enum OnboardingStep: String, CaseIterable, Codable, Hashable, Identifiabl
     case .floating: "Float & Ignore"
     case .focusAndCycling: "Focus & Cycling"
     case .finish: "Finish"
+    case .controlsAndAutomation: "Controls & Automation"
     }
   }
 
@@ -49,6 +51,39 @@ public enum OnboardingStep: String, CaseIterable, Codable, Hashable, Identifiabl
     case .floating: "rectangle.on.rectangle"
     case .focusAndCycling: "cursorarrow.motionlines"
     case .finish: "checkmark.circle"
+    case .controlsAndAutomation: "keyboard"
+    }
+  }
+}
+
+// MARK: - OnboardingLiveLayoutRequest
+
+public struct OnboardingLiveLayoutRequest: Hashable, Sendable {
+  public init(workspaceID: Workspace.ID, tree: BSPNode<WindowKey>) {
+    self.workspaceID = workspaceID
+    self.tree = tree
+  }
+
+  public let workspaceID: Workspace.ID
+  public let tree: BSPNode<WindowKey>
+}
+
+// MARK: - OnboardingLiveLayoutSample
+
+public struct OnboardingLiveLayoutSample: Equatable, Sendable {
+  public let request: OnboardingLiveLayoutRequest
+  public let frames: [WindowKey: CGRect]
+
+  public func showsChangedFrames(from previous: Self) -> Bool {
+    guard
+      request.workspaceID == previous.request.workspaceID,
+      frames.count >= 2,
+      frames.keys == previous.frames.keys
+    else { return false }
+    return frames.contains { key, frame in
+      guard let before = previous.frames[key] else { return false }
+      return abs(frame.minX - before.minX) > 2 || abs(frame.minY - before.minY) > 2
+        || abs(frame.width - before.width) > 2 || abs(frame.height - before.height) > 2
     }
   }
 }
@@ -74,6 +109,244 @@ public enum OnboardingPractice: String, Codable, Hashable, Sendable {
   case windowGesture
   case workspaceGesture
   case workspaceSwitch
+}
+
+// MARK: - OnboardingWorkflowRole
+
+public enum OnboardingWorkflowRole: String, CaseIterable, Codable, Hashable, Identifiable, Sendable {
+  case developer
+  case designer
+  case product
+  case writer
+  case creator
+  case general
+
+  // MARK: Public
+
+  public var id: String {
+    rawValue
+  }
+
+  public var displayName: LocalizedStringResource {
+    switch self {
+    case .developer: "Development"
+    case .designer: "Design"
+    case .product: "Product & Planning"
+    case .writer: "Writing & Research"
+    case .creator: "Media & Creative"
+    case .general: "Everyday Work"
+    }
+  }
+
+  public var icon: String {
+    switch self {
+    case .developer: "hammer"
+    case .designer: "paintbrush"
+    case .product: "checklist"
+    case .writer: "doc.text"
+    case .creator: "play.rectangle"
+    case .general: "briefcase"
+    }
+  }
+
+  public var defaultActivities: Set<OnboardingWorkflowActivity> {
+    switch self {
+    case .developer: [.coding, .design, .communication, .planning]
+    case .designer: [.design, .research, .communication, .planning]
+    case .product: [.writing, .planning, .research, .communication]
+    case .writer: [.writing, .research, .planning]
+    case .creator: [.design, .media, .communication]
+    case .general: [.research, .writing, .communication, .planning]
+    }
+  }
+
+  // MARK: Internal
+
+  var promptLabel: String {
+    let localized = String(localized: displayName)
+    let english =
+      switch self {
+      case .developer: "Software Development"
+      case .designer: "Design"
+      case .product: "Product & Planning"
+      case .writer: "Writing & Research"
+      case .creator: "Media & Creative"
+      case .general: "General Knowledge Work"
+      }
+    return localized == english ? localized : "\(localized) (\(english))"
+  }
+}
+
+// MARK: - OnboardingWorkflowActivity
+
+public enum OnboardingWorkflowActivity: String, CaseIterable, Codable, Hashable, Identifiable, Sendable {
+  case coding
+  case design
+  case writing
+  case research
+  case communication
+  case planning
+  case aiAssistant
+  case media
+
+  // MARK: Public
+
+  public var id: String {
+    rawValue
+  }
+
+  public var displayName: LocalizedStringResource {
+    switch self {
+    case .coding: "Coding & Debugging"
+    case .design: "Design & Review"
+    case .writing: "Docs & Notes"
+    case .research: "Web & Research"
+    case .communication: "Team Chat & Mail"
+    case .planning: "Calendar & Tasks"
+    case .aiAssistant: "AI Tools"
+    case .media: "Audio & Video"
+    }
+  }
+
+  public var icon: String {
+    switch self {
+    case .coding: "chevron.left.forwardslash.chevron.right"
+    case .design: "paintbrush"
+    case .writing: "doc.text"
+    case .research: "globe"
+    case .communication: "bubble.left.and.bubble.right"
+    case .planning: "calendar"
+    case .aiAssistant: "sparkles"
+    case .media: "play.rectangle"
+    }
+  }
+
+  // MARK: Internal
+
+  var promptDescription: String {
+    let localized = String(localized: displayName)
+    let hint =
+      switch self {
+      case .coding: "coding-ide, terminal, simulator, ai-assistant"
+      case .design: "design, document-viewer, web-browser"
+      case .writing: "notes-docs, document-viewer"
+      case .research: "web-browser, notes-docs, ai-assistant"
+      case .communication: "team-messaging, messaging, email"
+      case .planning: "calendar-tasks, notes-docs"
+      case .aiAssistant: "ai-assistant, web-browser"
+      case .media: "media-editing, audio-video"
+      }
+    return "\(localized) (\(hint))"
+  }
+}
+
+// MARK: - OnboardingWorkflowHabit
+
+public enum OnboardingWorkflowHabit: String, CaseIterable, Codable, Hashable, Identifiable, Sendable {
+  case keepMainAppLarge
+  case stackSimilarCompanions
+  case stackAppWindows
+  case chatAsScratchpad
+  case separateTeamAndPersonalChat
+  case aiBesideMain
+  case aiAsScratchpad
+  case browserWithMain
+  case browserAsSharedApp
+  case notesAlwaysOnTop
+  case notesAsScratchpad
+  case splitAcrossDisplays
+  case pinReferenceOnSecondaryDisplay
+  case linkDisplaysTogether
+
+  // MARK: Public
+
+  public var id: String {
+    rawValue
+  }
+
+  public var displayName: LocalizedStringResource {
+    switch self {
+    case .keepMainAppLarge: "Give my main app most of the screen"
+    case .stackSimilarCompanions: "Flip between helper apps in one spot"
+    case .stackAppWindows: "Stack multiple windows of an app in one spot"
+    case .chatAsScratchpad: "Peek at chat only when needed"
+    case .separateTeamAndPersonalChat: "Keep work chat and personal chat apart"
+    case .aiBesideMain: "Keep AI open beside my main work"
+    case .aiAsScratchpad: "Call up AI only when I ask"
+    case .browserWithMain: "Keep my browser next to my main work"
+    case .browserAsSharedApp: "Keep my browser with me everywhere"
+    case .notesAlwaysOnTop: "Keep quick notes floating on top"
+    case .notesAsScratchpad: "Glance at notes or calendar briefly"
+    case .splitAcrossDisplays: "Split workspaces across my displays"
+    case .pinReferenceOnSecondaryDisplay: "Keep chat or reference on my secondary display"
+    case .linkDisplaysTogether: "Switch my displays together"
+    }
+  }
+
+  public var icon: String {
+    switch self {
+    case .keepMainAppLarge: "rectangle.leftthird.inset.filled"
+    case .stackSimilarCompanions: "rectangle.stack"
+    case .stackAppWindows: "square.stack.3d.down.right"
+    case .chatAsScratchpad: "rectangle.righthalf.inset.filled"
+    case .separateTeamAndPersonalChat: "bubble.left.and.bubble.right"
+    case .aiBesideMain: "sparkles"
+    case .aiAsScratchpad: "rectangle.righthalf.inset.filled"
+    case .browserWithMain: "globe"
+    case .browserAsSharedApp: "square.on.square"
+    case .notesAlwaysOnTop: "macwindow.on.rectangle"
+    case .notesAsScratchpad: "calendar"
+    case .splitAcrossDisplays: "rectangle.on.rectangle"
+    case .pinReferenceOnSecondaryDisplay: "display.2"
+    case .linkDisplaysTogether: "link"
+    }
+  }
+
+  // MARK: Internal
+
+  var requiresScratchpads: Bool {
+    switch self {
+    case .chatAsScratchpad,
+         .aiAsScratchpad,
+         .notesAsScratchpad:
+      true
+    default:
+      false
+    }
+  }
+
+  var promptInstruction: String {
+    switch self {
+    case .keepMainAppLarge:
+      "Put the primary app first in each main workspace and stack 2+ secondary companion apps together in `stackGroups` so the main app stays large on screen."
+    case .stackSimilarCompanions:
+      "Use Stack Groups (`stackGroups`) to stack similar or peer companion apps into one shared tile instead of shrinking every window."
+    case .stackAppWindows:
+      "Create single-app Stack Groups (`stackGroups: [[\"bundle.id\"]]`) for multi-window apps (like IDEs, browsers, terminals, or notes) so multiple windows of the same app share one tile instead of splitting the screen."
+    case .chatAsScratchpad:
+      "Put a primary messaging app in a borrow-only scratchpad (`isScratchpad: true`) so it slides beside any workspace."
+    case .separateTeamAndPersonalChat:
+      "Keep team messaging in a communication workspace, and keep personal messaging separate as a borrow-only scratchpad."
+    case .aiBesideMain:
+      "Pair the AI assistant app directly inside the primary work workspace instead of isolating it in a separate workspace."
+    case .aiAsScratchpad:
+      "Put the AI assistant app in a single-app borrow-only scratchpad (`isScratchpad: true`) so it can be summoned beside any workspace."
+    case .browserWithMain:
+      "Place the main web browser inside the primary work workspace alongside primary work tools."
+    case .browserAsSharedApp:
+      "Put the main web browser into `sharedBundleIdentifiers` as a Shared App so it stays available across every workspace."
+    case .notesAlwaysOnTop:
+      "Include the quick notes app in `floatingBundleIdentifiers` so it floats Always on Top above tiled windows."
+    case .notesAsScratchpad:
+      "Use a borrow-only scratchpad (`isScratchpad: true`) for quick calendar or notes checks when screen space allows."
+    case .splitAcrossDisplays:
+      "Assign workspaces across the connected displays (`displayName`) so each display owns distinct task contexts."
+    case .pinReferenceOnSecondaryDisplay:
+      "Place primary deep-focus workspaces on the primary display and place communication, docs, calendar, or reference workspaces on the secondary display (`displayName`)."
+    case .linkDisplaysTogether:
+      "Include a `workspaceChains` entry linking a primary-display workspace with a companion secondary-display workspace so switching one switches both displays together."
+    }
+  }
 }
 
 // MARK: - OnboardingContextStyle
@@ -108,7 +381,11 @@ public enum OnboardingContextStyle: String, CaseIterable, Codable, Hashable, Ide
   // MARK: Internal
 
   var promptDescription: String {
-    String(localized: detail)
+    switch self {
+    case .focused: "Focused (4–6 tighter task contexts, 1–3 apps each; group only apps that always travel together)."
+    case .balanced: "Balanced (3–4 everyday activity contexts, 2–3 apps each)."
+    case .compact: "Compact (2–3 broader contexts, 2–4 apps each)."
+    }
   }
 }
 
@@ -229,12 +506,22 @@ public struct OnboardingProgress: Codable, Equatable, Sendable {
     demoLayoutMode: LayoutMode,
     demoLayoutTree: BSPNode<SlotID>?,
     draft: OnboardingConfigSnapshot,
-    furthestStepIndex: Int,
+    liveSetupRequested: Bool? = nil,
     contextStyle: OnboardingContextStyle,
     practices: Set<OnboardingPractice>,
     prefersScratchpads: Bool,
     recurringWork: String,
     roleDescription: String,
+    selectedWorkflowRoles: Set<OnboardingWorkflowRole>? = nil,
+    selectedWorkflowActivities: Set<OnboardingWorkflowActivity>? = nil,
+    selectedWorkflowHabits: Set<OnboardingWorkflowHabit>? = nil,
+    selectedRecommendationAppIDs: Set<String>? = nil,
+    customLocalAIAgentPaths: [OnboardingLocalAIAgent: String]? = nil,
+    customLocalAIAgentModels: [OnboardingLocalAIAgent: String]? = nil,
+    customLocalAIAgentEfforts: [OnboardingLocalAIAgent: String]? = nil,
+    guidedPracticeExerciseIndex: Int? = nil,
+    pausedGuidedPracticeExerciseIndex: Int? = nil,
+    completedLiveExercises: Set<OnboardingLiveExercise>? = nil,
     step: OnboardingStep,
   ) {
     self.baseline = baseline
@@ -249,12 +536,22 @@ public struct OnboardingProgress: Codable, Equatable, Sendable {
     self.demoLayoutMode = demoLayoutMode
     self.demoLayoutTree = demoLayoutTree
     self.draft = draft
-    self.furthestStepIndex = furthestStepIndex
+    self.liveSetupRequested = liveSetupRequested
     self.contextStyle = contextStyle
     self.practices = practices
     self.prefersScratchpads = prefersScratchpads
     self.recurringWork = recurringWork
     self.roleDescription = roleDescription
+    self.selectedWorkflowRoles = selectedWorkflowRoles
+    self.selectedWorkflowActivities = selectedWorkflowActivities
+    self.selectedWorkflowHabits = selectedWorkflowHabits
+    self.selectedRecommendationAppIDs = selectedRecommendationAppIDs
+    self.customLocalAIAgentPaths = customLocalAIAgentPaths
+    self.customLocalAIAgentModels = customLocalAIAgentModels
+    self.customLocalAIAgentEfforts = customLocalAIAgentEfforts
+    self.guidedPracticeExerciseIndex = guidedPracticeExerciseIndex
+    self.pausedGuidedPracticeExerciseIndex = pausedGuidedPracticeExerciseIndex
+    self.completedLiveExercises = completedLiveExercises
     self.step = step
   }
 
@@ -268,13 +565,23 @@ public struct OnboardingProgress: Codable, Equatable, Sendable {
   public var demoFullscreenZoomed: [Workspace.ID: Set<SlotID>]?
   public var demoLayoutMode: LayoutMode
   public var demoLayoutTree: BSPNode<SlotID>?
+  public var liveSetupRequested: Bool?
   public var draft: OnboardingConfigSnapshot
-  public var furthestStepIndex: Int
   public var contextStyle: OnboardingContextStyle
   public var practices: Set<OnboardingPractice>
   public var prefersScratchpads: Bool
   public var recurringWork: String
   public var roleDescription: String
+  public var selectedWorkflowRoles: Set<OnboardingWorkflowRole>?
+  public var selectedWorkflowActivities: Set<OnboardingWorkflowActivity>?
+  public var selectedWorkflowHabits: Set<OnboardingWorkflowHabit>?
+  public var selectedRecommendationAppIDs: Set<String>?
+  public var customLocalAIAgentPaths: [OnboardingLocalAIAgent: String]?
+  public var customLocalAIAgentModels: [OnboardingLocalAIAgent: String]?
+  public var customLocalAIAgentEfforts: [OnboardingLocalAIAgent: String]?
+  public var guidedPracticeExerciseIndex: Int?
+  public var pausedGuidedPracticeExerciseIndex: Int?
+  public var completedLiveExercises: Set<OnboardingLiveExercise>?
   public var step: OnboardingStep
 
   public var restoredDemoFullscreenZoomed: [Workspace.ID: Set<SlotID>] {
@@ -285,6 +592,42 @@ public struct OnboardingProgress: Codable, Equatable, Sendable {
     return [demoActiveWorkspaceID: [demoFullscreenSlot]]
   }
 
+}
+
+// MARK: - OnboardingTrialTemporaryRestore
+
+/// Tracks temporary configuration adjustments applied solely so the user can
+/// practice a live exercise immediately, and restores them cleanly on exit.
+public struct OnboardingTrialTemporaryRestore: Equatable, Sendable {
+  public struct TemporaryStackGroup: Equatable, Sendable {
+    public var workspaceID: Workspace.ID
+    public var groupID: StackGroup.ID
+  }
+
+  public struct TemporaryWindowLayoutRule: Equatable, Sendable {
+    public var workspaceID: Workspace.ID
+    public var bundleID: String
+    public var originalLayout: LayoutMode
+  }
+
+  public var exercise: OnboardingLiveExercise
+  public var mouseFollowsFocus: Bool?
+  public var focusFollowsMouse: Bool?
+  public var gestures: AppSettings.Gestures?
+  public var hud: AppSettings.HUD?
+  public var shortcuts: AppSettings.Shortcuts?
+  public var temporaryStackGroup: TemporaryStackGroup?
+  public var temporaryWindowLayoutRule: TemporaryWindowLayoutRule?
+
+  public var hasPendingChanges: Bool {
+    mouseFollowsFocus != nil
+      || focusFollowsMouse != nil
+      || gestures != nil
+      || hud != nil
+      || shortcuts != nil
+      || temporaryStackGroup != nil
+      || temporaryWindowLayoutRule != nil
+  }
 }
 
 // MARK: - OnboardingPreparation
@@ -323,11 +666,23 @@ public struct OnboardingFeature {
     @Shared(.tatamiConfig) public var config
     @Presents public var alert: AlertState<Action.Alert>?
     public var suppressConfirmation = false
-    public var activateAfterApplying = true
     public var aiRecommendation: OnboardingRecommendation?
     public var aiRecommendationAvailability = OnboardingRecommendationAvailability.unavailable(
       "Checking Apple Intelligence…"
     )
+    public var localAIAgentStatuses: [OnboardingLocalAIAgentStatus] = OnboardingLocalAIAgent.allCases.map {
+      OnboardingLocalAIAgentStatus(agent: $0)
+    }
+
+    public var customLocalAIAgentPaths = [OnboardingLocalAIAgent: String]()
+    public var customLocalAIAgentModels = [OnboardingLocalAIAgent: String]()
+    public var customLocalAIAgentEfforts = [OnboardingLocalAIAgent: String]()
+    public var activeLocalAIAgent: OnboardingLocalAIAgent?
+    public var openWindowCountsByBundleID = [String: Int]()
+    public var openWindowsByBundleID = [String: [OnboardingOpenWindowInfo]]()
+    public var guidedPracticeExerciseIndex: Int?
+    public var pausedGuidedPracticeExerciseIndex: Int?
+    public var temporaryTrialRestore: OnboardingTrialTemporaryRestore?
     public var aiRecommendationError: String?
     public var baseline = AppConfig()
     public var configurationConflict = false
@@ -351,25 +706,37 @@ public struct OnboardingFeature {
     public var demoGestureWindowIndex = 0
     public var demoPointerLocation: OnboardingDemoPoint?
     public var demoPointerBlock = OnboardingDemoBlock.host
+    public var demoFocusSettingsOverride: AppSettings.Focus?
+    public var liveTrial: OnboardingLiveTrial?
     public var demoSelectedSlot: SlotID?
     public var demoWindowMRU = [Workspace.ID: [SlotID]]()
     public var dismissalRequest = 0
     public var displays = [DisplayName]()
     public var draft = AppConfig()
     public var externalAIPromptCopied = false
-    public var furthestStepIndex = 0
     public var hasAccessibility = true
     public var hasScreenRecording = true
     public var isApplying = false
     public var isGeneratingRecommendation = false
     public var isPresented = false
+    public var liveSetupRequested = false
+    public var liveLayoutSample: OnboardingLiveLayoutSample?
+    public var completedLiveExercises = Set<OnboardingLiveExercise>()
     public var mode = OnboardingMode.fresh
     public var practices = Set<OnboardingPractice>()
     public var prefersScratchpads = true
     public var presentationRequest = 0
     public var recurringWork = ""
     public var roleDescription = ""
+    public var selectedWorkflowRoles = Set<OnboardingWorkflowRole>()
+    public var selectedWorkflowActivities = Set<OnboardingWorkflowActivity>()
+    public var selectedWorkflowHabits = Set<OnboardingWorkflowHabit>()
+    public var selectedRecommendationAppIDs = Set<String>()
+    public var suggestedAppDecisions = [OnboardingAppDecision]()
+    public var selectedAppDecisionIDs = Set<String>()
+    public var isSuggestingAppDecisions = false
     public var runningApps = [MacApp]()
+    public var chosenApps = [MacApp]()
     public var step = OnboardingStep.welcome
 
     public var demoBorrowFullscreenSlots: Set<SlotID> {
@@ -394,28 +761,6 @@ public struct OnboardingFeature {
       activeProfile?.workspaces.filter { $0.kind == .normal } ?? []
     }
 
-    /// The fresh-install placeholders are intentionally generic. Until the
-    /// user changes them, Guided Setup can teach with richer role examples;
-    /// once edited, the preview should always reflect the user's own draft.
-    public var hasCustomizedWorkspaceMap: Bool {
-      guard
-        scratchpads.isEmpty,
-        draft.sharedApps.isEmpty,
-        normalWorkspaces.count == 2
-      else { return true }
-
-      let expected: [(name: String, key: String)] = [
-        ("Primary", "1"),
-        ("Secondary", "2"),
-      ]
-      return zip(normalWorkspaces, expected).contains { workspace, placeholder in
-        workspace.name != placeholder.name
-          || workspace.keyEquivalent != placeholder.key
-          || !workspace.apps.isEmpty
-          || workspace.displayHint != displays.first
-      }
-    }
-
     public var scratchpads: [Workspace] {
       activeProfile?.workspaces.filter { $0.kind == .scratchpad } ?? []
     }
@@ -437,12 +782,174 @@ public struct OnboardingFeature {
     }
 
     public var canApply: Bool {
-      validationMessage == nil
+      validationMessage == nil && !configurationConflict
+    }
+
+    public var isLiveSetup: Bool {
+      liveSetupRequested && hasAccessibility
+    }
+
+    public var canRunLiveCommands: Bool {
+      isPresented && isLiveSetup && !configurationConflict
+        && (step == .switching || step == .workspaces || liveTrial != nil)
+        && draft.hasSamePersistedContent(as: baseline)
+    }
+
+    public var pausedGuidedPracticeExercise: OnboardingLiveExercise? {
+      pausedGuidedPracticeExerciseIndex.flatMap { index in
+        OnboardingLiveExercise.guidedSequence.indices.contains(index)
+          ? OnboardingLiveExercise.guidedSequence[index]
+          : nil
+      }
     }
 
     public var canRequestAIRecommendation: Bool {
-      !roleDescription.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      !selectedWorkflowRoles.isEmpty
+        || !selectedWorkflowActivities.isEmpty
+        || !selectedWorkflowHabits.isEmpty
+        || !selectedAppDecisionIDs.isEmpty
+        || !selectedRecommendationAppIDs.isEmpty
+        || !roleDescription.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         || !recurringWork.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    public var visibleWorkflowActivities: [OnboardingWorkflowActivity] {
+      guard !selectedWorkflowRoles.isEmpty || !selectedRecommendationAppIDs.isEmpty || !selectedWorkflowActivities.isEmpty else {
+        return []
+      }
+      var allowed = selectedWorkflowActivities
+      for role in selectedWorkflowRoles {
+        allowed.formUnion(role.defaultActivities)
+      }
+      if !selectedRecommendationAppIDs.isEmpty {
+        let selectedApps = allKnownApps.filter { selectedRecommendationAppIDs.contains($0.bundleIdentifier) }
+        for app in selectedApps {
+          switch semanticRoleHint(for: app) {
+          case "coding-ide",
+               "terminal":
+            allowed.insert(.coding)
+          case "design",
+               "document-viewer":
+            allowed.insert(.design)
+          case "team-messaging",
+               "messaging",
+               "email":
+            allowed.insert(.communication)
+          case "notes-docs":
+            allowed.insert(.writing)
+          case "calendar-tasks":
+            allowed.insert(.planning)
+          case "web-browser":
+            allowed.insert(.research)
+          case "ai-assistant":
+            allowed.insert(.aiAssistant)
+          case "media-editing":
+            allowed.insert(.media)
+          default:
+            break
+          }
+        }
+      }
+      return OnboardingWorkflowActivity.allCases.filter { allowed.contains($0) }
+    }
+
+    public var visibleWorkflowHabits: [OnboardingWorkflowHabit] {
+      guard
+        !selectedWorkflowRoles.isEmpty
+        || !selectedRecommendationAppIDs.isEmpty
+        || !selectedWorkflowActivities.isEmpty
+        || !selectedWorkflowHabits.isEmpty
+      else {
+        return []
+      }
+      let relevantApps = selectedRecommendationAppIDs.isEmpty
+        ? recommendationAppChoices
+        : allKnownApps.filter { selectedRecommendationAppIDs.contains($0.bundleIdentifier) }
+      let roles = relevantApps.compactMap { semanticRoleHint(for: $0) }
+      let roleSet = Set(roles)
+      let messagingCount = roles.count { $0 == "team-messaging" || $0 == "messaging" }
+
+      let hasChat = selectedWorkflowActivities.contains(.communication)
+        || roleSet.contains("team-messaging")
+        || roleSet.contains("messaging")
+      let hasMultiChat = messagingCount >= 2
+      let hasAI = selectedWorkflowActivities.contains(.aiAssistant)
+        || roleSet.contains("ai-assistant")
+      let hasBrowser = selectedWorkflowActivities.contains(.research)
+        || roleSet.contains("web-browser")
+      let hasNotesOrCalendar = selectedWorkflowActivities.contains(.writing)
+        || selectedWorkflowActivities.contains(.planning)
+        || roleSet.contains("notes-docs")
+        || roleSet.contains("calendar-tasks")
+      let hasManyApps = relevantApps.count >= 4 || selectedWorkflowActivities.count >= 3
+      let hasMultiWindowApps = roleSet.contains("coding-ide")
+        || roleSet.contains("terminal")
+        || roleSet.contains("web-browser")
+        || roleSet.contains("notes-docs")
+        || roleSet.contains("design")
+        || selectedWorkflowActivities.contains(.coding)
+        || selectedWorkflowActivities.contains(.research)
+        || selectedWorkflowActivities.contains(.design)
+
+      var result: [OnboardingWorkflowHabit] = [.keepMainAppLarge]
+      if hasManyApps || roles.count >= 3 {
+        result.append(.stackSimilarCompanions)
+      }
+      if hasMultiWindowApps {
+        result.append(.stackAppWindows)
+      }
+      if displays.count > 1 {
+        result.append(.splitAcrossDisplays)
+        result.append(.pinReferenceOnSecondaryDisplay)
+        result.append(.linkDisplaysTogether)
+      }
+      if hasChat {
+        result.append(.chatAsScratchpad)
+      }
+      if hasMultiChat {
+        result.append(.separateTeamAndPersonalChat)
+      }
+      if hasAI {
+        result.append(.aiBesideMain)
+        result.append(.aiAsScratchpad)
+      }
+      if hasBrowser {
+        result.append(.browserWithMain)
+        result.append(.browserAsSharedApp)
+      }
+      if hasNotesOrCalendar {
+        result.append(.notesAlwaysOnTop)
+        result.append(.notesAsScratchpad)
+      }
+      for habit in OnboardingWorkflowHabit.allCases where selectedWorkflowHabits.contains(habit) && !result.contains(habit) {
+        result.append(habit)
+      }
+      return result
+    }
+
+    public var availableLocalAIAgentStatuses: [OnboardingLocalAIAgentStatus] {
+      localAIAgentStatuses.filter(\.isAvailable)
+    }
+
+    public var aiRecommendationSharedApps: [MacApp] {
+      guard let recommendation = aiRecommendation else { return [] }
+      let byID = Dictionary(uniqueKeysWithValues: allKnownApps.map { ($0.bundleIdentifier, $0) })
+      return recommendation.sharedBundleIdentifiers.compactMap { byID[$0] }
+    }
+
+    public var recommendationAppChoices: [MacApp] {
+      let chosenIDs = Set(chosenApps.map(\.bundleIdentifier))
+      return allKnownApps.filter { app in
+        selectedRecommendationAppIDs.contains(app.bundleIdentifier)
+          || chosenIDs.contains(app.bundleIdentifier)
+          || !ambientSystemNoiseBundleIDs.contains(app.bundleIdentifier)
+      }
+    }
+
+    public var recommendationAppsForPrompt: [MacApp] {
+      guard !selectedRecommendationAppIDs.isEmpty else { return allKnownApps }
+      let selected = allKnownApps.filter { selectedRecommendationAppIDs.contains($0.bundleIdentifier) }
+      return selected.isEmpty ? allKnownApps : selected
     }
 
     public var demoApps: [MacApp] {
@@ -481,8 +988,7 @@ public struct OnboardingFeature {
     }
 
     public var gestureDemoApps: [MacApp] {
-      let assigned = activeDemoApps
-      return Array((assigned.isEmpty ? allKnownApps : assigned).prefix(3))
+      Array(activeDemoApps.prefix(3))
     }
 
     public var demoBorrowWorkspace: Workspace? {
@@ -521,10 +1027,6 @@ public struct OnboardingFeature {
       allKnownApps.filter { destination(for: $0.bundleIdentifier) == .shared }
     }
 
-    public var aiRecommendationChangeCount: Int {
-      aiRecommendationChanges.count
-    }
-
     public var aiRecommendationChanges: [OnboardingRecommendationChange] {
       guard let aiRecommendation else { return [] }
       let appByID = Dictionary(uniqueKeysWithValues: allKnownApps.map { ($0.bundleIdentifier, $0) })
@@ -542,7 +1044,7 @@ public struct OnboardingFeature {
       var seen = Set<String>()
       let configured = draft.profiles.flatMap(\.workspaces).flatMap(\.apps).map(\.app)
         + draft.sharedApps.map(\.app)
-      for app in runningApps + configured
+      for app in runningApps + chosenApps + configured
         where seen.insert(app.bundleIdentifier).inserted
         && !MacApp.isTatami(app.bundleIdentifier)
       {
@@ -553,6 +1055,31 @@ public struct OnboardingFeature {
 
     public var appDestinations: [String: OnboardingAppDestination] {
       Dictionary(uniqueKeysWithValues: allKnownApps.map { ($0.bundleIdentifier, destination(for: $0.bundleIdentifier)) })
+    }
+
+    public var demoFocusSettings: AppSettings.Focus {
+      demoFocusSettingsOverride ?? draft.settings.focus
+    }
+
+    public func canNavigate(to step: OnboardingStep) -> Bool {
+      if isLiveSetup {
+        return true
+      }
+      switch step {
+      case .welcome,
+           .workspaces:
+        return true
+      case .environment:
+        return liveSetupRequested && !hasAccessibility
+      case .switching,
+           .tiling,
+           .borrow,
+           .floating,
+           .focusAndCycling,
+           .finish,
+           .controlsAndAutomation:
+        return false
+      }
     }
 
     public func apps(in workspaceID: Workspace.ID) -> [MacApp] {
@@ -582,6 +1109,13 @@ public struct OnboardingFeature {
     // MARK: Internal
 
     var confirmationDraft: AppConfig?
+    var appDecisionRequestID = 0
+    var isShortcutRecording = false
+    var isPracticeHUDCentered = false
+
+    var shouldSuspendGlobalHotKeys: Bool {
+      isShortcutRecording || isPracticeHUDCentered
+    }
 
   }
 
@@ -593,18 +1127,69 @@ public struct OnboardingFeature {
     case addProfileButtonTapped
     case addScratchpadButtonTapped
     case addWorkspaceButtonTapped
+    case appDecisionToggled(String)
+    case appDecisionsFailed(Int)
+    case appDecisionsResponse(Int, [OnboardingAppDecision])
     case appDestinationChanged(String, OnboardingAppDestination)
     case appStarted(config: AppConfig, hasExistingConfig: Bool)
     case aiRecommendationApplyButtonTapped
     case aiRecommendationButtonTapped
+    case aiRecommendationCancelButtonTapped
     case aiRecommendationDismissButtonTapped
     case aiRecommendationResponse(OnboardingRecommendationResponse)
+    case localAIAgentRecommendationButtonTapped(OnboardingLocalAIAgent)
+    case localAIAgentStatusesUpdated([OnboardingLocalAIAgentStatus])
+    case openWindowCountsUpdated([String: Int])
+    case openWindowsUpdated([String: [OnboardingOpenWindowInfo]])
+    case localAIAgentPathChanged(OnboardingLocalAIAgent, String)
+    case localAIAgentModelChanged(OnboardingLocalAIAgent, String?)
+    case localAIAgentEffortChanged(OnboardingLocalAIAgent, String?)
+    case chooseLocalAIAgentBinaryButtonTapped(OnboardingLocalAIAgent)
+    case chosenLocalAIAgentBinaryResponse(OnboardingLocalAIAgent, String?)
+    case resetLocalAIAgentPathButtonTapped(OnboardingLocalAIAgent)
+    case guidedPracticeStarted
+    case guidedPracticeNext
+    case guidedPracticePrevious
+    case guidedPracticeSkipped
+    case editWorkspacesFromPracticeTapped
+    case resumeGuidedPracticeButtonTapped
     case applyButtonTapped
     case backButtonTapped
+    case beginLiveSetupButtonTapped
     case binding(BindingAction<State>)
-    case chooseAppButtonTapped
-    case chosenAppResponse(MacApp?)
+    case chooseAppButtonTapped(workspaceID: Workspace.ID?)
+    case chooseRecommendationAppButtonTapped
+    case chosenAppResponse(MacApp?, workspaceID: Workspace.ID?)
+    case chosenRecommendationAppResponse(MacApp?)
+    case clearRecommendationAppsButtonTapped
     case configurationApplied
+    case liveConfigurationCommitted
+    case liveLayoutSampleRequested(OnboardingLiveLayoutRequest)
+    case liveLayoutSampleResolved(OnboardingLiveLayoutSample)
+    case liveSplitTapped(Workspace.ID)
+    case liveBalanceRestored(Workspace.ID)
+    case liveLayoutLessonEnded
+    case liveNextWindowTapped(Workspace.ID)
+    case liveWorkspaceSelected(Workspace.ID, setFocus: Bool = true)
+    case liveTrialWorkspacePlaced(Workspace.ID, DisplayName)
+    case liveBorrowTapped(workspaceID: Workspace.ID, hostID: Workspace.ID)
+    case liveReturnTapped(hostID: Workspace.ID)
+    case liveTrialOpened(OnboardingLiveExercise)
+    case liveTrialClosed
+    case liveTrialArmed
+    case liveTrialReadRequested(UUID)
+    case liveTrialRead(UUID, OnboardingExerciseSnapshot)
+    case liveTrialPrimaryTapped
+    case liveTrialBorrowTapped(Workspace.ID, BorrowEdge)
+    case liveTrialProfileSelected(Profile.ID)
+    case liveTrialHookFinished(UUID, Bool)
+    case liveTrialWindowRuleApplied
+    case liveTrialStackGroupApplied
+    case liveTrialStackGroupReverted(Workspace.ID, StackGroup.ID)
+    case liveTrialChainCreated(Workspace.ID, Workspace.ID)
+    case liveTrialConfigurationRefreshed(AppConfig)
+    case liveTrialKeepTemporarySettingToggled(Bool)
+    case finishLiveSetupButtonTapped
     case configurationConflictDetected(AppConfig)
     case deleteProfileButtonTapped(Profile.ID)
     case deleteWorkspaceButtonTapped(Workspace.ID)
@@ -612,6 +1197,8 @@ public struct OnboardingFeature {
     case demoDividerResized([BSPSide], CGFloat)
     case demoGestureEnabledChanged(Bool)
     case demoGesturePerformed(TrackpadGesture)
+    case demoFocusSettingsChanged(mouseFollowsFocus: Bool, focusFollowsMouse: Bool)
+    case applyDemoFocusSettingsButtonTapped
     case demoLayoutModeChanged(LayoutMode)
     case demoPointerHovered(OnboardingDemoBlock, SlotID, OnboardingDemoPoint)
     case demoShortcutPerformed(HotKeyAction)
@@ -624,6 +1211,7 @@ public struct OnboardingFeature {
     case demoBorrowWorkspaceTapped(Workspace.ID)
     case demoWorkspaceSelectionChanged(Workspace.ID)
     case demoWorkspaceTapped(Workspace.ID)
+    case displayTopologyChanged
     case externalAIPromptCopyButtonTapped
     case externalAIResponsePasteButtonTapped
     case grantAccessibilityButtonTapped
@@ -636,10 +1224,16 @@ public struct OnboardingFeature {
     case resetButtonTapped
     case shortcutChanged(HotKeyAction, HotKey?)
     case shortcutRecordingChanged(Bool)
+    case practiceHUDCenteredChanged(Bool)
+    case skipSetupButtonTapped
     case startRequested(config: AppConfig)
     case stepSelected(OnboardingStep)
     case viewAppeared
     case viewDisappeared
+    case workflowActivityToggled(OnboardingWorkflowActivity)
+    case workflowHabitToggled(OnboardingWorkflowHabit)
+    case workflowRoleTapped(OnboardingWorkflowRole)
+    case recommendationAppToggled(String)
     case workspaceDisplayChanged(Workspace.ID, DisplayName?)
     case workspaceKeyChanged(Workspace.ID, String)
     case workspaceNameChanged(Workspace.ID, String)
@@ -668,9 +1262,10 @@ public struct OnboardingFeature {
     }
 
     public enum Delegate {
-      case applyRequested(baseline: AppConfig, draft: AppConfig, activateFirstWorkspace: Bool)
+      case applyRequested(baseline: AppConfig, draft: AppConfig)
       case gesturePreviewChanged(enabled: Bool, threshold: Double)
       case gesturePreviewEnded
+      case launchGuideSkipped
       case borrowChordPreviewChanged(Bool)
       case shortcutPreviewChanged(AppConfig)
       case shortcutPreviewEnded
@@ -703,18 +1298,28 @@ public struct OnboardingFeature {
         return prepare(config: config, mode: .review, autoPresent: true, gate: .always)
 
       case .preparationResponse(let preparation):
+        state.liveTrial = nil
+        state.demoFocusSettingsOverride = nil
         let matchingProgress = preparation.progress.flatMap {
           $0.baseline.restored.hasSamePersistedContent(as: preparation.config) ? $0 : nil
         }
         state.baseline = matchingProgress?.baseline.restored ?? preparation.config
         state.draft = matchingProgress?.draft.restored
-          ?? makeDraft(from: preparation.config, apps: preparation.apps, displays: preparation.displays)
+          ?? makeDraft(from: preparation.config, displays: preparation.displays)
         if isFreshSetup(preparation.config) {
           seedRecommendedShortcuts(in: &state.draft.settings.shortcuts)
           seedRecommendedGestures(in: &state.draft.settings.gestures)
         }
         state.externalAIPromptCopied = false
+        state.hasAccessibility = preparation.hasAccessibility
+        state.hasScreenRecording = preparation.hasScreenRecording
+        state.liveSetupRequested = matchingProgress?.liveSetupRequested ?? false
         state.step = matchingProgress?.step ?? .welcome
+        if state.liveSetupRequested && state.step == .environment && state.hasAccessibility {
+          state.step = state.normalWorkspaces.contains { !$0.apps.isEmpty } ? .switching : .workspaces
+        } else if !state.canNavigate(to: state.step) {
+          state.step = state.liveSetupRequested && !state.hasAccessibility ? .environment : .workspaces
+        }
         state.demoActiveWorkspaceID = matchingProgress?.demoActiveWorkspaceID
           ?? state.normalWorkspaces.first?.id
         state.demoBorrowWorkspaceID = preferredBorrowWorkspaceID(state: state)
@@ -732,20 +1337,44 @@ public struct OnboardingFeature {
         state.demoFocusedBlock = state.demoBorrowed ? .borrowed : .host
         state.demoPointerBlock = state.demoFocusedBlock
         state.displays = preparation.displays
-        state.furthestStepIndex = matchingProgress?.furthestStepIndex ?? 0
         state.contextStyle = matchingProgress?.contextStyle ?? .focused
-        state.hasAccessibility = preparation.hasAccessibility
-        state.hasScreenRecording = preparation.hasScreenRecording
         state.mode = preparation.mode
         state.practices = matchingProgress?.practices ?? []
         state.prefersScratchpads = matchingProgress?.prefersScratchpads ?? true
         state.recurringWork = matchingProgress?.recurringWork ?? ""
         state.roleDescription = matchingProgress?.roleDescription ?? ""
-        state.runningApps = mergedApps(preparation.apps, config: state.draft)
+        state.selectedWorkflowRoles = matchingProgress?.selectedWorkflowRoles ?? []
+        state.selectedWorkflowActivities = matchingProgress?.selectedWorkflowActivities ?? []
+        state.selectedWorkflowHabits = matchingProgress?.selectedWorkflowHabits ?? []
+        state.selectedRecommendationAppIDs = matchingProgress?.selectedRecommendationAppIDs ?? []
+        state.customLocalAIAgentPaths = matchingProgress?.customLocalAIAgentPaths ?? [:]
+        state.customLocalAIAgentModels = matchingProgress?.customLocalAIAgentModels ?? [:]
+        state.customLocalAIAgentEfforts = matchingProgress?.customLocalAIAgentEfforts ?? [:]
+        state.completedLiveExercises = matchingProgress?.completedLiveExercises ?? []
+        state.pausedGuidedPracticeExerciseIndex = matchingProgress?.pausedGuidedPracticeExerciseIndex.flatMap {
+          OnboardingLiveExercise.guidedSequence.indices.contains($0) ? $0 : nil
+        }
+        state.temporaryTrialRestore = nil
+        if
+          state.isLiveSetup,
+          state.step == .switching,
+          let savedIndex = matchingProgress?.guidedPracticeExerciseIndex,
+          OnboardingLiveExercise.guidedSequence.indices.contains(savedIndex)
+        {
+          state.guidedPracticeExerciseIndex = savedIndex
+        } else {
+          state.guidedPracticeExerciseIndex = nil
+        }
+        state.runningApps = preparation.apps
+        state.chosenApps = []
         state.aiRecommendation = nil
         state.aiRecommendationAvailability = onboardingRecommendations.availability()
         state.aiRecommendationError = nil
         state.isGeneratingRecommendation = false
+        state.activeLocalAIAgent = nil
+        state.suggestedAppDecisions = []
+        state.selectedAppDecisionIDs = []
+        state.isSuggestingAppDecisions = false
         state.configurationConflict = false
         state.conflictingConfig = nil
         state.isApplying = false
@@ -753,17 +1382,37 @@ public struct OnboardingFeature {
         if preparation.requestsPresentation {
           state.presentationRequest += 1
         }
+        if
+          preparation.requestsPresentation,
+          state.isLiveSetup,
+          state.step == .switching,
+          let savedIndex = state.guidedPracticeExerciseIndex,
+          OnboardingLiveExercise.guidedSequence.indices.contains(savedIndex)
+        {
+          return .merge(
+            persist(state),
+            .send(.liveTrialOpened(OnboardingLiveExercise.guidedSequence[savedIndex])),
+          )
+        }
         return persist(state)
 
       case .viewAppeared:
         state.isPresented = true
         state.hasAccessibility = accessibility.isTrusted()
         state.hasScreenRecording = screenRecording.isGranted()
-        state.runningApps = mergedApps(runningApps.current(), config: state.draft)
+        state.runningApps = runningApps.current()
         state.displays = displayClient.all()
         state.aiRecommendationAvailability = onboardingRecommendations.availability()
-        return .merge(
+        let customPaths = state.customLocalAIAgentPaths
+        var effects: [Effect<Action>] = [
           persist(state),
+          .run { [onboardingRecommendations] send in
+            async let statuses = onboardingRecommendations.detectLocalAgentStatuses(customPaths)
+            async let windows = onboardingRecommendations.openWindows()
+            await send(.localAIAgentStatusesUpdated(await statuses))
+            await send(.openWindowsUpdated(await windows))
+          }
+          .cancellable(id: CancelID.localAIAgentDetection, cancelInFlight: true),
           .send(.delegate(.gesturePreviewChanged(
             enabled: state.draft.settings.gestures.enabled,
             threshold: state.draft.settings.gestures.threshold,
@@ -784,73 +1433,523 @@ public struct OnboardingFeature {
             }
           }
           .cancellable(id: CancelID.screenRecordingChanges, cancelInFlight: true),
-        )
+        ]
+        if
+          state.isLiveSetup,
+          state.step == .switching,
+          state.liveTrial == nil,
+          let savedIndex = state.guidedPracticeExerciseIndex,
+          OnboardingLiveExercise.guidedSequence.indices.contains(savedIndex)
+        {
+          effects.append(.send(.liveTrialOpened(OnboardingLiveExercise.guidedSequence[savedIndex])))
+        }
+        return .merge(effects)
 
       case .viewDisappeared:
+        restoreTemporaryTrialOverrides(state: &state)
+        state.liveTrial = nil
+        state.liveLayoutSample = nil
+        state.isSuggestingAppDecisions = false
+        state.isGeneratingRecommendation = false
+        state.activeLocalAIAgent = nil
+        state.isShortcutRecording = false
+        state.isPracticeHUDCentered = false
         // Successful Apply already completed and cleared the saved draft.
         // Only a user closing an unfinished guide should save progress here.
         let saveProgress = state.isPresented ? persist(state) : .none
         state.isPresented = false
         return .merge(
           saveProgress,
+          .cancel(id: CancelID.aiRecommendation),
+          .cancel(id: CancelID.appDecisionSuggestions),
           .cancel(id: CancelID.permissionChanges),
           .cancel(id: CancelID.screenRecordingChanges),
           .send(.delegate(.gesturePreviewEnded)),
           .send(.delegate(.shortcutPreviewEnded)),
+          .send(.delegate(.shortcutRecordingChanged(false))),
           .send(.delegate(.borrowChordPreviewChanged(false))),
         )
 
       case .accessibilityChanged:
         state.hasAccessibility = accessibility.isTrusted()
         state.hasScreenRecording = screenRecording.isGranted()
+        refreshRunningAppsIfAvailable(state: &state)
+        if state.isLiveSetup, state.step == .environment {
+          let destination: OnboardingStep = state.normalWorkspaces.contains { !$0.apps.isEmpty }
+            ? .switching
+            : .workspaces
+          selectStep(destination, state: &state)
+        } else if !state.canNavigate(to: state.step) {
+          let fallback: OnboardingStep = state.liveSetupRequested && !state.hasAccessibility
+            ? .environment
+            : .workspaces
+          selectStep(fallback, state: &state)
+        }
         return persist(state)
 
       case .screenRecordingChanged:
         state.hasScreenRecording = screenRecording.isGranted()
         return persist(state)
 
+      case .displayTopologyChanged:
+        state.displays = displayClient.all()
+        return .none
+
       case .grantAccessibilityButtonTapped:
+        let progress = makeProgress(state)
         return .run { [accessibility, onboardingProgress] _ in
           // System Settings can terminate and reopen Tatami itself after a
           // TCC change, bypassing our explicit relaunch button.
+          await onboardingProgress.save(progress)
           await onboardingProgress.requestResumeAfterRelaunch()
           await accessibility.requestAccess()
           await accessibility.openSettings()
         }
 
       case .grantScreenRecordingButtonTapped:
+        if state.liveTrial?.exercise == .alwaysOnTop {
+          state.liveTrial?.permissionRequested = true
+        }
+        let progress = makeProgress(state)
         return .run { [onboardingProgress, screenRecording] _ in
-          // Persist before prompting because macOS may own the subsequent
-          // Quit & Reopen transaction and terminate this process directly.
+          // Persist progress before prompting because macOS may own the
+          // subsequent Quit & Reopen transaction and terminate this process.
+          await onboardingProgress.save(progress)
           await onboardingProgress.requestResumeAfterRelaunch()
           await screenRecording.requestAccess()
           await screenRecording.openSettings()
         }
 
       case .relaunchButtonTapped:
+        let progress = makeProgress(state)
         return .run { [accessibility, onboardingProgress] _ in
+          await onboardingProgress.save(progress)
           await onboardingProgress.requestResumeAfterRelaunch()
           await accessibility.relaunch()
         }
 
-      case .binding:
-        state.externalAIPromptCopied = false
+      case .beginLiveSetupButtonTapped:
+        guard state.isPresented else { return .none }
+        refreshRunningAppsIfAvailable(state: &state)
+        state.liveSetupRequested = true
+        let hasWorkspaceWithApps = state.normalWorkspaces.contains { !$0.apps.isEmpty }
+        let destination: OnboardingStep =
+          if !state.hasAccessibility {
+            .environment
+          } else if hasWorkspaceWithApps {
+            .switching
+          } else {
+            .workspaces
+          }
+        selectStep(destination, state: &state)
+        return persistAndSyncBorrowChord(state)
+
+      case .liveConfigurationCommitted:
         return persist(state)
 
+      case .liveTrialOpened(let exercise):
+        let allowedForStep = OnboardingLiveExercise.exercises(for: state.step).contains(exercise)
+          || (
+            state.step == .switching
+              && state.guidedPracticeExerciseIndex != nil
+              && OnboardingLiveExercise.guidedSequence.contains(exercise)
+          )
+        guard
+          state.canApply,
+          state.isPresented,
+          state.isLiveSetup,
+          allowedForStep
+        else { return .none }
+        refreshRunningAppsIfAvailable(state: &state)
+        if state.temporaryTrialRestore?.exercise != exercise {
+          restoreTemporaryTrialOverrides(state: &state)
+        }
+        state.liveTrial = OnboardingLiveTrial(id: uuid(), exercise: exercise)
+        prepareTemporaryTrialOverrides(for: exercise, state: &state)
+        return persist(state)
+
+      case .liveTrialClosed:
+        restoreTemporaryTrialOverrides(state: &state)
+        state.liveTrial = nil
+        if state.guidedPracticeExerciseIndex != nil {
+          state.guidedPracticeExerciseIndex = nil
+          state.pausedGuidedPracticeExerciseIndex = nil
+          state.step = .finish
+        }
+        return persist(state)
+
+      case .liveTrialArmed:
+        guard state.liveTrial?.before == nil, let latest = state.liveTrial?.latest else { return .none }
+        state.liveTrial?.before = latest
+        return .none
+
+      case .liveTrialRead(let id, let snapshot):
+        guard state.liveTrial?.id == id, state.liveTrial?.completed != true else { return .none }
+        state.liveTrial?.latest = snapshot
+        if let trial = state.liveTrial, trial.completed {
+          state.completedLiveExercises.insert(trial.exercise)
+          return persist(state)
+        }
+        return .none
+
+      case .liveTrialHookFinished(let id, let succeeded):
+        guard state.liveTrial?.id == id else { return .none }
+        state.liveTrial?.hookSucceeded = succeeded
+        state.liveTrial?.hookFailed = !succeeded
+        return .none
+
+      case .liveTrialConfigurationRefreshed(let config):
+        guard
+          state.draft.hasSamePersistedContent(as: state.baseline),
+          config.hasSamePersistedContent(as: state.baseline)
+        else { return .none }
+        state.draft = config
+        state.baseline = config
+        return persist(state)
+
+      case .liveTrialKeepTemporarySettingToggled(let keep):
+        guard let exercise = state.liveTrial?.exercise else { return .none }
+        switch exercise {
+        case .gesture:
+          if keep {
+            state.draft.settings.gestures.enabled = true
+            if OnboardingLiveExercise.trialGesture(in: state.draft.settings.gestures) == nil {
+              state.draft.settings.gestures.fourFinger.left = AppSettings.Gestures.recommended.fourFinger.left
+            }
+            state.temporaryTrialRestore?.gestures = nil
+          } else {
+            var restored = state.draft.settings.gestures
+            restored.enabled = false
+            var restore = state.temporaryTrialRestore ?? OnboardingTrialTemporaryRestore(exercise: .gesture)
+            restore.gestures = restored
+            state.temporaryTrialRestore = restore
+          }
+
+        case .mouseFollowsFocus:
+          if keep {
+            state.draft.settings.focus.mouseFollowsFocus = true
+            state.temporaryTrialRestore?.mouseFollowsFocus = nil
+          } else {
+            var restore = state.temporaryTrialRestore ?? OnboardingTrialTemporaryRestore(exercise: .mouseFollowsFocus)
+            restore.mouseFollowsFocus = false
+            state.temporaryTrialRestore = restore
+          }
+
+        case .focusFollowsMouse:
+          if keep {
+            state.draft.settings.focus.focusFollowsMouse = true
+            state.temporaryTrialRestore?.focusFollowsMouse = nil
+          } else {
+            var restore = state.temporaryTrialRestore ?? OnboardingTrialTemporaryRestore(exercise: .focusFollowsMouse)
+            restore.focusFollowsMouse = false
+            state.temporaryTrialRestore = restore
+          }
+
+        default:
+          break
+        }
+        if state.temporaryTrialRestore?.hasPendingChanges == false {
+          state.temporaryTrialRestore = nil
+        }
+        return persist(state)
+
+      case .liveTrialChainCreated(let source, let companion):
+        guard
+          state.liveTrial?.exercise == .workspaceChain,
+          state.canRunLiveCommands,
+          state.displays.count >= 2,
+          let profile = state.activeProfile
+        else { return .none }
+        let members = [source, companion]
+        let connectedPins = members.compactMap { id in
+          profile.workspaces[id: id]?.displayHint.flatMap { hint in
+            state.displays.first { $0.matches(hint) }.map { (id, $0) }
+          }
+        }
+        // Keep distinct connected pins. When the pins collide or a monitor is
+        // absent, allow the chain to use another display without rewriting the
+        // ordinary workspace placement.
+        let dynamic = Set(connectedPins.map(\.1)).count == members.count
+          ? []
+          : members.filter { profile.workspaces[id: $0]?.displayHint != nil }
+        var edited = profile
+        let chain = WorkspaceChain(id: uuid(), workspaceIDs: members, dynamicWorkspaceIDs: dynamic)
+        edited.workspaceChains.append(chain)
+        guard edited.validateWorkspaceChains().validChains.contains(where: { $0.id == chain.id }) else { return .none }
+        state.draft.mutateProfile(profile.id) { $0.workspaceChains = edited.workspaceChains }
+        return persist(state)
+
+      case .liveTrialWorkspacePlaced(let id, let display):
+        guard
+          state.canRunLiveCommands,
+          let trial = state.liveTrial,
+          trial.exercise == .focusDisplay,
+          trial.before == nil,
+          let sample = trial.latest,
+          state.displays.contains(where: { $0.matches(display) }),
+          !sample.activeWorkspaces.keys.contains(where: { $0.matches(display) }),
+          !sample.activeWorkspaces.values.contains(id),
+          let workspace = state.normalWorkspaces.first(where: { $0.id == id && !$0.apps.isEmpty })
+        else { return .none }
+        if workspace.displayHint.map(display.matches) == true {
+          return .send(.liveWorkspaceSelected(id, setFocus: false))
+        }
+        state.draft.mutateWorkspace(id) { $0.displayHint = display }
+        return persist(state)
+
+      case .liveTrialWindowRuleApplied:
+        guard
+          state.canRunLiveCommands,
+          let trial = state.liveTrial,
+          trial.exercise == .alwaysOnTop || trial.exercise == .keepPosition,
+          trial.exercise != .alwaysOnTop || state.hasScreenRecording,
+          let before = trial.before,
+          let workspaceID = before.workspace,
+          let bundle = before.focused?.bundleId
+        else { return .none }
+        var originalLayout: LayoutMode?
+        state.draft.mutateWorkspace(workspaceID) { workspace in
+          guard let index = workspace.apps.firstIndex(where: { $0.bundleIdentifier == bundle }) else { return }
+          originalLayout = workspace.apps[index].layout
+          workspace.apps[index].layout = trial.exercise == .alwaysOnTop ? .floating : .unmanaged
+        }
+        if let originalLayout, state.guidedPracticeExerciseIndex != nil {
+          var restore = state.temporaryTrialRestore ?? OnboardingTrialTemporaryRestore(exercise: trial.exercise)
+          if restore.temporaryWindowLayoutRule == nil {
+            restore.temporaryWindowLayoutRule = .init(
+              workspaceID: workspaceID,
+              bundleID: bundle,
+              originalLayout: originalLayout,
+            )
+          }
+          state.temporaryTrialRestore = restore
+        }
+        return persist(state)
+
+      case .liveTrialStackGroupApplied:
+        guard
+          state.canRunLiveCommands,
+          let trial = state.liveTrial,
+          trial.exercise == .stackGroups,
+          let before = trial.before,
+          let workspaceID = before.workspace,
+          let layout = before.layout,
+          let workspace = state.draft.workspace(id: workspaceID)
+        else { return .none }
+        let tiledBundleIDs = Set(workspace.apps.filter { $0.layout == .tiled }.map(\.bundleIdentifier))
+        let pair = OnboardingLiveTrial.distinctLeafWindowPair(in: layout, preferredBundles: tiledBundleIDs)
+        var targetBundles = [String]()
+        for key in pair where !targetBundles.contains(key.bundleId) {
+          targetBundles.append(key.bundleId)
+        }
+        if targetBundles.isEmpty {
+          for key in layout.windows where tiledBundleIDs.contains(key.bundleId) {
+            if !targetBundles.contains(key.bundleId) {
+              targetBundles.append(key.bundleId)
+            }
+            if targetBundles.count == 2 {
+              break
+            }
+          }
+        }
+        guard !targetBundles.isEmpty else { return .none }
+        let targetSet = Set(targetBundles)
+        let groupName = targetBundles
+          .compactMap { id in workspace.apps.first { $0.bundleIdentifier == id }?.name }
+          .formatted(.list(type: .and))
+        let groupID = uuid()
+        let newGroup = StackGroup(
+          id: groupID,
+          name: groupName.isEmpty ? String(localized: "Stack Groups") : groupName,
+          bundleIdentifiers: targetBundles,
+        )
+        let sourceGroups = Dictionary(uniqueKeysWithValues: workspace.stackGroups.flatMap { existing in
+          existing.bundleIdentifiers.filter(targetSet.contains).map { ($0, existing.id) }
+        })
+        var saved = false
+        state.draft.mutateWorkspace(workspaceID) { edited in
+          edited.stackAllAssignedApps = false
+          let affected = edited.stackGroups.save(
+            newGroup,
+            movingFrom: sourceGroups,
+            availableBundleIds: tiledBundleIDs,
+          )
+          saved = !affected.isEmpty
+        }
+        guard saved else { return .none }
+        state.liveTrial?.observedInput = true
+        state.liveTrial?.createdStackGroupID = groupID
+        if state.guidedPracticeExerciseIndex != nil {
+          var restore = state.temporaryTrialRestore ?? OnboardingTrialTemporaryRestore(exercise: .stackGroups)
+          restore.temporaryStackGroup = .init(workspaceID: workspaceID, groupID: groupID)
+          state.temporaryTrialRestore = restore
+        }
+        return persist(state)
+
+      case .liveTrialStackGroupReverted(let workspaceID, let groupID):
+        guard state.isPresented, state.isLiveSetup, !state.configurationConflict else { return .none }
+        state.draft.mutateWorkspace(workspaceID) { edited in
+          _ = edited.stackGroups.remove(id: groupID)
+        }
+        if state.temporaryTrialRestore?.temporaryStackGroup?.groupID == groupID {
+          state.temporaryTrialRestore?.temporaryStackGroup = nil
+          if state.temporaryTrialRestore?.hasPendingChanges == false {
+            state.temporaryTrialRestore = nil
+          }
+        }
+        return persist(state)
+
+      case .liveTrialReadRequested,
+           .liveTrialPrimaryTapped,
+           .liveTrialBorrowTapped,
+           .liveTrialProfileSelected:
+        return .none
+
+      case .liveLayoutLessonEnded:
+        state.liveLayoutSample = nil
+        return .none
+
+      case .liveLayoutSampleResolved(let sample):
+        guard state.canRunLiveCommands, state.step == .switching else { return .none }
+        state.liveLayoutSample = sample
+        return .none
+
+      case .liveWorkspaceSelected,
+           .liveLayoutSampleRequested,
+           .liveSplitTapped,
+           .liveBalanceRestored,
+           .liveNextWindowTapped,
+           .liveBorrowTapped,
+           .liveReturnTapped:
+        // Live commands are authorized and routed by AppFeature against
+        // the live configuration and the activation engine's current state.
+        return .none
+
+      case .skipSetupButtonTapped:
+        guard state.isPresented, state.step == .welcome else { return .none }
+        return completeSetup(state: &state)
+
+      case .finishLiveSetupButtonTapped:
+        guard state.isPresented, state.isLiveSetup, state.canApply else { return .none }
+        return completeSetup(state: &state)
+
+      case .binding(let bindingAction):
+        state.externalAIPromptCopied = false
+        if state.temporaryTrialRestore != nil {
+          if bindingAction.keyPath == \State.draft.settings.focus.mouseFollowsFocus {
+            state.temporaryTrialRestore?.mouseFollowsFocus = nil
+          } else if bindingAction.keyPath == \State.draft.settings.focus.focusFollowsMouse {
+            state.temporaryTrialRestore?.focusFollowsMouse = nil
+          } else if
+            bindingAction.keyPath == \State.draft.settings.hud.enabled
+            || bindingAction.keyPath == \State.draft.settings.hud.workspaceSwitch
+          {
+            state.temporaryTrialRestore?.hud = nil
+          } else if
+            bindingAction.keyPath == \State.draft.settings.gestures
+            || bindingAction.keyPath == \State.draft.settings.gestures.enabled
+          {
+            state.temporaryTrialRestore?.gestures = nil
+          }
+          if state.temporaryTrialRestore?.hasPendingChanges == false {
+            state.temporaryTrialRestore = nil
+          }
+        }
+        return persist(state)
+
+      case .editWorkspacesFromPracticeTapped:
+        guard state.canNavigate(to: .workspaces) else { return .none }
+        if let currentIndex = state.guidedPracticeExerciseIndex {
+          state.pausedGuidedPracticeExerciseIndex = currentIndex
+        }
+        restoreTemporaryTrialOverrides(state: &state)
+        state.guidedPracticeExerciseIndex = nil
+        state.liveTrial = nil
+        selectStep(.workspaces, state: &state)
+        return persistAndSyncBorrowChord(state)
+
+      case .resumeGuidedPracticeButtonTapped:
+        guard
+          state.isLiveSetup,
+          state.canNavigate(to: .switching),
+          let pausedIndex = state.pausedGuidedPracticeExerciseIndex,
+          OnboardingLiveExercise.guidedSequence.indices.contains(pausedIndex)
+        else { return .none }
+        refreshRunningAppsIfAvailable(state: &state)
+        selectStep(.switching, state: &state)
+        state.guidedPracticeExerciseIndex = pausedIndex
+        state.pausedGuidedPracticeExerciseIndex = nil
+        return .merge(
+          persistAndSyncBorrowChord(state),
+          .send(.liveTrialOpened(OnboardingLiveExercise.guidedSequence[pausedIndex])),
+        )
+
       case .stepSelected(let step):
+        guard state.canNavigate(to: step) else { return .none }
+        if step == .workspaces, let currentIndex = state.guidedPracticeExerciseIndex {
+          state.pausedGuidedPracticeExerciseIndex = currentIndex
+        } else if step == .finish {
+          state.pausedGuidedPracticeExerciseIndex = nil
+        }
+        restoreTemporaryTrialOverrides(state: &state)
+        if
+          step == .switching,
+          state.isLiveSetup,
+          let pausedIndex = state.pausedGuidedPracticeExerciseIndex,
+          OnboardingLiveExercise.guidedSequence.indices.contains(pausedIndex)
+        {
+          refreshRunningAppsIfAvailable(state: &state)
+          selectStep(.switching, state: &state)
+          state.guidedPracticeExerciseIndex = pausedIndex
+          state.pausedGuidedPracticeExerciseIndex = nil
+          return .merge(
+            persistAndSyncBorrowChord(state),
+            .send(.liveTrialOpened(OnboardingLiveExercise.guidedSequence[pausedIndex])),
+          )
+        }
+        state.guidedPracticeExerciseIndex = nil
+        state.liveTrial = nil
+        if step == .switching {
+          refreshRunningAppsIfAvailable(state: &state)
+        }
         selectStep(step, state: &state)
-        state.furthestStepIndex = max(state.furthestStepIndex, step.index)
         return persistAndSyncBorrowChord(state)
 
       case .backButtonTapped:
-        guard let previous = state.step.previous else { return .none }
+        guard let previous = state.step.previous, state.canNavigate(to: previous) else { return .none }
+        if previous == .workspaces, let currentIndex = state.guidedPracticeExerciseIndex {
+          state.pausedGuidedPracticeExerciseIndex = currentIndex
+        }
+        restoreTemporaryTrialOverrides(state: &state)
+        state.guidedPracticeExerciseIndex = nil
+        state.liveTrial = nil
         selectStep(previous, state: &state)
         return persistAndSyncBorrowChord(state)
 
       case .nextButtonTapped:
-        guard let next = state.step.next else { return .none }
+        guard let next = state.step.next, state.canNavigate(to: next) else { return .none }
+        restoreTemporaryTrialOverrides(state: &state)
+        if
+          next == .switching,
+          state.isLiveSetup,
+          let pausedIndex = state.pausedGuidedPracticeExerciseIndex,
+          OnboardingLiveExercise.guidedSequence.indices.contains(pausedIndex)
+        {
+          refreshRunningAppsIfAvailable(state: &state)
+          selectStep(.switching, state: &state)
+          state.guidedPracticeExerciseIndex = pausedIndex
+          state.pausedGuidedPracticeExerciseIndex = nil
+          return .merge(
+            persistAndSyncBorrowChord(state),
+            .send(.liveTrialOpened(OnboardingLiveExercise.guidedSequence[pausedIndex])),
+          )
+        }
+        state.guidedPracticeExerciseIndex = nil
+        state.liveTrial = nil
+        if next == .switching {
+          refreshRunningAppsIfAvailable(state: &state)
+        }
         selectStep(next, state: &state)
-        state.furthestStepIndex = max(state.furthestStepIndex, next.index)
         return persistAndSyncBorrowChord(state)
 
       case .addWorkspaceButtonTapped:
@@ -878,7 +1977,10 @@ public struct OnboardingFeature {
         return requestConfirmation(
           .confirmDeleteWorkspace(id),
           title: "Delete this workspace?",
-          message: "Delete this workspace and its assignments from the saved Guided Setup draft. Your live configuration is unchanged.",
+          message: state.isLiveSetup
+            ? "Remove this workspace and its app assignments from your saved setup."
+            :
+            "Delete this workspace and its assignments from the saved Guided Setup draft. Your live configuration is unchanged.",
           state: &state,
         )
 
@@ -921,35 +2023,163 @@ public struct OnboardingFeature {
         state.aiRecommendation = nil
         return persist(state)
 
-      case .chooseAppButtonTapped:
+      case .chooseAppButtonTapped(let workspaceID):
         return .run { [appChooser] send in
-          await send(.chosenAppResponse(await appChooser.choose()))
+          await send(.chosenAppResponse(await appChooser.choose(), workspaceID: workspaceID))
         }
 
-      case .chosenAppResponse(let app):
-        guard let app, !MacApp.isTatami(app.bundleIdentifier) else { return .none }
-        state.runningApps = mergedApps(state.runningApps + [app], config: state.draft)
+      case .chooseRecommendationAppButtonTapped:
+        return .run { [appChooser] send in
+          await send(.chosenRecommendationAppResponse(await appChooser.choose()))
+        }
+
+      case .chosenAppResponse(let app, let workspaceID):
+        guard state.isPresented, let app, !MacApp.isTatami(app.bundleIdentifier) else { return .none }
+        state.chosenApps.removeAll { $0.bundleIdentifier == app.bundleIdentifier }
+        state.chosenApps.append(app)
+        if
+          let workspaceID,
+          state.activeWorkspaces.contains(where: { $0.id == workspaceID }),
+          assignApp(app.bundleIdentifier, to: .workspace(workspaceID), state: &state)
+        {
+          state.aiRecommendation = nil
+        }
         syncDemoLayout(state: &state)
         return persist(state)
 
+      case .chosenRecommendationAppResponse(let app):
+        guard state.isPresented, let app, !MacApp.isTatami(app.bundleIdentifier) else { return .none }
+        state.chosenApps.removeAll { $0.bundleIdentifier == app.bundleIdentifier }
+        state.chosenApps.append(app)
+        state.selectedRecommendationAppIDs.insert(app.bundleIdentifier)
+        state.externalAIPromptCopied = false
+        state.aiRecommendationError = nil
+        return .merge(
+          persist(state),
+          scheduleAppDecisionSuggestions(state: &state),
+        )
+
+      case .recommendationAppToggled(let bundleID):
+        state.externalAIPromptCopied = false
+        state.aiRecommendationError = nil
+        if state.selectedRecommendationAppIDs.contains(bundleID) {
+          state.selectedRecommendationAppIDs.remove(bundleID)
+        } else {
+          state.selectedRecommendationAppIDs.insert(bundleID)
+        }
+        pruneStaleAppDecisions(state: &state)
+        return .merge(
+          persist(state),
+          scheduleAppDecisionSuggestions(state: &state),
+        )
+
+      case .clearRecommendationAppsButtonTapped:
+        state.externalAIPromptCopied = false
+        state.selectedRecommendationAppIDs.removeAll()
+        state.suggestedAppDecisions = []
+        state.selectedAppDecisionIDs = []
+        state.isSuggestingAppDecisions = false
+        return .merge(
+          persist(state),
+          .cancel(id: CancelID.appDecisionSuggestions),
+        )
+
+      case .workflowRoleTapped(let role):
+        state.externalAIPromptCopied = false
+        state.aiRecommendationError = nil
+        let didSelect: Bool
+        if state.selectedWorkflowRoles.contains(role) {
+          state.selectedWorkflowRoles.remove(role)
+          didSelect = false
+        } else {
+          state.selectedWorkflowRoles.insert(role)
+          didSelect = true
+        }
+        if state.selectedWorkflowRoles.isEmpty, state.selectedRecommendationAppIDs.isEmpty {
+          state.suggestedAppDecisions = []
+          state.selectedAppDecisionIDs = []
+          state.isSuggestingAppDecisions = false
+          return .merge(persist(state), .cancel(id: CancelID.appDecisionSuggestions))
+        }
+        return .merge(
+          persist(state),
+          didSelect ? scheduleAppDecisionSuggestions(state: &state) : .none,
+        )
+
+      case .workflowActivityToggled(let activity):
+        state.externalAIPromptCopied = false
+        state.aiRecommendationError = nil
+        if state.selectedWorkflowActivities.contains(activity) {
+          state.selectedWorkflowActivities.remove(activity)
+        } else {
+          state.selectedWorkflowActivities.insert(activity)
+        }
+        return .merge(
+          persist(state),
+          scheduleAppDecisionSuggestions(state: &state),
+        )
+
+      case .workflowHabitToggled(let habit):
+        state.externalAIPromptCopied = false
+        state.aiRecommendationError = nil
+        let didSelect: Bool
+        if state.selectedWorkflowHabits.contains(habit) {
+          state.selectedWorkflowHabits.remove(habit)
+          didSelect = false
+        } else {
+          state.selectedWorkflowHabits.insert(habit)
+          if habit.requiresScratchpads {
+            state.prefersScratchpads = true
+          }
+          didSelect = true
+        }
+        return .merge(
+          persist(state),
+          didSelect ? scheduleAppDecisionSuggestions(state: &state) : .none,
+        )
+
+      case .appDecisionToggled(let id):
+        state.externalAIPromptCopied = false
+        state.aiRecommendationError = nil
+        let didSelect: Bool
+        if state.selectedAppDecisionIDs.contains(id) {
+          state.selectedAppDecisionIDs.remove(id)
+          didSelect = false
+        } else {
+          state.selectedAppDecisionIDs.insert(id)
+          if state.suggestedAppDecisions.first(where: { $0.id == id })?.kind == .makeScratchpad {
+            state.prefersScratchpads = true
+          }
+          didSelect = true
+        }
+        return didSelect ? scheduleAppDecisionSuggestions(state: &state) : .none
+
+      case .appDecisionsResponse(let requestID, let decisions):
+        guard state.appDecisionRequestID == requestID else { return .none }
+        state.isSuggestingAppDecisions = false
+        var seenIDs = Set(state.suggestedAppDecisions.map(\.id))
+        for decision in decisions where state.suggestedAppDecisions.count < 6 && seenIDs.insert(decision.id).inserted {
+          state.suggestedAppDecisions.append(decision)
+        }
+        return .none
+
+      case .appDecisionsFailed(let requestID):
+        guard state.appDecisionRequestID == requestID else { return .none }
+        state.isSuggestingAppDecisions = false
+        return .none
+
       case .externalAIPromptCopyButtonTapped:
         guard state.canRequestAIRecommendation else {
-          state.aiRecommendationError = "Describe your role or a typical week first."
+          state.aiRecommendationError = String(localized: "Select a role or at least one activity first.")
           return .none
         }
         let prompt = onboardingRecommendations.makeExternalPrompt(
-          state.allKnownApps,
-          OnboardingRecommendationContext(
-            role: state.roleDescription,
-            recurringWork: state.recurringWork,
-            contextStyle: state.contextStyle,
-            prefersScratchpads: state.prefersScratchpads,
-            displays: recommendationDisplays(),
-          ),
+          state.recommendationAppsForPrompt,
+          recommendationContext(from: state),
         )
         guard clipboard.writeString(prompt) else {
           state.externalAIPromptCopied = false
-          state.aiRecommendationError = "Tatami could not write the prompt to the clipboard."
+          state.aiRecommendationError = String(localized: "Tatami could not write the prompt to the clipboard.")
           return .none
         }
         state.externalAIPromptCopied = true
@@ -958,7 +2188,7 @@ public struct OnboardingFeature {
 
       case .externalAIResponsePasteButtonTapped:
         guard let response = clipboard.readString(), !response.isEmpty else {
-          state.aiRecommendationError = "Copy the AI's JSON result, then try Paste Result again."
+          state.aiRecommendationError = String(localized: "Copy the AI's JSON result, then try Paste Result again.")
           return .none
         }
         do {
@@ -969,34 +2199,223 @@ public struct OnboardingFeature {
           state.aiRecommendationError = nil
         } catch {
           state.aiRecommendation = nil
-          state.aiRecommendationError = "That result did not match Tatami's workspace format. Ask the AI to answer with only the requested JSON, then copy it again."
+          state
+            .aiRecommendationError =
+            String(
+              localized: "That result did not match Tatami's workspace format. Ask the AI to answer with only the requested JSON, then copy it again."
+            )
         }
         return .none
+
+      case .localAIAgentStatusesUpdated(let statuses):
+        state.localAIAgentStatuses = statuses
+        return .none
+
+      case .openWindowCountsUpdated(let counts):
+        state.openWindowCountsByBundleID = counts
+        return .none
+
+      case .openWindowsUpdated(let windows):
+        state.openWindowsByBundleID = windows
+        if !windows.isEmpty {
+          state.openWindowCountsByBundleID = windows.mapValues(\.count)
+        }
+        return .none
+
+      case .localAIAgentPathChanged(let agent, let path):
+        let trimmed = path.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty {
+          state.customLocalAIAgentPaths.removeValue(forKey: agent)
+        } else {
+          state.customLocalAIAgentPaths[agent] = trimmed
+        }
+        let customPaths = state.customLocalAIAgentPaths
+        return .merge(
+          persist(state),
+          .run { [onboardingRecommendations] send in
+            async let statuses = onboardingRecommendations.detectLocalAgentStatuses(customPaths)
+            async let windows = onboardingRecommendations.openWindows()
+            await send(.localAIAgentStatusesUpdated(await statuses))
+            await send(.openWindowsUpdated(await windows))
+          }
+          .cancellable(id: CancelID.localAIAgentDetection, cancelInFlight: true),
+        )
+
+      case .localAIAgentModelChanged(let agent, let model):
+        let trimmed = model?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if trimmed.isEmpty {
+          state.customLocalAIAgentModels.removeValue(forKey: agent)
+        } else {
+          state.customLocalAIAgentModels[agent] = trimmed
+        }
+        return persist(state)
+
+      case .localAIAgentEffortChanged(let agent, let effort):
+        let trimmed = effort?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if trimmed.isEmpty {
+          state.customLocalAIAgentEfforts.removeValue(forKey: agent)
+        } else {
+          state.customLocalAIAgentEfforts[agent] = trimmed
+        }
+        return persist(state)
+
+      case .guidedPracticeStarted:
+        restoreTemporaryTrialOverrides(state: &state)
+        state.pausedGuidedPracticeExerciseIndex = nil
+        guard let first = OnboardingLiveExercise.guidedSequence.first else {
+          state.step = .finish
+          return persist(state)
+        }
+        state.guidedPracticeExerciseIndex = 0
+        return .merge(
+          persist(state),
+          .send(.liveTrialOpened(first)),
+        )
+
+      case .guidedPracticeNext:
+        restoreTemporaryTrialOverrides(state: &state)
+        guard let currentIndex = state.guidedPracticeExerciseIndex else {
+          state.liveTrial = nil
+          state.pausedGuidedPracticeExerciseIndex = nil
+          state.step = .finish
+          return persist(state)
+        }
+        let nextIndex = currentIndex + 1
+        if OnboardingLiveExercise.guidedSequence.indices.contains(nextIndex) {
+          state.guidedPracticeExerciseIndex = nextIndex
+          return .merge(
+            persist(state),
+            .send(.liveTrialOpened(OnboardingLiveExercise.guidedSequence[nextIndex])),
+          )
+        }
+        state.guidedPracticeExerciseIndex = nil
+        state.pausedGuidedPracticeExerciseIndex = nil
+        state.liveTrial = nil
+        state.step = .finish
+        return persist(state)
+
+      case .guidedPracticePrevious:
+        restoreTemporaryTrialOverrides(state: &state)
+        guard let currentIndex = state.guidedPracticeExerciseIndex else { return .none }
+        if currentIndex > 0 {
+          let previousIndex = currentIndex - 1
+          state.guidedPracticeExerciseIndex = previousIndex
+          return .merge(
+            persist(state),
+            .send(.liveTrialOpened(OnboardingLiveExercise.guidedSequence[previousIndex])),
+          )
+        }
+        state.guidedPracticeExerciseIndex = nil
+        state.liveTrial = nil
+        return persist(state)
+
+      case .guidedPracticeSkipped:
+        restoreTemporaryTrialOverrides(state: &state)
+        state.guidedPracticeExerciseIndex = nil
+        state.pausedGuidedPracticeExerciseIndex = nil
+        state.liveTrial = nil
+        state.step = .finish
+        return persist(state)
+
+      case .chooseLocalAIAgentBinaryButtonTapped(let agent):
+        let current = state.customLocalAIAgentPaths[agent]
+          ?? state.localAIAgentStatuses.first { $0.agent == agent }?.detectedPath
+        return .run { [onboardingRecommendations] send in
+          let picked = await onboardingRecommendations.chooseLocalAgentExecutable(agent, current)
+          await send(.chosenLocalAIAgentBinaryResponse(agent, picked))
+        }
+
+      case .chosenLocalAIAgentBinaryResponse(let agent, let path):
+        guard let path else { return .none }
+        state.customLocalAIAgentPaths[agent] = path
+        let customPaths = state.customLocalAIAgentPaths
+        return .merge(
+          persist(state),
+          .run { [onboardingRecommendations] send in
+            async let statuses = onboardingRecommendations.detectLocalAgentStatuses(customPaths)
+            async let windows = onboardingRecommendations.openWindows()
+            await send(.localAIAgentStatusesUpdated(await statuses))
+            await send(.openWindowsUpdated(await windows))
+          }
+          .cancellable(id: CancelID.localAIAgentDetection, cancelInFlight: true),
+        )
+
+      case .resetLocalAIAgentPathButtonTapped(let agent):
+        state.customLocalAIAgentPaths.removeValue(forKey: agent)
+        let customPaths = state.customLocalAIAgentPaths
+        return .merge(
+          persist(state),
+          .run { [onboardingRecommendations] send in
+            async let statuses = onboardingRecommendations.detectLocalAgentStatuses(customPaths)
+            async let windows = onboardingRecommendations.openWindows()
+            await send(.localAIAgentStatusesUpdated(await statuses))
+            await send(.openWindowsUpdated(await windows))
+          }
+          .cancellable(id: CancelID.localAIAgentDetection, cancelInFlight: true),
+        )
+
+      case .aiRecommendationCancelButtonTapped:
+        state.isGeneratingRecommendation = false
+        state.activeLocalAIAgent = nil
+        return .cancel(id: CancelID.aiRecommendation)
+
+      case .localAIAgentRecommendationButtonTapped(let agent):
+        guard !state.isGeneratingRecommendation else { return .none }
+        guard state.canRequestAIRecommendation else {
+          state.aiRecommendationError = String(localized: "Select a role or at least one activity first.")
+          return .none
+        }
+        state.isGeneratingRecommendation = true
+        state.activeLocalAIAgent = agent
+        state.aiRecommendation = nil
+        state.aiRecommendationError = nil
+        let apps = state.recommendationAppsForPrompt
+        let context = recommendationContext(from: state)
+        let override = OnboardingLocalAIAgentOverride(
+          binaryPath: state.customLocalAIAgentPaths[agent],
+          model: state.customLocalAIAgentModels[agent],
+          effort: state.customLocalAIAgentEfforts[agent],
+        )
+        return .run { [onboardingRecommendations] send in
+          do {
+            let recommendation = try await onboardingRecommendations.recommendWithLocalAgent(
+              agent,
+              override.isEmpty ? nil : override,
+              apps,
+              context,
+            )
+            await send(.aiRecommendationResponse(.success(recommendation)))
+          } catch is CancellationError {
+            return
+          } catch {
+            let message = (error as? LocalizedError)?.errorDescription
+              ?? String(localized: "\(agent.displayName) could not finish this recommendation. Try again or pick another AI.")
+            await send(.aiRecommendationResponse(.failure(message)))
+          }
+        }
+        .cancellable(id: CancelID.aiRecommendation, cancelInFlight: true)
 
       case .aiRecommendationButtonTapped:
         guard !state.isGeneratingRecommendation else { return .none }
         guard state.canRequestAIRecommendation else {
-          state.aiRecommendationError = "Describe your role or recurring work first."
+          state.aiRecommendationError = String(localized: "Select a role or at least one activity first.")
           return .none
         }
         state.isGeneratingRecommendation = true
+        state.activeLocalAIAgent = nil
         state.aiRecommendation = nil
         state.aiRecommendationError = nil
-        let apps = state.allKnownApps
-        let context = OnboardingRecommendationContext(
-          role: state.roleDescription,
-          recurringWork: state.recurringWork,
-          contextStyle: state.contextStyle,
-          prefersScratchpads: state.prefersScratchpads,
-          displays: recommendationDisplays(),
-        )
+        let apps = state.recommendationAppsForPrompt
+        let context = recommendationContext(from: state)
         return .run { [onboardingRecommendations] send in
           do {
             let recommendation = try await onboardingRecommendations.recommend(apps, context)
             await send(.aiRecommendationResponse(.success(recommendation)))
+          } catch is CancellationError {
+            return
           } catch {
             await send(.aiRecommendationResponse(.failure(
-              "Apple Intelligence could not finish this recommendation. Try again in a moment."
+              String(localized: "Apple Intelligence could not finish this recommendation. Try again in a moment.")
             )))
           }
         }
@@ -1004,11 +2423,13 @@ public struct OnboardingFeature {
 
       case .aiRecommendationResponse(.success(let recommendation)):
         state.isGeneratingRecommendation = false
+        state.activeLocalAIAgent = nil
         state.aiRecommendation = recommendation
         return .none
 
       case .aiRecommendationResponse(.failure(let message)):
         state.isGeneratingRecommendation = false
+        state.activeLocalAIAgent = nil
         state.aiRecommendationError = message
         return .none
 
@@ -1017,7 +2438,10 @@ public struct OnboardingFeature {
         return requestConfirmation(
           .confirmRecommendation,
           title: "Apply this recommendation?",
-          message: "Replace the workspace map in your saved Guided Setup draft with this recommendation. Your live configuration is unchanged.",
+          message: state.isLiveSetup
+            ? "Replace the workspaces in this profile and open the first suggested workspace."
+            :
+            "Replace the workspace map in your saved Guided Setup draft with this recommendation. Your live configuration is unchanged.",
           state: &state,
         )
 
@@ -1027,16 +2451,29 @@ public struct OnboardingFeature {
           let recommendation = state.aiRecommendation,
           let profileID = state.activeProfileID
         else { return .none }
-        let display = state.displays.first
+        let fallbackDisplay = state.displays.first
         var workspaceIDByName = [String: Workspace.ID]()
         let workspaces = recommendation.workspaces.enumerated().map { index, suggestion in
           let id = uuid()
           workspaceIDByName[normalizedWorkspaceName(suggestion.name)] = id
+          let resolvedDisplay: DisplayName? =
+            if suggestion.kind == .scratchpad {
+              fallbackDisplay
+            } else if
+              let requestedName = suggestion.displayName,
+              let matched = state.displays.first(where: {
+                $0.name.caseInsensitiveCompare(requestedName) == .orderedSame
+              })
+            {
+              matched
+            } else {
+              fallbackDisplay
+            }
           return Workspace(
             id: id,
             name: suggestion.name,
-            displayHint: display,
-            symbolIconName: suggestedWorkspaceSymbol(for: suggestion.name),
+            displayHint: resolvedDisplay,
+            symbolIconName: suggestion.symbolIconName ?? suggestedWorkspaceSymbol(for: suggestion.name),
             kind: suggestion.kind,
             keyEquivalent: Self.starterKeys.indices.contains(index)
               ? Self.starterKeys[index]
@@ -1044,12 +2481,19 @@ public struct OnboardingFeature {
             borrowEdge: suggestion.kind == .scratchpad ? .right : nil,
           )
         }
+        let resolvedChains: [WorkspaceChain] =
+          if state.displays.count > 1 {
+            recommendation.workspaceChains.compactMap { memberNames in
+              let ids = memberNames.compactMap { workspaceIDByName[normalizedWorkspaceName($0)] }
+              guard ids.count >= 2 else { return nil }
+              return WorkspaceChain(id: uuid(), workspaceIDs: ids)
+            }
+          } else {
+            []
+          }
         state.draft.mutateProfile(profileID) { profile in
           profile.workspaces = IdentifiedArray(uniqueElements: workspaces)
-          // The recommendation replaces the workspace set wholesale with new
-          // identities. Existing chains cannot be remapped reliably because
-          // suggestions may rename, split, or merge workspaces.
-          profile.workspaceChains = []
+          profile.workspaceChains = resolvedChains
         }
         var assignedScratchpads = Set<Workspace.ID>()
         for assignment in recommendation.assignments {
@@ -1067,6 +2511,37 @@ public struct OnboardingFeature {
               workspaceID.map(OnboardingAppDestination.workspace) ?? .unassigned
             }
           _ = assignApp(assignment.bundleIdentifier, to: destination, state: &state)
+        }
+        for sharedBundleID in recommendation.sharedBundleIdentifiers {
+          _ = assignApp(sharedBundleID, to: .shared, state: &state)
+        }
+        for suggestion in recommendation.workspaces {
+          guard let workspaceID = workspaceIDByName[normalizedWorkspaceName(suggestion.name)] else { continue }
+          let floatingSet = Set(suggestion.floatingBundleIdentifiers)
+          let stackGroups = suggestion.stackGroups
+          state.draft.mutateWorkspace(workspaceID) { workspace in
+            for index in workspace.apps.indices where floatingSet.contains(workspace.apps[index].bundleIdentifier) {
+              workspace.apps[index].layout = .floating
+            }
+            let tiledBundleIDs = Set(workspace.apps.filter { $0.layout == .tiled }.map(\.bundleIdentifier))
+            for rawGroup in stackGroups {
+              let validStacked = rawGroup.filter { tiledBundleIDs.contains($0) }
+              guard !validStacked.isEmpty else { continue }
+              let groupName = validStacked
+                .compactMap { id in workspace.apps.first { $0.bundleIdentifier == id }?.name }
+                .formatted(.list(type: .and))
+              let group = StackGroup(
+                id: uuid(),
+                name: groupName.isEmpty ? String(localized: "Stack Groups") : groupName,
+                bundleIdentifiers: validStacked,
+              )
+              _ = workspace.stackGroups.save(
+                group,
+                movingFrom: [:],
+                availableBundleIds: tiledBundleIDs,
+              )
+            }
+          }
         }
         state.demoActiveWorkspaceID = state.normalWorkspaces.first?.id
         state.demoBorrowWorkspaceID = preferredBorrowWorkspaceID(state: state)
@@ -1121,8 +2596,16 @@ public struct OnboardingFeature {
       case .demoGestureEnabledChanged(let enabled):
         state.draft.settings.gestures.enabled = enabled
         state.demoLastGesture = nil
+        let customPaths = state.customLocalAIAgentPaths
         return .merge(
           persist(state),
+          .run { [onboardingRecommendations] send in
+            async let statuses = onboardingRecommendations.detectLocalAgentStatuses(customPaths)
+            async let windows = onboardingRecommendations.openWindows()
+            await send(.localAIAgentStatusesUpdated(await statuses))
+            await send(.openWindowsUpdated(await windows))
+          }
+          .cancellable(id: CancelID.localAIAgentDetection, cancelInFlight: true),
           .send(.delegate(.gesturePreviewChanged(
             enabled: enabled,
             threshold: state.draft.settings.gestures.threshold,
@@ -1147,6 +2630,7 @@ public struct OnboardingFeature {
           if state.step.index >= OnboardingStep.tiling.index {
             _ = applyDemoCommand(.cycle(.next), state: &state)
           } else {
+            guard state.gestureDemoApps.count > 1 else { return persist(state) }
             cycleGestureWindow(offset: 1, state: &state)
           }
           state.practices.insert(.windowGesture)
@@ -1155,6 +2639,7 @@ public struct OnboardingFeature {
           if state.step.index >= OnboardingStep.tiling.index {
             _ = applyDemoCommand(.cycle(.previous), state: &state)
           } else {
+            guard state.gestureDemoApps.count > 1 else { return persist(state) }
             cycleGestureWindow(offset: -1, state: &state)
           }
           state.practices.insert(.windowGesture)
@@ -1197,6 +2682,22 @@ public struct OnboardingFeature {
         setDemoLayoutMode(mode, state: &state)
         return persist(state)
 
+      case .demoFocusSettingsChanged(let mouseFollowsFocus, let focusFollowsMouse):
+        guard state.step == .focusAndCycling else { return .none }
+        var preview = state.draft.settings.focus
+        preview.mouseFollowsFocus = mouseFollowsFocus
+        preview.focusFollowsMouse = focusFollowsMouse
+        state.demoFocusSettingsOverride = preview
+        state.demoActionResult = nil
+        return .none
+
+      case .applyDemoFocusSettingsButtonTapped:
+        guard state.step == .focusAndCycling, let preview = state.demoFocusSettingsOverride else { return .none }
+        state.draft.settings.focus.mouseFollowsFocus = preview.mouseFollowsFocus
+        state.draft.settings.focus.focusFollowsMouse = preview.focusFollowsMouse
+        state.demoFocusSettingsOverride = nil
+        return persist(state)
+
       case .demoTileTapped(let block, let slot):
         guard demoTree(for: block, state: state)?.windows.contains(slot) == true else {
           return .none
@@ -1214,7 +2715,7 @@ public struct OnboardingFeature {
         state.demoPointerBlock = block
         state.demoPointerLocation = location
         guard
-          state.draft.settings.focus.focusFollowsMouse,
+          state.demoFocusSettings.focusFollowsMouse,
           state.demoFocusedBlock != block || demoSelection(in: block, state: state) != slot
         else { return .none }
         focusDemoWindow(slot, in: block, state: &state)
@@ -1257,7 +2758,7 @@ public struct OnboardingFeature {
         state.draft.mutateProfile(profileID) { profile in
           profile.workspaces.append(Workspace(
             id: id,
-            name: "Quick Look",
+            name: String(localized: "Scratchpad"),
             displayHint: displayHint,
             symbolIconName: "tray.full",
             kind: .scratchpad,
@@ -1296,7 +2797,7 @@ public struct OnboardingFeature {
         }
         let profile = Profile(
           id: uuid(),
-          name: state.displays.count > 1 ? "Desk" : "Another Setup",
+          name: state.displays.count > 1 ? String(localized: "Desk") : String(localized: "Another Setup"),
           symbolIconName: "display.2",
           autoActivation: ProfileActivation(displayCount: .atLeast(2)),
           workspaceChains: workspaceChains,
@@ -1315,7 +2816,9 @@ public struct OnboardingFeature {
         return requestConfirmation(
           .confirmDeleteProfile(id),
           title: "Delete this profile?",
-          message: "Delete this profile and its workspaces from the saved Guided Setup draft. Your live configuration is unchanged.",
+          message: state.isLiveSetup
+            ? "Remove this profile and its workspaces from your saved setup."
+            : "Delete this profile and its workspaces from the saved Guided Setup draft. Your live configuration is unchanged.",
           state: &state,
         )
 
@@ -1333,7 +2836,10 @@ public struct OnboardingFeature {
         return persist(state)
 
       case .applyButtonTapped:
-        guard state.canApply, !state.isApplying else { return .none }
+        guard !state.liveSetupRequested, state.canApply, !state.isApplying else { return .none }
+        if state.mode == .fresh, isFreshSetup(state.baseline) {
+          return applyDraft(state: &state)
+        }
         return requestConfirmation(
           .confirmApply,
           title: "Apply this configuration?",
@@ -1343,13 +2849,7 @@ public struct OnboardingFeature {
 
       case .alert(.presented(.confirmApply)):
         guard acceptConfirmation(.applySetup, state: &state, applying: true) else { return .none }
-        state.isApplying = true
-        state.configurationConflict = false
-        return .send(.delegate(.applyRequested(
-          baseline: state.baseline,
-          draft: state.draft,
-          activateFirstWorkspace: state.activateAfterApplying && state.hasAccessibility,
-        )))
+        return applyDraft(state: &state)
 
       case .configurationConflictDetected(let latest):
         state.configurationConflict = true
@@ -1371,7 +2871,7 @@ public struct OnboardingFeature {
         guard var latest = state.conflictingConfig else { return .none }
         latest.settings.confirmations = state.config.settings.confirmations
         state.baseline = latest
-        state.draft = makeDraft(from: latest, apps: state.runningApps, displays: state.displays)
+        state.draft = makeDraft(from: latest, displays: state.displays)
         state.configurationConflict = false
         state.conflictingConfig = nil
         state.demoActiveWorkspaceID = state.normalWorkspaces.first?.id
@@ -1382,15 +2882,10 @@ public struct OnboardingFeature {
 
       case .configurationApplied:
         state.baseline = state.draft
-        state.isApplying = false
-        state.isPresented = false
-        state.dismissalRequest += 1
-        return .concatenate(
-          .cancel(id: CancelID.saveProgress),
-          .run { [onboardingProgress] _ in await onboardingProgress.complete() },
-        )
+        return completeSetup(state: &state)
 
       case .resetButtonTapped:
+        guard !state.liveSetupRequested else { return .none }
         return requestConfirmation(
           .confirmReset,
           title: "Start over?",
@@ -1400,13 +2895,12 @@ public struct OnboardingFeature {
 
       case .alert(.presented(.confirmReset)):
         guard acceptConfirmation(.resetSetup, state: &state, applying: false) else { return .none }
-        state.draft = makeDraft(from: state.baseline, apps: state.runningApps, displays: state.displays)
+        state.draft = makeDraft(from: state.baseline, displays: state.displays)
         state.contextStyle = .focused
         state.prefersScratchpads = true
         state.recurringWork = ""
         state.roleDescription = ""
         state.step = .welcome
-        state.furthestStepIndex = 0
         state.practices = []
         state.demoActiveWorkspaceID = state.normalWorkspaces.first?.id
         state.demoPreviousWorkspaceID = nil
@@ -1430,6 +2924,10 @@ public struct OnboardingFeature {
         syncDemoBorrowLayout(state: &state)
         state.aiRecommendation = nil
         state.aiRecommendationError = nil
+        state.guidedPracticeExerciseIndex = nil
+        state.pausedGuidedPracticeExerciseIndex = nil
+        state.completedLiveExercises = []
+        state.temporaryTrialRestore = nil
         state.configurationConflict = false
         state.conflictingConfig = nil
         return .merge(
@@ -1439,11 +2937,26 @@ public struct OnboardingFeature {
 
       case .shortcutChanged(let action, let hotKey):
         guard setShortcut(action, hotKey: hotKey, state: &state) else { return .none }
+        if action == .switchToNextWorkspace {
+          state.temporaryTrialRestore?.shortcuts = nil
+          if state.temporaryTrialRestore?.hasPendingChanges == false {
+            state.temporaryTrialRestore = nil
+          }
+        }
         state.demoLastShortcut = nil
         return persistAndRefreshShortcuts(state)
 
       case .shortcutRecordingChanged(let recording):
-        return .send(.delegate(.shortcutRecordingChanged(recording)))
+        let previous = state.shouldSuspendGlobalHotKeys
+        state.isShortcutRecording = recording
+        let current = state.shouldSuspendGlobalHotKeys
+        return current == previous ? .none : .send(.delegate(.shortcutRecordingChanged(current)))
+
+      case .practiceHUDCenteredChanged(let centered):
+        let previous = state.shouldSuspendGlobalHotKeys
+        state.isPracticeHUDCentered = centered
+        let current = state.shouldSuspendGlobalHotKeys
+        return current == previous ? .none : .send(.delegate(.shortcutRecordingChanged(current)))
 
       case .delegate:
         return .none
@@ -1457,6 +2970,7 @@ public struct OnboardingFeature {
   @Dependency(\.accessibility) var accessibility
   @Dependency(\.appChooser) var appChooser
   @Dependency(\.clipboard) var clipboard
+  @Dependency(\.continuousClock) var clock
   @Dependency(\.displays) var displayClient
   @Dependency(\.onboardingRecommendations) var onboardingRecommendations
   @Dependency(\.onboardingProgress) var onboardingProgress
@@ -1464,10 +2978,139 @@ public struct OnboardingFeature {
   @Dependency(\.screenRecording) var screenRecording
   @Dependency(\.uuid) var uuid
 
+  static func preferredWorkspace(
+    for exercise: OnboardingLiveExercise,
+    in config: AppConfig,
+    runningApps: [MacApp] = [],
+    preferredWorkspaceID: Workspace.ID? = nil,
+    tilingTrees: [Workspace.ID: BSPNode<WindowKey>] = [:],
+  ) -> Workspace? {
+    let candidates = config.activeProfile?.workspaces.filter {
+      $0.kind == .normal && !$0.apps.isEmpty
+    } ?? []
+    guard !candidates.isEmpty else { return nil }
+    let needsTwoTiles =
+      switch exercise {
+      case .stackGroups,
+           .swap,
+           .resize,
+           .drag,
+           .zoom,
+           .unzoom,
+           .balance,
+           .mouseFollowsFocus,
+           .focusFollowsMouse,
+           .alwaysOnTop,
+           .keepPosition:
+        true
+      default:
+        false
+      }
+    if needsTwoTiles {
+      let leafCount: (Workspace) -> Int = { workspace in
+        tilingTrees[workspace.id].map { OnboardingLiveTrial.leafCount(in: $0) } ?? 0
+      }
+      let tiledWindowCount: (Workspace) -> Int = { workspace in
+        tilingTrees[workspace.id]?.windows.count ?? 0
+      }
+      if exercise == .stackGroups {
+        if
+          let preferredWorkspaceID,
+          let preferred = candidates.first(where: { $0.id == preferredWorkspaceID }),
+          tilingTrees[preferred.id]?.hasAutomaticStacks == true || !preferred.stackGroups.isEmpty
+        {
+          return preferred
+        }
+        if let stackedWorkspace = candidates.first(where: {
+          tilingTrees[$0.id]?.hasAutomaticStacks == true || !$0.stackGroups.isEmpty
+        }) {
+          return stackedWorkspace
+        }
+        if
+          let preferredWorkspaceID,
+          let preferred = candidates.first(where: { $0.id == preferredWorkspaceID }),
+          leafCount(preferred) >= 2
+        {
+          return preferred
+        }
+        if let multiLeaf = candidates.first(where: { leafCount($0) >= 2 }) {
+          return multiLeaf
+        }
+      } else {
+        if
+          let preferredWorkspaceID,
+          let preferred = candidates.first(where: { $0.id == preferredWorkspaceID }),
+          tiledWindowCount(preferred) >= 2
+        {
+          return preferred
+        }
+        if let multiWindow = candidates.first(where: { tiledWindowCount($0) >= 2 }) {
+          return multiWindow
+        }
+      }
+    }
+    return firstWorkspaceToActivate(
+      in: config,
+      runningApps: runningApps,
+      preferredWorkspaceID: preferredWorkspaceID,
+    )
+  }
+
+  static func firstWorkspaceToActivate(
+    in config: AppConfig,
+    runningApps: [MacApp] = [],
+    preferredWorkspaceID: Workspace.ID? = nil,
+  ) -> Workspace? {
+    let candidates = config.activeProfile?.workspaces.filter {
+      $0.kind == .normal && !$0.apps.isEmpty
+    } ?? []
+    guard !candidates.isEmpty else { return nil }
+    let runningBundleIDs = Set(runningApps.map(\.bundleIdentifier))
+    let tiledRunningCount: (Workspace) -> Int = { workspace in
+      workspace.apps.count {
+        $0.layout == .tiled && runningBundleIDs.contains($0.bundleIdentifier)
+      }
+    }
+    if !runningBundleIDs.isEmpty {
+      if
+        let preferredWorkspaceID,
+        let preferred = candidates.first(where: { $0.id == preferredWorkspaceID }),
+        tiledRunningCount(preferred) >= 2
+      {
+        return preferred
+      }
+      if let multiRunning = candidates.first(where: { tiledRunningCount($0) >= 2 }) {
+        return multiRunning
+      }
+      if
+        let preferredWorkspaceID,
+        let preferred = candidates.first(where: { $0.id == preferredWorkspaceID }),
+        preferred.apps.contains(where: { runningBundleIDs.contains($0.bundleIdentifier) })
+      {
+        return preferred
+      }
+      if let anyRunning = candidates.first(where: { workspace in
+        workspace.apps.contains { runningBundleIDs.contains($0.bundleIdentifier) }
+      }) {
+        return anyRunning
+      }
+    }
+    if
+      let preferredWorkspaceID,
+      let preferred = candidates.first(where: { $0.id == preferredWorkspaceID })
+    {
+      return preferred
+    }
+    return candidates.first(where: { $0.apps.count(where: { $0.layout == .tiled }) >= 2 })
+      ?? candidates.first
+  }
+
   // MARK: Private
 
   private enum CancelID {
     case aiRecommendation
+    case appDecisionSuggestions
+    case localAIAgentDetection
     case permissionChanges
     case screenRecordingChanges
     case saveProgress
@@ -1480,6 +3123,36 @@ public struct OnboardingFeature {
 
   private static let starterKeys = ["1", "2", "3", "4", "5", "6", "7", "8"]
   private static let demoWorkArea = CGRect(x: 0, y: 0, width: 1200, height: 720)
+
+  private func refreshRunningAppsIfAvailable(state: inout State) {
+    let current = runningApps.current()
+    if !current.isEmpty {
+      state.runningApps = current
+    }
+  }
+
+  private func completeSetup(state: inout State) -> Effect<Action> {
+    restoreTemporaryTrialOverrides(state: &state)
+    state.guidedPracticeExerciseIndex = nil
+    state.pausedGuidedPracticeExerciseIndex = nil
+    state.liveTrial = nil
+    state.isApplying = false
+    state.isPresented = false
+    state.liveSetupRequested = false
+    state.dismissalRequest += 1
+    return .concatenate(
+      .cancel(id: CancelID.saveProgress),
+      .run { [onboardingProgress] _ in await onboardingProgress.complete() },
+    )
+  }
+
+  private func applyDraft(state: inout State) -> Effect<Action> {
+    state.isApplying = true
+    return .send(.delegate(.applyRequested(
+      baseline: state.baseline,
+      draft: state.draft,
+    )))
+  }
 
   private func requestConfirmation(
     _ action: Action.Alert,
@@ -1508,6 +3181,112 @@ public struct OnboardingFeature {
       state.baseline.settings.confirmations[kind] = false
     }
     return true
+  }
+
+  private func recommendationContext(from state: State) -> OnboardingRecommendationContext {
+    var roleParts = OnboardingWorkflowRole.allCases
+      .filter { state.selectedWorkflowRoles.contains($0) }
+      .map(\.promptLabel)
+    let trimmedRole = state.roleDescription.trimmingCharacters(in: .whitespacesAndNewlines)
+    if !trimmedRole.isEmpty {
+      roleParts.append(trimmedRole)
+    }
+
+    var workParts = [String]()
+    let activityDescriptions = OnboardingWorkflowActivity.allCases
+      .filter { state.selectedWorkflowActivities.contains($0) }
+      .map(\.promptDescription)
+    if !activityDescriptions.isEmpty {
+      workParts.append("Selected recurring activities: \(activityDescriptions.joined(separator: "; "))")
+    }
+    let habitDescriptions = OnboardingWorkflowHabit.allCases
+      .filter { state.selectedWorkflowHabits.contains($0) }
+      .map(\.promptInstruction)
+    if !habitDescriptions.isEmpty {
+      workParts.append("Layout habits: \(habitDescriptions.joined(separator: " "))")
+    }
+    let appNameByID = Dictionary(uniqueKeysWithValues: state.allKnownApps.map { ($0.bundleIdentifier, $0.name) })
+    let selectedDecisions = state.suggestedAppDecisions
+      .filter { state.selectedAppDecisionIDs.contains($0.id) }
+    let selectedDecisionInstructions = selectedDecisions
+      .map { $0.promptInstruction(appNameByID: appNameByID) }
+    if !selectedDecisionInstructions.isEmpty {
+      workParts.append("MUST FOLLOW specific app placement decisions: \(selectedDecisionInstructions.joined(separator: " "))")
+    }
+    let trimmedNote = state.recurringWork.trimmingCharacters(in: .whitespacesAndNewlines)
+    if !trimmedNote.isEmpty {
+      workParts.append(trimmedNote)
+    }
+
+    return OnboardingRecommendationContext(
+      role: roleParts.joined(separator: " — "),
+      recurringWork: workParts.joined(separator: "\n"),
+      contextStyle: state.contextStyle,
+      prefersScratchpads: state.prefersScratchpads,
+      displays: recommendationDisplays(),
+      userSelectedApps: !state.selectedRecommendationAppIDs.isEmpty,
+      selectedDecisions: selectedDecisions,
+      selectedHabits: state.selectedWorkflowHabits,
+      openWindowCountsByBundleID: state.openWindowCountsByBundleID,
+      openWindowsByBundleID: state.openWindowsByBundleID,
+    )
+  }
+
+  private func pruneStaleAppDecisions(state: inout State) {
+    let validIDs = Set(state.recommendationAppsForPrompt.map(\.bundleIdentifier))
+    state.suggestedAppDecisions.removeAll { decision in
+      !decision.bundleIdentifiers.allSatisfy(validIDs.contains)
+    }
+    let remaining = Set(state.suggestedAppDecisions.map(\.id))
+    state.selectedAppDecisionIDs.formIntersection(remaining)
+  }
+
+  private func scheduleAppDecisionSuggestions(state: inout State) -> Effect<Action> {
+    guard state.aiRecommendationAvailability == .available else { return .none }
+    guard state.suggestedAppDecisions.count < 6 else { return .none }
+    let apps = state.recommendationAppsForPrompt
+    let hasEnoughSignal = state.selectedRecommendationAppIDs.count >= 2
+      || (!state.selectedWorkflowRoles.isEmpty && apps.count >= 2)
+    guard hasEnoughSignal else {
+      state.isSuggestingAppDecisions = false
+      return .cancel(id: CancelID.appDecisionSuggestions)
+    }
+    state.appDecisionRequestID &+= 1
+    let requestID = state.appDecisionRequestID
+    state.isSuggestingAppDecisions = true
+
+    let selectedRoles = OnboardingWorkflowRole.allCases
+      .filter { state.selectedWorkflowRoles.contains($0) }
+      .map(\.promptLabel)
+      .joined(separator: ", ")
+    let selectedActivities = OnboardingWorkflowActivity.allCases
+      .filter { state.selectedWorkflowActivities.contains($0) }
+      .map(\.promptDescription)
+    let selectedHabits = OnboardingWorkflowHabit.allCases
+      .filter { state.selectedWorkflowHabits.contains($0) }
+      .map(\.promptInstruction)
+    let request = OnboardingAppDecisionRequest(
+      role: selectedRoles.isEmpty ? state.roleDescription : selectedRoles,
+      selectedActivities: selectedActivities,
+      selectedHabits: selectedHabits,
+      selectedHabitSet: state.selectedWorkflowHabits,
+      apps: apps,
+      displays: recommendationDisplays(),
+      existingDecisionIDs: state.suggestedAppDecisions.map(\.id),
+    )
+    return .run { [clock, onboardingRecommendations] send in
+      do {
+        try await clock.sleep(for: .milliseconds(350))
+        guard !Task.isCancelled else { return }
+        let decisions = try await onboardingRecommendations.suggestAppDecisions(request)
+        guard !Task.isCancelled else { return }
+        await send(.appDecisionsResponse(requestID, decisions))
+      } catch {
+        guard !Task.isCancelled else { return }
+        await send(.appDecisionsFailed(requestID))
+      }
+    }
+    .cancellable(id: CancelID.appDecisionSuggestions, cancelInFlight: true)
   }
 
   private func recommendationDisplays() -> [OnboardingRecommendationDisplay] {
@@ -1541,8 +3320,11 @@ public struct OnboardingFeature {
       case .appLaunch(let hasExistingConfig):
         let shouldResume = await onboardingProgress.consumeResumeAfterRelaunch()
         if !shouldResume {
-          guard !hasExistingConfig else { return }
-          guard !(await onboardingProgress.hasCompleted()) else { return }
+          let didComplete = hasExistingConfig ? true : await onboardingProgress.hasCompleted()
+          if didComplete {
+            await send(.delegate(.launchGuideSkipped))
+            return
+          }
         }
       }
       let progress = await onboardingProgress.load()
@@ -1567,8 +3349,8 @@ public struct OnboardingFeature {
     }
   }
 
-  private func persist(_ state: State) -> Effect<Action> {
-    let progress = OnboardingProgress(
+  private func makeProgress(_ state: State) -> OnboardingProgress {
+    OnboardingProgress(
       baseline: OnboardingConfigSnapshot(state.baseline),
       demoActiveWorkspaceID: state.demoActiveWorkspaceID,
       demoBorrowed: state.demoBorrowed,
@@ -1576,16 +3358,112 @@ public struct OnboardingFeature {
       demoLayoutMode: state.demoLayoutMode,
       demoLayoutTree: state.demoLayoutTree,
       draft: OnboardingConfigSnapshot(state.draft),
-      furthestStepIndex: state.furthestStepIndex,
+      liveSetupRequested: state.liveSetupRequested,
       contextStyle: state.contextStyle,
       practices: state.practices,
       prefersScratchpads: state.prefersScratchpads,
       recurringWork: state.recurringWork,
       roleDescription: state.roleDescription,
+      selectedWorkflowRoles: state.selectedWorkflowRoles,
+      selectedWorkflowActivities: state.selectedWorkflowActivities,
+      selectedWorkflowHabits: state.selectedWorkflowHabits,
+      selectedRecommendationAppIDs: state.selectedRecommendationAppIDs,
+      customLocalAIAgentPaths: state.customLocalAIAgentPaths,
+      customLocalAIAgentModels: state.customLocalAIAgentModels,
+      customLocalAIAgentEfforts: state.customLocalAIAgentEfforts,
+      guidedPracticeExerciseIndex: state.guidedPracticeExerciseIndex,
+      pausedGuidedPracticeExerciseIndex: state.pausedGuidedPracticeExerciseIndex,
+      completedLiveExercises: state.completedLiveExercises,
       step: state.step,
     )
+  }
+
+  private func persist(_ state: State) -> Effect<Action> {
+    let progress = makeProgress(state)
     return .run { [onboardingProgress] _ in await onboardingProgress.save(progress) }
       .cancellable(id: CancelID.saveProgress, cancelInFlight: true)
+  }
+
+  private func prepareTemporaryTrialOverrides(
+    for exercise: OnboardingLiveExercise,
+    state: inout State,
+  ) {
+    guard state.isLiveSetup else { return }
+    var restore = OnboardingTrialTemporaryRestore(exercise: exercise)
+
+    switch exercise {
+    case .mouseFollowsFocus:
+      if !state.draft.settings.focus.mouseFollowsFocus {
+        restore.mouseFollowsFocus = false
+        state.draft.settings.focus.mouseFollowsFocus = true
+      }
+
+    case .focusFollowsMouse:
+      if !state.draft.settings.focus.focusFollowsMouse {
+        restore.focusFollowsMouse = false
+        state.draft.settings.focus.focusFollowsMouse = true
+      }
+
+    case .gesture:
+      let switchableCount = state.normalWorkspaces.count(where: { !$0.apps.isEmpty })
+      if switchableCount >= 2, OnboardingLiveExercise.trialGesture(in: state.draft.settings.gestures) == nil {
+        restore.gestures = state.draft.settings.gestures
+        state.draft.settings.gestures.enabled = true
+        state.draft.settings.gestures.fourFinger.left = AppSettings.Gestures.recommended.fourFinger.left
+      }
+
+    case .feedback:
+      if !state.draft.settings.hud.enabled || !state.draft.settings.hud.workspaceSwitch {
+        restore.hud = state.draft.settings.hud
+        state.draft.settings.hud.enabled = true
+        state.draft.settings.hud.workspaceSwitch = true
+      }
+
+    case .shortcut:
+      let switchableCount = state.normalWorkspaces.count(where: { !$0.apps.isEmpty })
+      if switchableCount >= 2, state.shortcut(for: .switchToNextWorkspace) == nil {
+        restore.shortcuts = state.draft.settings.shortcuts
+        state.draft.settings.shortcuts.switchToNextWorkspace = HotKey(parsing: "ctrl + alt + shift - .")
+      }
+
+    default:
+      break
+    }
+
+    state.temporaryTrialRestore = restore.hasPendingChanges ? restore : nil
+  }
+
+  private func restoreTemporaryTrialOverrides(state: inout State) {
+    guard let restore = state.temporaryTrialRestore else { return }
+    state.temporaryTrialRestore = nil
+
+    if let mouseFollowsFocus = restore.mouseFollowsFocus {
+      state.draft.settings.focus.mouseFollowsFocus = mouseFollowsFocus
+    }
+    if let focusFollowsMouse = restore.focusFollowsMouse {
+      state.draft.settings.focus.focusFollowsMouse = focusFollowsMouse
+    }
+    if let gestures = restore.gestures {
+      state.draft.settings.gestures = gestures
+    }
+    if let hud = restore.hud {
+      state.draft.settings.hud = hud
+    }
+    if let shortcuts = restore.shortcuts {
+      state.draft.settings.shortcuts = shortcuts
+    }
+    if let stackGroup = restore.temporaryStackGroup {
+      state.draft.mutateWorkspace(stackGroup.workspaceID) { edited in
+        _ = edited.stackGroups.remove(id: stackGroup.groupID)
+      }
+    }
+    if let rule = restore.temporaryWindowLayoutRule {
+      state.draft.mutateWorkspace(rule.workspaceID) { edited in
+        if let index = edited.apps.firstIndex(where: { $0.bundleIdentifier == rule.bundleID }) {
+          edited.apps[index].layout = rule.originalLayout
+        }
+      }
+    }
   }
 
   private func persistAndRefreshShortcuts(_ state: State) -> Effect<Action> {
@@ -1606,17 +3484,10 @@ public struct OnboardingFeature {
 
   private func makeDraft(
     from config: AppConfig,
-    apps _: [MacApp],
     displays: [DisplayName],
   ) -> AppConfig {
     var draft = config
     let isFreshSetup = isFreshSetup(config)
-    if
-      isFreshSetup,
-      draft.settings.general.launchAtLogin == AppSettings.General().launchAtLogin
-    {
-      draft.settings.general.launchAtLogin = true
-    }
     if isFreshSetup {
       seedRecommendedShortcuts(in: &draft.settings.shortcuts)
       seedRecommendedGestures(in: &draft.settings.gestures)
@@ -1731,11 +3602,8 @@ public struct OnboardingFeature {
       gestures.threeFinger == historical.threeFinger,
       gestures.fourFinger == historical.fourFinger
     else { return }
-    gestures.threeFinger = .init(
-      left: .cyclePreviousWindow,
-      right: .cycleNextWindow,
-    )
-    gestures.fourFinger = .workspaceSwitch
+    gestures.threeFinger = AppSettings.Gestures.recommended.threeFinger
+    gestures.fourFinger = AppSettings.Gestures.recommended.fourFinger
   }
 
   private func normalizedWorkspaceName(_ value: String) -> String {
@@ -1744,39 +3612,46 @@ public struct OnboardingFeature {
 
   private func suggestedWorkspaceSymbol(for name: String) -> String {
     let value = name.lowercased()
-    if value.contains("code") || value.contains("develop") {
-      return "chevron.left.forwardslash.chevron.right"
+    if
+      value.contains("code") || value.contains("develop") || value.contains("build")
+      || value.contains("개발") || value.contains("코딩") || value.contains("빌드")
+    {
+      return "hammer"
     }
-    if value.contains("design") {
-      return "paintpalette.fill"
+    if value.contains("terminal") || value.contains("ops") || value.contains("서버") || value.contains("터미널") {
+      return "terminal"
     }
-    if value.contains("research") || value.contains("browse") {
-      return "safari.fill"
+    if value.contains("design") || value.contains("ui") || value.contains("디자인") {
+      return "paintbrush"
     }
-    if value.contains("write") || value.contains("document") {
-      return "doc.text.fill"
+    if
+      value.contains("research") || value.contains("browse") || value.contains("web")
+      || value.contains("리서치") || value.contains("조사") || value.contains("웹")
+    {
+      return "globe"
     }
-    if value.contains("chat") || value.contains("communicat") {
-      return "ellipsis.message.fill"
+    if
+      value.contains("write") || value.contains("document") || value.contains("note")
+      || value.contains("문서") || value.contains("글") || value.contains("메모") || value.contains("작성")
+    {
+      return "doc.text"
     }
-    if value.contains("plan") || value.contains("manage") {
+    if
+      value.contains("chat") || value.contains("communicat") || value.contains("team") || value.contains("social")
+      || value.contains("소통") || value.contains("채팅") || value.contains("메시지") || value.contains("협업")
+    {
+      return "bubble.left.and.bubble.right"
+    }
+    if value.contains("calendar") || value.contains("schedule") || value.contains("일정") {
+      return "calendar"
+    }
+    if
+      value.contains("plan") || value.contains("manage") || value.contains("task")
+      || value.contains("계획") || value.contains("할 일") || value.contains("관리")
+    {
       return "checklist"
     }
     return "square.stack.3d.up"
-  }
-
-  private func mergedApps(_ apps: [MacApp], config: AppConfig) -> [MacApp] {
-    var result = [MacApp]()
-    var seen = Set<String>()
-    let configured = config.profiles.flatMap(\.workspaces).flatMap(\.apps).map(\.app)
-      + config.sharedApps.map(\.app)
-    for app in apps + configured
-      where seen.insert(app.bundleIdentifier).inserted
-      && !MacApp.isTatami(app.bundleIdentifier)
-    {
-      result.append(app)
-    }
-    return result.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
   }
 
   private func makeDemoLayoutTree(
@@ -2015,12 +3890,15 @@ public struct OnboardingFeature {
   }
 
   private func selectStep(_ step: OnboardingStep, state: inout State) {
+    state.liveLayoutSample = nil
+    state.liveTrial = nil
+    state.demoFocusSettingsOverride = nil
     state.step = step
     state.demoLastShortcut = nil
     state.demoActionResult = nil
     state.demoBorrowPendingWorkspaceID = nil
     if
-      step == .switching || step == .borrow || step == .focusAndCycling,
+      step == .switching || step == .borrow || step == .focusAndCycling || step == .controlsAndAutomation,
       state.activeDemoWorkspace?.kind != .normal
     {
       state.demoActiveWorkspaceID = state.normalWorkspaces.first?.id
@@ -2040,7 +3918,10 @@ public struct OnboardingFeature {
     if state.demoBorrowWorkspaceID == state.demoActiveWorkspaceID {
       state.demoBorrowWorkspaceID = preferredBorrowWorkspaceID(state: state)
     }
-    if step == .tiling || step == .floating || step == .switching || step == .focusAndCycling {
+    if
+      step == .tiling || step == .floating || step == .switching || step == .focusAndCycling
+      || step == .controlsAndAutomation
+    {
       syncDemoLayout(state: &state)
     }
     if step == .focusAndCycling {
@@ -2074,17 +3955,38 @@ public struct OnboardingFeature {
     case .focusRight:
       state.draft.settings.shortcuts.focusRight = hotKey
 
+    case .focusNextDisplay:
+      state.draft.settings.shortcuts.focusNextDisplay = hotKey
+
     case .switchToNextWorkspace:
       state.draft.settings.shortcuts.switchToNextWorkspace = hotKey
 
     case .switchToPreviousWorkspace:
       state.draft.settings.shortcuts.switchToPreviousWorkspace = hotKey
 
+    case .swapLeft:
+      state.draft.settings.shortcuts.swapLeft = hotKey
+
     case .swapRight:
       state.draft.settings.shortcuts.swapRight = hotKey
 
+    case .swapUp:
+      state.draft.settings.shortcuts.swapUp = hotKey
+
+    case .swapDown:
+      state.draft.settings.shortcuts.swapDown = hotKey
+
     case .resizeGrow:
       state.draft.settings.shortcuts.resizeGrow = hotKey
+
+    case .resizeShrink:
+      state.draft.settings.shortcuts.resizeShrink = hotKey
+
+    case .cycleNextWindow:
+      state.draft.settings.shortcuts.cycleNextWindow = hotKey
+
+    case .dismissBorrow:
+      state.draft.settings.shortcuts.dismissBorrow = hotKey
 
     case .toggleOrientation:
       state.draft.settings.shortcuts.toggleOrientation = hotKey
@@ -2570,11 +4472,9 @@ public struct OnboardingFeature {
   }
 
   private func cycleGestureWindow(offset: Int, state: inout State) {
-    // The switching monitor always renders three practice windows. Cycle that
-    // exact visible set, including floating/unmanaged assignments that are not
-    // leaves in the tiling BSP tree.
-    let count = max(state.gestureDemoApps.count, 3)
-    let current = state.demoGestureWindowIndex.clamped(to: 0 ... max(count - 1, 0))
+    let count = state.gestureDemoApps.count
+    guard count > 1 else { return }
+    let current = state.demoGestureWindowIndex.clamped(to: 0 ... (count - 1))
     state.demoGestureWindowIndex = (current + offset + count) % count
     state.demoActionResult = offset > 0
       ? String(localized: "Cycled to the next window")
@@ -2633,7 +4533,7 @@ public struct OnboardingFeature {
     {
       focusDemoWindow(selected, in: .borrowed, state: &state)
       followDemoFocusIfEnabled(state: &state)
-      if !state.draft.settings.focus.mouseFollowsFocus {
+      if !state.demoFocusSettings.mouseFollowsFocus {
         state.demoPointerBlock = .host
       }
     }
@@ -2648,7 +4548,7 @@ public struct OnboardingFeature {
     state.demoBorrowEdge = nil
     state.demoBorrowPendingWorkspaceID = nil
     state.demoFocusedBlock = .host
-    if state.draft.settings.focus.mouseFollowsFocus {
+    if state.demoFocusSettings.mouseFollowsFocus {
       followDemoFocusIfEnabled(state: &state)
     } else if state.demoPointerBlock == .borrowed {
       state.demoPointerBlock = .host
@@ -2685,12 +4585,15 @@ public struct OnboardingFeature {
     if case .workspace(let id) = destination, state.draft.workspace(id: id) == nil {
       return false
     }
-    let existingAssignment = state.draft.profiles
-      .flatMap(\.workspaces)
-      .flatMap(\.apps)
+    let existingAssignment = state.activeProfile?.workspaces
+      .lazy.flatMap(\.apps)
       .first { $0.bundleIdentifier == bundleID }
     let existingShared = state.draft.sharedApps.first { $0.bundleIdentifier == bundleID }
-    for profileIndex in state.draft.profiles.indices {
+    // Shared Apps are global. Moving an app among workspace destinations
+    // applies only to the profile being edited.
+    for profileIndex in state.draft.profiles.indices
+      where destination == .shared || state.draft.profiles[profileIndex].id == state.activeProfileID
+    {
       for workspaceID in state.draft.profiles[profileIndex].workspaces.ids {
         state.draft.profiles[profileIndex].workspaces[id: workspaceID]?.apps
           .removeAll { $0.bundleIdentifier == bundleID }
@@ -2703,9 +4606,8 @@ public struct OnboardingFeature {
     case .shared:
       state.draft.sharedApps.append(existingShared ?? SharedApp(app))
     case .workspace(let id):
-      state.draft.mutateWorkspace(id) { workspace in
-        workspace.apps.append(existingAssignment ?? AppAssignment(app))
-      }
+      let assignment = existingAssignment ?? AppAssignment(app, autoOpen: state.isLiveSetup)
+      state.draft.mutateWorkspace(id) { $0.apps.append(assignment) }
     }
     return true
   }
@@ -2733,8 +4635,8 @@ public struct OnboardingFeature {
   private func followDemoFocusIfEnabled(state: inout State) {
     let block = state.demoBorrowed ? state.demoFocusedBlock : .host
     guard
-      state.step.index >= OnboardingStep.focusAndCycling.index,
-      state.draft.settings.focus.mouseFollowsFocus,
+      state.step == .focusAndCycling,
+      state.demoFocusSettings.mouseFollowsFocus,
       let selected = demoSelection(in: block, state: state),
       let target = demoPointerTarget(for: selected, in: block, state: state)
     else { return }
@@ -2848,17 +4750,22 @@ extension BSPDirection {
 }
 
 extension OnboardingStep {
+  public static let setupSteps: [Self] = [.welcome, .workspaces, .switching, .finish]
+  public static let optionalSteps: [Self] = [.tiling, .borrow, .floating, .focusAndCycling, .environment, .controlsAndAutomation]
+
   public var index: Int {
     Self.allCases.firstIndex(of: self) ?? 0
   }
 
   public var next: Self? {
-    let nextIndex = index + 1
-    return Self.allCases.indices.contains(nextIndex) ? Self.allCases[nextIndex] : nil
+    let route = Self.setupSteps.contains(self) ? Self.setupSteps : Self.optionalSteps
+    guard let position = route.firstIndex(of: self) else { return nil }
+    return route.dropFirst(position + 1).first
   }
 
   public var previous: Self? {
-    let previousIndex = index - 1
-    return Self.allCases.indices.contains(previousIndex) ? Self.allCases[previousIndex] : nil
+    let route = Self.setupSteps.contains(self) ? Self.setupSteps : Self.optionalSteps
+    guard let position = route.firstIndex(of: self) else { return nil }
+    return route.prefix(position).last
   }
 }
