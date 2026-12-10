@@ -63,6 +63,7 @@ extension WorkspaceActivationFeature {
     }
 
     let settings = state.config.settings
+    let minimumSize = state.minimumSizeLookup()
     // Resize against the block's geometry (composition sub-rect when composed).
     let (_, workArea) = tilingContext(for: workspaceId, state: state)
     let gap = CGFloat(settings.layout.gapInner)
@@ -70,7 +71,7 @@ extension WorkspaceActivationFeature {
     // The window's currently-tiled frame; compared against the new AX frame
     // to see which edge(s) the user dragged. (1.5 px tolerance also rejects
     // the echo of our own apply.)
-    guard let expected = tree.frames(in: workArea, gap: gap)[key] else { return .none }
+    guard let expected = tree.frames(in: workArea, gap: gap, minimumSize: minimumSize)[key] else { return .none }
     let tolerance: CGFloat = 1.5
 
     // Each dragged edge maps to the nearest ancestor split running along it
@@ -81,10 +82,21 @@ extension WorkspaceActivationFeature {
     var newTree = tree
     func adjust(_ direction: BSPDirection, edge: CGFloat) {
       guard
-        let fencePath = newTree.fence(of: key, direction: direction, in: workArea, gap: gap),
+        let fencePath = newTree.fence(
+          of: key,
+          direction: direction,
+          in: workArea,
+          gap: gap,
+          minimumSize: minimumSize,
+        ),
         case .branch(let branch) = newTree.subtree(at: fencePath)
       else { return }
-      let fenceRect = newTree.rect(at: fencePath, in: workArea, gap: gap)
+      let fenceRect = newTree.rect(
+        at: fencePath,
+        in: workArea,
+        gap: gap,
+        minimumSize: minimumSize,
+      )
       // `subdivide` lays children out as [first][gap][second]. For a window in
       // the *second* child (the .west / .north fence) the dragged edge is that
       // child's leading edge = divider + gap, so back the gap out to recover
@@ -183,7 +195,11 @@ extension WorkspaceActivationFeature {
     // `computeFrames` renders), so a zoomed window's stale tile slot never
     // becomes a drop target for another window's drag.
     guard let visible = Self.treeTrimmingZoomed(tree, zoomed: zoomed) else { return nil }
-    let allFrames = visible.frames(in: workArea, gap: CGFloat(settings.layout.gapInner))
+    let allFrames = visible.frames(
+      in: workArea,
+      gap: CGFloat(settings.layout.gapInner),
+      minimumSize: state.minimumSizeLookup(),
+    )
     guard
       let target = allFrames.first(where: { other, rect in
         other != dragged

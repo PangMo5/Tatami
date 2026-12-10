@@ -1515,6 +1515,7 @@ struct CLIActivationRoutingTests {
   @Test
   func `workspace reply waits for the focus effect to finish`() async {
     let display = DisplayName("Main")
+    let otherDisplay = DisplayName("Secondary")
     let workspace = Workspace(name: "CLI")
     let profile = Profile(name: "Default", workspaces: [workspace])
     let window = WindowKey(pid: 1, windowID: 101, bundleId: "app.cli")
@@ -1526,7 +1527,9 @@ struct CLIActivationRoutingTests {
     state.$config = sharedConfig
     state.activation.$config = sharedConfig
     state.activation.activeWorkspacesByDisplay[display] = workspace.id
-    state.activation.focusedDisplay = display
+    // Focus starts on another display so activating `workspace` on `display`
+    // exercises the cross-display focus-transfer path.
+    state.activation.focusedDisplay = otherDisplay
     state.activation.tilingTrees[workspace.id] = .leaf(window)
     let completions = LockIsolated<[String?]>([])
     let (focusGate, focusGateContinuation) = AsyncStream<Void>.makeStream()

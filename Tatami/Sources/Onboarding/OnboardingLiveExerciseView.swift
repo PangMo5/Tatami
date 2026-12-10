@@ -694,7 +694,7 @@ struct OnboardingLiveExerciseHUD: View {
   }
 
   private var switchableWorkspaces: [Workspace] {
-    store.normalWorkspaces.filter { !$0.apps.isEmpty }
+    store.normalWorkspaces.filter { !$0.apps.isEmpty && !$0.excludeFromCycle }
   }
 
   private func practiceCueAction(before: OnboardingExerciseSnapshot) -> HotKeyAction? {

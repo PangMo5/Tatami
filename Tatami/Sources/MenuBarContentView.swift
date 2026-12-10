@@ -133,15 +133,14 @@ struct MenuBarContentView: View {
         let regular = workspaces.filter { $0.kind != .scratchpad }
         let scratchpads = workspaces.filter { $0.kind == .scratchpad }
         // Switchable workspaces: a Toggle renders the native trailing checkmark
-        // on the active one. We swallow the off-write so re-clicking the active
-        // workspace just re-activates it (matching the toolbar Activate button).
+        // on the active one. Clicking any item — including the already-active
+        // workspace — activates it (matching the toolbar Activate button).
         if !regular.isEmpty {
           Section("Workspaces") {
             ForEach(regular) { workspace in
               Toggle(isOn: Binding(
                 get: { workspace.id == activeId },
-                set: { newValue in
-                  guard newValue else { return }
+                set: { _ in
                   store.send(.activation(.activate(workspaceId: workspace.id, setFocus: true)))
                 },
               )) {

@@ -679,6 +679,7 @@ public struct CLIServerFeature {
             profileId: profile.id,
             profileName: profile.name,
             kind: $0.kind.rawValue,
+            excludeFromCycle: $0.excludeFromCycle,
           )
         }
         return response(

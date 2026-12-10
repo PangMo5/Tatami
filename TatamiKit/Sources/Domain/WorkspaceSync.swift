@@ -54,6 +54,7 @@ public enum WorkspaceFieldChange: Equatable, Identifiable, Sendable {
   case icon(before: String?, after: String?)
   case keyEquivalent(before: String?, after: String?)
   case kind(before: WorkspaceKind, after: WorkspaceKind)
+  case excludeFromCycle(before: Bool, after: Bool)
   case appToFocus(before: String?, after: String?)
   case displayHint(before: DisplayName?, after: DisplayName?)
   case borrowEdge(before: BorrowEdge?, after: BorrowEdge?)
@@ -72,6 +73,7 @@ public enum WorkspaceFieldChange: Equatable, Identifiable, Sendable {
     case .icon: "icon"
     case .keyEquivalent: "keyEquivalent"
     case .kind: "kind"
+    case .excludeFromCycle: "excludeFromCycle"
     case .appToFocus: "appToFocus"
     case .displayHint: "displayHint"
     case .borrowEdge: "borrowEdge"
@@ -90,6 +92,7 @@ public enum WorkspaceFieldChange: Equatable, Identifiable, Sendable {
     case .icon: "Icon"
     case .keyEquivalent: "Key equivalent"
     case .kind: "Kind"
+    case .excludeFromCycle: "Skip in Next/Previous Switching"
     case .appToFocus: "Focus app"
     case .displayHint: "Display"
     case .borrowEdge: "Borrow direction"
@@ -122,6 +125,7 @@ public enum WorkspaceFieldChange: Equatable, Identifiable, Sendable {
     case .borrowShortcut: .borrowShortcut
     case .icon,
          .kind,
+         .excludeFromCycle,
          .appToFocus,
          .displayHint,
          .borrowEdge,
@@ -145,6 +149,9 @@ public enum WorkspaceFieldChange: Equatable, Identifiable, Sendable {
     case .keyEquivalent(let b, let a): return pick(b, a).map { "“\($0)”" } ?? String(localized: "None")
 
     case .kind(let b, let a): return String(localized: pick(b, a).displayName)
+
+    case .excludeFromCycle(let b, let a):
+      return pick(b, a) ? String(localized: "On") : String(localized: "Off")
 
     case .appToFocus(let b, let a): return pick(b, a) ?? String(localized: "Most recent")
 
@@ -337,6 +344,9 @@ public enum WorkspaceSync {
     if target.kind != source.kind {
       out.append(.kind(before: target.kind, after: source.kind))
     }
+    if target.excludeFromCycle != source.excludeFromCycle {
+      out.append(.excludeFromCycle(before: target.excludeFromCycle, after: source.excludeFromCycle))
+    }
     if target.appToFocusBundleId != source.appToFocusBundleId {
       out.append(.appToFocus(before: target.appToFocusBundleId, after: source.appToFocusBundleId))
     }
@@ -401,6 +411,8 @@ public enum WorkspaceSync {
       case .keyEquivalent(_, let after): workspace.keyEquivalent = after
 
       case .kind(_, let after): workspace.kind = after
+
+      case .excludeFromCycle(_, let after): workspace.excludeFromCycle = after
 
       case .appToFocus(_, let after): workspace.appToFocusBundleId = after
 

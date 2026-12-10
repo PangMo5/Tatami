@@ -144,6 +144,14 @@ overlayAwareApps = ["notion.id"]
 |`autoBalance`|string|`"none"`|新しいウインドウの追加や既存ウインドウの削除時に分割を均等にします。保存済みの位置に戻るウインドウは復元した比率を維持します。`none`、`horizontal`、`vertical`、`both` から選べます。従来の bool も `true` → `both`、`false` → `none` として読めます。|
 |`splitType`|string|`"auto"`|新しいウインドウで分割するときの既定方向です。`auto`（縦横比で判断）、`horizontal`、`vertical` を使えます。|
 |`windowPlacement`|string|`"second"`|新しい分割のどちらへ入れるかを選びます。`first` は上・左、`second` は下・右です。|
+|`adaptToAppMinimumSizes`|bool|`false`|アプリがタイル枠のサイズまで縮まらない場合、このセッション中は分割比率を自動で調整します。検出された最小サイズはメモリ内にのみ保持され、`config.toml` には書き込まれません。|
+|`appMinimumSizes`|table[]|`[]`|タイル表示と借りる配置で考慮されるアプリごとの最小ウインドウサイズ指定（`[[settings.layout.appMinimumSizes]]`）です。各項目には `bundleIdentifier` と、任意のポイント単位の `minWidth`・`minHeight` を指定します。|
+
+```toml
+[[settings.layout.appMinimumSizes]]
+bundleIdentifier = "com.tinyspeck.slackmacgap"
+minWidth = 760
+```
 
 <a id="window-and-layout-restoration"></a>
 ### ウインドウとレイアウトの復元
@@ -484,6 +492,7 @@ id = "00000000-0000-0000-0000-000000000010"
 name = "Browser"
 symbolIconName = "safari.fill"        # any SF Symbol name
 kind = "normal"                        # "normal" | "scratchpad" (borrow-only)
+excludeFromCycle = false               # true: skip in Next/Previous workspace switching
 keyEquivalent = "b"                    # switch/assign/borrow modifier + this key
 borrowEdge = "right"                   # optional: dock to this edge when borrowed
 displayHint = "Built-in Retina Display"           # optional: pin to a display ("<uuid>::<name>" or "<name>")
@@ -560,6 +569,7 @@ dynamicWorkspaceIds = ["00000000-0000-0000-0000-000000000011"]
 |`name`|string|表示する名前です。|
 |`symbolIconName`|string?|メニューバーとサイドバーの SF Symbol です。|
 |`kind`|string|`normal`（既定）または `scratchpad` です。一時スペースは**借りる専用**で、通常切り替えや単独有効化には入らず、借りるとアプリを開きます。|
+|`excludeFromCycle`|bool|`true` の場合、次/前のワークスペース切り替え（および隣接ワークスペースへの移動・割り当て・借りる操作）でこのワークスペースをスキップします。ショートカット、メニュー、CLI から直接開くことができ、最近のワークスペースでも引き続き利用できます。既定値は `false` です。|
 |`keyEquivalent`|string?|切り替え・割り当て・借りる修飾キーと使う一文字キーです。`[settings.shortcuts]` を参照してください。省略すると無効になります。|
 |`activateShortcut`|string?|切り替えの組み合わせを上書きするキーです。|
 |`assignAppShortcut`|string?|元の所属を保ってアプリを追加し、ここへ切り替える割り当てキーの上書きです。|

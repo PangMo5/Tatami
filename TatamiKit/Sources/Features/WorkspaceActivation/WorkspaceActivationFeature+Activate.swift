@@ -625,6 +625,7 @@ extension WorkspaceActivationFeature {
     targetDisplay: DisplayName?,
     fullscreenZoomed: Set<WindowKey> = [],
     targetRect: CGRect? = nil,
+    observedMinimumSizes: ObservedMinimumSizes = ObservedMinimumSizes(),
   ) -> [WindowKey: CGRect] {
     guard let tree else { return [:] }
     // `targetRect` (a composition sub-rect) is already inset; only the
@@ -634,7 +635,28 @@ extension WorkspaceActivationFeature {
       dx: CGFloat(settings.layout.gapOuter),
       dy: CGFloat(settings.layout.gapOuter),
     )
-    return tree.presentationFrames(in: workArea, gap: CGFloat(settings.layout.gapInner), fullscreenZoomed: fullscreenZoomed)
+    let minimumSize = observedMinimumSizes.minimumSizeLookup(layout: settings.layout)
+    return tree.presentationFrames(
+      in: workArea,
+      gap: CGFloat(settings.layout.gapInner),
+      fullscreenZoomed: fullscreenZoomed,
+      minimumSize: minimumSize,
+    )
+  }
+
+  /// Minimum bounding size required by the visible (non-fullscreen-zoomed)
+  /// windows of `tree`. Used by Borrow compositions so both host and borrowed
+  /// blocks respect per-app minimum sizes.
+  static func subtreeMinimumSize(
+    tree: BSPNode<WindowKey>?,
+    fullscreenZoomed: Set<WindowKey>,
+    gap: CGFloat,
+    minimumSize: (WindowKey) -> CGSize,
+  ) -> CGSize {
+    guard let tree else { return .zero }
+    let zoomed = fullscreenZoomed.intersection(tree.windows)
+    let visible = zoomed.isEmpty ? tree : tree.removingAll(zoomed)
+    return visible?.minimumSize(gap: gap, minimumSize: minimumSize) ?? .zero
   }
 
   /// Split a work area into (host, borrowed) sub-rects for a borrow docked
@@ -644,8 +666,16 @@ extension WorkspaceActivationFeature {
     edge: BorrowEdge,
     fraction: CGFloat,
     gap: CGFloat,
+    hostMinimum: CGSize = .zero,
+    borrowerMinimum: CGSize = .zero,
   ) -> (host: CGRect, borrowed: CGRect) {
-    let regions = edge.regions(in: workArea, fraction: fraction, gap: gap)
+    let regions = edge.regions(
+      in: workArea,
+      fraction: fraction,
+      gap: gap,
+      hostMinimum: hostMinimum,
+      borrowerMinimum: borrowerMinimum,
+    )
     return (regions.host, regions.borrower)
   }
 
@@ -1905,8 +1935,11 @@ extension WorkspaceActivationFeature {
         }
       }
     }
-    // An already-active host that activation would leave exactly where it is
-    // is a display focus transfer. Re-activation would tear down its Borrow.
+    // An already-active host on an *unfocused* display that activation would
+    // leave where it is is a display focus transfer (preserving any Borrow
+    // composition there). Re-invoking the workspace already active on the
+    // currently focused display runs full activation so non-workspace apps are
+    // hidden, Borrow is dismissed, and layout/focus are restored.
     if
       wasOnManagedDesktop,
       state.activeActivationGeneration == nil,
@@ -1915,6 +1948,7 @@ extension WorkspaceActivationFeature {
       let display = state.activeWorkspacesByDisplay.first(where: {
         $0.value == workspaceId
       })?.key,
+      state.focusedDisplay?.matches(display) != true,
       let workspace = state.config.activeProfile?.workspaces[id: workspaceId],
       targetDisplayOverride?.matches(display)
       ?? deliberateActivationDisplay(
@@ -1944,6 +1978,32 @@ extension WorkspaceActivationFeature {
           state: &state,
         ),
       )
+    }
+    if
+      wasOnManagedDesktop,
+      state.activeActivationGeneration == nil,
+      !transferredApps,
+      setFocus,
+      let display = state.activeWorkspacesByDisplay.first(where: {
+        $0.value == workspaceId
+      })?.key,
+      state.focusedDisplay?.matches(display) == true,
+      let workspace = state.config.activeProfile?.workspaces[id: workspaceId],
+      targetDisplayOverride?.matches(display)
+      ?? deliberateActivationDisplay(
+        for: workspace,
+        interactionDisplay: commandInteractionDisplay,
+        state: state,
+      )?.matches(display)
+      ?? true,
+      let checkEffect = beginReinvocationCheckIfCandidate(
+        workspaceId: workspaceId,
+        display: display,
+        continuesCLIActivation: continuesCLIActivation,
+        state: &state,
+      )
+    {
+      return checkEffect
     }
     let dynamicDisplayOverride: DisplayName? =
       if
@@ -1988,6 +2048,120 @@ extension WorkspaceActivationFeature {
     )
   }
 
+  func cancelPendingReinvocationCheck(state: inout State) -> Effect<Action> {
+    guard state.pendingReinvocationCheck != nil else { return .none }
+    state.pendingReinvocationCheck = nil
+    return .cancel(id: CancelID.reinvocationCheck)
+  }
+
+  /// Fast synchronous pre-check plus off-main OS settlement probe when
+  /// re-invoking the workspace already active on the currently focused display.
+  /// Returns `nil` whenever reducer state already proves activation must run
+  /// (active Borrow, transient windows in tree, pending restoration/claims,
+  /// cleanup transaction), so dirty cases pay zero extra latency.
+  func beginReinvocationCheckIfCandidate(
+    workspaceId: Workspace.ID,
+    display: DisplayName,
+    workspaceChainHUD: WorkspaceChainHUDContext? = nil,
+    workspaceChainCleanup: WorkspaceChainCleanupTransaction? = nil,
+    continuesCLIActivation: Bool = false,
+    state: inout State,
+  ) -> Effect<Action>? {
+    guard
+      let workspace = state.presentedWorkspace(workspaceId),
+      workspace.kind != .scratchpad
+    else { return nil }
+    if state.compositionsByDisplay.keys.contains(where: { $0.matches(display) }) {
+      debugLog.log("Activate", "reinvoke-check ws=\(workspace.name) bypass=borrow")
+      return nil
+    }
+    if state.pendingAppClaims.contains(workspaceId) {
+      debugLog.log("Activate", "reinvoke-check ws=\(workspace.name) bypass=pendingAppClaim")
+      return nil
+    }
+    if state.displacedAppWorkspaces.contains(workspaceId) {
+      debugLog.log("Activate", "reinvoke-check ws=\(workspace.name) bypass=displacedApp")
+      return nil
+    }
+    if workspaceChainCleanup != nil {
+      debugLog.log("Activate", "reinvoke-check ws=\(workspace.name) bypass=chainCleanup")
+      return nil
+    }
+
+    let memberBundleIds = Set(
+      workspace.apps.map(\.bundleIdentifier)
+        + state.config.sharedApps.map(\.bundleIdentifier)
+    )
+    let treeWindows = state.tilingTrees[workspaceId]?.windows ?? []
+    if let transient = treeWindows.first(where: { !memberBundleIds.contains($0.bundleId) }) {
+      debugLog.log(
+        "Activate",
+        "reinvoke-check ws=\(workspace.name) bypass=transient(\(transient.bundleId)#\(transient.windowID))",
+      )
+      return nil
+    }
+
+    let zoomed = state.fullscreenZoomed[workspaceId] ?? []
+    let nonZoomedTreeKeys = Set(treeWindows).subtracting(zoomed)
+    let expectedFrames: [WindowKey: CGRect] = state.isTilingPaused
+      ? [:]
+      : expectedPresentationFrames(for: nonZoomedTreeKeys, state: state)
+
+    let tiledBundleIds = Set(
+      workspace.apps.filter { $0.layout == .tiled }.map(\.bundleIdentifier)
+        + state.config.sharedApps.filter { $0.layout == .tiled }.map(\.bundleIdentifier)
+    )
+    var protectedWindowKeys = Set<WindowKey>()
+    for otherId in state.visibleWorkspaceIDs where otherId != workspaceId {
+      guard
+        let otherDisplay = state.displayShowing(otherId),
+        !otherDisplay.matches(display)
+      else { continue }
+      protectedWindowKeys.formUnion(state.tilingTrees[otherId]?.windows ?? [])
+    }
+
+    let check = WorkspaceSettlementCheck(
+      workspace: workspace,
+      sharedApps: state.config.sharedApps,
+      targetDisplay: display,
+      retainedBundleIds: retainedApps(onOtherDisplaysThan: display, state: state),
+      nativeFullscreenWindows: state.desktops.snapshot?.displays.flatMap(\.fullscreenWindows) ?? [],
+      expectedTreeWindows: Set(treeWindows),
+      expectedFrames: expectedFrames,
+      isTilingPaused: state.isTilingPaused,
+      tiledBundleIds: tiledBundleIds,
+      protectedWindowKeys: protectedWindowKeys,
+    )
+
+    let superseded = continuesCLIActivation
+      ? Effect<Action>.none
+      : supersedePendingCLIActivation(state: &state)
+    let cancelPrior = cancelPendingReinvocationCheck(state: &state)
+    state.reinvocationCheckGeneration &+= 1
+    let checkID = state.reinvocationCheckGeneration
+    state.pendingReinvocationCheck = PendingReinvocationCheck(
+      id: checkID,
+      workspaceId: workspaceId,
+      display: display,
+      profileID: state.config.activeProfile?.id,
+      activationGeneration: state.activationGeneration,
+      desktopRevision: state.desktops.revision,
+      workspaceChainHUD: workspaceChainHUD,
+      workspaceChainCleanup: workspaceChainCleanup,
+      continuesCLIActivation: continuesCLIActivation,
+      cliRequestID: continuesCLIActivation ? state.pendingCLIActivation?.id : nil,
+    )
+
+    let probe = Effect<Action>.run(priority: .high) { [workspaceManager] send in
+      let isSettled = await workspaceManager.isAlreadySettled(check)
+      guard !Task.isCancelled else { return }
+      await send(.reinvocationCheckResolved(id: checkID, isSettled: isSettled))
+    }
+    .cancellable(id: CancelID.reinvocationCheck, cancelInFlight: true)
+
+    return .concatenate(superseded, cancelPrior, probe)
+  }
+
   func performActivate(
     workspaceId: Workspace.ID,
     setFocus: Bool,
@@ -1997,13 +2171,15 @@ extension WorkspaceActivationFeature {
     workspaceChainCleanup: WorkspaceChainCleanupTransaction? = nil,
     continuesCLIActivation: Bool = false,
     followsCursor: Bool = false,
+    preserveHostTransients: Bool = false,
     state: inout State,
   ) -> Effect<Action> {
+    let cancelCheck = cancelPendingReinvocationCheck(state: &state)
     let cancellation = setFocus || followsCursor ? supersedePendingFocus(state: &state) : .none
     if setFocus || followsCursor, !continuesCLIActivation {
       state.deferredBorrow = nil
     }
-    return .concatenate(cancellation, activateWorkspace(
+    return .concatenate(cancelCheck, cancellation, activateWorkspace(
       workspaceId: workspaceId,
       setFocus: setFocus,
       displayOverride: displayOverride,
@@ -2012,6 +2188,7 @@ extension WorkspaceActivationFeature {
       workspaceChainCleanup: workspaceChainCleanup,
       continuesCLIActivation: continuesCLIActivation,
       followsCursor: followsCursor,
+      preserveHostTransients: preserveHostTransients,
       state: &state,
     ))
   }
@@ -2131,6 +2308,12 @@ extension WorkspaceActivationFeature {
         index = next
       }
       let candidate = workspaces[index]
+      if candidate.excludeFromCycle {
+        continue
+      }
+      if candidate.id == currentID {
+        return nil
+      }
       if settings.switching.skipEmpty {
         let hasRunning = candidate.apps.contains {
           runningBundleIds.contains($0.bundleIdentifier)
@@ -2203,6 +2386,7 @@ extension WorkspaceActivationFeature {
     // Default false: a borrow summon's own layout should still carry the
     // cursor to the borrowed block. Only a pointer-driven flush sets this.
     preservesPointer: Bool = false,
+    isAutoAdaptation: Bool = false,
     state: inout State,
   ) -> Effect<Action> {
     guard state.desktops.isAvailable(on: display) else { return .none }
@@ -2228,15 +2412,24 @@ extension WorkspaceActivationFeature {
     let borrowedZoom = state.fullscreenZoomed[slot.workspace] ?? []
     let edge = slot.edge
     let fraction = slot.fraction
-    let monitoredKeys = monitorsPresentationChanges
+    let shouldMonitorForAutoAdapt =
+      settings.layout.adaptToAppMinimumSizes && !isAutoAdaptation
+    let monitoredKeys = (monitorsPresentationChanges || shouldMonitorForAutoAdapt)
       ? state.armPresentationMonitoring(
         Set(hostTree.windows + (borrowedTree?.windows ?? [])),
-        preservesPointer: preservesPointer,
+        preservesPointer: monitorsPresentationChanges ? preservesPointer : true,
       )
       : []
     state.layoutWriteGeneration &+= 1
     let layoutGeneration = state.layoutWriteGeneration
     state.activeLayoutWriteGenerations.insert(layoutGeneration)
+    if isAutoAdaptation {
+      state.autoAdaptedLayoutGenerations.insert(layoutGeneration)
+    } else {
+      state.autoAdaptedLayoutGenerations.removeAll()
+    }
+    let observedMinimums = state.observedMinimumSizes
+    let minimumSize = state.minimumSizeLookup()
     let writer = Effect<Action>.run { [tiler = windowTiler, displays] send in
       let merged: [WindowKey: CGRect] = await MainActor.run {
         let workArea = displays.workArea(display).insetBy(
@@ -2244,11 +2437,25 @@ extension WorkspaceActivationFeature {
           dy: CGFloat(settings.layout.gapOuter),
         )
         let gap = CGFloat(settings.layout.gapInner)
+        let hostMinimum = Self.subtreeMinimumSize(
+          tree: hostTree,
+          fullscreenZoomed: hostZoom,
+          gap: gap,
+          minimumSize: minimumSize,
+        )
+        let borrowerMinimum = Self.subtreeMinimumSize(
+          tree: borrowedTree,
+          fullscreenZoomed: borrowedZoom,
+          gap: gap,
+          minimumSize: minimumSize,
+        )
         let (hostRect, borrowedRect) = Self.subRects(
           workArea: workArea,
           edge: edge,
           fraction: fraction,
           gap: gap,
+          hostMinimum: hostMinimum,
+          borrowerMinimum: borrowerMinimum,
         )
         let hf = Self.computeFrames(
           tree: hostTree,
@@ -2256,6 +2463,7 @@ extension WorkspaceActivationFeature {
           targetDisplay: display,
           fullscreenZoomed: hostZoom,
           targetRect: hostRect,
+          observedMinimumSizes: observedMinimums,
         )
         let bf = Self.computeFrames(
           tree: borrowedTree,
@@ -2263,6 +2471,7 @@ extension WorkspaceActivationFeature {
           targetDisplay: display,
           fullscreenZoomed: borrowedZoom,
           targetRect: borrowedRect,
+          observedMinimumSizes: observedMinimums,
         )
         return hf.merging(bf) { current, _ in current }
       }
@@ -2377,7 +2586,8 @@ extension WorkspaceActivationFeature {
     displayOverride: DisplayName? = nil,
     state: inout State,
   ) -> Effect<Action> {
-    let cancellation = supersedePendingFocus(state: &state)
+    let cancelCheck = cancelPendingReinvocationCheck(state: &state)
+    let cancellation = Effect<Action>.concatenate(cancelCheck, supersedePendingFocus(state: &state))
     guard
       let profile = state.config.activeProfile,
       let target = profile.workspaces[id: targetId],
@@ -2504,8 +2714,9 @@ extension WorkspaceActivationFeature {
     workspaceChainCleanup: WorkspaceChainCleanupTransaction? = nil,
     state: inout State,
   ) -> Effect<Action> {
+    let cancelCheck = cancelPendingReinvocationCheck(state: &state)
     let cancellation = supersedePendingFocus(state: &state)
-    return .concatenate(cancellation, transferFocusToVisibleWorkspace(
+    return .concatenate(cancelCheck, cancellation, transferFocusToVisibleWorkspace(
       workspaceId: workspaceId,
       display: display,
       workspaceChainHUD: workspaceChainHUD,
@@ -2548,6 +2759,7 @@ extension WorkspaceActivationFeature {
       workspaceId: comp.host,
       setFocus: setFocus,
       displayOverride: display,
+      preserveHostTransients: true,
       state: &state,
     )
   }
@@ -2638,10 +2850,11 @@ extension WorkspaceActivationFeature {
     guard let siblingTree = state.tilingTrees[siblingId], !siblingTree.windows.isEmpty
     else { return nil }
     let gap = CGFloat(state.config.settings.layout.gapInner)
+    let minimumSize = state.minimumSizeLookup()
     let (_, siblingRect) = tilingContext(for: siblingId, state: state)
-    let siblingFrames = siblingTree.frames(in: siblingRect, gap: gap)
+    let siblingFrames = siblingTree.frames(in: siblingRect, gap: gap, minimumSize: minimumSize)
     guard !siblingFrames.isEmpty else { return nil }
-    let center: CGPoint = currentTree.frames(in: currentRect, gap: gap)[key]
+    let center: CGPoint = currentTree.frames(in: currentRect, gap: gap, minimumSize: minimumSize)[key]
       .map { CGPoint(x: $0.midX, y: $0.midY) }
       ?? CGPoint(x: currentRect.midX, y: currentRect.midY)
     let target = siblingFrames.min {
@@ -2665,11 +2878,26 @@ extension WorkspaceActivationFeature {
     {
       let workArea = tilingWorkArea(for: display, settings: state.config.settings)
       let gap = CGFloat(state.config.settings.layout.gapInner)
+      let minimumSize = state.minimumSizeLookup()
+      let hostMinimum = Self.subtreeMinimumSize(
+        tree: state.tilingTrees[comp.host],
+        fullscreenZoomed: state.fullscreenZoomed[comp.host] ?? [],
+        gap: gap,
+        minimumSize: minimumSize,
+      )
+      let borrowerMinimum = Self.subtreeMinimumSize(
+        tree: state.tilingTrees[slot.workspace],
+        fullscreenZoomed: state.fullscreenZoomed[slot.workspace] ?? [],
+        gap: gap,
+        minimumSize: minimumSize,
+      )
       let (hostRect, borrowedRect) = Self.subRects(
         workArea: workArea,
         edge: slot.edge,
         fraction: slot.fraction,
         gap: gap,
+        hostMinimum: hostMinimum,
+        borrowerMinimum: borrowerMinimum,
       )
       if workspaceId == comp.host {
         return (display, hostRect)
@@ -2711,6 +2939,11 @@ extension WorkspaceActivationFeature {
     // the Dock or Spotlight already owns focus, and the cursor still has to
     // follow it or a multi-window workspace gives no clue which window won.
     followsCursor: Bool = false,
+    /// Explicit Borrow dismissal (`dismissBorrow`) preserves the host's
+    /// transient unregistered windows and scopes hiding to managed apps.
+    /// Re-invoking the host workspace directly dismisses Borrow and runs a
+    /// full hide pass (`managedBundleIds: []`) like a fresh activation.
+    preserveHostTransients: Bool = false,
     state: inout State,
   ) -> Effect<Action> {
     guard
@@ -2898,7 +3131,8 @@ extension WorkspaceActivationFeature {
     let targetCompositionDisplay = targetDisplay.flatMap { target in
       state.compositionsByDisplay.keys.first { $0.matches(target) }
     }
-    let restoringHost = targetCompositionDisplay
+    let restoringHost = preserveHostTransients
+      && targetCompositionDisplay
       .flatMap { state.compositionsByDisplay[$0]?.host } == workspaceId
     var dismissedBorrowName: String?
     var clearedComposition = false
@@ -3018,7 +3252,9 @@ extension WorkspaceActivationFeature {
           && showsBorrowHUD)
     )
 
+    state.autoAdaptedLayoutGenerations.removeAll()
     let settings = state.config.settings
+    let observedMinimumSizes = state.observedMinimumSizes
     let grouping = AppWindowGrouping(
       workspace: workspace,
       sharedApps: state.config.sharedApps,
@@ -3474,6 +3710,7 @@ extension WorkspaceActivationFeature {
                   settings: settings,
                   targetDisplay: targetDisplay,
                   fullscreenZoomed: resolvedZoom,
+                  observedMinimumSizes: observedMinimumSizes,
                 )
                 let resolvedSlots = Set(liveBindings.keys)
                 let unresolvedZoomSlots =
@@ -3832,6 +4069,7 @@ extension WorkspaceActivationFeature {
       retainedBundleIds: retainedApps(onOtherDisplaysThan: display, state: state),
       nativeFullscreenWindows: state.desktops.snapshot?.displays.flatMap(\.fullscreenWindows) ?? [],
     )
+    state.autoAdaptedLayoutGenerations.removeAll()
     let settings = state.config.settings
     let grouping = AppWindowGrouping(workspace: target, sharedApps: [])
     let focusedForBorrowMerge = state.lastObservedFocusedWindow

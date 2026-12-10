@@ -39,12 +39,12 @@ struct WorkspaceDetailView: View {
             Text("Layout")
           }
 
-          Section("Workspace") {
+          Section {
             // Icon picker — opens the SF Symbol grid on tap. Plain HStack with
             // center alignment so the label sits vertically centered against
             // the icon (LabeledContent aligns to the text baseline, which
             // floats the label above taller controls).
-            HStack {
+            HStack(spacing: 8) {
               Text("Icon")
               Spacer()
               Button {
@@ -54,6 +54,7 @@ struct WorkspaceDetailView: View {
                   .font(.title2)
                   .foregroundStyle(.tint)
                   .frame(width: 28, height: 28)
+                  .opacity(store.pendingSuggestion?.symbolIconName == nil ? 1 : 0.45)
               }
               .buttonStyle(.plain)
               .help("Choose an icon for this workspace.")
@@ -63,12 +64,23 @@ struct WorkspaceDetailView: View {
                   onSelect: { store.send(.symbolIconChanged($0)) },
                 )
               }
+
+              if let suggestedSymbol = store.pendingSuggestion?.symbolIconName {
+                WorkspaceSuggestedIconOverlay(
+                  suggestedSymbolName: suggestedSymbol,
+                  isLoading: store.isSuggestingIdentity,
+                  onApply: { store.send(.applySuggestedIcon) },
+                  onDismiss: { store.send(.dismissSuggestedIcon) },
+                )
+              }
             }
+            .animation(.snappy(duration: 0.22), value: store.pendingSuggestion?.symbolIconName)
 
             // Name — separate row, commits on blur or Return.
             HStack {
               Text("Name")
               Spacer(minLength: 16)
+              let pendingName = store.pendingSuggestion?.name
               TextField("", text: $nameDraft)
                 .textFieldStyle(.roundedBorder)
                 .frame(maxWidth: 360)
@@ -79,6 +91,32 @@ struct WorkspaceDetailView: View {
                     commitNameDraft()
                   }
                 }
+                .opacity(pendingName == nil ? 1 : 0)
+                .allowsHitTesting(pendingName == nil)
+                .accessibilityHidden(pendingName != nil)
+                .overlay {
+                  if let pendingName {
+                    WorkspaceSuggestedNameOverlay(
+                      suggestedName: pendingName,
+                      isLoading: store.isSuggestingIdentity,
+                      onApply: {
+                        syncNameDraftForAppliedSuggestion(pendingName)
+                        store.send(.applySuggestedName)
+                      },
+                      onDismiss: { store.send(.dismissSuggestedName) },
+                    )
+                  }
+                }
+            }
+            .animation(.snappy(duration: 0.22), value: store.pendingSuggestion?.name)
+
+            if let errorMessage = store.suggestionError {
+              WorkspaceIdentitySuggestionErrorRow(
+                errorMessage: errorMessage,
+                isLoading: store.isSuggestingIdentity,
+                onRetry: { store.send(.retrySuggestedIdentity(locale)) },
+                onDismiss: { store.send(.dismissSuggestedIdentity) },
+              )
             }
 
             // Key equivalent — the workspace's single key. Combined with the
@@ -121,6 +159,40 @@ struct WorkspaceDetailView: View {
                 "A normal workspace you switch to and cycle through. Borrow mode summons it by this key (h/j/k/l steer direction, so a workspace keyed to one isn't borrow-summonable).")
             }
             .pickerStyle(.menu)
+
+            if workspace.kind != .scratchpad {
+              Toggle(isOn: Binding(
+                get: { workspace.excludeFromCycle },
+                set: { store.send(.excludeFromCycleChanged($0)) },
+              )) {
+                Text("Skip in Next/Previous Switching")
+                Text(
+                  "Keep this workspace out of Next and Previous workspace switching. You can still activate it directly by shortcut, menu, or CLI."
+                )
+              }
+              .accessibilityIdentifier("workspace-exclude-from-cycle")
+            }
+          } header: {
+            HStack {
+              Text("Workspace")
+              Spacer()
+              WorkspaceIdentitySuggestionHeaderControl(
+                isAvailable: store.isIdentitySuggestionAvailable,
+                hasApps: !store.apps.isEmpty,
+                hasPendingSuggestion: store.pendingSuggestion != nil,
+                isLoading: store.isSuggestingIdentity,
+                onSuggest: { store.send(.suggestIdentityTapped(locale)) },
+                onRetry: { store.send(.retrySuggestedIdentity(locale)) },
+                onApplyAll: {
+                  if let name = store.pendingSuggestion?.name {
+                    syncNameDraftForAppliedSuggestion(name)
+                  }
+                  store.send(.applySuggestedIdentity)
+                },
+                onDismiss: { store.send(.dismissSuggestedIdentity) },
+              )
+            }
+            .animation(.snappy(duration: 0.22), value: store.pendingSuggestion != nil)
           }
 
           Section {
@@ -378,7 +450,24 @@ struct WorkspaceDetailView: View {
         // Keyed on the workspace so re-running per selection re-fetches the
         // display list (a plain `.task` only fires on first appearance, which
         // left later workspaces' pickers showing just their own pinned display).
-        .task(id: workspace.id) { store.send(.onAppear) }
+        .task(id: workspace.id) {
+          store.send(.onAppear)
+          store.send(.refreshSuggestionAvailability(locale))
+        }
+        .onChange(of: locale) { _, newLocale in
+          store.send(.refreshSuggestionAvailability(newLocale))
+        }
+        .onChange(of: workspace.apps.map(\.bundleIdentifier)) { _, _ in
+          if store.pendingSuggestion != nil || store.isSuggestingIdentity || store.suggestionError != nil {
+            store.send(.dismissSuggestedIdentity)
+          }
+        }
+        .onChange(of: store.pendingSuggestion?.name) { _, suggestedName in
+          if suggestedName != nil, editorFocus.wrappedValue == .workspaceName(workspace.id) {
+            commitNameDraft()
+            editorFocus.wrappedValue = nil
+          }
+        }
         // Mirror the sibling activation store's slice for this workspace into the
         // layout reducer (it can't read the activation subtree directly). The
         // Equatable gate fires only on real changes to this workspace's tree /
@@ -439,6 +528,7 @@ struct WorkspaceDetailView: View {
     }
   }
 
+  @Environment(\.locale) private var locale
   @State private var nameDraft = ""
   @State private var symbolPickerPresented = false
   /// App row briefly tinted after a "Configure in Apps" jump, so the user's eye
@@ -590,6 +680,14 @@ struct WorkspaceDetailView: View {
     guard let id = nameDraftWorkspaceID, nameDraft != originalNameDraft else { return }
     store.send(.nameSubmitted(nameDraft, workspaceID: id))
     originalNameDraft = nameDraft
+  }
+
+  private func syncNameDraftForAppliedSuggestion(_ suggestedName: String) {
+    originalNameDraft = suggestedName
+    nameDraft = suggestedName
+    if editorFocus.wrappedValue == .workspaceName(store.workspaceId) {
+      editorFocus.wrappedValue = nil
+    }
   }
 
   private func applyImport(

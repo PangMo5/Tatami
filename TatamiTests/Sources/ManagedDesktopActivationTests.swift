@@ -108,6 +108,8 @@ struct ManagedDesktopActivationTests {
   func `a native check without mutations preserves the active workspace focus transfer`() throws {
     let workspace = Workspace(name: "Current")
     var state = Self.state([workspace])
+    // Focus starts on the *other* display so targeting `left` is a cross-display focus transfer.
+    state.focusedDisplay = DesktopSpacesTests.right
     state.desktops.observe(DesktopSpacesTests.spaces(), displays: state.connectedDisplays)
     state.tilingTrees[workspace.id] = .leaf(WindowKey(pid: 1, windowID: 101, bundleId: "app.editor"))
     let id = UUID()
@@ -134,6 +136,41 @@ struct ManagedDesktopActivationTests {
     )
     #expect(!state.isActivating)
     #expect(state.activeWorkspace(on: DesktopSpacesTests.left) == workspace.id)
+    #expect(state.focusedDisplay == DesktopSpacesTests.left)
+    #expect(state.pendingManagedDesktopActivation == nil)
+  }
+
+  @Test
+  func `a native check without mutations still runs full activation when re-invoking on the focused display`() throws {
+    let workspace = Workspace(name: "Current")
+    var state = Self.state([workspace])
+    state.focusedDisplay = DesktopSpacesTests.left
+    state.desktops.observe(DesktopSpacesTests.spaces(), displays: state.connectedDisplays)
+    state.tilingTrees[workspace.id] = .leaf(WindowKey(pid: 1, windowID: 101, bundleId: "app.editor"))
+    let id = UUID()
+    state.pendingManagedDesktopActivation = .init(
+      id: id,
+      workspace: workspace,
+      profileID: try #require(state.config.activeProfile?.id),
+      display: DesktopSpacesTests.left,
+      setFocus: true,
+      interactionDisplay: DesktopSpacesTests.left,
+      followsCursor: false,
+      continuesCLIActivation: false,
+      cliRequestID: nil,
+      requestedAtUptime: ProcessInfo.processInfo.systemUptime,
+      isPreparing: true,
+    )
+    _ = WorkspaceActivationFeature().completeManagedDesktopPreparation(
+      id: id,
+      spaces: DesktopSpacesTests.spaces(),
+      error: nil,
+      cancelled: false,
+      requiresReconciliation: false,
+      state: &state,
+    )
+    #expect(state.isActivating)
+    #expect(state.activatingWorkspaceID == workspace.id)
     #expect(state.pendingManagedDesktopActivation == nil)
   }
 

@@ -144,6 +144,14 @@ overlayAwareApps = ["notion.id"]
 |`autoBalance`|string|`"none"`|새 창을 추가하거나 기존 창을 제거하면 분할 비율을 고르게 맞춰요. 저장된 자리로 돌아온 창은 복원한 비율을 유지해요. `none`, `horizontal`, `vertical`, `both` 중에서 골라요. 예전 bool 값도 `true` → `both`, `false` → `none`로 읽을 수 있어요.|
 |`splitType`|string|`"auto"`|새 창이 들어올 때 기본으로 나누는 방향이에요. `auto`(화면 비율 기준), `horizontal`, `vertical`를 사용할 수 있어요.|
 |`windowPlacement`|string|`"second"`|새 창을 새 분할의 어느 쪽에 놓을지 정해요. `first`은 위·왼쪽, `second`은 아래·오른쪽이에요.|
+|`adaptToAppMinimumSizes`|bool|`false`|앱이 타일 크기로 줄어들지 않으면 현재 세션 동안 분할 비율을 자동으로 조정합니다. 감지된 최소 크기는 메모리에만 유지되며 `config.toml`에 기록되지 않습니다.|
+|`appMinimumSizes`|table[]|`[]`|타일링과 빌려오기 배치에서 따르는 앱별 최소 창 크기 설정(`[[settings.layout.appMinimumSizes]]`)입니다. 각 항목은 `bundleIdentifier`와 선택적인 포인트 단위의 `minWidth`, `minHeight`을 가집니다.|
+
+```toml
+[[settings.layout.appMinimumSizes]]
+bundleIdentifier = "com.tinyspeck.slackmacgap"
+minWidth = 760
+```
 
 <a id="window-and-layout-restoration"></a>
 ### 창과 레이아웃 복원
@@ -484,6 +492,7 @@ id = "00000000-0000-0000-0000-000000000010"
 name = "Browser"
 symbolIconName = "safari.fill"        # any SF Symbol name
 kind = "normal"                        # "normal" | "scratchpad" (borrow-only)
+excludeFromCycle = false               # true: skip in Next/Previous workspace switching
 keyEquivalent = "b"                    # switch/assign/borrow modifier + this key
 borrowEdge = "right"                   # optional: dock to this edge when borrowed
 displayHint = "Built-in Retina Display"           # optional: pin to a display ("<uuid>::<name>" or "<name>")
@@ -560,6 +569,7 @@ dynamicWorkspaceIds = ["00000000-0000-0000-0000-000000000011"]
 |`name`|string|표시할 이름이에요.|
 |`symbolIconName`|string?|메뉴 막대와 사이드바에 표시할 SF Symbol이에요.|
 |`kind`|string|`normal`(기본값) 또는 `scratchpad`이에요. 임시 공간은 **빌려오기 전용**이라 일반 전환에서 제외되고 단독으로 활성화하지 않아요. 옆으로 빌려올 때 앱을 자동으로 열어요.|
+|`excludeFromCycle`|bool|`true`이면 다음/이전 작업 공간 전환(및 인접 작업 공간 이동·지정·빌려오기 동작)에서 이 작업 공간을 건너뜁니다. 단축키, 메뉴, CLI로 직접 전환할 수 있으며 최근 작업 공간에서도 계속 사용할 수 있습니다. 기본값은 `false`입니다.|
 |`keyEquivalent`|string?|전환·배정·빌려오기 보조키와 함께 누를 한 글자 키예요. `[settings.shortcuts]`을 확인하세요. 생략하면 이 공간의 키 조합을 꺼요.|
 |`activateShortcut`|string?|전환 조합 대신 사용할 별도 단축키예요.|
 |`assignAppShortcut`|string?|기존 소속을 유지해 앱을 추가하고 이곳으로 전환하는 배정 조합의 별도 단축키예요.|

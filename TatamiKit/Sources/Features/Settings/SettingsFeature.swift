@@ -25,6 +25,7 @@ public struct SettingsFeature {
     public var cli = CLIStatus()
     public var hooks = HookSettingsFeature.State()
     public var overlayAwareApps = OverlayAwareAppsFeature.State()
+    public var appMinimumSizes = AppMinimumSizesFeature.State()
     /// Default `true` to avoid a "not granted" flash before the first read.
     public var hasAXPermission = true
     /// Same flash-avoidance default as `hasAXPermission`.
@@ -41,6 +42,7 @@ public struct SettingsFeature {
     case installCLITapped
     case hooks(HookSettingsFeature.Action)
     case overlayAwareApps(OverlayAwareAppsFeature.Action)
+    case appMinimumSizes(AppMinimumSizesFeature.Action)
     case uninstallCLITapped
     /// A trust-DB change (or app re-activation) — re-read permission status.
     case accessibilityChanged
@@ -71,6 +73,9 @@ public struct SettingsFeature {
       Scope(state: \.overlayAwareApps, action: \.overlayAwareApps) {
         OverlayAwareAppsFeature()
       }
+      Scope(state: \.appMinimumSizes, action: \.appMinimumSizes) {
+        AppMinimumSizesFeature()
+      }
       Reduce { state, action in
         switch action {
         case .confirmationSuppressionChanged(let suppressed):
@@ -83,6 +88,7 @@ public struct SettingsFeature {
           return .merge(
             .send(.refreshCLIStatus),
             .send(.overlayAwareApps(.onAppear)),
+            .send(.appMinimumSizes(.onAppear)),
             .run { [accessibility] send in
               // Trust-DB change / app re-activation → re-read permission
               // status (the re-activation tick also covers coming back from
@@ -180,6 +186,9 @@ public struct SettingsFeature {
           return .none
 
         case .overlayAwareApps:
+          return .none
+
+        case .appMinimumSizes:
           return .none
         }
       }

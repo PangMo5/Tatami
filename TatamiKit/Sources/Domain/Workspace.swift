@@ -45,6 +45,7 @@ public struct Workspace: Identifiable, Hashable, Sendable, Codable {
     apps: [AppAssignment] = [],
     stackGroups: [StackGroup] = [],
     stackAllAssignedApps: Bool = false,
+    excludeFromCycle: Bool = false,
   ) {
     self.id = id
     self.name = name
@@ -61,6 +62,7 @@ public struct Workspace: Identifiable, Hashable, Sendable, Codable {
     self.apps = apps
     self.stackGroups = stackGroups.assigningStackGroupColors()
     self.stackAllAssignedApps = stackAllAssignedApps
+    self.excludeFromCycle = excludeFromCycle
   }
 
   // MARK: Public
@@ -100,6 +102,10 @@ public struct Workspace: Identifiable, Hashable, Sendable, Codable {
   public var apps: [AppAssignment]
   public var stackGroups: [StackGroup]
   public var stackAllAssignedApps: Bool
+  /// When `true`, Next/Previous workspace switching (and adjacent move/assign/
+  /// borrow actions) skip this workspace so it is only entered by direct
+  /// invocation.
+  public var excludeFromCycle: Bool
 
 }
 
@@ -126,6 +132,7 @@ extension Workspace {
     try StackGroup.validate(stackGroups, codingPath: container.codingPath + [CodingKeys.stackGroups])
     stackGroups = stackGroups.assigningStackGroupColors()
     stackAllAssignedApps = try container.decodeIfPresent(Bool.self, forKey: .stackAllAssignedApps) ?? false
+    excludeFromCycle = try container.decodeIfPresent(Bool.self, forKey: .excludeFromCycle) ?? false
   }
 
   // MARK: Private
@@ -146,6 +153,7 @@ extension Workspace {
     case apps
     case stackGroups
     case stackAllAssignedApps
+    case excludeFromCycle
   }
 
 }

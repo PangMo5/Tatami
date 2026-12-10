@@ -39,6 +39,21 @@ struct ProfileSyncTests {
     #expect(target.stackGroups.map(\.bundleIdentifiers) == [["b"]])
   }
 
+  @Test
+  func `copy detects and applies excludeFromCycle independently`() {
+    let source = Workspace(name: "Source", excludeFromCycle: true)
+    var target = Workspace(name: "Target", excludeFromCycle: false)
+    let fields = WorkspaceSync.fieldChanges(from: source, to: target)
+    #expect(fields.map(\.id) == ["excludeFromCycle"])
+    #expect(WorkspaceSync.hasChanges(from: source, to: target))
+
+    WorkspaceSync.apply(fields, to: &target, excluding: ["excludeFromCycle"])
+    #expect(!target.excludeFromCycle)
+
+    WorkspaceSync.apply(fields, to: &target, excluding: [])
+    #expect(target.excludeFromCycle)
+  }
+
   @Test(arguments: ["add", "remove", "layout", "autoOpen", "display", "key"])
   func `copy availability includes app and workspace changes`(_ change: String) {
     let target = Workspace(name: "Target", apps: [app("a")])

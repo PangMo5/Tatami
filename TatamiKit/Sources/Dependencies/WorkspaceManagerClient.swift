@@ -39,6 +39,12 @@ struct WorkspaceManagerClient: Sendable {
   var returnBorrowed: @Sendable (_ bundleIds: Set<String>, _ display: DisplayName) async -> Bool = {
     _, _ in true
   }
+
+  /// Off-main check for whether re-invoking an already-active workspace on the
+  /// focused display would produce no visible state change (no apps to open,
+  /// unhide, or hide; focus already inside the workspace; tiled frames aligned).
+  /// Returns `false` when uncertain so needed cleanup is never suppressed.
+  var isAlreadySettled: @Sendable (WorkspaceSettlementCheck) async -> Bool = { _ in false }
 }
 
 // MARK: - CursorHideSink
@@ -122,6 +128,46 @@ struct ActivationRequest: Sendable, Hashable {
 
 }
 
+// MARK: - WorkspaceSettlementCheck
+
+struct WorkspaceSettlementCheck: Sendable, Hashable {
+  var workspace: Workspace
+  var sharedApps: [SharedApp]
+  var targetDisplay: DisplayName
+  var retainedBundleIds: Set<String>
+  var nativeFullscreenWindows: [DesktopSpaces.FullscreenWindow]
+  var expectedTreeWindows: Set<WindowKey>
+  var expectedFrames: [WindowKey: CGRect]
+  var isTilingPaused: Bool
+  var tiledBundleIds: Set<String>
+  var protectedWindowKeys: Set<WindowKey>
+}
+
+// MARK: - WorkspaceSettlementSnapshot
+
+struct WorkspaceSettlementSnapshot: Sendable, Equatable {
+  struct RunningApp: Sendable, Equatable {
+    var bundleId: String
+    var pid: pid_t
+    var isHidden: Bool
+    var isFinder: Bool
+    var isBackgrounded: Bool
+    var isOverlayPreserved: Bool
+  }
+
+  var runningApps: [RunningApp]
+  var frontmostApp: RunningApp?
+  var focusedWindowKey: WindowKey?
+  var onScreenFrames: [CGWindowID: CGRect]
+  var onScreenOwnerPids: Set<pid_t>
+  /// Multi-display only: PIDs whose layer-0 on-screen windows live exclusively
+  /// on `targetDisplay`. `nil` on single-display setups.
+  var pidsExclusivelyOnTargetDisplay: Set<pid_t>?
+  /// Live resizable keys discovered for `tiledBundleIds`, or `nil` when tiling
+  /// is paused.
+  var discoveredTiledKeys: Set<WindowKey>?
+}
+
 // MARK: - WorkspaceManagerClient + DependencyKey
 
 extension WorkspaceManagerClient: DependencyKey {
@@ -133,6 +179,7 @@ extension WorkspaceManagerClient: DependencyKey {
   static let testValue = WorkspaceManagerClient(
     activate: { _ in },
     returnBorrowed: { _, _ in true },
+    isAlreadySettled: { _ in false },
   )
   static let previewValue = WorkspaceManagerClient(
     activate: { request in
@@ -142,6 +189,7 @@ extension WorkspaceManagerClient: DependencyKey {
       logger.debug("[preview] returnBorrowed \(bundleIds) from \(display.name)")
       return true
     },
+    isAlreadySettled: { _ in false },
   )
 
   static func live() -> WorkspaceManagerClient {
@@ -183,6 +231,150 @@ extension WorkspaceManagerClient: DependencyKey {
     isRunning: Bool,
   ) -> Bool {
     summoned || setFocus || !isRunning
+  }
+
+  /// Pure decision shared by live settlement probing and unit tests. Returns
+  /// `true` only when re-running activation + tiling would produce no visible
+  /// change on `check.targetDisplay`.
+  static func evaluateSettlement(
+    _ check: WorkspaceSettlementCheck,
+    snapshot: WorkspaceSettlementSnapshot,
+    frameTolerance: CGFloat = 2,
+  ) -> Bool {
+    settlementMissReason(check, snapshot: snapshot, frameTolerance: frameTolerance) == nil
+  }
+
+  /// Returns `nil` when re-running activation + tiling would produce no visible
+  /// change on `check.targetDisplay`, or a concise diagnostic reason explaining
+  /// why full activation is required.
+  static func settlementMissReason(
+    _ check: WorkspaceSettlementCheck,
+    snapshot: WorkspaceSettlementSnapshot,
+    frameTolerance: CGFloat = 2,
+  ) -> String? {
+    let workspaceBundleIds = Set(check.workspace.apps.map(\.bundleIdentifier))
+    let sharedBundleIds = Set(check.sharedApps.map(\.bundleIdentifier))
+    let keepVisible = workspaceBundleIds.union(sharedBundleIds)
+    let runningByBundle = Dictionary(grouping: snapshot.runningApps, by: \.bundleId)
+    let isAnyWorkspaceAppRunning = snapshot.runningApps.contains {
+      workspaceBundleIds.contains($0.bundleId)
+    }
+
+    // 1. Auto-open apps (workspace + shared) must already be running with a
+    //    visible window, otherwise activation would launch or reopen them.
+    let autoOpenBundleIds = Set(
+      check.workspace.apps.filter(\.autoOpen).map(\.bundleIdentifier)
+        + check.sharedApps.filter(\.autoOpen).map(\.bundleIdentifier)
+    )
+    for bundleId in autoOpenBundleIds {
+      let instances = runningByBundle[bundleId] ?? []
+      guard
+        !instances.isEmpty,
+        instances.contains(where: { snapshot.onScreenOwnerPids.contains($0.pid) })
+      else { return "autoOpen(\(bundleId))" }
+    }
+
+    // 2. Workspace and shared apps must not be hidden or background-excluded.
+    for app in snapshot.runningApps where keepVisible.contains(app.bundleId) {
+      if app.isHidden {
+        return "hiddenMember(\(app.bundleId))"
+      }
+      if app.isBackgrounded {
+        return "backgroundedMember(\(app.bundleId))"
+      }
+    }
+
+    // 3. No visible non-workspace app on `targetDisplay` that activation would hide.
+    for app in snapshot.runningApps {
+      if MacApp.isTatami(app.bundleId) {
+        continue
+      }
+      if keepVisible.contains(app.bundleId) || check.retainedBundleIds.contains(app.bundleId) {
+        continue
+      }
+      if app.isFinder, !isAnyWorkspaceAppRunning {
+        continue
+      }
+      if check.nativeFullscreenWindows.contains(where: { $0.pid == app.pid }) {
+        continue
+      }
+      if app.isHidden || app.isOverlayPreserved {
+        continue
+      }
+      if let exclusivePids = snapshot.pidsExclusivelyOnTargetDisplay {
+        if !exclusivePids.contains(app.pid) {
+          continue
+        }
+      } else if !snapshot.onScreenOwnerPids.contains(app.pid) {
+        // On a single display, a windowless regular app (such as desktop-only
+        // Finder) has no visible window to clear.
+        continue
+      }
+      return "visibleUnrelated(\(app.bundleId))"
+    }
+
+    // 4. Focus must already belong to this workspace (and its pinned focus app
+    //    if configured and visible).
+    if isAnyWorkspaceAppRunning {
+      guard
+        let frontmost = snapshot.frontmostApp,
+        keepVisible.contains(frontmost.bundleId),
+        !frontmost.isHidden,
+        !frontmost.isBackgrounded
+      else { return "frontmost(\(snapshot.frontmostApp?.bundleId ?? "nil"))" }
+
+      if
+        let pinned = check.workspace.appToFocusBundleId,
+        (runningByBundle[pinned] ?? []).contains(where: { snapshot.onScreenOwnerPids.contains($0.pid) }),
+        frontmost.bundleId != pinned
+      {
+        return "pinnedFocus(\(pinned)!=frontmost:\(frontmost.bundleId))"
+      }
+
+      if let focusedKey = snapshot.focusedWindowKey {
+        if check.protectedWindowKeys.contains(focusedKey) {
+          return "focusedProtected(\(focusedKey.bundleId)#\(focusedKey.windowID))"
+        }
+        if
+          check.tiledBundleIds.contains(focusedKey.bundleId),
+          !check.expectedTreeWindows.contains(focusedKey)
+        {
+          return "focusedUntracked(\(focusedKey.bundleId)#\(focusedKey.windowID))"
+        }
+      }
+    } else if snapshot.frontmostApp?.isFinder != true {
+      return "emptyWorkspaceFrontmost(\(snapshot.frontmostApp?.bundleId ?? "nil"))"
+    }
+
+    // 5. Tiled window set and non-zoomed frames must already match the layout.
+    if !check.isTilingPaused {
+      for key in check.expectedTreeWindows {
+        if snapshot.onScreenFrames[key.windowID] == nil {
+          return "missingTile(\(key.bundleId)#\(key.windowID))"
+        }
+      }
+      if let discovered = snapshot.discoveredTiledKeys {
+        for key in discovered where !check.protectedWindowKeys.contains(key) {
+          if
+            !check.expectedTreeWindows.contains(key),
+            snapshot.onScreenFrames[key.windowID] != nil
+          {
+            return "untrackedTile(\(key.bundleId)#\(key.windowID))"
+          }
+        }
+      }
+      for (key, targetFrame) in check.expectedFrames {
+        guard
+          WindowTilerClient.frameWritePlan(
+            current: snapshot.onScreenFrames[key.windowID],
+            target: targetFrame,
+            tolerance: frameTolerance,
+          ) == .none
+        else { return "frameDrift(\(key.bundleId)#\(key.windowID))" }
+      }
+    }
+
+    return nil
   }
 
   // MARK: Private
@@ -613,6 +805,99 @@ extension WorkspaceManagerClient: DependencyKey {
 
         return await returnOnMain()
       },
+      isAlreadySettled: { check in
+        @Dependency(\.debugLog) var debugLog
+        @Dependency(\.overlayAwareness) var overlayAwareness
+        @Dependency(\.windowSnapshot) var windowSnapshot
+        let log = debugLog
+        let overlay = overlayAwareness
+        let snapshotClient = windowSnapshot
+        guard !Task.isCancelled else { return false }
+
+        @MainActor
+        func checkOnMain() async -> Bool {
+          let running = NSWorkspace.shared.runningApplications.filter {
+            $0.activationPolicy == .regular && !$0.isTerminated
+          }
+          let frontmostNSApp = NSWorkspace.shared.frontmostApplication
+          let isMultiDisplay = NSScreen.screens.count > 1
+          let frontmostSnapshotApp = snapshotClient.frontmostApp()
+
+          async let onScreenWindowsTask = windowServerWindowsIfAvailable([.optionOnScreenOnly, .excludeDesktopElements])
+          async let processIDsTask = applicationProcessIdentifiers(running)
+          async let focusedWindowTask: WindowKey? = { [snapshotClient] in
+            guard let frontmostSnapshotApp else { return nil }
+            return await snapshotClient.focusedWindowKeyOffMain(frontmostSnapshotApp)
+          }()
+          async let discoveredTiledTask: Set<WindowKey>? = { [snapshotClient] in
+            guard !check.isTilingPaused, !check.tiledBundleIds.isEmpty else { return nil }
+            let keys = await snapshotClient.stableCachedKeysOffMain(Array(check.tiledBundleIds), true)
+            return Set(keys)
+          }()
+
+          guard let onScreenWindows = await onScreenWindowsTask else {
+            log.log("Activate", "reinvoke-check ws=\(check.workspace.name) dirty=windowServerUnavailable")
+            return false
+          }
+          let processIDs = await processIDsTask
+          let focusedWindowKey = await focusedWindowTask
+          let discoveredTiledKeys = await discoveredTiledTask
+          guard !Task.isCancelled else { return false }
+
+          var onScreenFrames = [CGWindowID: CGRect]()
+          var onScreenOwnerPids = Set<pid_t>()
+          for entry in onScreenWindows where entry.surface.layer == 0 {
+            onScreenFrames[entry.id] = entry.surface.frame
+            onScreenOwnerPids.insert(entry.surface.ownerPID)
+          }
+
+          let pidsExclusivelyOnTargetDisplay: Set<pid_t>? = isMultiDisplay
+            ? Self.pidsExclusively(onDisplay: check.targetDisplay, in: onScreenWindows)
+            : nil
+
+          var runningApps = [WorkspaceSettlementSnapshot.RunningApp]()
+          runningApps.reserveCapacity(running.count)
+          var frontmostApp: WorkspaceSettlementSnapshot.RunningApp?
+          for app in running {
+            guard
+              let bundleId = app.bundleIdentifier,
+              !bundleId.isEmpty,
+              let pid = processIDs[app]
+            else { continue }
+            let isBackgrounded = overlay.isBackgroundedProcess(pid)
+            let entry = WorkspaceSettlementSnapshot.RunningApp(
+              bundleId: bundleId,
+              pid: pid,
+              isHidden: app.isHidden,
+              isFinder: app.isFinder,
+              isBackgrounded: isBackgrounded,
+              isOverlayPreserved: isBackgrounded,
+            )
+            runningApps.append(entry)
+            if app == frontmostNSApp {
+              frontmostApp = entry
+            }
+          }
+
+          let snapshot = WorkspaceSettlementSnapshot(
+            runningApps: runningApps,
+            frontmostApp: frontmostApp,
+            focusedWindowKey: focusedWindowKey,
+            onScreenFrames: onScreenFrames,
+            onScreenOwnerPids: onScreenOwnerPids,
+            pidsExclusivelyOnTargetDisplay: pidsExclusivelyOnTargetDisplay,
+            discoveredTiledKeys: discoveredTiledKeys,
+          )
+          if let reason = Self.settlementMissReason(check, snapshot: snapshot) {
+            log.log("Activate", "reinvoke-check ws=\(check.workspace.name) dirty=\(reason)")
+            return false
+          }
+          log.log("Activate", "reinvoke-check ws=\(check.workspace.name) settled")
+          return true
+        }
+
+        return await checkOnMain()
+      },
     )
   }
 
@@ -640,6 +925,13 @@ extension WorkspaceManagerClient: DependencyKey {
       width: f.width,
       height: f.height,
     )
+    return Self.pidsExclusively(in: target, windows: windows)
+  }
+
+  private static func pidsExclusively(
+    in target: CGRect,
+    windows: [WindowServerWindow],
+  ) -> Set<pid_t> {
     var locations = [pid_t: (target: Bool, elsewhere: Bool)]()
     for entry in windows {
       guard entry.surface.layer == 0 else { continue }

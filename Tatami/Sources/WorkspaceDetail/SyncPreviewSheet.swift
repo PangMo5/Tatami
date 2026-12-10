@@ -143,6 +143,8 @@ extension SyncChangeItem {
 
     case .kind: symbol = "rectangle.3.group"
 
+    case .excludeFromCycle: symbol = "target"
+
     case .appToFocus(_, let after):
       if let after {
         appBundleId = after
