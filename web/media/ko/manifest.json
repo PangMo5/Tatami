@@ -264,6 +264,37 @@
       "video": "layouts.mp4"
     },
     {
+      "bytes": 1117220,
+      "capturedSceneSHA256": "12bb18663246b1daf4a7fbd5a04eb9cb42863aa78da51fcff72ae021370570a0",
+      "description": "관련 앱을 묶어 한 타일을 공유하고, 화면을 더 쪼개지 않고 제자리에서 번갈아 봐요.",
+      "durationSeconds": 20.3,
+      "locale": "ko",
+      "maxMB": 16,
+      "maxSeconds": 32,
+      "poster": "stack-groups.jpg",
+      "relatedSettings": [
+        {
+          "anchor": "profiles-and-workspaces",
+          "key": "profiles.workspaces.stackGroups"
+        },
+        {
+          "anchor": "settingsmarker",
+          "key": "settings.marker"
+        }
+      ],
+      "scene": "stack-groups",
+      "sceneSHA256": "12bb18663246b1daf4a7fbd5a04eb9cb42863aa78da51fcff72ae021370570a0",
+      "section": "tiling",
+      "seedOptions": [
+        "--keep-window"
+      ],
+      "sha256": "1453320c3256da644b37a4fa1f82603bbd8c90ba036f07bbd5ac73286b45ba3d",
+      "sourceSHA256": "62cd5ea5f94396ee1cc3619ed1e81dab53d2185b149dc58ef37b11fcfb0d04bd",
+      "tatamiVersion": "1.15.2",
+      "title": "스택 그룹으로 한 타일 공유하기",
+      "video": "stack-groups.mp4"
+    },
+    {
       "bytes": 1077886,
       "capturedSceneSHA256": "504b89f0935f6bb0ff6df949a1f6044985e040af2a6e9d480d0081c5161db1aa",
       "description": "비율을 바꾼 뒤 작업 공간을 오가고 앱을 다시 열어도 배치를 유지해요.",
@@ -742,10 +773,10 @@
       "video": "layout-editor.mp4"
     },
     {
-      "bytes": 777354,
-      "capturedSceneSHA256": "8b80f500247b3f67f2a3558901b86a643b4c821849b7e41a6bd48283e016fb69",
-      "description": "실제 화면을 움직이지 않고 제스처 동작과 단축키를 익혀요. 물리 트랙패드 입력 장면은 포함하지 않았어요.",
-      "durationSeconds": 29.9,
+      "bytes": 1247033,
+      "capturedSceneSHA256": "ccdbdac8598251d57b9714d06106c976d9a959950804ca04e4c6f409bb342588",
+      "description": "대화형 환영 미리보기로 흐름을 익히고, 내 앱으로 작업 공간을 만든 뒤 Mac에서 바로 실습해요.",
+      "durationSeconds": 20,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 45,
@@ -761,14 +792,14 @@
         }
       ],
       "scene": "guided-setup",
-      "sceneSHA256": "dd6aebb7d74348100552011e16f092eac7e2a9aeca3cb07074f6fe92b1e0542b",
+      "sceneSHA256": "ccdbdac8598251d57b9714d06106c976d9a959950804ca04e4c6f409bb342588",
       "section": "guided-setup",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "abc66f885c6a087d1190e75af76d797eef97f54683e6304916cea93077c43ef5",
-      "sourceSHA256": "bf659358a334356b03da18df6b9cb1551728a7e6f4a807717586eb803e6c4d3f",
-      "tatamiVersion": "1.13.0",
+      "sha256": "3195a78226535ca968c0f17225ff80cd05eb8597fe23be5583f041b186952333",
+      "sourceSHA256": "cd8feb5ef498d509d504f48cad878fb1c4b984cc96d1105b42f19337e8c08a1b",
+      "tatamiVersion": "1.15.2",
       "title": "직접 사용하며 익히기",
       "video": "guided-setup.mp4"
     },
@@ -800,10 +831,10 @@
       "video": "settings-search.mp4"
     },
     {
-      "bytes": 667047,
-      "capturedSceneSHA256": "cc704bec0c63d2ff2c2c373040b7bfca07661c70aa208bf6245ed8b5b8a3f63d",
-      "description": "예시 AI 제안을 검증하고 초안에 적용해요. 이 영상에서는 외부 AI 서비스를 호출하지 않아요.",
-      "durationSeconds": 16.5,
+      "bytes": 1013453,
+      "capturedSceneSHA256": "d960ef1739af7ea4ce140d85a2a1f84ffc84ae9027e34d159eef0334759d193a",
+      "description": "스택 그룹과 임시 공간이 담긴 AI 제안을 검증하고, 실제 화면은 건드리지 않은 채 초안에만 반영해요.",
+      "durationSeconds": 18.9,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 32,
@@ -819,14 +850,14 @@
         }
       ],
       "scene": "ai-draft",
-      "sceneSHA256": "cc704bec0c63d2ff2c2c373040b7bfca07661c70aa208bf6245ed8b5b8a3f63d",
+      "sceneSHA256": "d960ef1739af7ea4ce140d85a2a1f84ffc84ae9027e34d159eef0334759d193a",
       "section": "guided-setup",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "ac6b3d307c2bfe59335df68cee4022231a376a141758f4f5677bf6625d5d46c0",
-      "sourceSHA256": "5c833cd5e9bf38653edc4b1e66c7cec28613694531c981cdde8bf7901668b814",
-      "tatamiVersion": "1.14.0",
+      "sha256": "7e1f6142ba299cca22b2ac8f5cb4fad0f6baa0cb870bf449ecbd693ba13b1185",
+      "sourceSHA256": "12617bd26cdc892f8cad7ffd5a8098a148c0d9c9840ac1faedd8d1515676acd8",
+      "tatamiVersion": "1.15.2",
       "title": "제안받은 구성 검토하기",
       "video": "ai-draft.mp4"
     }

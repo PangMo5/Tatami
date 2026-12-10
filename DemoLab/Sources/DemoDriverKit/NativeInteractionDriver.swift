@@ -30,11 +30,24 @@ public enum NativeInteractionDriver {
   public static func click(bundleIdentifier: String, identifier: String) throws {
     let target = try element(bundleIdentifier: bundleIdentifier, identifier: identifier)
     try reveal(target)
+    let role = attribute(target, kAXRoleAttribute) as? String
+    if role == kAXDisclosureTriangleRole {
+      // SwiftUI DisclosureGroup on macOS exposes the label row as the
+      // AXDisclosureTriangle frame while the hit target chevron sits at its
+      // leading edge; move the pointer there and perform native AXPress.
+      let frame = try bounds(of: target)
+      try move(to: CGPoint(x: frame.minX + min(8, frame.width / 2), y: frame.midY))
+      guard AXUIElementPerformAction(target, kAXPressAction as CFString) == .success else {
+        throw InteractionError("could not toggle disclosure control: \(identifier)")
+      }
+      Thread.sleep(forTimeInterval: 0.18)
+      return
+    }
     let point = try center(of: target)
     // Enter the open submenu horizontally before moving down its rows.
     // A diagonal path through a sibling parent item can close this submenu.
     if
-      attribute(target, kAXRoleAttribute) as? String == kAXMenuItemRole,
+      role == kAXMenuItemRole,
       let rawParent = attribute(target, kAXParentAttribute),
       CFGetTypeID(rawParent) == AXUIElementGetTypeID(),
       let cursor = CGEvent(source: nil)?.location
@@ -70,8 +83,76 @@ public enum NativeInteractionDriver {
     Thread.sleep(forTimeInterval: 0.25)
   }
 
+  /// Opens the main Tatami window through its native menu-bar extra when launch
+  /// suppression kept the window closed.
+  public static func ensureSettingsWindowOpen(bundleIdentifier: String) throws {
+    if (try? mainSettingsWindow(bundleIdentifier: bundleIdentifier)) != nil {
+      return
+    }
+    guard let application = NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier).first else {
+      throw InteractionError("application is not running: \(bundleIdentifier)")
+    }
+    let axApp = AXUIElementCreateApplication(application.processIdentifier)
+    let statusDeadline = ContinuousClock.now.advanced(by: .seconds(4))
+    var statusItem: AXUIElement?
+    var statusPoint: CGPoint?
+    while ContinuousClock.now < statusDeadline {
+      if
+        let extraBar = attribute(axApp, "AXExtrasMenuBar"),
+        CFGetTypeID(extraBar) == AXUIElementGetTypeID(),
+        let items = attribute(unsafeDowncast(extraBar, to: AXUIElement.self), kAXChildrenAttribute) as? [AXUIElement],
+        let item = items.first,
+        let point = try? center(of: item)
+      {
+        statusItem = item
+        statusPoint = point
+        break
+      }
+      Thread.sleep(forTimeInterval: 0.08)
+    }
+    guard let statusItem, let statusPoint else {
+      throw InteractionError("menu bar item with valid bounds not found for \(bundleIdentifier)")
+    }
+    // Click the MenuBarExtra with real mouse events so AppKit opens and tracks
+    // the menu normally without blocking AXPress.
+    try clickPoint(statusPoint)
+    let settingsTitles: Set = ["Settings", "Settings…", "설정", "설정…", "設定", "設定…", "设置", "设置…"]
+    let menuDeadline = ContinuousClock.now.advanced(by: .seconds(3))
+    var menuPoint: CGPoint?
+    while ContinuousClock.now < menuDeadline {
+      var stack: [AXUIElement] = [statusItem]
+      while let node = stack.popLast() {
+        let role = attribute(node, kAXRoleAttribute) as? String ?? ""
+        let title = attribute(node, kAXTitleAttribute) as? String ?? ""
+        if role == kAXMenuItemRole, settingsTitles.contains(title), let point = try? center(of: node) {
+          menuPoint = point
+          break
+        }
+        if let children = attribute(node, kAXChildrenAttribute) as? [AXUIElement] {
+          stack.append(contentsOf: children)
+        }
+      }
+      if menuPoint != nil {
+        break
+      }
+      Thread.sleep(forTimeInterval: 0.08)
+    }
+    guard let menuPoint else {
+      throw InteractionError("Settings menu item with valid bounds not found for \(bundleIdentifier)")
+    }
+    try clickPoint(menuPoint)
+    let deadline = ContinuousClock.now.advanced(by: .seconds(4))
+    while ContinuousClock.now < deadline {
+      if (try? mainSettingsWindow(bundleIdentifier: bundleIdentifier)) != nil {
+        return
+      }
+      Thread.sleep(forTimeInterval: 0.08)
+    }
+    _ = try mainSettingsWindow(bundleIdentifier: bundleIdentifier)
+  }
+
   public static func prepareSettingsWindow(bundleIdentifier: String) throws {
-    let window = try element(bundleIdentifier: bundleIdentifier, identifier: "main")
+    let window = try mainSettingsWindow(bundleIdentifier: bundleIdentifier)
     var frame = try bounds(of: window)
     try drag(from: CGPoint(x: frame.minX + 110, y: frame.minY + 15), to: CGPoint(x: 260, y: 125))
     frame = try bounds(of: window)
@@ -79,7 +160,7 @@ public enum NativeInteractionDriver {
   }
 
   public static func clickSettingsWindowTitle(bundleIdentifier: String) throws {
-    let window = try element(bundleIdentifier: bundleIdentifier, identifier: "main")
+    let window = try mainSettingsWindow(bundleIdentifier: bundleIdentifier)
     // Auto-opened fixture apps can cover Tatami during launch. Raise the
     // actual window first so the title click cannot hit an app behind it.
     guard AXUIElementPerformAction(window, kAXRaiseAction as CFString) == .success else {
@@ -265,9 +346,40 @@ public enum NativeInteractionDriver {
 
   // MARK: Private
 
+  private static func mainSettingsWindow(bundleIdentifier: String) throws -> AXUIElement {
+    guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier).first else {
+      throw InteractionError("app is not running: \(bundleIdentifier)")
+    }
+    let root = AXUIElementCreateApplication(app.processIdentifier)
+    let windows = attribute(root, kAXWindowsAttribute) as? [AXUIElement] ?? []
+    if
+      let explicit = windows.first(where: {
+        (attribute($0, kAXIdentifierAttribute) as? String) == "main" && (try? bounds(of: $0)) != nil
+      })
+    {
+      return explicit
+    }
+    let onboardingTitles: Set = ["Guided Setup", "설정 안내", "가이드 설정", "ガイド設定", "设置向导", "設定導覽"]
+    if
+      let fallback = windows.first(where: { window in
+        let id = attribute(window, kAXIdentifierAttribute) as? String ?? ""
+        let title = attribute(window, kAXTitleAttribute) as? String ?? ""
+        let role = attribute(window, kAXRoleAttribute) as? String ?? ""
+        guard role == kAXWindowRole, id != "onboarding", !onboardingTitles.contains(title) else {
+          return false
+        }
+        guard let frame = try? bounds(of: window) else { return false }
+        return frame.width >= 600 && frame.height >= 400
+      })
+    {
+      return fallback
+    }
+    throw InteractionError("native control not found: \(bundleIdentifier) / main")
+  }
+
   private static func identifiedWindow(bundleIdentifier: String) throws -> AXUIElement {
     if bundleIdentifier == "dev.PangMo5.Tatami" || bundleIdentifier == "dev.PangMo5.Tatami.debug" {
-      return try element(bundleIdentifier: bundleIdentifier, identifier: "main")
+      return try mainSettingsWindow(bundleIdentifier: bundleIdentifier)
     }
     guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier).first
     else { throw InteractionError("app is not running") }

@@ -127,6 +127,10 @@ fullscreenEnabled = true
 fullscreenColorHex = "#007AFF"
 floatingEnabled = true
 floatingColorHex = "#FF9500"
+stackEnabled = true
+stackColorHex = "#A6E3A1"
+sharedEnabled = true
+sharedColorHex = "#94E2D5"
 borrowEnabled = true
 borrowColorHex = "#AF52DE"
 size = 14
@@ -387,6 +391,38 @@ bundleIdentifier = "dev.PangMo5.DemoLab.Notes"
 name = "Notes"
 autoOpen = true
 layout = "floating"
+
+[[profiles.workspaces]]
+id = "11111111-0000-4000-8000-000000000008"
+name = "Studio"
+symbolIconName = "rectangle.stack"
+kind = "normal"
+keyEquivalent = "7"
+appToFocusBundleId = "dev.PangMo5.DemoLab.Canvas"
+
+[[profiles.workspaces.apps]]
+bundleIdentifier = "dev.PangMo5.DemoLab.Canvas"
+name = "Canvas"
+autoOpen = true
+layout = "tiled"
+
+[[profiles.workspaces.apps]]
+bundleIdentifier = "dev.PangMo5.DemoLab.Docs"
+name = "Docs"
+autoOpen = true
+layout = "tiled"
+
+[[profiles.workspaces.apps]]
+bundleIdentifier = "dev.PangMo5.DemoLab.Editor"
+name = "Editor"
+autoOpen = true
+layout = "tiled"
+
+[[profiles.workspaces.stackGroups]]
+id = "44444444-0000-4000-8000-000000000001"
+name = "Reference"
+bundleIdentifiers = ["dev.PangMo5.DemoLab.Docs", "dev.PangMo5.DemoLab.Editor"]
+colorSlot = 0
 
 # ===========================================================================
 # Profile: Desk — an external display is connected.

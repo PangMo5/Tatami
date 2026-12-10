@@ -38,8 +38,7 @@ shortcuts are this demo's configured bindings.
 <p align="center"><sub>Full size:
 <a href="Resources/Marketing/screenshots/guided-setup.png">Guided Setup</a> ·
 <a href="Resources/Marketing/screenshots/workspaces.png">Workspaces</a> ·
-<a href="Resources/Marketing/screenshots/borrow.png">Borrow</a><br />
-Captured on an earlier version. Some labels have changed since these screenshots.</sub></p>
+<a href="Resources/Marketing/screenshots/borrow.png">Borrow</a></sub></p>
 
 </details>
 
@@ -98,6 +97,8 @@ displays, and automation that work together, with native settings and no SIP cha
 <a href="https://tatami.pangmo5.dev/#demo-tiling" title="Watch video"><img align="right" src="web/tiling.jpg" alt="Let new windows find their place" width="160" /></a>
 
 - **Automatic BSP layout:** Insert new windows beside the current insertion target or focused tile. Use the shallowest tile when neither is available.
+- **Stack Groups:** Group related or multi-window apps in a workspace so their tiled windows share a single tile and flip in place without shrinking the layout, with group colors shown in the window switcher ([watch demo](https://tatami.pangmo5.dev/#demo-stack-groups)).
+- **Window corner markers:** Optional corner badges identify stacked, shared, borrowed, always-on-top, and zoomed windows at a glance.
 - **Keyboard operations:** With the recommended bindings, use `ctrl + alt` with `h`, `j`, `k`, or `l` to focus, arrow keys to swap, and `=` or `-` to grow or shrink the focused tile.
 - **Interactive window switching:** Tap the window-switch shortcut for an immediate switch, or hold its modifier for a compact app / window switcher. It stays scoped to the display under the pointer, can include Shared Apps, shows each window's current state, and lets you choose the exact target with the keyboard or pointer.
 - **Zoom and splits:** Fill the workspace with one window or toggle split orientation.

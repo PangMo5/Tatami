@@ -1,0 +1,108 @@
+{
+  "name" : "stack-groups",
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "kind" : "prepareSettings"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "text:Studio",
+      "kind" : "click"
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "スタックグループ"
+    },
+    {
+      "kind" : "caption",
+      "text" : "関連するアプリをスタックグループにすると、1つのタイルを共有できます。"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2000
+    },
+    {
+      "kind" : "closeSettings"
+    },
+    {
+      "kind" : "caption",
+      "text" : "ワークスペースを開くと、Canvas の横に Reference のスタックタイルが並びます。"
+    },
+    {
+      "chord" : "ctrl + alt + shift - 7",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Studio"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs",
+        "Editor"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1400
+    },
+    {
+      "chord" : "ctrl + alt - h",
+      "kind" : "key"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 700
+    },
+    {
+      "kind" : "caption",
+      "text" : "ウインドウ切り替えを長押しすると、スタックグループが色付きで見えます。"
+    },
+    {
+      "gapMs" : 850,
+      "keys" : [
+        "tab",
+        "tab"
+      ],
+      "kind" : "hold",
+      "modifiers" : "alt",
+      "releaseAfterMs" : 1400
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1200
+    },
+    {
+      "kind" : "caption",
+      "text" : "画面をさらに分割せず、同じタイルの位置でスタック内のウインドウを切り替えます。"
+    },
+    {
+      "chord" : "alt - tab",
+      "kind" : "key"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1400
+    },
+    {
+      "chord" : "alt - tab",
+      "kind" : "key"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    }
+  ],
+  "summary" : "関連するアプリをまとめて同じタイルを共有し、画面を狭めずにその場で切り替えます。",
+  "title" : "スタックグループでタイルを共有"
+}

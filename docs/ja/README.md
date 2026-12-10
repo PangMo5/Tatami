@@ -27,7 +27,7 @@ Tatami はアプリを仮想ワークスペースにまとめ、キーや設定�
   <img src="../../Resources/Marketing/screenshots/overview.png" alt="Tatami のガイド、プロファイルとワークスペースの設定、タイル表示の隣に借りた一時スペースです。" width="100%">
 </p>
 
-<p align="center"><sub>元のサイズ：<a href="../../Resources/Marketing/screenshots/guided-setup.png">ガイド設定</a> · <a href="../../Resources/Marketing/screenshots/workspaces.png">ワークスペース</a> · <a href="../../Resources/Marketing/screenshots/borrow.png">借りる</a><br> 以前のバージョンで撮影したため、一部の表記は現在と異なります。</sub></p>
+<p align="center"><sub>フルサイズ: <a href="../../Resources/Marketing/screenshots/guided-setup.png">ガイド設定</a> · <a href="../../Resources/Marketing/screenshots/workspaces.png">ワークスペース</a> · <a href="../../Resources/Marketing/screenshots/borrow.png">借りる</a></sub></p>
 
 </details>
 
@@ -78,6 +78,8 @@ Mission Control を日々使いながら、ワークスペースやウインド�
 <a href="https://tatami.pangmo5.dev/ja/#demo-tiling" title="動画を見る"><img align="right" src="../../web/media/ja/tiling.jpg" alt="新しいウインドウが自然に収まる" width="160"></a>
 
 - **自動 BSP 配置：** 新しいウインドウは、現在の挿入先またはフォーカス中のタイルの隣に配置します。どちらもなければ、ツリーで最も浅いタイルを使います。
+- **スタックグループ:** ワークスペース内で関連アプリやマルチウインドウアプリをまとめ、1 つのタイルを共有してレイアウトを狭めずにその場で切り替えられます。ウインドウ切り替え画面にもグループ色が表示されます ([デモを見る](https://tatami.pangmo5.dev/ja/#demo-stack-groups))。
+- **ウインドウの角マーカー:** スタック、共有、一時表示、最前面、拡大表示中のウインドウを角のバッジでひと目で見分けられます。
 - **キーボード操作：** 推奨設定では、`ctrl + alt` と `h`、`j`、`k`、`l` でフォーカスを移動し、矢印キーでウインドウを入れ替え、`=` または `-` でフォーカス中のタイルを拡大・縮小します。
 - **ウインドウを選択：** 短く押すとすぐ切り替わり、修飾キーを長く押すと一覧が開きます。ポインタの画面内で動作し、共有アプリも含められます。状態を見ながらキーやマウスで選べます。
 - **ズームと分割：** 一つのウインドウを作業全体に広げたり、分割方向を切り替えたりできます。

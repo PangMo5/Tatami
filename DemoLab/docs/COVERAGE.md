@@ -1,6 +1,6 @@
 # Demo coverage and verification
 
-The publication inventory contains 27 scenarios: a complete workflow and 26
+The publication inventory contains 30 scenarios: a complete workflow and 29
 focused demonstrations. Every supported locale has its own app language,
 fixture content, typed input, captions and capture assertions. Accepted takes
 are selected by locale, recorded actions and capture quality, then exported separately.
@@ -11,11 +11,11 @@ are selected by locale, recorded actions and capture quality, then exported sepa
 | --- | --- | --- |
 | Workspaces | 3 | Direct/recent/ordered switching, auto-open/reopen, app membership moves. |
 | Profiles and displays | 5 | Profile switching, GUI profile duplication, selective workspace copying, two-screen chains, cross-display focus, automatic profile activation on connect/disconnect. |
-| Tiling and focus | 7 | Insert/close, swap, split orientation, resize/balance, drag, workspace zoom, directional focus, MFF/FFM, held/quick window switcher, native visual layout editor. |
+| Tiling and focus | 9 | Insert/close, swap, split orientation, resize/balance, drag, workspace zoom, directional focus, MFF/FFM, held/quick window switcher, Stack Groups, native visual layout editor. |
 | Borrow | 3 | Conversation alongside work, persistent scratchpad, edge selection, cross-block focus, full activation and return. |
 | Window modes | 3 | Per-workspace Always on Top, Shared Always on Top, interactive mirrors, Leave As Is and its inclusion in the window switcher. |
 | Automation | 3 | Real CLI output, a multi-command focus-session script, lifecycle/HUD hooks, atomic TOML edits with live reload. |
-| Guided Setup | 2 | Built-in gesture previews and real keyboard practice; validation and application of an example AI proposal to the draft. |
+| Guided Setup | 3 | Interactive Welcome preview, Build Workspaces, live-practice consent and real layout commands; Settings search; validation and application of an example AI proposal with Stack Groups and a scratchpad to the draft. |
 
 The hero ties design/theme selection, actual PNG export, saved writing, review
 checks/approval, Borrow, shared status, CLI automation and display-aware profile
@@ -47,9 +47,9 @@ movie and its poster cannot silently mix with the previous generation.
   `scenes/native-fullscreen.json` and the failed `recordings/v4-edge1/fullscreen*`
   preserve the reproduction. It is excluded from publication. The film named
   `fullscreen` demonstrates Tatami workspace zoom/restore, which passed.
-- **Physical gestures:** Guided Setup uses its explicit gesture-preview buttons
-  and real keyboard shortcuts. Physical three/four-finger recognition is not
-  claimed from the VM.
+- **Physical gestures:** Guided Setup demonstrates its interactive Welcome preview,
+  live-practice consent, and real keyboard shortcuts. Physical three/four-finger
+  recognition is not claimed from the VM.
 - **AI:** the proposal is a labelled local example. No external AI request is
   made. The live TOML was checked after the take and still contained the original
   workspace names; the example was applied only to the draft.

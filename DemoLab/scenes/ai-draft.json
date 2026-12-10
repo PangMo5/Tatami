@@ -1,7 +1,7 @@
 {
   "name": "ai-draft",
   "title": "Review a suggested setup",
-  "summary": "Validate an example AI proposal and apply it to the draft. No external AI service is called in this recording.",
+  "summary": "Validate an example AI proposal with Stack Groups and a scratchpad, then apply it to the draft without touching your desktop.",
   "requires": {
     "displays": 1
   },
@@ -27,18 +27,22 @@
       "identifier": "description:Run Guided Setup…"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "description:Continue"
+      "kind": "beat",
+      "ms": 400
+    },
+    {
+      "kind": "closeWindow",
+      "app": "Tatami"
     },
     {
       "kind": "click",
       "app": "Tatami",
-      "identifier": "description:Continue"
+      "identifier": "description:Build Workspaces",
+      "activate": false
     },
     {
       "kind": "clipboard",
-      "text": "{\n  \"workspaces\": [\n    {\n      \"name\": \"Design review\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Canvas\",\n        \"dev.PangMo5.DemoLab.Docs\"\n      ]\n    },\n    {\n      \"name\": \"Writing\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Editor\"\n      ]\n    },\n    {\n      \"name\": \"Conversation\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Chat\"\n      ]\n    },\n    {\n      \"name\": \"Quick notes\",\n      \"kind\": \"scratchpad\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Notes\"\n      ]\n    }\n  ]\n}\n"
+      "text": "{\n  \"workspaces\": [\n    {\n      \"name\": \"Design review\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Canvas\",\n        \"dev.PangMo5.DemoLab.Docs\",\n        \"dev.PangMo5.DemoLab.Review\"\n      ],\n      \"stackGroups\": [\n        {\n          \"name\": \"Reference\",\n          \"stackedBundleIdentifiers\": [\n            \"dev.PangMo5.DemoLab.Docs\",\n            \"dev.PangMo5.DemoLab.Review\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"Writing\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Editor\"\n      ]\n    },\n    {\n      \"name\": \"Conversation\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Chat\"\n      ]\n    },\n    {\n      \"name\": \"Quick notes\",\n      \"kind\": \"scratchpad\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Notes\"\n      ]\n    }\n  ]\n}\n"
     }
   ],
   "steps": [
@@ -48,7 +52,7 @@
     },
     {
       "kind": "caption",
-      "text": "Review an AI-proposed configuration before applying it."
+      "text": "Open AI planning to pick workflow tags or paste a proposal."
     },
     {
       "kind": "saveLayout",
@@ -57,7 +61,18 @@
     {
       "kind": "click",
       "app": "Tatami",
-      "identifier": "description:3. Paste Result"
+      "identifier": "description:Get AI Workspace Suggestions",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 1000
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "button:3. Paste Result",
+      "activate": false
     },
     {
       "kind": "expectValue",
@@ -67,25 +82,26 @@
     },
     {
       "kind": "beat",
-      "ms": 1300
+      "ms": 1500
     },
     {
       "kind": "caption",
-      "text": "Check which apps are assigned to each proposed workspace."
+      "text": "Review proposed workspaces, Stack Groups, and scratchpads first."
     },
     {
       "kind": "hover",
       "app": "Tatami",
-      "identifier": "description:Apply Plan to Draft"
+      "identifier": "button:Use These Workspaces"
     },
     {
       "kind": "beat",
-      "ms": 2000
+      "ms": 1800
     },
     {
       "kind": "click",
       "app": "Tatami",
-      "identifier": "description:Apply Plan to Draft"
+      "identifier": "button:Use These Workspaces",
+      "activate": false
     },
     {
       "kind": "expectEnabled",
@@ -99,12 +115,13 @@
     },
     {
       "kind": "beat",
-      "ms": 1800
+      "ms": 1600
     },
     {
       "kind": "click",
       "app": "Tatami",
-      "identifier": "sheet:button:Continue"
+      "identifier": "sheet:button:Continue",
+      "activate": false
     },
     {
       "kind": "hover",
@@ -121,7 +138,7 @@
     },
     {
       "kind": "beat",
-      "ms": 2300
+      "ms": 2200
     }
   ]
 }

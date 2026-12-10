@@ -406,6 +406,10 @@ public struct WorkspaceActivationFeature {
       return activeWorkspacesByDisplay.values.first
     }
 
+    public var layoutWorkspaceIDs: Set<Workspace.ID> {
+      visibleWorkspaceIDs.filter { canManageWorkspace($0) }
+    }
+
     /// The display that owns a live workspace. Placement is derived from the
     /// display/workspace graph, never from the cursor.
     public func displayShowing(_ workspaceId: Workspace.ID) -> DisplayName? {
@@ -449,10 +453,6 @@ public struct WorkspaceActivationFeature {
         ids.formUnion(composition.borrowed.map(\.workspace))
       }
       return ids
-    }
-
-    var layoutWorkspaceIDs: Set<Workspace.ID> {
-      visibleWorkspaceIDs.filter { canManageWorkspace($0) }
     }
 
     /// The Tatami-managed universe: every bundle id registered to a workspace

@@ -82,6 +82,7 @@ private struct OnboardingLivePracticeHUD: View {
       focused: activation.lastObservedFocusedWindow,
       borrowedWorkspace: display.flatMap { activation.compositionsByDisplay[$0]?.borrowed.first?.workspace },
       isSettling: activation.isActivating || !activation.activeLayoutWriteGenerations.isEmpty
+        || host.map { !activation.layoutWorkspaceIDs.contains($0.id) } == true
         || display.map { activation.borrowHydrationsByDisplay[$0] != nil } == true,
     )
 
@@ -501,6 +502,7 @@ private struct OnboardingLivePracticeHUD: View {
       !activation.isActivating,
       activation.activeLayoutWriteGenerations.isEmpty,
       let hostID,
+      activation.layoutWorkspaceIDs.contains(hostID),
       let tree = activation.tilingTrees[hostID],
       case .branch = tree
     else { return nil }
