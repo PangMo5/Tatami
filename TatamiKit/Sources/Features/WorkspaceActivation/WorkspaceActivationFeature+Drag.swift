@@ -64,6 +64,7 @@ extension WorkspaceActivationFeature {
 
     let settings = state.config.settings
     let minimumSize = state.minimumSizeLookup()
+    let overflowPriority = state.overflowPriorityLookup()
     // Resize against the block's geometry (composition sub-rect when composed).
     let (_, workArea) = tilingContext(for: workspaceId, state: state)
     let gap = CGFloat(settings.layout.gapInner)
@@ -71,7 +72,14 @@ extension WorkspaceActivationFeature {
     // The window's currently-tiled frame; compared against the new AX frame
     // to see which edge(s) the user dragged. (1.5 px tolerance also rejects
     // the echo of our own apply.)
-    guard let expected = tree.frames(in: workArea, gap: gap, minimumSize: minimumSize)[key] else { return .none }
+    guard
+      let expected = tree.frames(
+        in: workArea,
+        gap: gap,
+        minimumSize: minimumSize,
+        overflowPriority: overflowPriority,
+      )[key]
+    else { return .none }
     let tolerance: CGFloat = 1.5
 
     // Each dragged edge maps to the nearest ancestor split running along it
@@ -88,6 +96,7 @@ extension WorkspaceActivationFeature {
           in: workArea,
           gap: gap,
           minimumSize: minimumSize,
+          overflowPriority: overflowPriority,
         ),
         case .branch(let branch) = newTree.subtree(at: fencePath)
       else { return }
@@ -96,6 +105,7 @@ extension WorkspaceActivationFeature {
         in: workArea,
         gap: gap,
         minimumSize: minimumSize,
+        overflowPriority: overflowPriority,
       )
       // `subdivide` lays children out as [first][gap][second]. For a window in
       // the *second* child (the .west / .north fence) the dragged edge is that
@@ -199,6 +209,7 @@ extension WorkspaceActivationFeature {
       in: workArea,
       gap: CGFloat(settings.layout.gapInner),
       minimumSize: state.minimumSizeLookup(),
+      overflowPriority: state.overflowPriorityLookup(),
     )
     guard
       let target = allFrames.first(where: { other, rect in
@@ -244,6 +255,7 @@ extension WorkspaceActivationFeature {
         tree.warpingInto(source: drop.dragged, target: drop.target, axis: .vertical, child: .first)
       }
     state.tilingTrees[workspaceId] = newTree
+    state.recordWindowAction(drop.dragged)
     let zoomed = state.fullscreenZoomed[workspaceId] ?? []
     state.pendingLayoutRestorations[workspaceId] = nil
     state.layoutRestorationBindings[workspaceId] = nil

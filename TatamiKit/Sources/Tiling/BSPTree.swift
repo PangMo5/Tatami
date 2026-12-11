@@ -399,15 +399,20 @@ extension BSPNode {
   }
 
   /// Rect of the subtree at `path` after subdividing `workArea` along
-  /// the same splits that `frames(in:gap:minimumSize:)` walks. Used by the resize
-  /// sync to translate an AX frame back into a parent split's ratio.
+  /// the same splits that `frames(in:gap:minimumSize:overflowPriority:)` walks.
+  /// Used by the resize sync to translate an AX frame back into a parent split's ratio.
   public func rect(
     at path: [Side],
     in workArea: CGRect,
     gap: CGFloat,
     minimumSize: (WindowID) -> CGSize = { _ in .zero },
+    overflowPriority: (WindowID) -> UInt64 = { _ in 0 },
   ) -> CGRect {
-    let measured = measuredMinimumSizes(gap: gap, minimumSize: minimumSize)
+    let measured = measuredMinimumSizes(
+      gap: gap,
+      minimumSize: minimumSize,
+      overflowPriority: overflowPriority,
+    )
     var rect = workArea
     var node = self
     var measureNode = measured
@@ -437,7 +442,11 @@ extension BSPNode {
     gap: CGFloat,
     minimumSize: (WindowID) -> CGSize,
   ) -> CGSize {
-    measuredMinimumSizes(gap: gap, minimumSize: minimumSize).measure.minSize
+    measuredMinimumSizes(
+      gap: gap,
+      minimumSize: minimumSize,
+      overflowPriority: { _ in 0 },
+    ).measure.minSize
   }
 
   // MARK: Private
@@ -715,6 +724,7 @@ extension BSPNode {
     gap: CGFloat,
     focusOrder: [WindowID] = [],
     minimumSize: (WindowID) -> CGSize = { _ in .zero },
+    overflowPriority: (WindowID) -> UInt64 = { _ in 0 },
   ) -> BSPNode {
     if
       let target = directionalNeighbor(
@@ -724,6 +734,7 @@ extension BSPNode {
         gap: gap,
         focusOrder: focusOrder,
         minimumSize: minimumSize,
+        overflowPriority: overflowPriority,
       )
     {
       return swapping(window, target)
@@ -803,6 +814,7 @@ extension BSPNode {
     in workArea: CGRect,
     gap: CGFloat,
     minimumSize: (WindowID) -> CGSize,
+    overflowPriority: (WindowID) -> UInt64 = { _ in 0 },
   ) -> BSPNode {
     guard
       let path = pathTo(window: window),
@@ -816,6 +828,7 @@ extension BSPNode {
       in: workArea,
       gap: gap,
       minimumSize: minimumSize,
+      overflowPriority: overflowPriority,
     )
   }
 
@@ -829,6 +842,7 @@ extension BSPNode {
     in workArea: CGRect,
     gap: CGFloat,
     minimumSize: (WindowID) -> CGSize,
+    overflowPriority: (WindowID) -> UInt64 = { _ in 0 },
   ) -> BSPNode {
     guard let path = pathTo(window: window) else { return self }
     guard let ancestorPath = nearestAncestor(matching: axis, on: path) else { return self }
@@ -839,6 +853,7 @@ extension BSPNode {
       in: workArea,
       gap: gap,
       minimumSize: minimumSize,
+      overflowPriority: overflowPriority,
     )
     return replacing(path: ancestorPath) { node in
       guard case .branch(let b) = node else { return node }
@@ -857,6 +872,7 @@ extension BSPNode {
     in workArea: CGRect,
     gap: CGFloat,
     minimumSize: (WindowID) -> CGSize,
+    overflowPriority: (WindowID) -> UInt64 = { _ in 0 },
   ) -> BSPNode {
     let axis: SplitAxis =
       (direction == .east || direction == .west) ? .vertical : .horizontal
@@ -867,6 +883,7 @@ extension BSPNode {
       in: workArea,
       gap: gap,
       minimumSize: minimumSize,
+      overflowPriority: overflowPriority,
     )
   }
 
@@ -890,9 +907,16 @@ extension BSPNode {
     in workArea: CGRect,
     gap: CGFloat,
     minimumSize: (WindowID) -> CGSize = { _ in .zero },
+    overflowPriority: (WindowID) -> UInt64 = { _ in 0 },
   ) -> [Side]? {
     guard let path = pathTo(window: window) else { return nil }
-    let windowRect = rect(at: path, in: workArea, gap: gap, minimumSize: minimumSize)
+    let windowRect = rect(
+      at: path,
+      in: workArea,
+      gap: gap,
+      minimumSize: minimumSize,
+      overflowPriority: overflowPriority,
+    )
     let targetAxis: SplitAxis = (direction == .east || direction == .west)
       ? .vertical
       : .horizontal
@@ -901,7 +925,13 @@ extension BSPNode {
     var bestPath: [Side]?
     for i in (0..<path.count).reversed() {
       let candidatePath = Array(path.prefix(i))
-      let candidateRect = rect(at: candidatePath, in: workArea, gap: gap, minimumSize: minimumSize)
+      let candidateRect = rect(
+        at: candidatePath,
+        in: workArea,
+        gap: gap,
+        minimumSize: minimumSize,
+        overflowPriority: overflowPriority,
+      )
       guard
         case .branch(let b) = subtree(at: candidatePath),
         b.split == targetAxis
@@ -1071,9 +1101,14 @@ extension BSPNode {
     in rect: CGRect,
     gap: CGFloat,
     minimumSize: (WindowID) -> CGSize = { _ in .zero },
+    overflowPriority: (WindowID) -> UInt64 = { _ in 0 },
   ) -> [WindowID: CGRect] {
     var out = [WindowID: CGRect]()
-    let measured = measuredMinimumSizes(gap: gap, minimumSize: minimumSize)
+    let measured = measuredMinimumSizes(
+      gap: gap,
+      minimumSize: minimumSize,
+      overflowPriority: overflowPriority,
+    )
     layout(into: &out, rect: rect, parentRect: rect, gap: gap, measured: measured)
     return out
   }
@@ -1085,10 +1120,23 @@ extension BSPNode {
     gap: CGFloat,
     fullscreenZoomed: Set<WindowID>,
     minimumSize: (WindowID) -> CGSize = { _ in .zero },
+    overflowPriority: (WindowID) -> UInt64 = { _ in 0 },
   ) -> [WindowID: CGRect] {
     let zoomed = fullscreenZoomed.intersection(windows)
-    guard !zoomed.isEmpty else { return frames(in: area, gap: gap, minimumSize: minimumSize) }
-    var result = removingAll(zoomed)?.frames(in: area, gap: gap, minimumSize: minimumSize) ?? [:]
+    guard !zoomed.isEmpty else {
+      return frames(
+        in: area,
+        gap: gap,
+        minimumSize: minimumSize,
+        overflowPriority: overflowPriority,
+      )
+    }
+    var result = removingAll(zoomed)?.frames(
+      in: area,
+      gap: gap,
+      minimumSize: minimumSize,
+      overflowPriority: overflowPriority,
+    ) ?? [:]
     for window in zoomed { result[window] = area }
     return result
   }
@@ -1239,8 +1287,14 @@ extension BSPNode {
     gap: CGFloat,
     focusOrder: [WindowID] = [],
     minimumSize: (WindowID) -> CGSize = { _ in .zero },
+    overflowPriority: (WindowID) -> UInt64 = { _ in 0 },
   ) -> WindowID? {
-    let frames = frames(in: workArea, gap: gap, minimumSize: minimumSize)
+    let frames = frames(
+      in: workArea,
+      gap: gap,
+      minimumSize: minimumSize,
+      overflowPriority: overflowPriority,
+    )
     guard let mine = frames[key] else { return nil }
     // Precompute the focus-order rank (first index per id) once so the
     // recency tiebreak is an O(1) lookup, not a fresh O(n) `firstIndex`
@@ -1337,6 +1391,7 @@ extension BSPNode {
   fileprivate struct NodeMinimumMeasure {
     var minSize: CGSize
     var unconstrainedSpan: CGSize
+    var maxPriority: UInt64
   }
 
   fileprivate indirect enum MeasuredMinimumNode {
@@ -1372,12 +1427,21 @@ extension BSPNode {
     let rightMin: CGFloat = branch.split == .vertical
       ? rightMeasure.measure.minSize.width
       : rightMeasure.measure.minSize.height
+    let overflowPriority: BSPSide? =
+      if leftMeasure.measure.maxPriority > rightMeasure.measure.maxPriority {
+        .left
+      } else if rightMeasure.measure.maxPriority > leftMeasure.measure.maxPriority {
+        .right
+      } else {
+        nil
+      }
     return branch.split.subdivide(
       rect,
       ratio: branch.ratio,
       gap: gap,
       leftMinimum: leftMin,
       rightMinimum: rightMin,
+      overflowPriority: overflowPriority,
     )
   }
 
@@ -1386,25 +1450,37 @@ extension BSPNode {
   private func measuredMinimumSizes(
     gap: CGFloat,
     minimumSize: (WindowID) -> CGSize,
+    overflowPriority: (WindowID) -> UInt64,
   ) -> MeasuredMinimumNode {
     let floor = BSPLayoutConstraints.unconstrainedLeafFloor
     switch self {
     case .leaf(let leaf):
       var minWidth: CGFloat = 0
       var minHeight: CGFloat = 0
+      var maxPriority: UInt64 = 0
       for id in leaf.windowList {
         let size = minimumSize(id)
         minWidth = max(minWidth, max(0, size.width))
         minHeight = max(minHeight, max(0, size.height))
+        maxPriority = max(maxPriority, overflowPriority(id))
       }
       return .leaf(NodeMinimumMeasure(
         minSize: CGSize(width: minWidth, height: minHeight),
         unconstrainedSpan: CGSize(width: floor, height: floor),
+        maxPriority: maxPriority,
       ))
 
     case .branch(let branch):
-      let leftMeasured = branch.left.measuredMinimumSizes(gap: gap, minimumSize: minimumSize)
-      let rightMeasured = branch.right.measuredMinimumSizes(gap: gap, minimumSize: minimumSize)
+      let leftMeasured = branch.left.measuredMinimumSizes(
+        gap: gap,
+        minimumSize: minimumSize,
+        overflowPriority: overflowPriority,
+      )
+      let rightMeasured = branch.right.measuredMinimumSizes(
+        gap: gap,
+        minimumSize: minimumSize,
+        overflowPriority: overflowPriority,
+      )
       if case .leaf(let leftLeaf) = branch.left, leftLeaf.parentZoom {
         return .branch(leftMeasured.measure, left: leftMeasured, right: rightMeasured)
       }
@@ -1413,6 +1489,7 @@ extension BSPNode {
       }
       let lm = leftMeasured.measure
       let rm = rightMeasured.measure
+      let maxPriority = max(lm.maxPriority, rm.maxPriority)
       let measure: NodeMinimumMeasure
       switch branch.split {
       case .vertical:
@@ -1430,6 +1507,7 @@ extension BSPNode {
         measure = NodeMinimumMeasure(
           minSize: CGSize(width: minW, height: minH),
           unconstrainedSpan: CGSize(width: unconstrainedW, height: unconstrainedH),
+          maxPriority: maxPriority,
         )
 
       case .horizontal:
@@ -1447,6 +1525,7 @@ extension BSPNode {
         measure = NodeMinimumMeasure(
           minSize: CGSize(width: minW, height: minH),
           unconstrainedSpan: CGSize(width: unconstrainedW, height: unconstrainedH),
+          maxPriority: maxPriority,
         )
       }
       return .branch(measure, left: leftMeasured, right: rightMeasured)
@@ -1458,8 +1537,13 @@ extension BSPNode {
     in workArea: CGRect,
     gap: CGFloat,
     minimumSize: (WindowID) -> CGSize,
+    overflowPriority: (WindowID) -> UInt64,
   ) -> CGFloat? {
-    let measured = measuredMinimumSizes(gap: gap, minimumSize: minimumSize)
+    let measured = measuredMinimumSizes(
+      gap: gap,
+      minimumSize: minimumSize,
+      overflowPriority: overflowPriority,
+    )
     var rect = workArea
     var node = self
     var measureNode = measured
@@ -1575,8 +1659,10 @@ extension BSPNode.SplitAxis {
   /// axis. When both minimums are `<= 0`, this is identical to
   /// `subdivide(_:ratio:gap:)`. When only one side is constrained, reserves a
   /// small floor (`min(unconstrainedFloor, 10% of usable)`) for the
-  /// unconstrained side; on overflow (`leftNeed + rightNeed > usable`),
-  /// allocates proportionally so neither side collapses to zero.
+  /// unconstrained side; on overflow (`leftBound + rightBound > usable`),
+  /// honors `overflowPriority` when set (giving that side up to
+  /// `usable - fallbackFloor`) or falls back to proportional allocation so
+  /// neither side collapses to zero.
   func subdivide(
     _ rect: CGRect,
     ratio: CGFloat,
@@ -1584,6 +1670,7 @@ extension BSPNode.SplitAxis {
     leftMinimum: CGFloat,
     rightMinimum: CGFloat,
     unconstrainedFloor: CGFloat = BSPLayoutConstraints.unconstrainedLeafFloor,
+    overflowPriority: BSPSide? = nil,
   ) -> (CGRect, CGRect) {
     let clampedLeftMin = max(0, leftMinimum)
     let clampedRightMin = max(0, rightMinimum)
@@ -1605,13 +1692,24 @@ extension BSPNode.SplitAxis {
       let rawFirst = (usable * ratio).rounded()
       firstSpan = min(max(rawFirst, leftBound), usable - rightBound)
     } else {
-      let totalNeed = leftNeed + rightNeed
-      let proportional = totalNeed > 0
-        ? (usable * (leftNeed / totalNeed)).rounded()
-        : (usable * ratio).rounded()
-      firstSpan = usable >= 2
-        ? min(max(1, proportional), usable - 1)
-        : proportional
+      func clampSpan(_ span: CGFloat) -> CGFloat {
+        usable >= 2 ? min(max(1, span), usable - 1) : span
+      }
+      switch overflowPriority {
+      case .left:
+        firstSpan = clampSpan(min(leftBound, usable - fallbackFloor))
+
+      case .right:
+        let secondSpan = clampSpan(min(rightBound, usable - fallbackFloor))
+        firstSpan = usable - secondSpan
+
+      case nil:
+        let totalNeed = leftNeed + rightNeed
+        let proportional = totalNeed > 0
+          ? (usable * (leftNeed / totalNeed)).rounded()
+          : (usable * ratio).rounded()
+        firstSpan = clampSpan(proportional)
+      }
     }
     let secondSpan = usable - firstSpan
     switch self {

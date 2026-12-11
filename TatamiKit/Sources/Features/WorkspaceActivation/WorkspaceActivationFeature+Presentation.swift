@@ -155,6 +155,7 @@ extension WorkspaceActivationFeature {
     guard state.config.settings.focus.mouseFollowsFocus else { return .none }
     let settings = state.config.settings
     let observedMinimums = state.observedMinimumSizes
+    let windowActionOrder = state.windowActionOrder
     let (display, rect) = tilingContext(for: workspaceId, state: state)
     let zoomed = state.fullscreenZoomed[workspaceId] ?? []
     return .run { [mouse] send in
@@ -166,6 +167,7 @@ extension WorkspaceActivationFeature {
           fullscreenZoomed: zoomed,
           targetRect: rect,
           observedMinimumSizes: observedMinimums,
+          windowActionOrder: windowActionOrder,
         )
         guard let r = frames[key] else { return nil }
         // For focus changes we only observe (cmd+`, menu, click), skip the warp

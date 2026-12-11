@@ -194,7 +194,7 @@ extension WorkspaceActivationFeature {
     for bundle in Set(request.workspace.apps.map(\.bundleIdentifier)).union(request.additionalBundleIDs) {
       windowSnapshot.markBundleDirty(bundle)
     }
-    return .concatenate(update, activateOnManagedDesktop(
+    let activation = activateOnManagedDesktop(
       workspaceId: request.workspace.id,
       setFocus: request.setFocus,
       targetDisplayOverride: request.display,
@@ -203,7 +203,17 @@ extension WorkspaceActivationFeature {
       continuesCLIActivation: request.continuesCLIActivation,
       requiresReconciliation: request.wasAway || requiresReconciliation,
       state: &state,
-    ))
+    )
+    let cliCompletion: Effect<Action> =
+      if request.continuesCLIActivation, let cliRequestID = request.cliRequestID {
+        .send(.cliActivationEffectFinished(
+          workspaceId: request.workspace.id,
+          requestID: cliRequestID,
+        ))
+      } else {
+        .none
+      }
+    return .concatenate(update, activation, cliCompletion)
   }
 
   func cancelManagedDesktopPreparation(error: String? = nil, state: inout State) -> Effect<Action> {

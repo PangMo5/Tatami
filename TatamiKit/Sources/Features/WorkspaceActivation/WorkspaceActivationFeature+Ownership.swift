@@ -85,6 +85,7 @@ extension WorkspaceActivationFeature {
           state.fullscreenZoomed[source]?.subtract(removed)
           state.removeFromWindowMRU(removed, workspaceId: source)
           state.removeFromPresentationMonitoring(removed)
+          state.pruneWindowActionOrder(removing: removed)
           state.pendingCenterWarps[source] = nil
         }
       }
