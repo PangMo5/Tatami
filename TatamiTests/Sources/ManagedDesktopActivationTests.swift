@@ -141,6 +141,103 @@ struct ManagedDesktopActivationTests {
   }
 
   @Test
+  func `CLI cross-display focus transfer through managed desktop preparation waits for focus and completes`() async {
+    let hostWindow = WindowKey(pid: 1, windowID: 101, bundleId: "app.editor")
+    let borrowWindow = WindowKey(pid: 2, windowID: 202, bundleId: "app.chat")
+    let secondaryWindow = WindowKey(pid: 3, windowID: 303, bundleId: "app.notes")
+    let host = Workspace(
+      name: "D1Host",
+      displayHint: DesktopSpacesTests.left,
+      apps: [AppAssignment(bundleIdentifier: hostWindow.bundleId, name: "Editor")],
+    )
+    let borrowed = Workspace(
+      name: "D1Borrow",
+      displayHint: DesktopSpacesTests.left,
+      apps: [AppAssignment(bundleIdentifier: borrowWindow.bundleId, name: "Chat")],
+    )
+    let secondary = Workspace(
+      name: "D2Main",
+      displayHint: DesktopSpacesTests.right,
+      apps: [AppAssignment(bundleIdentifier: secondaryWindow.bundleId, name: "Notes")],
+    )
+    var initial = Self.state([host, borrowed, secondary])
+    let composition = Composition(
+      host: host.id,
+      borrowed: [BorrowedSlot(workspace: borrowed.id, edge: .right, fraction: 0.4)],
+    )
+    initial.focusedDisplay = DesktopSpacesTests.right
+    initial.activeWorkspacesByDisplay = [
+      DesktopSpacesTests.left: host.id,
+      DesktopSpacesTests.right: secondary.id,
+    ]
+    initial.compositionsByDisplay[DesktopSpacesTests.left] = composition
+    initial.tilingTrees = [
+      host.id: .leaf(hostWindow),
+      borrowed.id: .leaf(borrowWindow),
+      secondary.id: .leaf(secondaryWindow),
+    ]
+    // Both displays are already on their managed Desktops while another Space
+    // exists (`userDesktops: [1, 3]`), so explicit CLI selection runs native
+    // preparation and resumes via `completeManagedDesktopPreparation` with
+    // `requiresReconciliation: false`.
+    initial.desktops.observe(DesktopSpacesTests.spaces(), displays: initial.connectedDisplays)
+
+    let completions = LockIsolated<[String?]>([])
+    let focusedKeys = LockIsolated<[WindowKey]>([])
+    let (focusEntered, focusEnteredContinuation) = AsyncStream<Void>.makeStream()
+    let (focusGate, focusGateContinuation) = AsyncStream<Void>.makeStream()
+    let request = WorkspaceActivationFeature.CLIActivationRequest(
+      target: .workspace(host.id),
+      complete: { error in completions.withValue { $0.append(error) } },
+    )
+    let store = TestStore(initialState: initial) {
+      WorkspaceActivationFeature()
+    } withDependencies: {
+      $0.continuousClock = TestClock()
+      $0.displays.all = { [DesktopSpacesTests.left, DesktopSpacesTests.right] }
+      $0.displays.current = { DesktopSpacesTests.right }
+      $0.sls.desktopSpaces = { DesktopSpacesTests.spaces() }
+      $0.managedDesktop.prepare = { _ in
+        .prepared(DesktopSpacesTests.spaces(), requiresReconciliation: false)
+      }
+      $0.focusManager.focusWindow = { key in
+        focusedKeys.withValue { $0.append(key) }
+        focusEnteredContinuation.yield(())
+        focusEnteredContinuation.finish()
+        for await _ in focusGate { break }
+      }
+    }
+    store.exhaustivity = .off
+
+    await store.send(.trackCLIActivation(request, joinCurrentActivation: false))
+    await store.send(.activateFromCLI(
+      workspaceId: host.id,
+      requestID: request.id,
+      interactionDisplay: DesktopSpacesTests.right,
+    ))
+    var enteredIterator = focusEntered.makeAsyncIterator()
+    _ = await enteredIterator.next()
+    await store.skipReceivedActions(strict: false)
+
+    #expect(focusedKeys.value == [hostWindow])
+    #expect(completions.value.isEmpty)
+    #expect(store.state.pendingCLIActivation?.id == request.id)
+    #expect(store.state.focusedDisplay == DesktopSpacesTests.left)
+    #expect(store.state.compositionsByDisplay[DesktopSpacesTests.left] == composition)
+
+    focusGateContinuation.yield(())
+    focusGateContinuation.finish()
+    await store.finish()
+    await store.skipReceivedActions(strict: false)
+
+    #expect(completions.value == [nil])
+    #expect(store.state.pendingCLIActivation == nil)
+    #expect(!store.state.isActivating)
+    #expect(store.state.focusedDisplay == DesktopSpacesTests.left)
+    #expect(store.state.compositionsByDisplay[DesktopSpacesTests.left] == composition)
+  }
+
+  @Test
   func `a native check without mutations still runs full activation when re-invoking on the focused display`() throws {
     let workspace = Workspace(name: "Current")
     var state = Self.state([workspace])

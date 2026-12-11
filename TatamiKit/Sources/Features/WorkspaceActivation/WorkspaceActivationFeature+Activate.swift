@@ -626,6 +626,7 @@ extension WorkspaceActivationFeature {
     fullscreenZoomed: Set<WindowKey> = [],
     targetRect: CGRect? = nil,
     observedMinimumSizes: ObservedMinimumSizes = ObservedMinimumSizes(),
+    windowActionOrder: [WindowKey: UInt64] = [:],
   ) -> [WindowKey: CGRect] {
     guard let tree else { return [:] }
     // `targetRect` (a composition sub-rect) is already inset; only the
@@ -641,7 +642,36 @@ extension WorkspaceActivationFeature {
       gap: CGFloat(settings.layout.gapInner),
       fullscreenZoomed: fullscreenZoomed,
       minimumSize: minimumSize,
+      overflowPriority: { windowActionOrder[$0] ?? 0 },
     )
+  }
+
+  /// Deterministic list of windows that should receive fresh overflow priority
+  /// when a workspace tree updates.
+  static func newlyPrioritizedWindows(
+    existingKeys: Set<WindowKey>,
+    treeWindows: [WindowKey],
+    prioritizedBundleId: String?,
+  ) -> [WindowKey] {
+    var result = [WindowKey]()
+    var seen = Set<WindowKey>()
+    if !existingKeys.isEmpty {
+      let added = treeWindows
+        .filter { !existingKeys.contains($0) && $0.bundleId != prioritizedBundleId }
+        .sorted { $0.windowID < $1.windowID }
+      for key in added where seen.insert(key).inserted {
+        result.append(key)
+      }
+    }
+    if let prioritizedBundleId {
+      let matching = treeWindows
+        .filter { $0.bundleId == prioritizedBundleId }
+        .sorted { $0.windowID < $1.windowID }
+      for key in matching where seen.insert(key).inserted {
+        result.append(key)
+      }
+    }
+    return result
   }
 
   /// Minimum bounding size required by the visible (non-fullscreen-zoomed)
@@ -2430,6 +2460,7 @@ extension WorkspaceActivationFeature {
     }
     let observedMinimums = state.observedMinimumSizes
     let minimumSize = state.minimumSizeLookup()
+    let windowActionOrder = state.windowActionOrder
     let writer = Effect<Action>.run { [tiler = windowTiler, displays] send in
       let merged: [WindowKey: CGRect] = await MainActor.run {
         let workArea = displays.workArea(display).insetBy(
@@ -2464,6 +2495,7 @@ extension WorkspaceActivationFeature {
           fullscreenZoomed: hostZoom,
           targetRect: hostRect,
           observedMinimumSizes: observedMinimums,
+          windowActionOrder: windowActionOrder,
         )
         let bf = Self.computeFrames(
           tree: borrowedTree,
@@ -2472,6 +2504,7 @@ extension WorkspaceActivationFeature {
           fullscreenZoomed: borrowedZoom,
           targetRect: borrowedRect,
           observedMinimumSizes: observedMinimums,
+          windowActionOrder: windowActionOrder,
         )
         return hf.merging(bf) { current, _ in current }
       }
@@ -2851,10 +2884,21 @@ extension WorkspaceActivationFeature {
     else { return nil }
     let gap = CGFloat(state.config.settings.layout.gapInner)
     let minimumSize = state.minimumSizeLookup()
+    let overflowPriority = state.overflowPriorityLookup()
     let (_, siblingRect) = tilingContext(for: siblingId, state: state)
-    let siblingFrames = siblingTree.frames(in: siblingRect, gap: gap, minimumSize: minimumSize)
+    let siblingFrames = siblingTree.frames(
+      in: siblingRect,
+      gap: gap,
+      minimumSize: minimumSize,
+      overflowPriority: overflowPriority,
+    )
     guard !siblingFrames.isEmpty else { return nil }
-    let center: CGPoint = currentTree.frames(in: currentRect, gap: gap, minimumSize: minimumSize)[key]
+    let center: CGPoint = currentTree.frames(
+      in: currentRect,
+      gap: gap,
+      minimumSize: minimumSize,
+      overflowPriority: overflowPriority,
+    )[key]
       .map { CGPoint(x: $0.midX, y: $0.midY) }
       ?? CGPoint(x: currentRect.midX, y: currentRect.midY)
     let target = siblingFrames.min {
@@ -3255,6 +3299,9 @@ extension WorkspaceActivationFeature {
     state.autoAdaptedLayoutGenerations.removeAll()
     let settings = state.config.settings
     let observedMinimumSizes = state.observedMinimumSizes
+    let windowActionOrder = state.windowActionOrder
+    let nextWindowActionSequence = state.nextWindowActionSequence
+    let prioritizedBundleId = state.pendingPrioritizedBundleByWorkspace[workspace.id]
     let grouping = AppWindowGrouping(
       workspace: workspace,
       sharedApps: state.config.sharedApps,
@@ -3705,12 +3752,24 @@ extension WorkspaceActivationFeature {
                   }
                   return zoomed.intersection(keys)
                 }()
+                var effectiveActionOrder = windowActionOrder
+                var nextSequence = nextWindowActionSequence
+                let prioritizedKeys = Self.newlyPrioritizedWindows(
+                  existingKeys: existingTargetKeys,
+                  treeWindows: tree?.windows ?? [],
+                  prioritizedBundleId: prioritizedBundleId,
+                )
+                for key in prioritizedKeys {
+                  nextSequence &+= 1
+                  effectiveActionOrder[key] = nextSequence
+                }
                 let frames = Self.computeFrames(
                   tree: tree,
                   settings: settings,
                   targetDisplay: targetDisplay,
                   fullscreenZoomed: resolvedZoom,
                   observedMinimumSizes: observedMinimumSizes,
+                  windowActionOrder: effectiveActionOrder,
                 )
                 let resolvedSlots = Set(liveBindings.keys)
                 let unresolvedZoomSlots =

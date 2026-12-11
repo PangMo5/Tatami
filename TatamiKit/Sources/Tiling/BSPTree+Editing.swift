@@ -400,13 +400,17 @@ extension DropZone {
 
 extension BorrowEdge {
   /// The host and guest split a work area using the same gap and axis as BSP,
-  /// optionally respecting minimum bounding sizes for both blocks.
+  /// optionally respecting minimum bounding sizes for both blocks. When both
+  /// minimums overflow the available space, `prioritizeBorrowerOnOverflow`
+  /// preserves the newly borrowed block's minimum span (keeping it fully
+  /// on-screen while reserving at least the unconstrained floor for the host).
   public func regions(
     in area: CGRect,
     fraction: CGFloat,
     gap: CGFloat,
     hostMinimum: CGSize = .zero,
     borrowerMinimum: CGSize = .zero,
+    prioritizeBorrowerOnOverflow: Bool = true,
   ) -> (host: CGRect, borrower: CGRect) {
     let axis: BSPSplitAxis = self == .left || self == .right ? .vertical : .horizontal
     let hostMin = axis == .vertical ? hostMinimum.width : hostMinimum.height
@@ -420,6 +424,7 @@ extension BorrowEdge {
         gap: gap,
         leftMinimum: guestMin,
         rightMinimum: hostMin,
+        overflowPriority: prioritizeBorrowerOnOverflow ? .left : nil,
       )
       return (host, guest)
 
@@ -431,6 +436,7 @@ extension BorrowEdge {
         gap: gap,
         leftMinimum: hostMin,
         rightMinimum: guestMin,
+        overflowPriority: prioritizeBorrowerOnOverflow ? .right : nil,
       )
       return (host, guest)
     }

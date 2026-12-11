@@ -396,6 +396,12 @@ public struct WorkspaceActivationFeature {
     /// reflow, preventing any single layout pass from chaining more than one
     /// automatic re-layout.
     public var autoAdaptedLayoutGenerations = Set<UInt64>()
+    /// Monotonic recency order of explicit user window actions (creation,
+    /// drag-drop, swap, move-to-workspace). Used only as a tie-breaker when
+    /// minimum window sizes overflow available space. Never updated on focus,
+    /// FFM, hover, or window cycling.
+    public var windowActionOrder = [WindowKey: UInt64]()
+    public var nextWindowActionSequence: UInt64 = 0
 
     public var isLayoutSuspended: Bool {
       !layoutSuspensionReasons.isEmpty
@@ -441,6 +447,8 @@ public struct WorkspaceActivationFeature {
       let activationGeneration: UInt64
     }
 
+    var pendingPrioritizedBundleByWorkspace = [Workspace.ID: String]()
+
     /// In-flight off-main settlement check for focused-display workspace
     /// re-invocation. Superseded or cancelled by any newer activation/switch.
     var pendingReinvocationCheck: PendingReinvocationCheck?
@@ -481,6 +489,39 @@ public struct WorkspaceActivationFeature {
 
     func minimumSizeLookup() -> @Sendable (WindowKey) -> CGSize {
       observedMinimumSizes.minimumSizeLookup(layout: config.settings.layout)
+    }
+
+    func overflowPriorityLookup() -> @Sendable (WindowKey) -> UInt64 {
+      let order = windowActionOrder
+      return { key in order[key] ?? 0 }
+    }
+
+    mutating func recordWindowAction(_ key: WindowKey) {
+      nextWindowActionSequence &+= 1
+      windowActionOrder[key] = nextWindowActionSequence
+    }
+
+    mutating func recordWindowActions(_ keys: some Sequence<WindowKey>) {
+      for key in keys {
+        recordWindowAction(key)
+      }
+    }
+
+    mutating func transferWindowActionOrder(from oldKey: WindowKey, to newKey: WindowKey) {
+      if let priority = windowActionOrder.removeValue(forKey: oldKey) {
+        windowActionOrder[newKey] = priority
+      }
+    }
+
+    mutating func pruneWindowActionOrder(removing keys: Set<WindowKey>) {
+      guard !keys.isEmpty, !windowActionOrder.isEmpty else { return }
+      var liveKeys = Set<WindowKey>()
+      for tree in tilingTrees.values {
+        liveKeys.formUnion(tree.windows)
+      }
+      for key in keys where !liveKeys.contains(key) {
+        windowActionOrder.removeValue(forKey: key)
+      }
     }
 
     func canManageWorkspace(_ id: Workspace.ID) -> Bool {
@@ -4772,6 +4813,8 @@ public struct WorkspaceActivationFeature {
         let settings = state.config.settings
         let observedMinimums = state.observedMinimumSizes
         let minimumSize = state.minimumSizeLookup()
+        let windowActionOrder = state.windowActionOrder
+        let overflowPriority = state.overflowPriorityLookup()
         let (display, workArea) = tilingContext(for: workspaceId, state: state)
         let gap = CGFloat(settings.layout.gapInner)
         // Directional focus moves within the block; at the block edge it can
@@ -4784,6 +4827,7 @@ public struct WorkspaceActivationFeature {
             gap: gap,
             focusOrder: tree.windows,
             minimumSize: minimumSize,
+            overflowPriority: overflowPriority,
           )
         else {
           if
@@ -4811,6 +4855,7 @@ public struct WorkspaceActivationFeature {
                     fullscreenZoomed: cross.zoomed,
                     targetRect: cross.rect,
                     observedMinimumSizes: observedMinimums,
+                    windowActionOrder: windowActionOrder,
                   )
                 }
                 debugLog.log(
@@ -4851,6 +4896,7 @@ public struct WorkspaceActivationFeature {
                 fullscreenZoomed: zoomed,
                 targetRect: workArea,
                 observedMinimumSizes: observedMinimums,
+                windowActionOrder: windowActionOrder,
               )
             }
             // The only warp site with no trace of its own, which left "MFF
@@ -4915,6 +4961,24 @@ public struct WorkspaceActivationFeature {
         else { return .none }
         let newTree = tree.applying(op)
         guard newTree != tree else { return .none }
+        switch op {
+        case .swap(let a, _):
+          if case .leaf(let leaf) = tree.subtree(at: a) {
+            state.recordWindowActions(leaf.windowList)
+          }
+
+        case .relocate(let source, _, _):
+          if case .leaf(let leaf) = tree.subtree(at: source) {
+            state.recordWindowActions(leaf.windowList)
+          }
+
+        case .setRatio,
+             .toggleOrientation,
+             .rotate,
+             .mirror,
+             .balance:
+          break
+        }
         state.pendingLayoutRestorations[workspaceId] = nil
         state.layoutRestorationBindings[workspaceId] = nil
         state.unresolvedFullscreenZoomSlots[workspaceId] = nil
@@ -4940,7 +5004,10 @@ public struct WorkspaceActivationFeature {
         // display→host map. Invalidating its resident tree would erase a live
         // composition block until the next activation.
         guard !state.visibleWorkspaceIDs.contains(workspaceId) else { return .none }
+        let removed = Set(state.tilingTrees[workspaceId]?.windows ?? [])
         state.tilingTrees[workspaceId] = nil
+        state.pruneWindowActionOrder(removing: removed)
+        state.pendingPrioritizedBundleByWorkspace[workspaceId] = nil
         state.fullscreenZoomed[workspaceId] = nil
         state.unresolvedFullscreenZoomSlots[workspaceId] = nil
         state.pendingLayoutRestorations[workspaceId] = nil
@@ -4976,11 +5043,19 @@ public struct WorkspaceActivationFeature {
         return .none
 
       case .tilingTreeUpdated(let workspaceId, let tree):
-        let removed = Set(state.tilingTrees[workspaceId]?.windows ?? [])
-          .subtracting(tree.map { Set($0.windows) } ?? [])
+        let existingKeys = Set(state.tilingTrees[workspaceId]?.windows ?? [])
+        let prioritizedBundle = state.pendingPrioritizedBundleByWorkspace.removeValue(forKey: workspaceId)
+        let removed = existingKeys.subtracting(tree.map { Set($0.windows) } ?? [])
         state.removeFromWindowMRU(removed, workspaceId: workspaceId)
         state.removeFromPresentationMonitoring(removed)
         state.tilingTrees[workspaceId] = tree
+        state.pruneWindowActionOrder(removing: removed)
+        let prioritizedKeys = Self.newlyPrioritizedWindows(
+          existingKeys: existingKeys,
+          treeWindows: tree?.windows ?? [],
+          prioritizedBundleId: prioritizedBundle,
+        )
+        state.recordWindowActions(prioritizedKeys)
         // Seed the insertion point with the focused leaf's top window
         // (or first leaf's top if focus isn't in the tree), so the
         // very next insert has somewhere to anchor.
@@ -5028,11 +5103,19 @@ public struct WorkspaceActivationFeature {
         }
         let lostKeys = Set((tree?.windows ?? []).filter { !state.ownsApp($0.bundleId, in: workspaceId) })
         let acceptedTree = tree?.removingAll(lostKeys)
-        let removed = Set(previousTree?.windows ?? [])
-          .subtracting(acceptedTree.map { Set($0.windows) } ?? [])
+        let existingKeys = Set(previousTree?.windows ?? [])
+        let prioritizedBundle = state.pendingPrioritizedBundleByWorkspace.removeValue(forKey: workspaceId)
+        let removed = existingKeys.subtracting(acceptedTree.map { Set($0.windows) } ?? [])
         state.removeFromWindowMRU(removed, workspaceId: workspaceId)
         state.removeFromPresentationMonitoring(removed)
         state.tilingTrees[workspaceId] = acceptedTree
+        state.pruneWindowActionOrder(removing: removed)
+        let prioritizedKeys = Self.newlyPrioritizedWindows(
+          existingKeys: existingKeys,
+          treeWindows: acceptedTree?.windows ?? [],
+          prioritizedBundleId: prioritizedBundle,
+        )
+        state.recordWindowActions(prioritizedKeys)
         state.insertionPoint[workspaceId] = acceptedTree?.windows.first
         if let restoredLayout {
           let keys = acceptedTree?.windows ?? []
@@ -5490,6 +5573,7 @@ public struct WorkspaceActivationFeature {
       state.autoAdaptedLayoutGenerations.removeAll()
     }
     let observedMinimums = state.observedMinimumSizes
+    let windowActionOrder = state.windowActionOrder
     let writer = Effect<Action>.run { [tiler = windowTiler] send in
       let frames = await MainActor.run {
         Self.computeFrames(
@@ -5498,6 +5582,7 @@ public struct WorkspaceActivationFeature {
           targetDisplay: display,
           fullscreenZoomed: fullscreenZoomed,
           observedMinimumSizes: observedMinimums,
+          windowActionOrder: windowActionOrder,
         )
       }
       guard !Task.isCancelled, !frames.isEmpty else { return }
@@ -5602,6 +5687,7 @@ public struct WorkspaceActivationFeature {
     guard !keys.isEmpty else { return [:] }
     let gap = CGFloat(state.config.settings.layout.gapInner)
     let minimumSize = state.minimumSizeLookup()
+    let overflowPriority = state.overflowPriorityLookup()
     var expected = [WindowKey: CGRect]()
     for workspaceId in state.layoutWorkspaceIDs {
       guard
@@ -5613,10 +5699,20 @@ public struct WorkspaceActivationFeature {
         .intersection(Set(tree.windows))
       var frames: [WindowKey: CGRect]
       if zoomed.isEmpty {
-        frames = tree.frames(in: context.rect, gap: gap, minimumSize: minimumSize)
+        frames = tree.frames(
+          in: context.rect,
+          gap: gap,
+          minimumSize: minimumSize,
+          overflowPriority: overflowPriority,
+        )
       } else {
         let trimmed = tree.removingAll(zoomed)
-        frames = trimmed?.frames(in: context.rect, gap: gap, minimumSize: minimumSize) ?? [:]
+        frames = trimmed?.frames(
+          in: context.rect,
+          gap: gap,
+          minimumSize: minimumSize,
+          overflowPriority: overflowPriority,
+        ) ?? [:]
         for zoomedKey in zoomed { frames[zoomedKey] = context.rect }
       }
       for key in keys {
@@ -6222,6 +6318,7 @@ public struct WorkspaceActivationFeature {
   ) -> Effect<Action> {
     let settings = state.config.settings
     let observedMinimums = state.observedMinimumSizes
+    let windowActionOrder = state.windowActionOrder
     let target = cycle.selected
     let shouldWarp = settings.focus.mouseFollowsFocus
     let tree = state.tilingTrees[cycle.workspaceId]
@@ -6240,6 +6337,7 @@ public struct WorkspaceActivationFeature {
               fullscreenZoomed: zoomed,
               targetRect: targetRect,
               observedMinimumSizes: observedMinimums,
+              windowActionOrder: windowActionOrder,
             )[target]
           }
         }
@@ -6308,6 +6406,9 @@ public struct WorkspaceActivationFeature {
         "check target=\(String(describing: request.target)) "
           + "activating=\(state.isActivating) queued=\(state.pendingDisplayRestores.count) "
           + "final=\(state.focusWorkspaceOnRestore?.uuidString ?? "nil") "
+          + "managed=\(state.pendingManagedDesktopActivation != nil) "
+          + "reinvoke=\(state.pendingReinvocationCheck != nil) "
+          + "displaced=\(state.displacedAppWorkspaces.count) "
           + "active=\(state.activeWorkspacesByDisplay.values.map(\.uuidString))",
       )
     }
@@ -6526,6 +6627,7 @@ public struct WorkspaceActivationFeature {
       // hotkey, no need to steal focus from whatever they had.
       if didAdd {
         state.tilingTrees[workspaceId] = nil
+        state.pendingPrioritizedBundleByWorkspace[workspaceId] = bundleId
       }
       let workspaceName = state.config.activeProfile?
         .workspaces[id: workspaceId]?.name ?? ""
@@ -6554,6 +6656,9 @@ public struct WorkspaceActivationFeature {
       }
       // Rebuild the tree so the window drops out of / back into the layout.
       state.tilingTrees[workspaceId] = nil
+      if !nowFloating {
+        state.pendingPrioritizedBundleByWorkspace[workspaceId] = bundleId
+      }
       let hudTitle: LocalizedStringResource = nowFloating
         ? "Floating: \(displayName)"
         : "Tiled: \(displayName)"
@@ -6609,6 +6714,9 @@ public struct WorkspaceActivationFeature {
       )
       guard let workspaceId = state.primaryActiveWorkspaceID else { return hud }
       state.tilingTrees[workspaceId] = nil
+      if !nowFloating {
+        state.pendingPrioritizedBundleByWorkspace[workspaceId] = bundleId
+      }
       return .concatenate(
         hud,
         .send(.activate(workspaceId: workspaceId, setFocus: false)),
@@ -6634,6 +6742,9 @@ public struct WorkspaceActivationFeature {
       )
       guard let workspaceId = state.primaryActiveWorkspaceID else { return hud }
       state.tilingTrees[workspaceId] = nil
+      if didAdd {
+        state.pendingPrioritizedBundleByWorkspace[workspaceId] = bundleId
+      }
       return .concatenate(
         hud,
         .send(.activate(workspaceId: workspaceId, setFocus: false)),
@@ -6677,6 +6788,7 @@ public struct WorkspaceActivationFeature {
       }
     }
     state.tilingTrees[workspaceID] = nil
+    state.pendingPrioritizedBundleByWorkspace[workspaceID] = bundleID
     let appName = name.isEmpty ? bundleID : name
     let workspaceName = state.config.workspace(id: workspaceID)?.name ?? ""
     let title: LocalizedStringResource = moving
@@ -6753,6 +6865,7 @@ public struct WorkspaceActivationFeature {
 
     let settings = state.config.settings
     let minimumSize = state.minimumSizeLookup()
+    let overflowPriority = state.overflowPriorityLookup()
     // The block's geometry: a composition sub-rect when composed, else the
     // workspace's full work area. (Display is re-derived in `flushLayout`.)
     let (_, workArea) = tilingContext(for: workspaceId, state: state)
@@ -6777,9 +6890,11 @@ public struct WorkspaceActivationFeature {
         gap: gap,
         focusOrder: tree.windows,
         minimumSize: minimumSize,
+        overflowPriority: overflowPriority,
       )
       guard updated != tree else { return .none }
       tree = updated
+      state.recordWindowAction(windowKey)
       warpFocused = true
 
     case .resize(let direction, let delta):
@@ -6796,6 +6911,7 @@ public struct WorkspaceActivationFeature {
         in: workArea,
         gap: gap,
         minimumSize: minimumSize,
+        overflowPriority: overflowPriority,
       )
 
     case .resizeFocused(let delta):
@@ -6805,6 +6921,7 @@ public struct WorkspaceActivationFeature {
         in: workArea,
         gap: gap,
         minimumSize: minimumSize,
+        overflowPriority: overflowPriority,
       )
 
     case .toggleOrientation:

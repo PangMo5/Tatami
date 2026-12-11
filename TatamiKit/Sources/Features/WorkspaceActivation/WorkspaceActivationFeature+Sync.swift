@@ -141,12 +141,14 @@ extension WorkspaceActivationFeature {
     targetRect: CGRect,
     fullscreenZoomed: Set<WindowKey>,
     observedMinimumSizes: ObservedMinimumSizes = ObservedMinimumSizes(),
+    windowActionOrder: [WindowKey: UInt64] = [:],
   ) -> [WindowKey: CGRect] {
     tree.presentationFrames(
       in: targetRect,
       gap: CGFloat(settings.layout.gapInner),
       fullscreenZoomed: fullscreenZoomed,
       minimumSize: observedMinimumSizes.minimumSizeLookup(layout: settings.layout),
+      overflowPriority: { windowActionOrder[$0] ?? 0 },
     )
   }
 
@@ -455,6 +457,7 @@ extension WorkspaceActivationFeature {
       targetRect: targetRect,
       fullscreenZoomed: state.fullscreenZoomed[workspaceId] ?? [],
       observedMinimumSizes: state.observedMinimumSizes,
+      windowActionOrder: state.windowActionOrder,
     )
     let expectedFrame = expectedFrames[outgoing]
     let candidates = surfaces.compactMap { windowID, surface -> WindowKey? in
@@ -576,6 +579,7 @@ extension WorkspaceActivationFeature {
       let newWindows = Set(balanced?.windows ?? [])
       state.removeFromWindowMRU(Set(gone), workspaceId: workspaceId)
       state.removeFromPresentationMonitoring(Set(gone))
+      state.pruneWindowActionOrder(removing: Set(gone))
       prunedAny = true
       if let display = state.displayShowing(workspaceId) {
         layoutRootsByDisplay[display] = state.activeWorkspacesByDisplay[display] ?? workspaceId
@@ -1049,6 +1053,7 @@ extension WorkspaceActivationFeature {
         targetRect: workArea,
         fullscreenZoomed: state.fullscreenZoomed[workspaceId] ?? [],
         observedMinimumSizes: state.observedMinimumSizes,
+        windowActionOrder: state.windowActionOrder,
       )
     } ?? [:]
     let replacements = Self.surfaceReplacements(
@@ -1218,6 +1223,16 @@ extension WorkspaceActivationFeature {
     let addedKeys = newWindows.subtracting(oldWindows)
     let removedKeys = oldWindows.subtracting(newWindows)
     state.tilingTrees[workspaceId] = balanced
+    for (oldKey, newKey) in replacements {
+      state.transferWindowActionOrder(from: oldKey, to: newKey)
+    }
+    if !oldWindows.isEmpty {
+      let newlyAddedKeys = addedKeys
+        .subtracting(replacements.values)
+        .sorted { $0.windowID < $1.windowID }
+      state.recordWindowActions(newlyAddedKeys)
+    }
+    state.pruneWindowActionOrder(removing: removedKeys)
     // A first focus event can precede the sync that makes an unregistered
     // transient an authoritative tree member. `windowFocused` remembers the
     // exact key but deliberately cannot put a non-member into MRU. Complete

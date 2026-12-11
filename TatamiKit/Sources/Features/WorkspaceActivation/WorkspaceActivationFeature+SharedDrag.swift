@@ -90,6 +90,7 @@ extension WorkspaceActivationFeature {
       in: area,
       gap: CGFloat(state.config.settings.layout.gapInner),
       minimumSize: state.minimumSizeLookup(),
+      overflowPriority: state.overflowPriorityLookup(),
     )
     if
       let workspace = state.presentedWorkspace(destination),
@@ -164,6 +165,7 @@ extension WorkspaceActivationFeature {
     // Publish both memberships atomically before AX work can emit new frames.
     state.tilingTrees[drop.source] = remaining
     state.tilingTrees[drop.destination] = destination
+    state.recordWindowAction(drop.dragged)
     state.sharedWindowDisplayOwners[drop.dragged] = drop.display
     state.fullscreenZoomed[drop.source]?.remove(drop.dragged)
     state.removeFromWindowMRU([drop.dragged], workspaceId: drop.source)
