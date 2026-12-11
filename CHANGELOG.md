@@ -10,6 +10,16 @@ an Install / Update section when publishing). Sparkle's in-app update dialog
 accumulates every patch in a release's minor series, so each section here only
 needs its own version's changes.
 
+## 1.16.1 (2026-12-11)
+
+Smarter minimum-size overflow priority and a multi-monitor CLI fix.
+
+### Improvements
+- **Prioritize recent window actions on minimum-size overflow:** When configured or auto-adapted minimum window sizes exceed the available display space, BSP tiling now prioritizes the window introduced, moved, or swapped by the most recent action, and Borrow prioritizes the borrowed block so it stays on screen without clipping. Focus and Focus Follows Mouse changes never shift the layout.
+
+### Fixes
+- **Fix cross-display CLI workspace activation timeout:** `tatami workspace activate` no longer times out when transferring focus to an already-active workspace on another display after managed-desktop preparation.
+
 ## 1.16.0 (2026-12-10)
 
 Stack Groups, an overhauled Guided Setup, per-app minimum window sizes, and smarter workspace switching.

@@ -5578,5 +5578,26 @@
     "ja": "**設定ファイルの互換性:** 既存の {0} はすべての新しいキー（{1}、{2}、{3}、{4}、{5}）の既定値で自動的にアップグレードされます。ダウングレードする前に {6} をバックアップしてください。古いバージョンの Tatami は未知のキーを読み込み時に無視し、保存時に保持しません。",
     "zh-Hans": "**配置兼容性：** 现有的 {0} 会自动使用所有新键（{1}、{2}、{3}、{4}、{5}）的默认值完成升级。降级前请先备份 {6}：旧版 Tatami 加载时会忽略未知键，并在保存时不予保留。",
     "zh-Hant": "**設定相容性：** 現有的 {0} 會自動套用所有新鍵值（{1}、{2}、{3}、{4}、{5}）的預設值完成升級。降級前請先備份 {6}：舊版 Tatami 載入時會忽略未知鍵值，並在儲存時不會保留。"
+  },
+  "03dbf069d4f8e44b": {
+    "en": "Smarter minimum-size overflow priority and a multi-monitor CLI fix.",
+    "ko": "최소 창 크기 초과 시 우선순위를 다듬고 다중 모니터 CLI 시간 초과 문제를 고쳤어요.",
+    "ja": "最小ウインドウサイズ超過時の優先順位とマルチモニター環境での CLI タイムアウトを改善しました。",
+    "zh-Hans": "优化最小窗口尺寸超出时的优先级，并修复多显示器环境下的 CLI 超时问题。",
+    "zh-Hant": "最佳化最小視窗大小超出時的優先順序，並修正多顯示器環境下的 CLI 逾時問題。"
+  },
+  "d1054256777fdcd9": {
+    "en": "**Prioritize recent window actions on minimum-size overflow:** When configured or auto-adapted minimum window sizes exceed the available display space, BSP tiling now prioritizes the window introduced, moved, or swapped by the most recent action, and Borrow prioritizes the borrowed block so it stays on screen without clipping. Focus and Focus Follows Mouse changes never shift the layout.",
+    "ko": "**최소 창 크기 초과 시 최근 동작 우선 적용:** 설정했거나 자동으로 맞춘 최소 창 크기가 디스플레이의 가용 공간을 넘을 때, BSP 타일링은 가장 최근 동작으로 추가·이동·교환한 창을 우선 보장하고 빌려오기는 빌려온 블록을 우선 배치해 화면 밖으로 잘리지 않게 해요. 포커스 이동이나 마우스 따라 포커스 변경으로는 배치가 바뀌지 않아요.",
+    "ja": "**最小ウインドウサイズ超過時に直前の操作を優先:** 設定済みまたは自動調整された最小ウインドウサイズがディスプレイの空き領域を超える場合、BSP タイル表示は直前の操作で追加・移動・入れ替えしたウインドウを優先し、借りる表示では借りたブロックを優先して画面内に収めます。フォーカス移動やマウスに追従するフォーカスでは配置が変わりません。",
+    "zh-Hans": "**最小窗口尺寸超出时优先保障最近操作的窗口：** 当已配置或自动适配的最小窗口尺寸超过可用显示空间时，BSP 平铺会优先保障最近添加、移动或交换的窗口，借用则会优先保障借用区块，避免窗口超出屏幕被裁切。切换焦点或鼠标跟随焦点不会导致布局跳动。",
+    "zh-Hant": "**最小視窗大小超出時優先保障最近操作的視窗：** 當已設定或自動配合的最小視窗大小超過可用顯示空間時，BSP 並排會優先保障最近新增、移動或交換的視窗，借用則會優先保障借用區塊，避免視窗超出螢幕被裁切。切換焦點或焦點跟隨游標不會導致配置跳動。"
+  },
+  "3915abbf4bfbe19a": {
+    "en": "**Fix cross-display CLI workspace activation timeout:** {0} no longer times out when transferring focus to an already-active workspace on another display after managed-desktop preparation.",
+    "ko": "**다른 디스플레이 작업 공간 CLI 전환 시간 초과 수정:** 관리 데스크톱 준비를 거친 뒤 다른 디스플레이에 이미 열려 있는 작업 공간으로 포커스를 옮길 때 {0} 명령이 시간 초과로 실패하던 문제를 고쳤어요.",
+    "ja": "**別ディスプレイへの CLI ワークスペース切り替え時のタイムアウトを修正:** 管理デスクトップの準備後に別のディスプレイで既に表示されているワークスペースへフォーカスを移す際、{0} がタイムアウトしなくなりました。",
+    "zh-Hans": "**修复跨显示器 CLI 激活工作区超时：** 在完成受管桌面准备后将焦点切换至另一显示器上已激活的工作区时，{0} 不再超时。",
+    "zh-Hant": "**修正跨顯示器 CLI 啟用工作空間逾時：** 在完成受管桌面準備後將焦點切換至另一台顯示器上已啟用的工作空間時，{0} 不再逾時。"
   }
 }
