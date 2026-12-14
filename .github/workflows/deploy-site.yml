@@ -158,7 +158,26 @@ jobs:
           command: deploy
 
       - name: Verify the live Sparkle feed
+        timeout-minutes: 2
         run: |
-          curl --fail --show-error --silent --location --max-time 30 \
-            https://tatami.pangmo5.dev/appcast.xml --output "$RUNNER_TEMP/live.xml"
-          cmp dist/appcast.xml "$RUNNER_TEMP/live.xml"
+          set -euo pipefail
+          # The custom domain can still serve the previous file immediately
+          # after Wrangler succeeds. Check the real client URL without a cache buster.
+          live="$RUNNER_TEMP/live.xml"
+          for delay in 0 1 2 4 8 16 32; do
+            if (( delay > 0 )); then sleep "$delay"; fi
+            status="$(curl --show-error --silent --location --max-time 15 --write-out '%{http_code}' \
+              https://tatami.pangmo5.dev/appcast.xml --output "$live")"
+            if [[ "$status" == 200 ]] && cmp -s dist/appcast.xml "$live"; then
+              echo "The live feed matches the deployed bytes."
+              exit 0
+            fi
+            if [[ "$status" != 200 && "$status" != 404 ]]; then
+              echo "::error::Unexpected appcast response (HTTP $status)"
+              exit 1
+            fi
+            echo "The deployed feed is not visible yet (HTTP $status)."
+          done
+          echo "::error::The live appcast did not converge after deployment."
+          shasum -a 256 dist/appcast.xml "$live"
+          exit 1
