@@ -627,22 +627,21 @@ final class RecorderField: NSView {
     isRecording = false
   }
 
-  /// Carbon modifier masks (cmd 256, shift 512, option 2048, control 4096).
-  private func carbonModifiers(_ flags: NSEvent.ModifierFlags) -> Int {
-    var carbon = 0
+  private func modifiers(_ flags: NSEvent.ModifierFlags) -> HotKeyModifiers {
+    var modifiers: HotKeyModifiers = []
     if flags.contains(.command) {
-      carbon |= 256
+      modifiers.insert(.command)
     }
     if flags.contains(.shift) {
-      carbon |= 512
+      modifiers.insert(.shift)
     }
     if flags.contains(.option) {
-      carbon |= 2048
+      modifiers.insert(.option)
     }
     if flags.contains(.control) {
-      carbon |= 4096
+      modifiers.insert(.control)
     }
-    return carbon
+    return modifiers
   }
 
   /// Records the combo from `event`, or beeps and keeps recording if it
@@ -652,14 +651,14 @@ final class RecorderField: NSView {
       stopRecording()
       return true
     }
-    let carbon = carbonModifiers(event.modifierFlags)
-    // Function / navigation keys are fine bare; everything else needs a modifier.
-    let standaloneOK = (96...122).contains(event.keyCode)
-    guard carbon != 0 || standaloneOK else {
+    let candidate = HotKey(
+      carbonKeyCode: Int(event.keyCode),
+      carbonModifiers: modifiers(event.modifierFlags).rawValue,
+    )
+    guard candidate.canRecordGlobally else {
       NSSound.beep()
       return true
     }
-    let candidate = HotKey(carbonKeyCode: Int(event.keyCode), carbonModifiers: carbon)
     // Already bound to another action — reject and say so. (The recorder's
     // own current key is excluded by the conflict closure, so it reads free.)
     if let owner = conflict?(candidate) {

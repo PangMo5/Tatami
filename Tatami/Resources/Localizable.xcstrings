@@ -105,6 +105,74 @@
         }
       }
     },
+    "Nightly": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nightly"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나이틀리"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ナイトリー版"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每夜版"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每夜版"
+          }
+        }
+      }
+    },
+    "Nightly includes experimental builds. Switching back to Stable keeps your current build until a newer stable release is available.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nightly includes experimental builds. Switching back to Stable keeps your current build until a newer stable release is available."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나이틀리에서는 실험 중인 기능을 미리 써 볼 수 있어요. 안정 버전으로 돌아가면 다음 안정 버전이 나올 때까지 현재 빌드를 유지해요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ナイトリー版では開発中の機能を試せます。安定版に戻すと、現在のビルドより新しい安定版が公開されるまで、このビルドを使い続けます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每夜版包含实验性功能。切换回稳定版后，你会继续使用当前版本，直到有更新的稳定版可用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每夜版包含實驗性功能。切換回穩定版後，會繼續使用目前的版本，直到有更新的穩定版推出。"
+          }
+        }
+      }
+    },
     "No settings found": {
       "extractionState": "manual",
       "localizations": {
@@ -923,6 +991,40 @@
         }
       }
     },
+    "Stable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stable"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "안정 버전"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安定版"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稳定版"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "穩定版"
+          }
+        }
+      }
+    },
     "Summon a scratchpad here even when it is already open on another display.": {
       "extractionState": "manual",
       "localizations": {
@@ -954,6 +1056,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "即使暫存區已在其他顯示器開啟，也會帶到游標所在顯示器。"
+          }
+        }
+      }
+    },
+    "The update channel changed. Check for updates again.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The update channel changed. Check for updates again."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업데이트 채널이 바뀌었어요. 업데이트를 다시 확인해 주세요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップデートチャンネルが変更されました。もう一度アップデートを確認してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新渠道已更改。请重新检查更新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新管道已變更。請再檢查一次更新。"
+          }
+        }
+      }
+    },
+    "Update channel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update channel"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업데이트 채널"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップデートチャンネル"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新渠道"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新管道"
           }
         }
       }
@@ -5544,40 +5714,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Flip top ↔ bottom"
-          }
-        }
-      }
-    },
-    "Balance all splits equally": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모든 분할을 같은 크기로 맞추기"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべての分割を均等にする"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "均衡所有分区"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "平均調整所有分割"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Balance all splits equally"
           }
         }
       }
@@ -13580,31 +13716,31 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "자동 분할과 8 px 간격을 사용하고 자동 균형 맞추기를 끄면, 의도적으로 조절한 비율이 평준화되지 않고 만든 모양 그대로 유지돼요."
+            "value": "자동 분할과 8px 간격을 사용해요. 자동 균등 배치를 끄면 직접 조절한 비율을 유지해요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "自動分割、8 pxの間隔、自動バランス調整オフを組み合わせると、意図して整えた比率を均等化せず、作成した形を保てます。"
+            "value": "自動分割と8pxの間隔を使います。自動均等化をオフにすると、手動で調整した比率が保たれます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "使用自动分割和 8 px 间距，并关闭自动平衡，可以保留你调整出的形状，不会把有意设置的比例重新拉平。"
+            "value": "使用自动分割和 8 像素间距。关闭自动均衡后，可以保留手动调整的比例。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "使用自動分割和 8 px 間距，並關閉自動平衡，可以保留你調整出的形狀，不會把刻意設定的比例重新拉平。"
+            "value": "使用自動分割和 8 像素間距。關閉自動平衡後，可保留手動調整的比例。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auto split, 8 px gaps, and auto-balance Off preserve the shape you create instead of flattening intentional ratios."
+            "value": "Use automatic splits and 8 px gaps. Leave Auto-balance off to keep the proportions you set."
           }
         }
       }
@@ -13983,80 +14119,12 @@
         }
       }
     },
-    "Balance": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "균등 배치"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "均等化"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "均衡"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "平衡"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Balance"
-          }
-        }
-      }
-    },
-    "Balance follows Auto-balance. Off rebuilds the canonical BSP layout.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "균형 맞추기는 자동 균형 설정을 따라요. 끔에서는 기본 BSP 배치로 다시 구성해요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "均等化は自動均等配置の設定に従います。「オフ」では標準の BSP レイアウトに組み直します。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "均衡会遵循自动均衡设置。关闭时会重建为标准 BSP 布局。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "均衡會遵循自動均衡設定。關閉時會重建為標準 BSP 佈局。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Balance follows Auto-balance. Off rebuilds the canonical BSP layout."
-          }
-        }
-      }
-    },
     "Balance layout": {
       "localizations": {
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "배치 균등하게 맞추기"
+            "value": "배치 균등"
           }
         },
         "ja": {
@@ -14090,13 +14158,13 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "현재 배치를 균형 맞춰요"
+            "value": "현재 배치 균등하게 맞추기"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "現在のレイアウトを均等化します"
+            "value": "現在のレイアウトを均等化"
           }
         },
         "zh-Hans": {
@@ -14108,7 +14176,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "均衡目前的佈局"
+            "value": "平衡目前的佈局"
           }
         },
         "en": {
@@ -14149,40 +14217,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Balanced"
-          }
-        }
-      }
-    },
-    "Balanced every split on both axes": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모든 분할 비율을 균등하게 맞췄어요"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべての分割比率を両軸で均等にしました"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已在两个轴向上平衡所有分割"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已在兩個軸向上平衡所有分割"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Balanced every split on both axes"
           }
         }
       }
@@ -16907,40 +16941,6 @@
         }
       }
     },
-    "Commands without a visual cue of their own (balance).": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "자체 화면 표시가 없는 명령도 알려줘요. 예: 균등 배치"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "個別の表示がないコマンドです（均等化など）。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "本身没有视觉提示的命令（如均衡）。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "本身沒有視覺提示的指令（例如平衡）。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Commands without a visual cue of their own (balance)."
-          }
-        }
-      }
-    },
     "Compact": {
       "localizations": {
         "ko": {
@@ -18331,40 +18331,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Debug logging"
-          }
-        }
-      }
-    },
-    "Default axis when a new window splits an existing tile.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "새 창이 기존 타일을 나눌 때 사용할 기본 방향이에요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新しいウインドウで既存のタイルを分割するときの初期方向です。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新窗口拆分现有平铺区域时使用的默认方向。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新視窗分割現有並排區域時使用的預設方向。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Default axis when a new window splits an existing tile."
           }
         }
       }
@@ -19929,108 +19895,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enable trackpad gestures"
-          }
-        }
-      }
-    },
-    "Follow Auto-balance; Off rebuilds the BSP layout.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "자동 균형 설정을 따라요. 끔에서는 BSP 배치를 다시 구성해요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自動均等配置の設定に従います。「オフ」では BSP レイアウトに組み直します。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "遵循自动均衡设置；关闭时重建 BSP 布局。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "遵循自動均衡設定；關閉時重建 BSP 佈局。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Follow Auto-balance; Off rebuilds the BSP layout."
-          }
-        }
-      }
-    },
-    "Equalize every split": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모든 분할을 균등하게"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべての分割を均等にする"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "均衡所有分区"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "平衡所有分割區"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Equalize every split"
-          }
-        }
-      }
-    },
-    "Equalize every split whenever a window is added or removed.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "창을 추가하거나 제거하면 비율을 고르게 맞춰요. 저장된 자리로 돌아온 창은 기존 비율을 유지해요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ウインドウの追加・削除時に分割を均等にします。保存済みの位置に戻るウインドウは比率を維持します。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "添加或移除窗口时均衡分割。返回已保存位置的窗口保留原有比例。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新增或移除視窗時平均調整分割。回到已儲存位置的視窗保留原有比例。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Equalize when windows are added or removed. Returning saved windows keep their proportions."
           }
         }
       }
@@ -21667,40 +21531,6 @@
         }
       }
     },
-    "Focus and Zoom work with one window, but Cycle, Swap, Resize, Split, and Balance become visible with at least two BSP leaves.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "포커스와 확대는 창 하나로도 확인할 수 있어요. 전환, 교체, 크기 조절, 분할, 균등 배치는 BSP 타일이 두 개 이상일 때 변화를 확인하기 쉬워요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "フォーカスとズームはウインドウが1つでも試せます。切り替え、入れ替え、サイズ変更、分割、均等化は、管理対象のウインドウが2つ以上あると変化を確認できます。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一个窗口即可体验焦点和缩放；至少需要两个受管理窗口，才能看清切换、交换、调整大小、分区和均衡的效果。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一個視窗即可體驗焦點與縮放；至少需要兩個受管理視窗，才能看清楚切換、交換、調整大小、分割與平衡的效果。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Focus and Zoom work with one window. Add another tiled window to see Switch, Swap, Resize, Split, and Balance."
-          }
-        }
-      }
-    },
     "Focus app": {
       "localizations": {
         "ko": {
@@ -22207,40 +22037,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Focus up"
-          }
-        }
-      }
-    },
-    "Focus, cycle, swap, resize, split, zoom, and balance all changed only this draft monitor.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "포커스, 전환, 교체, 크기 조절, 분할, 확대, 균등 배치는 모두 이 초안 모니터 안에서만 바뀌었어요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "フォーカス、切り替え、入れ替え、サイズ変更、分割、ズーム、均等化は、すべてこの下書き用ディスプレイ内だけで変更されました。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "焦点、切换、交换、调整大小、分区、缩放和均衡都只改变了此草稿显示器。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "焦點、切換、交換、調整大小、分割、縮放與平衡都只改變了這個草稿顯示器。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Focus, switch, swap, resize, split, zoom, and balance changed only this draft display."
           }
         }
       }
@@ -47633,13 +47429,13 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "배치 균등하게 맞추기"
+            "value": "배치 균등"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "配置を均等にする"
+            "value": "レイアウトを均等化"
           }
         },
         "zh-Hans": {
@@ -47651,7 +47447,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "均衡排列"
+            "value": "平衡佈局"
           }
         }
       }
@@ -47667,25 +47463,25 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "두 창의 너비 맞추기"
+            "value": "두 창의 높이 맞추기"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ウインドウの幅をそろえる"
+            "value": "ウインドウの高さをそろえる"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "将两个窗口调为相同宽度"
+            "value": "均匀调整两个窗口的高度"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "將兩個視窗調為相同寬度"
+            "value": "平均調整兩個視窗的高度"
           }
         }
       }
@@ -48029,40 +47825,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "兩個畫面一起切換"
-          }
-        }
-      }
-    },
-    "Both tiles are equal again": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Both tiles are equal again"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "두 창이 다시 같은 너비가 돼요"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2つのウインドウが同じ幅に戻ります"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "两个窗口恢复相同宽度"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "兩個視窗恢復相同寬度"
           }
         }
       }
@@ -58458,40 +58220,6 @@
         }
       }
     },
-    "Reset your windows to a balanced BSP layout with even splits.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reset your windows to a balanced BSP layout with even splits."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "창을 균형 잡힌 BSP 배치로 되돌리고 분할 크기를 고르게 맞춰요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ウィンドウを均等な分割の標準 BSP レイアウトに戻します。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "将窗口重置为分割均匀的标准 BSP 布局。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "將視窗重設為分割均勻的標準 BSP 佈局。"
-          }
-        }
-      }
-    },
     "Resize Window": {
       "localizations": {
         "en": {
@@ -65523,240 +65251,818 @@
         }
       }
     },
-    "Stack Related Windows Together": {
+    "Balance or Reset Your Layout": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stack Related Windows Together"
+            "value": "Balance or Reset Your Layout"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "관련 창을 한 타일에 모으기"
+            "value": "배치 균등과 배치 초기화"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "関連するウインドウを1つのタイルにまとめる"
+            "value": "レイアウトの均等化とリセット"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "将相关窗口堆叠在一起"
+            "value": "均衡布局和重置布局"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "將相關視窗疊在同一區塊"
+            "value": "平衡佈局與重設佈局"
           }
         }
       }
     },
-    "Group companion apps or multiple windows into one shared tile with Stack Groups, and cycle through them without splitting your layout.": {
+    "Your Balance Layout shortcut evens out rows and columns while keeping splits and stacks. Assign Reset Layout in Settings → Tiling to rebuild the arrangement.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Group companion apps or multiple windows into one shared tile with Stack Groups, and cycle through them without splitting your layout."
+            "value": "Your Balance Layout shortcut evens out rows and columns while keeping splits and stacks. Assign Reset Layout in Settings → Tiling to rebuild the arrangement."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "스택 그룹으로 함께 쓰는 앱이나 여러 창을 하나의 타일에 묶고, 배치를 더 나누지 않고 제자리에서 전환해 보세요."
+            "value": "기존 ‘배치 균등’ 단축키는 창 배치와 스택을 유지한 채 행과 열의 크기를 고르게 맞춰요. 배치를 다시 구성하려면 설정 → 타일링에서 ‘배치 초기화’ 단축키를 지정하세요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スタックグループで関連アプリや複数ウインドウを1つのタイルにまとめ、レイアウトを細かく分割せずにその場で切り替えられます。"
+            "value": "これまでの「レイアウトを均等化」のショートカットで、分割とスタックを保ったまま行と列を均等にできます。配置を組み直すには、設定 → タイル表示で「レイアウトをリセット」にショートカットを割り当ててください。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "使用堆叠组将常用搭配应用或多个窗口归入同一个平铺区域，无需再次拆分即可在其中切换。"
+            "value": "原有的「均衡布局」快捷键会均分行高和列宽，保留分割方式和堆叠。要重新排列窗口，请在设置 → 平铺中为「重置布局」分配快捷键。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "透過堆疊群組將相關 App 或多個視窗放入同一並排區塊，不需額外切割版面就能原地切換。"
+            "value": "原有的「平衡佈局」快速鍵會平均分配各列高度和各欄寬度，保留分割方式與堆疊。若要重新排列視窗，請前往設定 → 並排，為「重設佈局」指定快速鍵。"
           }
         }
       }
     },
-    "Redesigned Guided Setup": {
+    "More Reliable Window Resizing": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Redesigned Guided Setup"
+            "value": "More Reliable Window Resizing"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "새로워진 설정 안내"
+            "value": "창이 타일로 더 잘 돌아와요"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "新しくなったガイド設定"
+            "value": "サイズ変更後の配置を改善"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "全面焕新的引导设置"
+            "value": "调整大小后更可靠地恢复布局"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "全面翻新的引導設定"
+            "value": "調整大小後更可靠地還原佈局"
           }
         }
       }
     },
-    "Explore Tatami with an interactive Welcome tour, build your workspaces with optional AI recommendations, and try actions in live practice.": {
+    "Windows return to their tiles more reliably after you zoom them in macOS or drag an outer edge. Drag a shared edge to adjust the split.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Explore Tatami with an interactive Welcome tour, build your workspaces with optional AI recommendations, and try actions in live practice."
+            "value": "Windows return to their tiles more reliably after you zoom them in macOS or drag an outer edge. Drag a shared edge to adjust the split."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "대화형 환영 안내로 Tatami를 둘러보고, 선택적 AI 추천으로 작업 공간을 구성한 뒤 실제 Mac에서 바로 연습해 보세요."
+            "value": "macOS에서 창을 확대하거나 바깥쪽 가장자리를 끈 뒤 배치가 흐트러지는 문제를 줄였어요. 비율을 바꾸려면 창 사이의 경계를 끌어 보세요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "インタラクティブなようこそツアーで Tatami を体験し、任意の AI 提案を使ってワークスペースを構築し、実際の操作を練習できます。"
+            "value": "macOS でウインドウを拡大したり外側の端をドラッグしたりした後、元のタイルに戻りやすくなりました。分割比率はウインドウ間の境界をドラッグして調整できます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "通过交互式欢迎导览熟悉 Tatami，结合可选的 AI 建议搭建工作区，并直接动手演练各项操作。"
+            "value": "在 macOS 中缩放窗口或拖动外侧边缘后，窗口能更可靠地回到原来的平铺位置。拖动窗口之间的分隔线即可调整比例。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "透過互動式歡迎導覽探索 Tatami，搭配選用的 AI 建議建立工作空間，並立即在實作練習中體驗各項操作。"
+            "value": "在 macOS 中縮放視窗或拖移外側邊緣後，視窗能更可靠地回到原本的並排位置。拖移視窗之間的分隔線即可調整比例。"
           }
         }
       }
     },
-    "Respect App Minimum Sizes": {
+    "Try Nightly Builds": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Respect App Minimum Sizes"
+            "value": "Try Nightly Builds"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "앱의 최소 창 크기 지키기"
+            "value": "나이틀리로 미리 써 보기"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アプリの最小サイズを尊重"
+            "value": "ナイトリー版を試す"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "尊重应用最小窗口尺寸"
+            "value": "试用每夜版"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "尊重 App 最小視窗大小"
+            "value": "試用每夜版"
           }
         }
       }
     },
-    "Set custom minimum window sizes per app or turn on automatic adaptation so BSP splits and Borrow give wide apps the space they need.": {
+    "Stable is still the default. Choose Nightly in Settings → General → Updates to try experimental builds.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set custom minimum window sizes per app or turn on automatic adaptation so BSP splits and Borrow give wide apps the space they need."
+            "value": "Stable is still the default. Choose Nightly in Settings → General → Updates to try experimental builds."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "앱별로 최소 창 크기를 지정하거나 자동 맞춤을 켜면, 최소 너비가 큰 앱에도 BSP 분할과 빌려오기가 필요한 공간을 넉넉히 확보해 줘요."
+            "value": "기본값은 안정 버전이에요. 실험 중인 기능을 미리 써 보려면 설정 → 일반 → 업데이트에서 나이틀리를 선택하세요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アプリごとに最小ウインドウサイズを指定したり自動調整をオンにしたりすることで、幅が必要なアプリにも BSP 分割と借りる配置が適切なスペースを確保します。"
+            "value": "初期設定は引き続き安定版です。開発中の機能を試すには、設定 → 一般 → アップデートでナイトリー版を選んでください。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "为单个应用设置最小窗口尺寸，或开启自动适配，让 BSP 分割和借用布局为较宽的应用留出足够空间。"
+            "value": "默认仍使用稳定版。要试用实验性功能，请前往设置 → 通用 → 更新，选择每夜版。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "為個別 App 指定最小視窗大小，或開啟自動配合，讓 BSP 分割與借用配置為需要較寬空間的 App 保留合適寬度。"
+            "value": "預設仍使用穩定版。若要試用實驗性功能，請前往設定 → 一般 → 更新，選擇每夜版。"
           }
         }
       }
     },
-    "Tatami 1.16 adds Stack Groups, an interactive Guided Setup, and minimum window size controls.": {
+    "Switching workspaces is faster, and tiling feels more responsive during long sessions.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tatami 1.16 adds Stack Groups, an interactive Guided Setup, and minimum window size controls."
+            "value": "Switching workspaces is faster, and tiling feels more responsive during long sessions."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tatami 1.16에 스택 그룹, 대화형 설정 안내, 최소 창 크기 설정이 추가됐어요."
+            "value": "작업 공간 전환이 빨라지고, 오래 사용해도 창 배치가 더 부드러워졌어요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tatami 1.16 では、スタックグループ、インタラクティブなガイド設定、最小ウインドウサイズ設定を追加しました。"
+            "value": "ワークスペースの切り替えが速くなり、長時間使ってもタイル表示がスムーズになりました。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tatami 1.16 新增了堆叠组、交互式引导设置以及最小窗口尺寸控制。"
+            "value": "工作区切换更快，长时间使用后平铺窗口也更流畅。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tatami 1.16 新增堆疊群組、互動式引導設定與最小視窗大小控制。"
+            "value": "切換工作空間更快，長時間使用後並排視窗也更流暢。"
+          }
+        }
+      }
+    },
+    "Reset layout": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset layout"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "배치 초기화"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レイアウトをリセット"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重置布局"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重設佈局"
+          }
+        }
+      }
+    },
+    "Reset Layout": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Layout"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "배치 초기화"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レイアウトをリセット"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重置布局"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重設佈局"
+          }
+        }
+      }
+    },
+    "Layout Reset": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout Reset"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기본 배치로 되돌렸어요"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レイアウトをリセットしました"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已重置布局"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已重設佈局"
+          }
+        }
+      }
+    },
+    "Even out rows and columns while keeping the current arrangement.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Even out rows and columns while keeping the current arrangement."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금 배치를 유지하면서 행 높이와 열 너비를 고르게 맞춰요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今の配置を保ったまま、行の高さと列の幅をそろえます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留当前排列，均匀调整行高和列宽。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留目前的排列方式，平均調整列高和欄寬。"
+          }
+        }
+      }
+    },
+    "Rebuild the layout from the current tile order and keep stacks together.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rebuild the layout from the current tile order and keep stacks together."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 타일 순서대로 화면을 다시 나눠요. 스택은 그대로 유지해요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今のタイルの順番で画面を分割し直します。スタックはそのままです。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按当前平铺顺序重新划分屏幕，保留窗口堆叠。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依目前的並排順序重新分割螢幕，保留視窗堆疊。"
+          }
+        }
+      }
+    },
+    "Balance rows or columns when you add or remove windows.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balance rows or columns when you add or remove windows."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "창을 추가하거나 제거할 때 행이나 열의 크기를 고르게 맞춰요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウを追加または削除したときに、行の高さや列の幅をそろえます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加或移除窗口时，均匀调整行高或列宽。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入或移除視窗時，平均調整列高或欄寬。"
+          }
+        }
+      }
+    },
+    "Show feedback when you balance or reset the layout.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show feedback when you balance or reset the layout."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "배치를 균등하게 맞추거나 초기화하면 화면에 알려줘요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レイアウトを均等化またはリセットしたときに画面に表示します。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "均衡或重置布局时显示操作反馈。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平衡或重設佈局時顯示操作回饋。"
+          }
+        }
+      }
+    },
+    "Choose the split direction for new windows and layout resets.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the split direction for new windows and layout resets."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 창을 추가하거나 배치를 초기화할 때 화면을 나눌 방향을 정해요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいウインドウを追加するときやレイアウトをリセットするときの分割方向を選びます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择添加窗口和重置布局时的分割方向。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇加入視窗或重設佈局時的分割方向。"
+          }
+        }
+      }
+    },
+    "Flip the split": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flip the split"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "분할 방향 바꾸기"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分割方向を切り替える"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换分割方向"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切換分割方向"
+          }
+        }
+      }
+    },
+    "Both rows are equal again": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Both rows are equal again"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "두 창의 높이가 다시 같아져요"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2つのウインドウが同じ高さに戻ります"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两个窗口恢复相同高度"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "兩個視窗恢復相同高度"
+          }
+        }
+      }
+    },
+    "Reset the split": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset the split"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기본 배치로 되돌리기"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元の分割に戻す"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复默认布局"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "還原預設佈局"
+          }
+        }
+      }
+    },
+    "Draft and Outline are side by side again": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draft and Outline are side by side again"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초안과 개요가 다시 나란히 놓여요"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下書きと構成メモが再び左右に並びます"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "草稿和提纲重新左右并排"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "草稿和大綱再次左右並排"
+          }
+        }
+      }
+    },
+    "Flip a split first, then reset the layout.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flip a split first, then reset the layout."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "분할 방향을 먼저 바꾼 뒤 배치를 초기화해 보세요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分割方向を切り替えてから、レイアウトをリセットしてください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先切换分割方向，再重置布局。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先切換分割方向，再重設佈局。"
+          }
+        }
+      }
+    },
+    "Use two or more tiles to practice resizing, balancing, and resetting the layout.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use two or more tiles to practice resizing, balancing, and resetting the layout."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "타일이 두 개 이상이면 크기 조절과 배치 균등, 배치 초기화를 연습할 수 있어요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タイルを2つ以上使って、サイズ変更やレイアウトの均等化、リセットを練習できます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用至少两个平铺窗口，练习调整大小、均衡布局和重置布局。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用至少兩個並排視窗，練習調整大小、平衡和重設佈局。"
+          }
+        }
+      }
+    },
+    "You practiced these commands on the sample display.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You practiced these commands on the sample display."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "예시 화면에서 명령을 연습했어요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サンプル画面で操作を練習しました。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在示例屏幕上练习这些操作。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在範例顯示器上練習這些操作。"
+          }
+        }
+      }
+    },
+    "Exit zoom before practicing layout changes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exit zoom before practicing layout changes."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "배치를 연습하려면 먼저 창 확대를 해제하세요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウインドウの拡大を解除してから、レイアウトの変更を練習してください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先退出窗口缩放，再练习调整布局。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先結束視窗縮放，再練習調整佈局。"
+          }
+        }
+      }
+    },
+    "These tiles have no room to resize. Try another workspace.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These tiles have no room to resize. Try another workspace."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금은 타일 크기를 조절할 여유가 없어요. 다른 작업 공간에서 시도해 보세요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これらのタイルはサイズを変更できません。別のワークスペースでお試しください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这些窗口没有调整大小的空间。请尝试其他工作区。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這些視窗沒有調整大小的空間。請試試其他工作空間。"
           }
         }
       }

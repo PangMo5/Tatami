@@ -88,6 +88,7 @@ public enum GestureAction: Codable, Hashable, Sendable, Identifiable {
   case toggleOrientation
   case toggleFullscreen
   case balanceLayout
+  case resetLayout
 
   case toggleFloating
   case toggleSharedFloating
@@ -210,6 +211,7 @@ public enum GestureAction: Codable, Hashable, Sendable, Identifiable {
           .toggleOrientation,
           .toggleFullscreen,
           .balanceLayout,
+          .resetLayout,
         ]
 
       case .app:
@@ -265,7 +267,8 @@ public enum GestureAction: Codable, Hashable, Sendable, Identifiable {
          .swapDown,
          .toggleOrientation,
          .toggleFullscreen,
-         .balanceLayout:
+         .balanceLayout,
+         .resetLayout:
       .layout
     case .toggleFloating,
          .toggleSharedFloating,
@@ -316,6 +319,7 @@ public enum GestureAction: Codable, Hashable, Sendable, Identifiable {
     case .toggleOrientation: "Toggle orientation"
     case .toggleFullscreen: "Toggle fullscreen"
     case .balanceLayout: "Balance layout"
+    case .resetLayout: "Reset layout"
     case .toggleFloating: "Toggle floating"
     case .toggleSharedFloating: "Toggle shared floating"
     case .toggleTiling: "Pause or resume tiling"
@@ -387,6 +391,7 @@ public enum GestureAction: Codable, Hashable, Sendable, Identifiable {
     case .toggleOrientation: .layoutToggleOrientation
     case .toggleFullscreen: .windowToggleFullscreen
     case .balanceLayout: .layoutBalance
+    case .resetLayout: .layoutReset
     case .toggleFloating: .windowToggleFloating
     case .toggleSharedFloating: .windowToggleSharedFloating
     case .toggleTiling: .layoutToggleTiling
@@ -479,6 +484,8 @@ public enum GestureAction: Codable, Hashable, Sendable, Identifiable {
       .toggleOrientation
     case .layoutBalance:
       .balanceLayout
+    case .layoutReset:
+      .resetLayout
     case .layoutToggleTiling:
       .toggleTiling
     case .appToggleWorkspace:
@@ -528,6 +535,7 @@ public enum GestureAction: Codable, Hashable, Sendable, Identifiable {
     case .toggleOrientation: "toggleOrientation"
     case .toggleFullscreen: "toggleFullscreen"
     case .balanceLayout: "balanceLayout"
+    case .resetLayout: "resetLayout"
     case .toggleFloating: "toggleFloating"
     case .toggleSharedFloating: "toggleSharedFloating"
     case .toggleTiling: "toggleTiling"

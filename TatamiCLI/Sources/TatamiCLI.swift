@@ -734,6 +734,7 @@ extension TatamiCLI {
       subcommands: [
         LayoutToggleOrientation.self,
         LayoutBalance.self,
+        LayoutReset.self,
         LayoutToggleTiling.self,
       ],
     )
@@ -752,9 +753,19 @@ extension TatamiCLI {
   struct LayoutBalance: FixedDomainCommand {
     static let configuration = CommandConfiguration(
       commandName: "balance",
-      abstract: "Rebalance the active layout.",
+      abstract: "Even out rows and columns while keeping the current arrangement.",
     )
     static let domainCommand = CLIMessage.DomainCommand.layoutBalance
+
+    @OptionGroup var output: OutputOptions
+  }
+
+  struct LayoutReset: FixedDomainCommand {
+    static let configuration = CommandConfiguration(
+      commandName: "reset",
+      abstract: "Rebuild the layout from the current tile order and keep stacks together.",
+    )
+    static let domainCommand = CLIMessage.DomainCommand.layoutReset
 
     @OptionGroup var output: OutputOptions
   }

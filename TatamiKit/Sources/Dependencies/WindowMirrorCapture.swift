@@ -33,8 +33,8 @@ final class WindowMirrorCapture: NSObject, @unchecked Sendable {
 
   // MARK: Lifecycle
 
-  override init() {
-    let layer = AVSampleBufferDisplayLayer()
+  @MainActor
+  init(layer: AVSampleBufferDisplayLayer = AVSampleBufferDisplayLayer()) {
     videoLayer = layer
     renderer = layer.sampleBufferRenderer
     super.init()
@@ -139,6 +139,25 @@ final class WindowMirrorCapture: NSObject, @unchecked Sendable {
         return false
       }
     }
+  }
+
+  /// A retired panel will never resume. Queue the flush behind the stream
+  /// gate invalidation so the last in-flight sample cannot repopulate it.
+  @MainActor
+  func tearDown() {
+    stop()
+    filter = nil
+    captureQueue.async { [self] in
+      lastBuffer.clear()
+      renderer.flush(removingDisplayedImage: true, completionHandler: nil)
+    }
+  }
+
+  /// Called only after the still is committed to the same suppressed panel.
+  /// Queue ordering places this after stop and before a later stream resume.
+  @MainActor
+  func releaseStillBuffer() {
+    captureQueue.async { [self] in lastBuffer.clear() }
   }
 
   /// Wait for the stop requested by suppression, including a start/resume
@@ -281,7 +300,7 @@ final class WindowMirrorCapture: NSObject, @unchecked Sendable {
     var callbacks: [@MainActor (FirstFrameOutcome) -> Void]
   }
 
-  private static let ciContext = CIContext()
+  private static let ciContext = CIContext(options: [.cacheIntermediates: false])
 
   private let renderer: AVSampleBufferVideoRenderer
   private let frameGate = CaptureStreamFrameGate()
@@ -496,6 +515,10 @@ private final class BufferBox: @unchecked Sendable {
     return buffer
   }
 
+  func clear() {
+    lock.withLock { buffer = nil }
+  }
+
   // MARK: Private
 
   private let lock = NSLock()
@@ -623,6 +646,23 @@ final class MirrorView: NSView {
   override func scrollWheel(with event: NSEvent) {
     guard let onScroll else { return super.scrollWheel(with: event) }
     onScroll(event)
+  }
+
+  /// A click reaching this proxy means the HID route did not capture it.
+  /// Recheck server admission immediately, including silent grant deletion.
+  override func mouseDown(with event: NSEvent) {
+    EventTapAccess.shared.revalidateCaptureAccess()
+    super.mouseDown(with: event)
+  }
+
+  override func rightMouseDown(with event: NSEvent) {
+    EventTapAccess.shared.revalidateCaptureAccess()
+    super.rightMouseDown(with: event)
+  }
+
+  override func otherMouseDown(with event: NSEvent) {
+    EventTapAccess.shared.revalidateCaptureAccess()
+    super.otherMouseDown(with: event)
   }
 
   // MARK: Private

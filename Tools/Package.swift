@@ -33,8 +33,12 @@ let package = Package(
       name: "tatami-tools",
       dependencies: ["TatamiToolsKit", .product(name: "ArgumentParser", package: "swift-argument-parser")],
     ),
+    // Also compiled directly by the Linux release gate, without resolving
+    // the full site and demo toolchain on days with no product changes.
+    .executableTarget(name: "tatami-release"),
     .testTarget(name: "TatamiToolsTests", dependencies: [
       "TatamiToolsKit",
+      "tatami-release",
       .product(name: "HummingbirdTesting", package: "hummingbird"),
     ]),
   ],

@@ -75,7 +75,7 @@ struct GestureTests {
     ]
     let routes = actions.compactMap(\.cliDomainCommand)
 
-    expectNoDifference(actions.count, 38)
+    expectNoDifference(actions.count, 39)
     expectNoDifference(routes.count, actions.count)
     expectNoDifference(Set(routes), Set(CLIMessage.DomainCommand.allCases))
     expectNoDifference(Set(routes).count, routes.count)

@@ -232,10 +232,10 @@
       "video": "tiling.mp4"
     },
     {
-      "bytes": 823190,
-      "capturedSceneSHA256": "0979924d3db4d6e649887e044b9cef151c063794a8bd0ea6c528feb639dfcaaa",
-      "description": "ウインドウを入れ替え、分割の向きと大きさを変え、全体を整えます。",
-      "durationSeconds": 13.77,
+      "bytes": 904101,
+      "capturedSceneSHA256": "663680b5a3712241132ed422a5ab8f115cb94202b40779cc5414a07b605a56ab",
+      "description": "キー操作で今の配置のままサイズをそろえたり、レイアウトをリセットしたりできます。",
+      "durationSeconds": 17.13,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 27,
@@ -250,16 +250,16 @@
           "key": "settings.shortcuts.balance"
         },
         {
-          "anchor": "settingslayout",
-          "key": "settings.layout.autoBalance"
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.resetLayout"
         }
       ],
       "scene": "layouts",
-      "sceneSHA256": "0979924d3db4d6e649887e044b9cef151c063794a8bd0ea6c528feb639dfcaaa",
+      "sceneSHA256": "663680b5a3712241132ed422a5ab8f115cb94202b40779cc5414a07b605a56ab",
       "section": "tiling",
-      "sha256": "db9f586485bb082dd8ad528140d6fbba23219a8e6e38a18b593fb5ba6d93cd51",
-      "sourceSHA256": "e7e377f256379e5d59d1224b8e5cb051093900cc5c42c1ba3e53fdcb47fb8e47",
-      "tatamiVersion": "1.13.0",
+      "sha256": "d8fbf7a2966803f89d5e747906d99d6e713f8e655a7936d100f94338c5e9a68a",
+      "sourceSHA256": "b9f20a29777fd503023646b7b23d6aa771a08570c21a10314620163ac9099aa8",
+      "tatamiVersion": "1.16.1",
       "title": "キーボードで配置を整える",
       "video": "layouts.mp4"
     },
@@ -742,10 +742,10 @@
       "video": "hotplug.mp4"
     },
     {
-      "bytes": 685500,
+      "bytes": 695307,
       "capturedSceneSHA256": "dd1c68fd7ff78622925fad052b3aabb9691f54ff646a47af626196356e2aaf1e",
       "description": "ワークスペースを開く前に、保存するウインドウ配置を編集できます。",
-      "durationSeconds": 15.6,
+      "durationSeconds": 15.63,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 35,
@@ -766,17 +766,17 @@
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "67db975bb8dc1f91de8e35f5e4122ebb2db6adc8fbab9f1233bc102d9090f49e",
-      "sourceSHA256": "f31221f2b6e0192593e01a573e5b6d77c9a028081ca4f40ecf88a0d3094df281",
-      "tatamiVersion": "1.13.0",
+      "sha256": "65bb421d1071d3593c5fff9bd9f6542b1c11f638e396433a751da1c53c168977",
+      "sourceSHA256": "0675f0963dcdae761c27864d996fc4547db0a3121ff28771774141aa30f2ded6",
+      "tatamiVersion": "1.16.1",
       "title": "見ながら配置を決める",
       "video": "layout-editor.mp4"
     },
     {
-      "bytes": 1367679,
+      "bytes": 1273684,
       "capturedSceneSHA256": "357deca95065336266b475788ab83bdafe96cfb39feb90b97060ebd04de1ad2d",
       "description": "対話式のようこそプレビューで流れをつかみ、自分のアプリでワークスペースを作って Mac で実践できます。",
-      "durationSeconds": 19.5,
+      "durationSeconds": 20.03,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 45,
@@ -797,9 +797,9 @@
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "f20c928e83b0d6700759286df37b33388cba95a6ba33216b1cbb731b254389ab",
-      "sourceSHA256": "d9f0b9e6e754effba1d0739223c9cab64919019d81f30bf6280236cb968339bc",
-      "tatamiVersion": "1.15.2",
+      "sha256": "8885987e6e0fa064f37bbbd7b923041f4c66bbf9309241b968890c09d02f7244",
+      "sourceSHA256": "89026dd6bdca947d082da8b6d28beb1260fe999cb69908aaccf2ca8c7caa210c",
+      "tatamiVersion": "1.16.1",
       "title": "使いながら覚える",
       "video": "guided-setup.mp4"
     },

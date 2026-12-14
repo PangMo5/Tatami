@@ -61,7 +61,7 @@ struct WorkspaceListFeatureTests {
     store.exhaustivity = .off
 
     await store.send(.duplicateWorkspaceTapped(workspace.id))
-    #expect(store.state.duplicationReview?.id == .workspace(workspace.id))
+    #expect(store.state.duplicationReview?.duplication?.id == .workspace(workspace.id))
     #expect(store.state.config.profiles[0].workspaces.count == 1)
     await store.send(.duplicationReviewConfirmed(excluding: []))
     let duplicateID = LockIsolated<Workspace.ID?>(nil)
@@ -274,7 +274,7 @@ struct WorkspaceListFeatureTests {
     ]
 
     await store.send(.duplicateProfileTapped(profile.id))
-    let review = try #require(store.state.duplicationReview)
+    let review = try #require(store.state.duplicationReview?.duplication)
     let conflictMap = WorkspaceListFeature.duplicationShortcutConflicts(
       review: review,
       excluding: excluded,
@@ -360,7 +360,7 @@ struct WorkspaceListFeatureTests {
     let cloneID = LockIsolated<Profile.ID?>(nil)
 
     await store.send(.duplicateProfileTapped(profile.id))
-    #expect(store.state.duplicationReview?.id == .profile(profile.id))
+    #expect(store.state.duplicationReview?.duplication?.id == .profile(profile.id))
     #expect(store.state.config.profiles.count == 1)
     await store.send(.duplicationReviewConfirmed(excluding: []))
     await store.receive {
@@ -534,10 +534,11 @@ struct WorkspaceListFeatureTests {
       selectionRevision: 0,
     )]
     state.projectedDuplicationConfig = updated
-    state.duplicationReview = WorkspaceListFeature.DuplicationReview(
+    let review = WorkspaceListFeature.DuplicationReview(
       source: .workspace(workspace),
       baseline: baseline,
     )
+    state.duplicationReview = .init(operation: .duplicate(review), config: state.$config)
     let store = TestStore(initialState: state) {
       WorkspaceListFeature()
     }
@@ -955,6 +956,28 @@ struct ProfileWorkspaceChainFeatureTests {
 
 @MainActor
 struct GestureRoutingTests {
+  @Test
+  func `balance and reset inputs reach separate layout operations`() async {
+    let state = AppFeature.State()
+    state.$config.withLock {
+      $0.settings.gestures = AppSettings.Gestures(
+        enabled: true,
+        threeFinger: .init(up: .balanceLayout, down: .resetLayout),
+      )
+    }
+    let store = TestStore(initialState: state) { AppFeature() }
+    store.exhaustivity = .off
+    await store.send(.gesturePerformed(.init(fingerCount: 3, direction: .up)))
+    await store.receive(\.activation.bspBalance)
+    await store.send(.gesturePerformed(.init(fingerCount: 3, direction: .down)))
+    await store.receive(\.activation.bspResetLayout)
+    await store.send(.hotKeys(.actionTriggered(.balance)))
+    await store.receive(\.activation.bspBalance)
+    await store.send(.hotKeys(.actionTriggered(.resetLayout)))
+    await store.receive(\.activation.bspResetLayout)
+    await store.finish()
+  }
+
   @Test
   func `configured gesture routes through the shared tatami command path`() async {
     let state = AppFeature.State()

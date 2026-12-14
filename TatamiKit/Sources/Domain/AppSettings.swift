@@ -205,11 +205,13 @@ extension AppSettings {
       launchAtLogin: Bool = false,
       checkForUpdatesAutomatically: Bool = true,
       checkInterval: UpdateCheckInterval = .daily,
+      updateChannel: UpdateChannel = .stable,
       debugLogging: Bool = false,
     ) {
       self.launchAtLogin = launchAtLogin
       self.checkForUpdatesAutomatically = checkForUpdatesAutomatically
       self.checkInterval = checkInterval
+      self.updateChannel = updateChannel
       self.debugLogging = debugLogging
     }
 
@@ -218,6 +220,7 @@ extension AppSettings {
       launchAtLogin = c.decode(.launchAtLogin, default: false)
       checkForUpdatesAutomatically = c.decode(.checkForUpdatesAutomatically, default: true)
       checkInterval = c.decode(.checkInterval, default: .daily)
+      updateChannel = c.decode(.updateChannel, default: .stable)
       debugLogging = c.decode(.debugLogging, default: false)
     }
 
@@ -228,6 +231,8 @@ extension AppSettings {
     public var checkForUpdatesAutomatically: Bool
     /// How often Sparkle checks for updates in the background.
     public var checkInterval: UpdateCheckInterval
+    /// Explicit user preference for manual and scheduled checks, independent of the installed build.
+    public var updateChannel: UpdateChannel
     /// When on, the diagnostic log file is opened and every
     /// instrumented hot-path appends a line. File at
     /// `~/.config/tatami/tatami.log`. Off by default — it churns disk
@@ -240,6 +245,7 @@ extension AppSettings {
       case launchAtLogin
       case checkForUpdatesAutomatically
       case checkInterval
+      case updateChannel
       case debugLogging
     }
 
@@ -576,8 +582,7 @@ extension AppSettings {
     public var tilingPaused: Bool
     /// Fullscreen zoom entered / exited.
     public var fullscreen: Bool
-    /// Layout commands without an obvious visual cue of their own
-    /// (balance).
+    /// Feedback for balancing or resetting the layout.
     public var layout: Bool
     /// Borrowing a workspace into / out of the current composition.
     public var borrow: Bool
@@ -1332,6 +1337,7 @@ extension AppSettings {
       toggleOrientation: HotKey? = nil,
       toggleFullscreen: HotKey? = nil,
       balance: HotKey? = nil,
+      resetLayout: HotKey? = nil,
       toggleFloating: HotKey? = nil,
       toggleSharedFloating: HotKey? = nil,
       toggleSpaceActivated: HotKey? = nil,
@@ -1373,6 +1379,7 @@ extension AppSettings {
       self.toggleOrientation = toggleOrientation
       self.toggleFullscreen = toggleFullscreen
       self.balance = balance
+      self.resetLayout = resetLayout
       self.toggleFloating = toggleFloating
       self.toggleSharedFloating = toggleSharedFloating
       self.toggleSpaceActivated = toggleSpaceActivated
@@ -1417,6 +1424,7 @@ extension AppSettings {
       toggleOrientation = c.decodeIfValid(.toggleOrientation)
       toggleFullscreen = c.decodeIfValid(.toggleFullscreen)
       balance = c.decodeIfValid(.balance)
+      resetLayout = c.decodeIfValid(.resetLayout)
       toggleFloating = c.decodeIfValid(.toggleFloating)
       toggleSharedFloating = c.decodeIfValid(.toggleSharedFloating)
       toggleSpaceActivated = c.decodeIfValid(.toggleSpaceActivated)
@@ -1472,6 +1480,7 @@ extension AppSettings {
     public var toggleOrientation: HotKey?
     public var toggleFullscreen: HotKey?
     public var balance: HotKey?
+    public var resetLayout: HotKey?
 
     /// Misc toggles
     public var toggleFloating: HotKey?
@@ -1540,6 +1549,7 @@ extension AppSettings {
       case toggleOrientation
       case toggleFullscreen
       case balance
+      case resetLayout
       case toggleFloating
       case toggleSharedFloating
       case toggleSpaceActivated
@@ -1571,7 +1581,7 @@ extension AppSettings.Shortcuts {
   /// config that omits — or deliberately clears — a shortcut keeps it unbound.
   ///
   /// Scheme: `⌃⌥` drives the many window/tile ops (focus, swap, resize,
-  /// orientation, fullscreen, balance); workspace *switch* moves to `⌃⌥⇧` and
+  /// orientation, fullscreen, balance, reset). Workspace switching uses `⌃⌥⇧` and
   /// *assign* to `⌥⇧⌘`, so a workspace's one-key equivalent never collides
   /// with a `⌃⌥` focus key. Window cycling rides the otherwise-free `⌥Tab`.
   public static let recommended = AppSettings.Shortcuts(
@@ -1594,6 +1604,7 @@ extension AppSettings.Shortcuts {
     toggleOrientation: HotKey(parsing: "ctrl + alt - s"),
     toggleFullscreen: HotKey(parsing: "ctrl + alt - return"),
     balance: HotKey(parsing: "ctrl + alt - e"),
+    resetLayout: HotKey(parsing: "ctrl + alt - r"),
     toggleFloating: HotKey(parsing: "alt + cmd - return"),
     toggleSharedFloating: HotKey(parsing: "alt + shift + cmd - return"),
     toggleSpaceActivated: HotKey(parsing: "ctrl + alt + shift + cmd - z"),
@@ -1607,6 +1618,27 @@ extension AppSettings.Shortcuts {
     borrowModifiers: ["ctrl", "alt", "cmd"],
     dismissBorrow: HotKey(parsing: "ctrl + alt + cmd - /"),
   )
+}
+
+// MARK: - UpdateChannel
+
+public enum UpdateChannel: String, Codable, Hashable, Sendable, CaseIterable, Identifiable {
+  case stable
+  case nightly
+
+  public static let guidance: LocalizedStringResource =
+    "Nightly includes experimental builds. Switching back to Stable keeps your current build until a newer stable release is available."
+
+  public var id: String {
+    rawValue
+  }
+
+  public var displayName: LocalizedStringResource {
+    switch self {
+    case .stable: "Stable"
+    case .nightly: "Nightly"
+    }
+  }
 }
 
 // MARK: - UpdateCheckInterval

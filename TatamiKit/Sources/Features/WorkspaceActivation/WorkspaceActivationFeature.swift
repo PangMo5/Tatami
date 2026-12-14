@@ -447,6 +447,15 @@ public struct WorkspaceActivationFeature {
       let activationGeneration: UInt64
     }
 
+    /// AX notifications for a window being written describe the same
+    /// unsettled transition. Defer those keys to the writer's verification,
+    /// without blocking the first correction on an independent display.
+    var presentationWrites = [UInt64: Set<WindowKey>]()
+
+    var windowServerReadInFlight = false
+    var queuedWindowEvents = OrderedSet<SLSWindowEvent>()
+    var queuedWindowContext: WindowServerEventSnapshot?
+
     var pendingPrioritizedBundleByWorkspace = [Workspace.ID: String]()
 
     /// In-flight off-main settlement check for focused-display workspace
@@ -999,11 +1008,12 @@ public struct WorkspaceActivationFeature {
       _ keys: Set<WindowKey>,
       workspaceId: Workspace.ID,
     ) {
+      guard !keys.isEmpty else { return }
       let contexts = [workspaceId, composition(on: displayShowing(workspaceId))?.host].compactMap { $0 }
       for context in Set(contexts) {
         windowSwitcherMRU[context]?.removeAll(where: keys.contains)
       }
-      guard !keys.isEmpty, var mru = mruWindows[workspaceId] else { return }
+      guard var mru = mruWindows[workspaceId] else { return }
       mru.removeAll(where: keys.contains)
       mruWindows[workspaceId] = mru.isEmpty ? nil : mru
     }
@@ -1014,6 +1024,7 @@ public struct WorkspaceActivationFeature {
       _ replacements: [WindowKey: WindowKey],
       workspaceId: Workspace.ID,
     ) {
+      guard !replacements.isEmpty else { return }
       for context in Array(windowSwitcherMRU.keys) {
         var seen = Set<WindowKey>()
         windowSwitcherMRU[context] = windowSwitcherMRU[context]?.map { replacements[$0] ?? $0 }
@@ -1024,11 +1035,24 @@ public struct WorkspaceActivationFeature {
           sharedWindowDisplayOwners[new] = owner
         }
       }
-      guard !replacements.isEmpty, var mru = mruWindows[workspaceId] else { return }
+      guard var mru = mruWindows[workspaceId] else { return }
       mru = mru.map { replacements[$0] ?? $0 }
       var seen = Set<WindowKey>()
       mru.removeAll { !seen.insert($0).inserted }
       mruWindows[workspaceId] = mru.isEmpty ? nil : mru
+    }
+
+    /// Floating and unmanaged windows never pass through BSP removal.
+    /// Retire their per-surface history as well as shared drag ownership, even
+    /// when the app and its other windows remain alive. Keep saved tile/zoom
+    /// slots intact for a possible replacement after system layout recovery.
+    mutating func retireWindowServerIdentity(_ id: CGWindowID) {
+      windowServerHiddenWindows = windowServerHiddenWindows.filter { $0.windowID != id }
+      pendingWindowServerPresentationWindows = pendingWindowServerPresentationWindows.filter { $0.windowID != id }
+      sharedWindowDisplayOwners = sharedWindowDisplayOwners.filter { $0.key.windowID != id }
+      for context in windowSwitcherMRU.keys where windowSwitcherMRU[context]?.contains(where: { $0.windowID == id }) == true {
+        windowSwitcherMRU[context]?.removeAll { $0.windowID == id }
+      }
     }
 
     /// A terminated process invalidates every one of its window ids, including
@@ -1088,7 +1112,13 @@ public struct WorkspaceActivationFeature {
         $0.formUnion(tilingTrees[$1]?.windows ?? [])
       }
       let monitored = keys.intersection(visibleWindows)
-      presentationConvergenceWindows.formIntersection(visibleWindows)
+      // Switching away can retire a whole workspace without individual
+      // close events. Its pending repairs must retire with the watch set.
+      let retired = presentationConvergenceWindows.subtracting(visibleWindows)
+      presentationConvergenceWindows.subtract(retired)
+      dirtyPresentationSnapshotWindows.formIntersection(visibleWindows)
+      presentationPreservesPointerWindows.subtract(retired)
+      for key in retired { presentationRepairAttempts[key] = nil }
       presentationConvergenceWindows.formUnion(monitored)
       for key in monitored { presentationRepairAttempts[key] = nil }
       if preservesPointer {
@@ -1215,7 +1245,7 @@ public struct WorkspaceActivationFeature {
 
   }
 
-  public struct WindowServerEventSnapshot: Sendable {
+  public struct WindowServerEventSnapshot: Equatable, Sendable {
     var surfaces: [CGWindowID: WindowServerSurface]
     var activationGeneration: UInt64
     var profileID: UUID?
@@ -1250,7 +1280,13 @@ public struct WorkspaceActivationFeature {
     var profileID: Profile.ID?
     var desktopRevision: UInt64
     var followAppFocus: Bool
+    var focusAtReadStart: WindowKey?
     var isReading = false
+  }
+
+  public struct FocusedWindowSpaces: Equatable, Sendable {
+    var key: WindowKey
+    var spaces: [UInt64]
   }
 
   public struct ManagedDesktopActivation: Equatable, Sendable {
@@ -1271,8 +1307,9 @@ public struct WorkspaceActivationFeature {
 
   public enum Action {
     case refreshWindowMarkers
-    case startObservingWindowEvents
+    case startObservingWindowEvents(Send<Action>)
     case windowServerSnapshotRequested(SLSWindowEvent)
+    case windowServerSnapshotFinished
     case windowServerWindowEvent(SLSWindowEvent, snapshot: WindowServerEventSnapshot? = nil)
     case windowServerPruneResolved(Set<CGWindowID>, activationGeneration: UInt64, desktopRevision: UInt64? = nil)
     /// Connected displays changed — drop active/recent state for displays
@@ -1523,11 +1560,15 @@ public struct WorkspaceActivationFeature {
     /// the tree's layout and renders it at the work area.
     case bspToggleZoomFullscreen
     case bspBalance
+    case bspResetLayout
     case bspOpResolved(windowKey: WindowKey, op: BSPOp)
     /// GUI layout-preview edit for the *active* workspace: apply a structural
     /// op to its live tree, re-tile on screen, and persist per memory setting.
     case windowGroupingChanged(bundleIds: Set<String>, workspaceId: Workspace.ID?)
     case layoutEdited(workspaceId: Workspace.ID, op: LayoutEditOp)
+    /// The window writer completed. Only the current request can persist
+    /// the committed reducer layout, which may include a newer local edit.
+    case activationLayoutApplied(workspaceId: Workspace.ID, generation: UInt64)
     case persistedLayoutRestorationUpdated(
       workspaceId: Workspace.ID,
       snapshot: LayoutSnapshot?,
@@ -1595,9 +1636,10 @@ public struct WorkspaceActivationFeature {
     case sessionWillResign
     case sessionDidBecomeActive
     case systemLayoutBundleReconciled(bundleId: String)
-    case startObservingAppLaunches
+    case startObservingAppLaunches(Send<Action>)
     case appLaunched(bundleId: String, name: String, pid: pid_t = 0)
     case appActivated(bundleId: String, pid: pid_t = 0)
+    case activatedAppFocusResolved(bundleID: String, pid: pid_t, generation: UInt64, previousFocus: WindowKey?, key: WindowKey?)
     case foregroundWorkWindowResolved(WindowKey, activationGeneration: UInt64, profileID: UUID?)
     case appUnhidden(bundleId: String, pid: pid_t = 0)
     case appTerminated(bundleId: String, pid: pid_t = 0)
@@ -1627,6 +1669,12 @@ public struct WorkspaceActivationFeature {
       tree: BSPNode<WindowKey>?,
       restoredLayout: LayoutSnapshot? = nil,
       previousRestoration: LayoutSnapshot? = nil,
+    )
+    case borrowWindowVerificationUnavailable(
+      display: DisplayName,
+      workspaceId: Workspace.ID,
+      generation: UInt64,
+      restoredLayout: LayoutSnapshot?,
     )
     /// A frame application completed. Arm its exact windows for app-owned
     /// post-reveal geometry changes and immediately verify current
@@ -1665,7 +1713,7 @@ public struct WorkspaceActivationFeature {
     /// landing on a workspace with two windows of that app otherwise gives no
     /// clue which one was raised.
     case resumeFollowingAppFocus
-    case appFocusDesktopResolved(AppFocusDesktopRequest, DesktopSpaces?)
+    case appFocusDesktopResolved(AppFocusDesktopRequest, DesktopSpaces?, window: FocusedWindowSpaces?)
     case activateFollowingAppFocus(
       workspaceId: Workspace.ID,
       interactionDisplay: DisplayName? = nil,
@@ -1739,10 +1787,9 @@ public struct WorkspaceActivationFeature {
     case resizeFocused(delta: CGFloat)
     case toggleOrientation
     case toggleZoomFullscreen
-    /// Follow the configured auto-balance axes, or rebuild the canonical
-    /// recursive BSP topology when automatic balancing is disabled.
-    /// Resolved against the focused window so it targets the owning block.
+    /// These operate on the focused window's block, including during Borrow.
     case balance
+    case resetLayout
   }
 
   public var body: some ReducerOf<Self> {
@@ -1759,9 +1806,9 @@ public struct WorkspaceActivationFeature {
       case .refreshWindowMarkers:
         return refreshMarkers(state: state)
 
-      case .startObservingWindowEvents:
+      case .startObservingWindowEvents(let events):
         return .merge(
-          .run { [client = windowObserver, marker] send in
+          .run { [client = windowObserver, marker] _ in
             for await event in client.events() {
               switch event {
               case .windowFrameChanged(let key, _),
@@ -1771,15 +1818,15 @@ public struct WorkspaceActivationFeature {
               default:
                 break
               }
-              await send(.windowChanged(event))
+              await events(.windowChanged(event))
             }
           },
-          .run { [displays] send in
+          .run { [displays] _ in
             for await names in displays.changes() {
-              await send(.displaysReconfigured(names))
+              await events(.displaysReconfigured(names))
             }
           },
-          .run { [sls, marker] send in
+          .run { [sls, marker] _ in
             // WindowServer visibility edges catch hide-on-close windows that
             // emit no AX notification; termination remains the authoritative
             // cache tombstone.
@@ -1787,13 +1834,13 @@ public struct WorkspaceActivationFeature {
               // A cover can expose or occlude another window's badge without
               // changing either window's workspace membership.
               await marker.windowPresentationChanged(event.windowID)
-              await send(.windowServerSnapshotRequested(event))
+              await events(.windowServerSnapshotRequested(event))
             }
           },
-          .run { [borrowChord] send in
+          .run { [borrowChord] _ in
             // Borrow-mode key capture; the tap only emits while armed.
             for await key in borrowChord.events() {
-              await send(.borrowChordKey(key))
+              await events(.borrowChordKey(key))
             }
           },
         )
@@ -1987,6 +2034,16 @@ public struct WorkspaceActivationFeature {
             !state.isTilingPaused,
             case .idle = state.drag
           else { return .none }
+          if
+            state.presentationWrites.values.contains(where: { $0.contains(key) })
+            || (state.isPresentationSnapshotInFlight && state.presentationRepairAttempts[key] != nil)
+          {
+            // One native zoom can emit many moved/resized notifications
+            // before the first AX setter runs. Only fresh post-write geometry
+            // can reject that attempt and spend another repair.
+            state.dirtyPresentationSnapshotWindows.insert(key)
+            return .none
+          }
           debugLog.log(
             "Tiler",
             "geometry event \(key.bundleId)#\(key.windowID) frame=\(frame)",
@@ -1995,6 +2052,7 @@ public struct WorkspaceActivationFeature {
             [key],
             currentFrames: [key.windowID: frame],
             state: &state,
+            evidence: .notification,
           )
 
         case .windowPointerDown(let id):
@@ -2019,10 +2077,14 @@ public struct WorkspaceActivationFeature {
         case .windowMoved(let key, _):
           guard state.canManageWindow(key) else { return .none }
           guard !overlayAwareness.isBackgroundedProcess(key.pid) else { return .none }
-          let decision = windowDragDecision(dragged: key, state: state)
           if case .resizing = state.drag {
-            guard case .transferring = decision.drag else { return .none }
+            // Top/left resizes also emit moves. Only a cross-display shared
+            // transfer can supersede the resize. Skip local drop hit-testing.
+            guard let transfer = sharedWindowDropDecision(dragged: key, state: state) else { return .none }
+            state.drag = .transferring(transfer.drop)
+            return dragPreviewEffect(rect: transfer.rect, zone: transfer.drop.zone)
           }
+          let decision = windowDragDecision(dragged: key, state: state)
           guard decision.drag != state.drag else { return .none }
           state.drag = decision.drag
           return dragPreviewEffect(rect: decision.rect, zone: decision.zone)
@@ -2354,33 +2416,10 @@ public struct WorkspaceActivationFeature {
               : .none,
             .run { _ in await markerClient.focusChanged() },
           )
-
-        case .windowTitleChanged:
-          // Cosmetic — only the layout preview cares. No re-tile.
-          return .none
         }
 
       case .syncAppWindows(let bundleId):
-        if
-          state.isRecoveringSystemLayout,
-          state.isTilingPaused,
-          state.pendingSystemLayoutBundleIds.contains(bundleId)
-        {
-          return .send(.systemLayoutBundleReconciled(bundleId: bundleId))
-        }
-        if
-          state.isRecoveringSystemLayout,
-          state.pendingSystemLayoutBundleIds.contains(bundleId),
-          state.workspacesForSync(bundleId: bundleId).allSatisfy({ !state.canManageWorkspace($0) })
-        {
-          return .send(.systemLayoutBundleReconciled(bundleId: bundleId))
-        }
-        if state.isActivating {
-          state.pendingWindowSyncBundleIds.insert(bundleId)
-          debugLog.log("Sync", "defer \(bundleId): activation in flight")
-          return .none
-        }
-        return syncAppWindows(bundleId: bundleId, state: &state)
+        return syncAppWindows([bundleId], state: &state)
 
       case .syncAppWindowsResolved(
         let bundleId,
@@ -2400,6 +2439,9 @@ public struct WorkspaceActivationFeature {
           return .merge(desktopUpdate, requestWindowSync(bundleId))
         }
         guard geometryAvailable else {
+          if needsTrailingRefresh {
+            return .merge(desktopUpdate, requestWindowSync(bundleId))
+          }
           debugLog.log("Scope", "preserve \(bundleId): WindowServer placement census unavailable")
           if state.isRecoveringSystemLayout, state.pendingSystemLayoutBundleIds.contains(bundleId) {
             return .merge(desktopUpdate, .send(.systemLayoutBundleReconciled(bundleId: bundleId)))
@@ -2489,43 +2531,43 @@ public struct WorkspaceActivationFeature {
         }
         return .none
 
-      case .startObservingAppLaunches:
-        return .run { [client = appLaunch] send in
+      case .startObservingAppLaunches(let events):
+        return .run { [client = appLaunch] _ in
           for await event in client.events() {
             switch event {
             case .launched(let bundleId, let name, let pid):
-              await send(.appLaunched(bundleId: bundleId, name: name, pid: pid))
+              await events(.appLaunched(bundleId: bundleId, name: name, pid: pid))
 
             case .activated(let bundleId, let pid):
-              await send(.appActivated(bundleId: bundleId, pid: pid))
+              await events(.appActivated(bundleId: bundleId, pid: pid))
 
             case .unhidden(let bundleId, let pid):
-              await send(.appUnhidden(bundleId: bundleId, pid: pid))
+              await events(.appUnhidden(bundleId: bundleId, pid: pid))
 
             case .terminated(let bundleId, let pid):
-              await send(.appTerminated(bundleId: bundleId, pid: pid))
+              await events(.appTerminated(bundleId: bundleId, pid: pid))
 
             case .activeSpaceChanged:
-              await send(.activeSpaceChanged)
+              await events(.activeSpaceChanged)
 
             case .willSleep,
                  .willPowerOff:
-              await send(.systemWillSuspend)
+              await events(.systemWillSuspend)
 
             case .didWake:
-              await send(.systemDidWake)
+              await events(.systemDidWake)
 
             case .sessionWillResign:
-              await send(.sessionWillResign)
+              await events(.sessionWillResign)
 
             case .sessionDidBecomeActive:
-              await send(.sessionDidBecomeActive)
+              await events(.sessionDidBecomeActive)
 
             case .screenWillLock:
-              await send(.screenWillLock)
+              await events(.screenWillLock)
 
             case .screenDidUnlock:
-              await send(.screenDidUnlock)
+              await events(.screenDidUnlock)
             }
           }
         }
@@ -2564,6 +2606,9 @@ public struct WorkspaceActivationFeature {
 
       case .desktopSpacesResolved(let snapshot, let revision):
         guard revision == state.desktops.revision else { return .none }
+        let preparationOnly = state.pendingManagedDesktopActivation?.isPreparing == false
+          && !state.isWaitingForInitialDesktopObservation && !state.isRecoveringSystemLayout
+          && snapshot != nil && state.desktops.snapshot?.displays == snapshot?.displays
         let update = updateDesktopSpaces(snapshot, state: &state)
         let resumesInitialActivation = state.isWaitingForInitialDesktopObservation
         state.isWaitingForInitialDesktopObservation = false
@@ -2575,7 +2620,9 @@ public struct WorkspaceActivationFeature {
         }
         return .merge(
           update,
-          .send(.reconcileAllTrackedApps),
+          // An unchanged Space census used to start a second sweep of every
+          // application immediately before the explicit activation.
+          preparationOnly ? .none : .send(.reconcileAllTrackedApps),
           state.pendingAppFocusDesktopRequest == nil ? .none : .send(.resumeFollowingAppFocus),
           resumesInitialActivation ? .send(.activateInitial) : .none,
         )
@@ -2597,6 +2644,7 @@ public struct WorkspaceActivationFeature {
           }
         }
         bundleIds.formUnion(state.config.sharedApps.map(\.bundleIdentifier))
+        bundleIds = bundleIds.filter { !MacApp.isTatami($0) }
         guard !bundleIds.isEmpty else {
           state.isRecoveringSystemLayout = false
           state.suspendedLayoutWindows = [:]
@@ -2610,7 +2658,7 @@ public struct WorkspaceActivationFeature {
           state.pendingSystemLayoutBundleIds = bundleIds
         }
         return .merge(
-          .merge(bundleIds.map { requestWindowSync($0) }),
+          syncAppWindows(bundleIds, state: &state),
           .send(.reconcileDisplacedAppWorkspaces),
           .send(.resumeBorrowPresentations),
           .send(.processDeferredBorrow),
@@ -2761,49 +2809,43 @@ public struct WorkspaceActivationFeature {
         // all three. Resolving here *and* eagerly inside the sync cost two
         // AX round trips to the just-activated app (the slowest possible
         // target — Electron apps answer AX late right after activation).
-        return .merge(
-          .run { [snapshot = windowSnapshot] send in
-            let key = await snapshot.focusedWindowKeyOffMain()
-            await send(
-              .windowChanged(
-                .windowFocused(bundleId: bundleId, pid: key?.pid ?? pid, key: key)
-              )
-            )
-          }
-        )
+        let previousFocus = state.lastObservedFocusedWindow
+        let generation = state.activationGeneration
+        let expectedPID = activationPID ?? pid
+        return .run { [snapshot = windowSnapshot] send in
+          let key = await snapshot.focusedWindowKeyOffMain()
+          guard !Task.isCancelled else { return }
+          await send(.activatedAppFocusResolved(
+            bundleID: bundleId,
+            pid: expectedPID,
+            generation: generation,
+            previousFocus: previousFocus,
+            key: key,
+          ))
+        }
+        .cancellable(id: CancelID.activatedAppFocus, cancelInFlight: true)
+
+      case .activatedAppFocusResolved(let bundleID, let pid, let generation, let previousFocus, let key):
+        // Another NSWorkspace activation can take a branch that starts no AX
+        // read. Cancellation alone therefore does not prove focus ownership.
+        guard
+          generation == state.activationGeneration,
+          state.lastObservedFocusedWindow == previousFocus,
+          let front = windowSnapshot.frontmostApp(),
+          front.bundleId == bundleID,
+          pid <= 0 || front.pid == pid
+        else { return .none }
+        if let key, key.bundleId != bundleID || (front.pid > 0 && key.pid != front.pid) {
+          return .none
+        }
+        return .send(.windowChanged(.windowFocused(bundleId: bundleID, pid: key?.pid ?? front.pid, key: key)))
 
       case .windowServerSnapshotRequested(let event):
-        let context = WindowServerEventSnapshot(
-          surfaces: [:],
-          activationGeneration: state.activationGeneration,
-          profileID: state.config.activeProfile?.id,
-          visibleWorkspaceIDs: state.visibleWorkspaceIDs,
-          wasActivating: state.isActivating,
-          wasPaused: state.isTilingPaused,
-          desktopRevision: state.desktops.revision,
-          wasSuspended: state.isLayoutSuspended,
-          wasRecovering: state.isRecoveringSystemLayout,
-        )
-        if
-          state.isActivating || state.isTilingPaused || state.layoutWorkspaceIDs.isEmpty
-          || state.isLayoutSuspended || state.isRecoveringSystemLayout
-        {
-          return .send(.windowServerWindowEvent(event, snapshot: context))
-        }
-        return .run { [windowSnapshot, sls] send in
-          var snapshot = context
-          let initialSpaces = await sls.desktopSpaces()
-          let surfaces = await windowSnapshot.onScreenWindowSurfacesOffMain()
-          let spaces = await sls.desktopSpaces()
-          guard !Task.isCancelled else { return }
-          await send(.desktopSpacesObserved(spaces, revision: context.desktopRevision))
-          guard initialSpaces?.displays == spaces?.displays else {
-            await send(.reconcileAllTrackedApps)
-            return
-          }
-          snapshot.surfaces = surfaces
-          await send(.windowServerWindowEvent(event, snapshot: snapshot))
-        }
+        return queueWindowServerEvent(event, state: &state)
+
+      case .windowServerSnapshotFinished:
+        state.windowServerReadInFlight = false
+        return drainWindowServerEvents(state: &state)
 
       case .windowServerWindowEvent(.terminated(let wid), let snapshot):
         if let snapshot, !snapshot.matches(state) {
@@ -2835,20 +2877,7 @@ public struct WorkspaceActivationFeature {
         // lifecycle: it migrates a zoom key onto the app's replacement window by
         // slot (718ec31), and a stale key never in the tree is harmless
         // (`computeFrames` ignores it). Prune reclaims the lingering tile.
-        if
-          let hidden = state.windowServerHiddenWindows.first(where: {
-            $0.windowID == wid
-          })
-        {
-          state.windowServerHiddenWindows.remove(hidden)
-        }
-        if
-          let pending = state.pendingWindowServerPresentationWindows.first(where: {
-            $0.windowID == wid
-          })
-        {
-          state.pendingWindowServerPresentationWindows.remove(pending)
-        }
+        state.retireWindowServerIdentity(wid)
         windowSnapshot.invalidateWindowIDs([wid])
         if state.isLayoutSuspended || state.isRecoveringSystemLayout {
           debugLog.log("Suspend", "preserve terminated surface wid=\(wid)")
@@ -3012,6 +3041,7 @@ public struct WorkspaceActivationFeature {
             await send(.reconcileAllTrackedApps)
             return
           }
+          guard let onScreen else { return }
           await send(.windowServerPruneResolved(onScreen, activationGeneration: generation, desktopRevision: revision))
         }
 
@@ -3531,19 +3561,22 @@ public struct WorkspaceActivationFeature {
           state.pendingCLIActivation?.id == requestID,
           state.pendingCLIActivation?.target == .workspace(workspaceId)
         else { return .none }
+        let activation = deliberateActivation(
+          workspaceId: workspaceId,
+          setFocus: true,
+          interactionDisplayOverride: capturedInteractionDisplay,
+          continuesCLIActivation: true,
+          state: &state,
+        )
+        // Native preparation resumes through a separate action. Its completion
+        // must follow that action's actual focus transfer, not the initial read.
+        let completion: Effect<Action> = state.pendingManagedDesktopActivation?.cliRequestID == requestID
+          ? .none
+          : .send(.cliActivationEffectFinished(workspaceId: workspaceId, requestID: requestID))
         return .concatenate(
           .cancel(id: CancelID.workspaceChainCleanup),
-          deliberateActivation(
-            workspaceId: workspaceId,
-            setFocus: true,
-            interactionDisplayOverride: capturedInteractionDisplay,
-            continuesCLIActivation: true,
-            state: &state,
-          ),
-          .send(.cliActivationEffectFinished(
-            workspaceId: workspaceId,
-            requestID: requestID,
-          )),
+          activation,
+          completion,
         )
 
       case .cliActivationEffectFinished(let workspaceId, let requestID):
@@ -3607,8 +3640,8 @@ public struct WorkspaceActivationFeature {
       case .resumeFollowingAppFocus:
         return resumeFollowingAppFocus(state: &state)
 
-      case .appFocusDesktopResolved(let request, let spaces):
-        return completeFollowingAppFocus(request, spaces: spaces, state: &state)
+      case .appFocusDesktopResolved(let request, let spaces, let window):
+        return completeFollowingAppFocus(request, spaces: spaces, window: window, state: &state)
 
       case .restoreDisplay(let assignment):
         let workspaceId = assignment.workspace
@@ -3691,6 +3724,7 @@ public struct WorkspaceActivationFeature {
           || !(workspaceChainHUD?.destinationReturnedBorrowNames.isEmpty ?? true)
         if
           takesFocus,
+          !assignment.requiresRediscovery,
           state.activeActivationGeneration == nil,
           !state.pendingAppClaims.contains(workspaceId),
           state.focusedDisplay?.matches(display) != true || hasPendingChainAction,
@@ -3711,6 +3745,7 @@ public struct WorkspaceActivationFeature {
         }
         if
           takesFocus,
+          !assignment.requiresRediscovery,
           state.activeActivationGeneration == nil,
           !state.pendingAppClaims.contains(workspaceId),
           state.focusedDisplay?.matches(display) == true,
@@ -3740,6 +3775,7 @@ public struct WorkspaceActivationFeature {
           workspaceChainCleanup: workspaceChainCleanup,
           continuesCLIActivation: true,
           followsCursor: followsCursor,
+          requiresRediscovery: assignment.requiresRediscovery,
           state: &state,
         )
 
@@ -4815,7 +4851,7 @@ public struct WorkspaceActivationFeature {
         let minimumSize = state.minimumSizeLookup()
         let windowActionOrder = state.windowActionOrder
         let overflowPriority = state.overflowPriorityLookup()
-        let (display, workArea) = tilingContext(for: workspaceId, state: state)
+        let (_, workArea) = tilingContext(for: workspaceId, state: state)
         let gap = CGFloat(settings.layout.gapInner)
         // Directional focus moves within the block; at the block edge it can
         // cross into the sibling composition block (host ↔ borrowed).
@@ -4846,25 +4882,22 @@ public struct WorkspaceActivationFeature {
               [mouse = mouse, focus = focusManager, overlayAwareness, debugLog = debugLog] _ in
               guard !overlayAwareness.isBackgroundedProcess(cross.target.pid) else { return }
               await focus.focusWindow(cross.target)
-              if warp {
-                let frames = await MainActor.run {
-                  Self.computeFrames(
-                    tree: cross.tree,
-                    settings: settings,
-                    targetDisplay: cross.display,
-                    fullscreenZoomed: cross.zoomed,
-                    targetRect: cross.rect,
-                    observedMinimumSizes: observedMinimums,
-                    windowActionOrder: windowActionOrder,
-                  )
-                }
+              if warp, !Task.isCancelled {
+                let frames = Self.computeFrames(
+                  tree: cross.tree,
+                  settings: settings,
+                  targetRect: cross.rect,
+                  fullscreenZoomed: cross.zoomed,
+                  observedMinimumSizes: observedMinimums,
+                  windowActionOrder: windowActionOrder,
+                )
                 debugLog.log(
                   "Warp",
                   "bspFocus \(direction) cross target="
                     + "\(cross.target.bundleId)#\(cross.target.windowID) "
                     + "rect=\(frames[cross.target].map { "\(Int($0.midX)),\(Int($0.midY))" } ?? "nil")",
                 )
-                if let rect = frames[cross.target] {
+                if let rect = frames[cross.target], !Task.isCancelled {
                   mouse.warp(CGPoint(x: rect.midX, y: rect.midY))
                 }
               }
@@ -4887,18 +4920,15 @@ public struct WorkspaceActivationFeature {
           [mouse = mouse, focus = focusManager, overlayAwareness, debugLog = debugLog] _ in
           guard !overlayAwareness.isBackgroundedProcess(target.pid) else { return }
           await focus.focusWindow(target)
-          if warpMouse {
-            let frames = await MainActor.run {
-              Self.computeFrames(
-                tree: tree,
-                settings: settings,
-                targetDisplay: display,
-                fullscreenZoomed: zoomed,
-                targetRect: workArea,
-                observedMinimumSizes: observedMinimums,
-                windowActionOrder: windowActionOrder,
-              )
-            }
+          if warpMouse, !Task.isCancelled {
+            let frames = Self.computeFrames(
+              tree: tree,
+              settings: settings,
+              targetRect: workArea,
+              fullscreenZoomed: zoomed,
+              observedMinimumSizes: observedMinimums,
+              windowActionOrder: windowActionOrder,
+            )
             // The only warp site with no trace of its own, which left "MFF
             // doesn't follow directional focus" undiagnosable: a missing frame
             // and a warp that lands but gets overridden look identical.
@@ -4907,7 +4937,7 @@ public struct WorkspaceActivationFeature {
               "bspFocus \(direction) target=\(target.bundleId)#\(target.windowID) "
                 + "rect=\(frames[target].map { "\(Int($0.midX)),\(Int($0.midY))" } ?? "nil")",
             )
-            if let rect = frames[target] {
+            if let rect = frames[target], !Task.isCancelled {
               mouse.warp(CGPoint(x: rect.midX, y: rect.midY))
             }
           }
@@ -4945,6 +4975,11 @@ public struct WorkspaceActivationFeature {
           .bspOpResolved(windowKey: key, op: .balance)
         }
 
+      case .bspResetLayout:
+        return resolveFocusedWindowKey { key in
+          .bspOpResolved(windowKey: key, op: .resetLayout)
+        }
+
       case .bspOpResolved(let key, let op):
         guard state.canManageWindow(key) else { return .none }
         return applyBSPOp(windowKey: key, op: op, state: &state)
@@ -4956,10 +4991,25 @@ public struct WorkspaceActivationFeature {
         // Only the active workspace has a live tree here; the inactive path
         // edits the on-disk snapshot in WorkspaceDetailFeature instead.
         guard
+          state.displayShowing(workspaceId) != nil,
+          state.canManageWorkspace(workspaceId),
           let workspace = state.config.activeProfile?.workspaces[id: workspaceId],
           let tree = state.tilingTrees[workspaceId]
         else { return .none }
-        let newTree = tree.applying(op)
+        let zoomed = state.fullscreenZoomed[workspaceId] ?? []
+        let newTree: BSPNode<WindowKey>
+        if op == .resetLayout || op == .balance {
+          let layout = state.config.settings.layout
+          newTree = tree.applying(
+            op,
+            in: tilingContext(for: workspaceId, state: state).rect,
+            gap: CGFloat(layout.gapInner),
+            splitAxis: layout.splitType.bspSplitAxis(),
+            excluding: zoomed,
+          )
+        } else {
+          newTree = tree.applying(op)
+        }
         guard newTree != tree else { return .none }
         switch op {
         case .swap(let a, _):
@@ -4976,14 +5026,14 @@ public struct WorkspaceActivationFeature {
              .toggleOrientation,
              .rotate,
              .mirror,
-             .balance:
+             .balance,
+             .resetLayout:
           break
         }
         state.pendingLayoutRestorations[workspaceId] = nil
         state.layoutRestorationBindings[workspaceId] = nil
         state.unresolvedFullscreenZoomSlots[workspaceId] = nil
         state.tilingTrees[workspaceId] = newTree
-        let zoomed = state.fullscreenZoomed[workspaceId] ?? []
         return .merge(
           flushLayout(workspaceId: workspaceId, state: &state),
           persist(
@@ -5014,6 +5064,21 @@ public struct WorkspaceActivationFeature {
         state.layoutRestorationBindings[workspaceId] = nil
         state.insertionPoint[workspaceId] = nil
         return .none
+
+      case .activationLayoutApplied(let id, let generation):
+        guard
+          state.activeActivationGeneration == generation,
+          state.activatingWorkspaceID == id,
+          !state.isLayoutSuspended,
+          state.pendingLayoutRestorations[id] == nil,
+          let workspace = state.config.activeProfile?.workspaces[id: id]
+        else { return .none }
+        return persist(
+          state.tilingTrees[id],
+          fullscreenZoomed: state.fullscreenZoomed[id] ?? [],
+          unresolvedFullscreenZoomSlots: state.unresolvedFullscreenZoomSlots[id] ?? [],
+          for: workspace,
+        )
 
       case .persistedLayoutRestorationUpdated(let workspaceId, let snapshot, let bindings):
         state.pendingLayoutRestorations[workspaceId] = snapshot
@@ -5066,6 +5131,33 @@ public struct WorkspaceActivationFeature {
           state.insertionPoint[workspaceId] = nil
         }
         return .none
+
+      case .borrowWindowVerificationUnavailable(let display, let workspaceId, let generation, let restoredLayout):
+        guard
+          state.borrowGenerationByDisplay[display] == generation,
+          state.borrowHydrationsByDisplay[display] == .init(workspaceId: workspaceId, generation: generation),
+          state.compositionsByDisplay[display]?.borrowed.contains(where: { $0.workspace == workspaceId }) == true
+        else { return .none }
+        // A failed census cannot retire the previous tree or authorize a
+        // focus operation against its cached IDs. Let a fresh app sync decide
+        // membership, retaining a cold layout until its windows arrive.
+        state.borrowHydrationsByDisplay[display] = nil
+        if let tree = state.tilingTrees[workspaceId] {
+          state.pendingBorrowCompletionByDisplay[display] = nil
+          // A sync can confirm the same keys without rewriting the tree.
+          // Verify their composition geometry when that sync completes.
+          state.armPresentationMonitoring(Set(tree.windows), preservesPointer: true)
+        } else if state.pendingLayoutRestorations[workspaceId] == nil {
+          state.pendingLayoutRestorations[workspaceId] = restoredLayout
+        }
+        let bundles = state.presentedWorkspace(workspaceId)?.apps.filter { $0.layout == .tiled }.map(\.bundleIdentifier) ?? []
+        let deferred = state.pendingWindowSyncBundleIds.union(bundles)
+        state.pendingWindowSyncBundleIds = []
+        debugLog.log("Borrow", "WindowServer identity unavailable for \(workspaceId), preserving layout")
+        return .merge(
+          .send(.borrowLayoutSettled(display: display, workspaceId: workspaceId, generation: generation)),
+          .merge(deferred.map(requestWindowSync)),
+        )
 
       case .borrowedTilingTreeHydrated(
         let display,
@@ -5123,7 +5215,8 @@ public struct WorkspaceActivationFeature {
             keys: keys,
             retaining: state.layoutRestorationBindings[workspaceId] ?? slotToKey(previousTree?.windows ?? []),
           )
-          let live = bindings.filter { Set(keys).contains($0.value) }
+          let liveKeys = Set(keys)
+          let live = bindings.filter { liveKeys.contains($0.value) }
           let missing = Set(restoredLayout.tree.windows).subtracting(live.keys)
           state.pendingLayoutRestorations[workspaceId] = missing.isEmpty ? nil : restoredLayout
           state.layoutRestorationBindings[workspaceId] = missing.isEmpty ? nil : bindings
@@ -5154,6 +5247,7 @@ public struct WorkspaceActivationFeature {
 
       case .layoutWriteFinished(let generation, let verificationKeys):
         state.activeLayoutWriteGenerations.remove(generation)
+        state.presentationWrites[generation] = nil
         state.dirtyPresentationSnapshotWindows.formUnion(verificationKeys)
         guard
           state.activeLayoutWriteGenerations.isEmpty,
@@ -5198,12 +5292,12 @@ public struct WorkspaceActivationFeature {
         }
         let trailingKeys = state.dirtyPresentationSnapshotWindows
         state.dirtyPresentationSnapshotWindows.removeAll()
-        let allowAutoAdaptation = !state.autoAdaptedLayoutGenerations.contains(capturedLayoutGeneration)
+        let alreadyAdapted = state.autoAdaptedLayoutGenerations.contains(capturedLayoutGeneration)
         let repair = repairPresentationDrift(
           keys,
           currentFrames: currentFrames,
           state: &state,
-          allowAutoAdaptation: allowAutoAdaptation,
+          evidence: alreadyAdapted ? .verifiedAfterAdaptation : .verified,
         )
         let trailing = requestPresentationVerification(
           trailingKeys,
@@ -5318,6 +5412,7 @@ public struct WorkspaceActivationFeature {
             + "observe=\(observeIds)",
         )
         let activatedKeys = Set(state.tilingTrees[id]?.windows ?? [])
+        state.windowServerHiddenWindows.subtract(activatedKeys)
         return .merge(
           .cancel(id: CancelID.activationWatchdog),
           desktopUpdate,
@@ -5468,6 +5563,7 @@ public struct WorkspaceActivationFeature {
     /// AsyncStream with a second one.
     case windowEvents
     case appLaunchEvents
+    case activatedAppFocus
     /// Auto-cancels borrow-mode key capture if the user never finishes the
     /// chord, so the tap can't keep swallowing keystrokes.
     case borrowChordTimeout
@@ -5536,8 +5632,8 @@ public struct WorkspaceActivationFeature {
     )
   }
 
-  /// Flush `tree`'s layout to the tiler: compute frames on the main actor,
-  /// then apply. Every layout flush funnels through here so the coalescing
+  /// Capture the work area on the main actor and resolve frames off-main.
+  /// Every layout flush funnels through here so the coalescing
   /// policy can't drift per call site. Every writer for a display uses the
   /// same cancellation domain, so a stale single-tree apply cannot outlive a
   /// newer composition apply (or the reverse) and overwrite its frames.
@@ -5552,39 +5648,35 @@ public struct WorkspaceActivationFeature {
     monitorsPresentationChanges: Bool = false,
     presentationRepairKeys: Set<WindowKey> = [],
     preservesPointer: Bool = false,
-    isAutoAdaptation: Bool = false,
+    writeKind: LayoutWriteKind = .authoritative,
     state: inout State,
   ) -> Effect<Action> {
     guard state.desktops.isAvailable(on: display) else { return .none }
-    let shouldMonitorForAutoAdapt =
-      settings.layout.adaptToAppMinimumSizes && !isAutoAdaptation
-    let monitoredKeys = (monitorsPresentationChanges || shouldMonitorForAutoAdapt)
-      ? state.armPresentationMonitoring(
-        Set(tree.windows),
-        preservesPointer: monitorsPresentationChanges ? preservesPointer : true,
-      )
-      : []
-    state.layoutWriteGeneration &+= 1
-    let layoutGeneration = state.layoutWriteGeneration
-    state.activeLayoutWriteGenerations.insert(layoutGeneration)
-    if isAutoAdaptation {
-      state.autoAdaptedLayoutGenerations.insert(layoutGeneration)
-    } else {
-      state.autoAdaptedLayoutGenerations.removeAll()
-    }
+    let (layoutGeneration, verificationKeys) = state.beginLayoutWrite(
+      windows: tree.windows,
+      kind: writeKind,
+      monitorsPresentationChanges: monitorsPresentationChanges,
+      preservesPointer: preservesPointer,
+      repairKeys: presentationRepairKeys,
+    )
     let observedMinimums = state.observedMinimumSizes
     let windowActionOrder = state.windowActionOrder
-    let writer = Effect<Action>.run { [tiler = windowTiler] send in
-      let frames = await MainActor.run {
-        Self.computeFrames(
-          tree: tree,
-          settings: settings,
-          targetDisplay: display,
-          fullscreenZoomed: fullscreenZoomed,
-          observedMinimumSizes: observedMinimums,
-          windowActionOrder: windowActionOrder,
+    let writer = Effect<Action>.run { [tiler = windowTiler, displays] send in
+      let workArea = await MainActor.run {
+        displays.workArea(display).insetBy(
+          dx: CGFloat(settings.layout.gapOuter),
+          dy: CGFloat(settings.layout.gapOuter),
         )
       }
+      guard !Task.isCancelled else { return }
+      let frames = Self.computeFrames(
+        tree: tree,
+        settings: settings,
+        targetRect: workArea,
+        fullscreenZoomed: fullscreenZoomed,
+        observedMinimumSizes: observedMinimums,
+        windowActionOrder: windowActionOrder,
+      )
       guard !Task.isCancelled, !frames.isEmpty else { return }
       await tiler.apply(
         FrameApplication(windowFrames: frames, forceAllFrames: forceAllFrames)
@@ -5609,7 +5701,7 @@ public struct WorkspaceActivationFeature {
       .send(
         .layoutWriteFinished(
           generation: layoutGeneration,
-          verificationKeys: presentationRepairKeys.union(monitoredKeys),
+          verificationKeys: verificationKeys,
         )
       ),
     )
@@ -5629,7 +5721,7 @@ public struct WorkspaceActivationFeature {
     monitorsPresentationChanges: Bool = false,
     presentationRepairKeys: Set<WindowKey> = [],
     preservesPointer: Bool = false,
-    isAutoAdaptation: Bool = false,
+    writeKind: LayoutWriteKind = .authoritative,
   ) -> Effect<Action> {
     guard state.canManageWorkspace(workspaceId) else { return .none }
     for (display, comp) in state.compositionsByDisplay
@@ -5645,7 +5737,7 @@ public struct WorkspaceActivationFeature {
         // A drag inside a Borrow is still a drag: without this the pointer
         // exemption stopped at the composition boundary.
         preservesPointer: preservesPointer,
-        isAutoAdaptation: isAutoAdaptation,
+        writeKind: writeKind,
         state: &state,
       )
     }
@@ -5672,7 +5764,7 @@ public struct WorkspaceActivationFeature {
       monitorsPresentationChanges: monitorsPresentationChanges,
       presentationRepairKeys: presentationRepairKeys,
       preservesPointer: preservesPointer,
-      isAutoAdaptation: isAutoAdaptation,
+      writeKind: writeKind,
       state: &state,
     )
   }
@@ -5695,26 +5787,13 @@ public struct WorkspaceActivationFeature {
         !keys.isDisjoint(with: tree.windows)
       else { continue }
       let context = tilingContext(for: workspaceId, state: state)
-      let zoomed = (state.fullscreenZoomed[workspaceId] ?? [])
-        .intersection(Set(tree.windows))
-      var frames: [WindowKey: CGRect]
-      if zoomed.isEmpty {
-        frames = tree.frames(
-          in: context.rect,
-          gap: gap,
-          minimumSize: minimumSize,
-          overflowPriority: overflowPriority,
-        )
-      } else {
-        let trimmed = tree.removingAll(zoomed)
-        frames = trimmed?.frames(
-          in: context.rect,
-          gap: gap,
-          minimumSize: minimumSize,
-          overflowPriority: overflowPriority,
-        ) ?? [:]
-        for zoomedKey in zoomed { frames[zoomedKey] = context.rect }
-      }
+      let frames = tree.presentationFrames(
+        in: context.rect,
+        gap: gap,
+        fullscreenZoomed: state.fullscreenZoomed[workspaceId] ?? [],
+        minimumSize: minimumSize,
+        overflowPriority: overflowPriority,
+      )
       for key in keys {
         if let frame = frames[key] {
           expected[key] = frame
@@ -5724,9 +5803,8 @@ public struct WorkspaceActivationFeature {
     return expected
   }
 
-  /// Capture WindowServer geometry on a worker. `CGWindowListCopyWindowInfo`
-  /// materializes dictionaries for every visible surface and can be expensive
-  /// under load; reducer callbacks must stay free to accept the next hotkey.
+  /// Verify only armed windows. Unknown or mismatched ownership cannot
+  /// authorize a repair, and unrelated surfaces need no geometry read.
   func requestPresentationVerification(
     _ keys: Set<WindowKey>,
     state: inout State,
@@ -5751,8 +5829,15 @@ public struct WorkspaceActivationFeature {
     state.dirtyPresentationSnapshotWindows.subtract(candidates)
     state.isPresentationSnapshotInFlight = true
     let layoutGeneration = state.layoutWriteGeneration
+    // Only size learning and verification of a running repair need AX
+    // confirmation. Keep the regular, non-adaptive layout fast path.
+    let confirmsDrift = state.config.settings.layout.adaptToAppMinimumSizes
+      || candidates.contains { state.presentationRepairAttempts[$0] != nil }
+    let targets = confirmsDrift
+      ? expectedPresentationFrames(for: candidates, state: state)
+      : [:]
     return .run(priority: .high) { [windowSnapshot] send in
-      let currentFrames = await windowSnapshot.onScreenWindowFramesOffMain()
+      let currentFrames = await windowSnapshot.verifiedPresentationFrames(candidates, checkingAgainst: targets)
       guard !Task.isCancelled else { return }
       await send(
         .presentationFramesResolved(
@@ -5773,7 +5858,7 @@ public struct WorkspaceActivationFeature {
     _ keys: Set<WindowKey>,
     currentFrames: [CGWindowID: CGRect],
     state: inout State,
-    allowAutoAdaptation: Bool? = nil,
+    evidence: PresentationEvidence,
   ) -> Effect<Action> {
     guard
       !keys.isEmpty,
@@ -5815,12 +5900,13 @@ public struct WorkspaceActivationFeature {
       }
     }
 
-    let canAutoAdapt = allowAutoAdaptation
-      ?? !state.autoAdaptedLayoutGenerations.contains(state.layoutWriteGeneration)
-    if state.config.settings.layout.adaptToAppMinimumSizes, canAutoAdapt {
+    // A native zoom or app-owned restore reports its chosen size. It cannot
+    // establish a minimum until the app has rejected a requested tile.
+    if state.config.settings.layout.adaptToAppMinimumSizes, evidence == .verified {
       let previousObserved = state.observedMinimumSizes.byBundleId
       var observations = [ObservedMinimumSizes.FrameObservation]()
       observations.reserveCapacity(candidates.count)
+      var workAreas = [DisplayName?: CGRect]()
       for key in candidates {
         guard
           let current = currentFrames[key.windowID],
@@ -5829,7 +5915,8 @@ public struct WorkspaceActivationFeature {
           state.fullscreenZoomed[ownership.owner]?.contains(key) != true
         else { continue }
         let display = state.displayShowing(ownership.owner)
-        let fullWorkArea = tilingWorkArea(for: display, settings: state.config.settings)
+        let fullWorkArea = workAreas[display] ?? tilingWorkArea(for: display, settings: state.config.settings)
+        workAreas[display] = fullWorkArea
         observations.append(
           ObservedMinimumSizes.FrameObservation(
             bundleId: key.bundleId,
@@ -5850,10 +5937,15 @@ public struct WorkspaceActivationFeature {
         }
         if !affectedRoots.isEmpty {
           var effects = [Effect<Action>]()
+          // A single verification can cover more than one display. Preserve
+          // the other roots' observations for the post-adaptation read, even
+          // if their last AX notification arrived during the previous write.
+          var remaining = candidates
           for root in affectedRoots {
             let repairKeys = Set(state.presentationConvergenceWindows.filter {
               ownershipByKey[$0]?.root == root
             })
+            remaining.subtract(repairKeys)
             for key in repairKeys {
               state.presentationRepairAttempts[key] = nil
             }
@@ -5868,10 +5960,11 @@ public struct WorkspaceActivationFeature {
                 monitorsPresentationChanges: false,
                 presentationRepairKeys: repairKeys,
                 preservesPointer: true,
-                isAutoAdaptation: true,
+                writeKind: .adaptedRepair,
               )
             )
           }
+          state.dirtyPresentationSnapshotWindows.formUnion(remaining)
           return .merge(effects)
         }
       }
@@ -5955,7 +6048,7 @@ public struct WorkspaceActivationFeature {
           followUp: focusedRepair,
           monitorsPresentationChanges: false,
           presentationRepairKeys: repairKeys,
-          isAutoAdaptation: !canAutoAdapt,
+          writeKind: evidence == .verifiedAfterAdaptation ? .adaptedRepair : .repair,
         )
       )
     }
@@ -5974,15 +6067,19 @@ public struct WorkspaceActivationFeature {
   ) -> Effect<Action> {
     guard let tree else { return .none }
     let id = workspace.id
-    // Occurrence-aware slots (windowID rank per bundle) so two windows of one
-    // app persist their distinct positions; the same map keys the zoom set.
-    let slots = slotAssignment(tree.windows)
-    let template = tree.mapWindows { slots[$0]! }
-    let zoomedSlots = Set(fullscreenZoomed.compactMap { slots[$0] })
-      .union(unresolvedFullscreenZoomSlots)
-      .sorted { ($0.bundleId, $0.occurrence) < ($1.bundleId, $1.occurrence) }
-    let snapshot = LayoutSnapshot(tree: template, fullscreenZoomedSlots: zoomedSlots)
-    return .run { [store = layoutStore] _ in await store.save(id, snapshot) }
+    return .run { [writer = layoutStore.writer(for: [id])] _ in
+      guard !Task.isCancelled else { return }
+      let snapshot = LayoutSnapshot(
+        liveTree: tree,
+        fullscreenZoomed: fullscreenZoomed,
+        unresolvedSlots: unresolvedFullscreenZoomSlots,
+      )
+      await writer.save(id, snapshot)
+    }
+  }
+
+  func persistSnapshot(_ snapshot: LayoutSnapshot, for id: Workspace.ID) -> Effect<Action> {
+    .run { [writer = layoutStore.writer(for: [id])] _ in await writer.save(id, snapshot) }
   }
 
   /// Resolve the screen a pointer-scoped user command belongs to at the
@@ -6074,6 +6171,7 @@ public struct WorkspaceActivationFeature {
          .bspToggleOrientation,
          .bspToggleZoomFullscreen,
          .bspBalance,
+         .bspResetLayout,
          .appActivated:
       true
     default:
@@ -6327,20 +6425,15 @@ public struct WorkspaceActivationFeature {
     return .run { [mouse, focusManager, windowSnapshot, overlayAwareness] _ in
       guard !overlayAwareness.isBackgroundedProcess(target.pid) else { return }
       await focusManager.focusWindow(target)
-      if shouldWarp {
-        let tiledFrame = await MainActor.run {
-          tree.flatMap {
-            Self.computeFrames(
-              tree: $0,
-              settings: settings,
-              targetDisplay: cycle.display,
-              fullscreenZoomed: zoomed,
-              targetRect: targetRect,
-              observedMinimumSizes: observedMinimums,
-              windowActionOrder: windowActionOrder,
-            )[target]
-          }
-        }
+      if shouldWarp, !Task.isCancelled {
+        let tiledFrame = Self.computeFrames(
+          tree: tree,
+          settings: settings,
+          targetRect: targetRect,
+          fullscreenZoomed: zoomed,
+          observedMinimumSizes: observedMinimums,
+          windowActionOrder: windowActionOrder,
+        )[target]
         // Floating, Shared floating, and Ignore-mode windows intentionally
         // live outside the BSP tree. Once focus has handed back the real
         // window, read its visible frame so MFF follows cycling there too.
@@ -6350,7 +6443,7 @@ public struct WorkspaceActivationFeature {
           } else {
             await windowSnapshot.visibleWindowFrameOffMain(target)
           }
-        if let rect = targetFrame {
+        if let rect = targetFrame, !Task.isCancelled {
           mouse.warp(CGPoint(x: rect.midX, y: rect.midY))
         }
       }
@@ -6552,7 +6645,10 @@ public struct WorkspaceActivationFeature {
         }
         return key
       }
-      let frames = await snapshot.onScreenWindowFramesOffMain()
+      guard !Task.isCancelled else { return }
+      // An unavailable census cannot authorize an off-display focus. Resolve
+      // the input with no eligible surfaces so a held chord releases its anchor.
+      let frames = await snapshot.onScreenWindowFramesOffMain() ?? [:]
       guard !Task.isCancelled else { return }
       await send(continuation(anchor, frames))
     }
@@ -6842,11 +6938,16 @@ public struct WorkspaceActivationFeature {
     state: inout State,
   ) -> Effect<Action> {
     guard !overlayAwareness.isBackgroundedProcess(windowKey.pid) else { return .none }
+    // A delayed focus reply must never rebuild another workspace's tree.
+    // Balance and Reset require a live tile, including in a borrowed block.
+    let owner = op == .balance || op == .resetLayout
+      ? state.workspaceContaining(windowKey)
+      : state.workspaceOwning(windowKey) ?? state.primaryActiveWorkspaceID
     // Resolve to the block that owns the focused window — the borrowed
     // workspace when composed, else the single active one. Every mutation
     // runs on this one tree, so directional ops can't cross the boundary.
     guard
-      let workspaceId = state.workspaceOwning(windowKey) ?? state.primaryActiveWorkspaceID,
+      let workspaceId = owner,
       let workspace = state.config.activeProfile?
         .workspaces[id: workspaceId],
       var tree = state.tilingTrees[workspaceId]
@@ -6966,13 +7067,22 @@ public struct WorkspaceActivationFeature {
       )
 
     case .balance:
-      tree = tree.balancedForCommand(
-        autoBalance: settings.layout.autoBalance,
+      tree = tree.balanced(excluding: state.fullscreenZoomed[workspaceId] ?? [], in: workArea, gap: gap)
+      hud = hudEffect(state, \.layout, "Layout Balanced", "equal.circle")
+
+    case .resetLayout:
+      tree = tree.bspBalanced(
         in: workArea,
         gap: gap,
         splitAxis: settings.layout.splitType.bspSplitAxis(),
       )
-      hud = hudEffect(state, \.layout, "Layout Balanced", "equal.circle")
+      hud = hudEffect(state, \.layout, "Layout Reset", "arrow.counterclockwise")
+    }
+
+    if op == .balance || op == .resetLayout, tree == state.tilingTrees[workspaceId] {
+      // A no-op may still need to correct a native frame. It must not
+      // replace a partially restored snapshot with only the present tiles.
+      return .merge(flushLayout(workspaceId: workspaceId, state: &state), hud)
     }
 
     // Only an accepted edit supersedes restoration. A fullscreen window or a

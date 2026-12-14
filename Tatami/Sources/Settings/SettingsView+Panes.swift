@@ -29,7 +29,7 @@ extension SettingsView {
             .foregroundStyle(.secondary)
         }
         Spacer()
-        Button("Run Guided Setup…", action: onStartOnboarding)
+        Button("Run Guided Setup…") { store.send(.guidedSetupTapped) }
       }
     }
     .settingsSearchTarget("section.general.guided-setup")
@@ -84,6 +84,8 @@ extension SettingsView {
     .settingsSearchTarget("section.general.permissions")
 
     Section("Updates") {
+      UpdateChannelPicker(selection: setting(\.general.updateChannel))
+        .settingsSearchTarget("general.updateChannel")
       Toggle(isOn: setting(\.general.checkForUpdatesAutomatically)) {
         Text("Check for updates automatically")
         Text("Periodically check for new Tatami releases.")
@@ -99,9 +101,6 @@ extension SettingsView {
       .settingsSearchTarget("general.checkInterval")
       .disabled(!config.settings.general.checkForUpdatesAutomatically)
       Button("Check for Updates…") {
-        // Same as the menu bar item: Sparkle's own activation is conditional,
-        // so assert the foreground from inside the click event.
-        NSApp.activate(ignoringOtherApps: true)
         store.send(.checkForUpdatesTapped)
       }
     }
@@ -133,7 +132,7 @@ extension SettingsView {
       .font(.caption)
       .foregroundStyle(.secondary)
       Button {
-        isCLIReferencePresented = true
+        store.send(.set(\.isCLIReferencePresented, true))
       } label: {
         Label("View CLI Guide…", systemImage: "book.pages")
       }
@@ -141,11 +140,8 @@ extension SettingsView {
     }
     .settingsSearchTarget("section.general.command-line")
 
-    ConfirmationSettingsSection(settings: Binding(
-      get: { config.settings.confirmations },
-      set: { value in $config.withLock { $0.settings.confirmations = value } },
-    ))
-    .settingsSearchTarget("general.confirmations")
+    ConfirmationSettingsSection(store: store)
+      .settingsSearchTarget("general.confirmations")
 
     Section("Debug") {
       Toggle(isOn: setting(\.general.debugLogging)) {
@@ -159,9 +155,7 @@ extension SettingsView {
             .foregroundStyle(.secondary)
           Spacer()
           Button("Reveal in Finder") {
-            let url = ConfigLocation.directory
-              .appendingPathComponent("tatami.log", isDirectory: false)
-            NSWorkspace.shared.activateFileViewerSelecting([url])
+            store.send(.revealDebugLogTapped)
           }
         }
       }
@@ -178,7 +172,7 @@ extension SettingsView {
         }
       } label: {
         Text("Auto-balance")
-        Text("Equalize every split whenever a window is added or removed.")
+        Text("Balance rows or columns when you add or remove windows.")
       }
       .settingsSearchTarget("layout.autoBalance")
       Picker(selection: setting(\.layout.splitType)) {
@@ -187,7 +181,7 @@ extension SettingsView {
         }
       } label: {
         Text("Split direction")
-        Text("Default axis when a new window splits an existing tile.")
+        Text("Choose the split direction for new windows and layout resets.")
       }
       .settingsSearchTarget("layout.splitType")
       Picker(selection: setting(\.layout.windowPlacement)) {
@@ -208,7 +202,7 @@ extension SettingsView {
         range: 0 ... 100,
         detail: "Space between adjacent tiled windows.",
         label: { "Inner gap: \($0) px" },
-        commit: { v in $config.withLock { $0.settings.layout.gapInner = v } },
+        commit: { setting(\.layout.gapInner).wrappedValue = $0 },
       )
       .settingsSearchTarget("layout.gapInner")
       CommitOnChangeStepper(
@@ -216,7 +210,7 @@ extension SettingsView {
         range: 0 ... 100,
         detail: "Space between the tiles and the screen edge.",
         label: { "Outer gap: \($0) px" },
-        commit: { v in $config.withLock { $0.settings.layout.gapOuter = v } },
+        commit: { setting(\.layout.gapOuter).wrappedValue = $0 },
       )
       .settingsSearchTarget("layout.gapOuter")
     }
@@ -240,13 +234,14 @@ extension SettingsView {
           isMeasuring: store.appMinimumSizes.measuringBundleId == row.bundleIdentifier,
           showsNoWindowNote: store.appMinimumSizes.measurementFeedback
             == .noVisibleWindow(bundleIdentifier: row.bundleIdentifier),
-          onCommit: { minWidth, minHeight in
-            store.send(.appMinimumSizes(.minimumSizeChanged(
+          onTextChanged: { dimension, text in
+            store.send(.appMinimumSizes(.dimensionTextChanged(
               bundleIdentifier: row.bundleIdentifier,
-              minWidth: minWidth,
-              minHeight: minHeight,
+              dimension: dimension,
+              text: text,
             )))
           },
+          onCommit: { store.send(.appMinimumSizes(.dimensionsCommitted(bundleIdentifier: row.bundleIdentifier))) },
           onCaptureCurrentSize: {
             store.send(.appMinimumSizes(.captureCurrentSizeTapped(bundleIdentifier: row.bundleIdentifier)))
           },
@@ -280,39 +275,42 @@ extension SettingsView {
     .settingsSearchTarget("section.tiling.minimum-window-sizes")
 
     Section("Move & Resize") {
-      shortcut("Swap left", .swapLeft, \.swapLeft)
+      shortcut("Swap left", .swapLeft)
         .settingsSearchTarget("shortcuts.swapLeft")
-      shortcut("Swap right", .swapRight, \.swapRight)
+      shortcut("Swap right", .swapRight)
         .settingsSearchTarget("shortcuts.swapRight")
-      shortcut("Swap up", .swapUp, \.swapUp)
+      shortcut("Swap up", .swapUp)
         .settingsSearchTarget("shortcuts.swapUp")
-      shortcut("Swap down", .swapDown, \.swapDown)
+      shortcut("Swap down", .swapDown)
         .settingsSearchTarget("shortcuts.swapDown")
-      shortcut("Grow", .resizeGrow, \.resizeGrow)
+      shortcut("Grow", .resizeGrow)
         .settingsSearchTarget("shortcuts.resizeGrow")
-      shortcut("Shrink", .resizeShrink, \.resizeShrink)
+      shortcut("Shrink", .resizeShrink)
         .settingsSearchTarget("shortcuts.resizeShrink")
       shortcut(
         "Toggle orientation",
         .toggleOrientation,
-        \.toggleOrientation,
         description: "Flip the split between the focused window and its neighbour (side-by-side ↔ stacked).",
       )
       .settingsSearchTarget("shortcuts.toggleOrientation")
       shortcut(
         "Toggle fullscreen",
         .toggleFullscreen,
-        \.toggleFullscreen,
         description: "Zoom the focused window to fill the workspace. Tatami can keep several windows zoomed at once.",
       )
       .settingsSearchTarget("shortcuts.toggleFullscreen")
       shortcut(
-        "Balance",
+        "Balance layout",
         .balance,
-        \.balance,
-        description: "Follow Auto-balance; Off rebuilds the BSP layout.",
+        description: "Even out rows and columns while keeping the current arrangement.",
       )
       .settingsSearchTarget("shortcuts.balance")
+      shortcut(
+        "Reset layout",
+        .resetLayout,
+        description: "Rebuild the layout from the current tile order and keep stacks together.",
+      )
+      .settingsSearchTarget("shortcuts.resetLayout")
     }
     .settingsSearchTarget("section.tiling.move-resize")
 
@@ -320,21 +318,18 @@ extension SettingsView {
       shortcut(
         "Toggle floating",
         .toggleFloating,
-        \.toggleFloating,
         description: "Float the focused app in the active workspace (added here as floating if it wasn't assigned); toggle again to re-tile it.",
       )
       .settingsSearchTarget("shortcuts.toggleFloating")
       shortcut(
         "Toggle shared floating",
         .toggleSharedFloating,
-        \.toggleSharedFloating,
         description: "Float the focused app everywhere — joins Shared Apps as floating if it isn't shared yet. Toggling off flips it to shared tiled; leaving Shared Apps is the membership toggle in Workspaces.",
       )
       .settingsSearchTarget("shortcuts.toggleSharedFloating")
       shortcut(
         "Toggle tiling (pause)",
         .toggleSpaceActivated,
-        \.toggleSpaceActivated,
         description: "Pause or resume tiling for the active workspace. While paused, windows keep their current frames.",
       )
       .settingsSearchTarget("shortcuts.toggleSpaceActivated")
@@ -393,13 +388,13 @@ extension SettingsView {
     .settingsSearchTarget("section.focusMouse.focus-follows-mouse-ffm")
 
     Section("Directional Focus") {
-      shortcut("Focus left", .focusLeft, \.focusLeft)
+      shortcut("Focus left", .focusLeft)
         .settingsSearchTarget("shortcuts.focusLeft")
-      shortcut("Focus right", .focusRight, \.focusRight)
+      shortcut("Focus right", .focusRight)
         .settingsSearchTarget("shortcuts.focusRight")
-      shortcut("Focus up", .focusUp, \.focusUp)
+      shortcut("Focus up", .focusUp)
         .settingsSearchTarget("shortcuts.focusUp")
-      shortcut("Focus down", .focusDown, \.focusDown)
+      shortcut("Focus down", .focusDown)
         .settingsSearchTarget("shortcuts.focusDown")
     }
     .settingsSearchTarget("section.focusMouse.directional-focus")
@@ -463,14 +458,12 @@ extension SettingsView {
       shortcut(
         "Cycle next window",
         .cycleNextWindow,
-        \.cycleNextWindow,
         description: "Move focus to the next app or window in the visible Tatami context, including Floating and Ignore-mode members. A borrowed tiled block joins its host's cycle until dismissed. Unlike ⌘Tab, unrelated running apps stay out; unlike ⌘`, Tatami can cross between apps. With “Cycle through every window” off, it steps app-by-app and recalls each app's most-recent window.",
       )
       .settingsSearchTarget("shortcuts.cycleNextWindow")
       shortcut(
         "Cycle previous window",
         .cyclePreviousWindow,
-        \.cyclePreviousWindow,
         description: "Move focus to the previous app or window in the visible Tatami context, including Floating and Ignore-mode members. A borrowed tiled block joins its host's cycle until dismissed. Unlike ⌘Tab, unrelated running apps stay out; unlike ⌘`, Tatami can cross between apps. With “Cycle through every window” off, it steps app-by-app and recalls each app's most-recent window.",
       )
       .settingsSearchTarget("shortcuts.cyclePreviousWindow")
@@ -481,42 +474,36 @@ extension SettingsView {
       shortcut(
         "Move app to next workspace",
         .moveFocusedAppToNextWorkspace,
-        \.moveToNextWorkspace,
         description: "Move the focused app to the next workspace and follow it there.",
       )
       .settingsSearchTarget("shortcuts.moveToNextWorkspace")
       shortcut(
         "Move app to previous workspace",
         .moveFocusedAppToPreviousWorkspace,
-        \.moveToPreviousWorkspace,
         description: "Move the focused app to the previous workspace and follow it there.",
       )
       .settingsSearchTarget("shortcuts.moveToPreviousWorkspace")
       shortcut(
         "Focus next display",
         .focusNextDisplay,
-        \.focusNextDisplay,
         description: "Focus the active workspace on the next display (loops around).",
       )
       .settingsSearchTarget("shortcuts.focusNextDisplay")
       shortcut(
         "Focus previous display",
         .focusPreviousDisplay,
-        \.focusPreviousDisplay,
         description: "Focus the active workspace on the previous display (loops around).",
       )
       .settingsSearchTarget("shortcuts.focusPreviousDisplay")
       shortcut(
         "Toggle app in workspace",
         .toggleFocusedAppInActiveWorkspace,
-        \.toggleFocusedAppInActiveWorkspace,
         description: "Add the focused app to the active workspace, or remove it if it's already assigned.",
       )
       .settingsSearchTarget("shortcuts.toggleFocusedAppInActiveWorkspace")
       shortcut(
         "Toggle app in Shared Apps",
         .toggleAppInSharedApps,
-        \.toggleAppInSharedApps,
         description: "Add the focused app to Shared Apps (tiled into every workspace), or remove it if it's already shared.",
       )
       .settingsSearchTarget("shortcuts.toggleAppInSharedApps")
@@ -534,12 +521,7 @@ extension SettingsView {
         Text("Calling the same workspace already borrowed on this display returns it and restores the host workspace.")
       }
       .settingsSearchTarget("switching.toggleBorrowOnRepeat")
-      Picker(
-        selection: Binding(
-          get: { config.settings.switching.borrowDefaultEdge },
-          set: { e in $config.withLock { $0.settings.switching.borrowDefaultEdge = e } },
-        )
-      ) {
+      Picker(selection: setting(\.switching.borrowDefaultEdge)) {
         Text("Ask (pick a direction)").tag(BorrowEdge?.none)
         Divider()
         ForEach(BorrowEdge.allCases, id: \.self) { edge in
@@ -552,12 +534,7 @@ extension SettingsView {
         )
       }
       .pickerStyle(.menu)
-      Picker(
-        selection: Binding(
-          get: { config.settings.switching.borrowFraction },
-          set: { f in $config.withLock { $0.settings.switching.borrowFraction = f } },
-        )
-      ) {
+      Picker(selection: setting(\.switching.borrowFraction)) {
         ForEach([0.3, 0.4, 0.5, 0.6, 0.7], id: \.self) { f in
           Text("\(Int((f * 100).rounded()))%").tag(f)
         }
@@ -569,7 +546,6 @@ extension SettingsView {
       shortcut(
         "Dismiss borrow",
         .dismissBorrow,
-        \.dismissBorrow,
         description: "Return the borrowed workspace and restore the current one to full screen.",
       )
       .settingsSearchTarget("shortcuts.dismissBorrow")
@@ -634,19 +610,19 @@ extension SettingsView {
     Section {
       modifierToggleRow(
         "Switch modifier",
-        \.keyEquivalentModifiers,
+        .activate,
         description: "Held with a key equivalent to switch workspaces. Each workspace's key is set in its own settings; the built-in targets below cover recent / next / previous. Clear it to disable key-equivalent switching.",
       )
       .settingsSearchTarget("shortcuts.keyEquivalentModifiers")
       modifierToggleRow(
         "Assign modifier",
-        \.assignModifiers,
+        .assign,
         description: "Held with a workspace's key equivalent to assign the focused app to it.",
       )
       .settingsSearchTarget("shortcuts.assignModifiers")
       modifierToggleRow(
         "Borrow modifier",
-        \.borrowModifiers,
+        .borrow,
         description: "Held with a workspace's key equivalent to borrow it into the current screen — then a direction key places it.",
       )
       .settingsSearchTarget("shortcuts.borrowModifiers")
@@ -663,37 +639,19 @@ extension SettingsView {
       navTarget(
         "Recent workspace",
         description: "The previously active workspace.",
-        key: \.recentWorkspaceKey,
-        switchAction: .switchToRecentWorkspace,
-        switchOverride: \.switchToRecentWorkspace,
-        assignAction: .assignFocusedAppToRecentWorkspace,
-        assignOverride: \.assignRecentWorkspace,
-        borrowAction: .borrowRecentWorkspace,
-        borrowOverride: \.borrowRecentWorkspace,
+        target: .recent,
       )
       .settingsSearchTarget("shortcuts.recentWorkspaceKey")
       navTarget(
         "Next workspace",
         description: "The next workspace in the cycle.",
-        key: \.nextWorkspaceKey,
-        switchAction: .switchToNextWorkspace,
-        switchOverride: \.switchToNextWorkspace,
-        assignAction: .assignFocusedAppToNextWorkspace,
-        assignOverride: \.assignNextWorkspace,
-        borrowAction: .borrowNextWorkspace,
-        borrowOverride: \.borrowNextWorkspace,
+        target: .next,
       )
       .settingsSearchTarget("shortcuts.nextWorkspaceKey")
       navTarget(
         "Previous workspace",
         description: "The previous workspace in the cycle.",
-        key: \.previousWorkspaceKey,
-        switchAction: .switchToPreviousWorkspace,
-        switchOverride: \.switchToPreviousWorkspace,
-        assignAction: .assignFocusedAppToPreviousWorkspace,
-        assignOverride: \.assignPreviousWorkspace,
-        borrowAction: .borrowPreviousWorkspace,
-        borrowOverride: \.borrowPreviousWorkspace,
+        target: .previous,
       )
       .settingsSearchTarget("shortcuts.previousWorkspaceKey")
     } header: {
@@ -738,16 +696,14 @@ extension SettingsView {
 
     GestureBindingsSection(
       title: "Three-Finger Swipes",
-      bindings: setting(\.gestures.threeFinger),
-      isEnabled: config.settings.gestures.enabled,
-      config: config,
+      fingerCount: 3,
+      store: store,
     )
 
     GestureBindingsSection(
       title: "Four-Finger Swipes",
-      bindings: setting(\.gestures.fourFinger),
-      isEnabled: config.settings.gestures.enabled,
-      config: config,
+      fingerCount: 4,
+      store: store,
     )
   }
 
@@ -840,7 +796,7 @@ extension SettingsView {
         .settingsSearchTarget("hud.fullscreen")
         Toggle(isOn: setting(\.hud.layout)) {
           Text("Layout commands")
-          Text("Commands without a visual cue of their own (balance).")
+          Text("Show feedback when you balance or reset the layout.")
         }
         .settingsSearchTarget("hud.layout")
         Toggle(isOn: setting(\.hud.borrow)) {
@@ -854,7 +810,7 @@ extension SettingsView {
           step: 100,
           detail: "How long the overlay remains fully visible. Entrance and exit animations are not counted. HUDs with a follow-up hint stay twice as long.",
           label: { "Duration: \($0) ms" },
-          commit: { v in $config.withLock { $0.settings.hud.durationMs = v } },
+          commit: { setting(\.hud.durationMs).wrappedValue = $0 },
         )
         .settingsSearchTarget("hud.durationMs")
       }
@@ -933,7 +889,7 @@ extension SettingsView {
         external: config.settings.marker.size,
         range: 8 ... 28,
         label: { "Dot size: \(Int($0)) pt" },
-        commit: { v in $config.withLock { $0.settings.marker.size = v } },
+        commit: { setting(\.marker.size).wrappedValue = $0 },
       )
       .settingsSearchTarget("marker.size")
 
@@ -972,19 +928,11 @@ extension SettingsView {
   /// A navigation target (recent / next / previous) shown like a workspace:
   /// one key equivalent plus a Switch / Assign / Borrow row, each combining
   /// that key with its global modifier and overridable by an explicit shortcut.
-  @ContentBuilder
   func navTarget(
     _ title: LocalizedStringResource,
     description: LocalizedStringResource,
-    key keyKP: WritableKeyPath<AppSettings.Shortcuts, String?>,
-    switchAction: HotKeyAction,
-    switchOverride: WritableKeyPath<AppSettings.Shortcuts, HotKey?>,
-    assignAction: HotKeyAction,
-    assignOverride: WritableKeyPath<AppSettings.Shortcuts, HotKey?>,
-    borrowAction: HotKeyAction,
-    borrowOverride: WritableKeyPath<AppSettings.Shortcuts, HotKey?>,
+    target: WorkspaceNavigationTarget,
   ) -> some View {
-    let shortcuts = config.settings.shortcuts
     VStack(alignment: .leading, spacing: 6) {
       HStack(spacing: 10) {
         VStack(alignment: .leading, spacing: 2) {
@@ -994,26 +942,16 @@ extension SettingsView {
         Spacer(minLength: 12)
         Text("Key equivalent").font(.caption).foregroundStyle(.secondary)
         KeyEquivalentRecorder(
-          key: shortcuts[keyPath: keyKP],
+          key: config.settings.shortcuts[target],
           modifierSymbols: "",
           accessibilityLabel: "Key equivalent: \(String(localized: title))",
-          conflict: {
-            keyEquivalentConflict(
-              $0,
-              switch: switchAction,
-              switchOverride: shortcuts[keyPath: switchOverride],
-              assign: assignAction,
-              assignOverride: shortcuts[keyPath: assignOverride],
-              borrow: borrowAction,
-              borrowOverride: shortcuts[keyPath: borrowOverride],
-            )
-          },
+          conflict: { config.navigationKeyEquivalentConflict(for: $0, target: target) },
           onRecordingChanged: { store.send(.shortcutRecordingChanged($0)) },
-        ) { newKey in $config.withLock { $0.settings.shortcuts[keyPath: keyKP] = newKey } }
+        ) { store.send(.navigationKeyRecorded(target, $0)) }
       }
-      navDerivedRow("Switch", context: title, \.keyEquivalentModifiers, keyKP, switchOverride, switchAction)
-      navDerivedRow("Assign", context: title, \.assignModifiers, keyKP, assignOverride, assignAction)
-      navDerivedRow("Borrow", context: title, \.borrowModifiers, keyKP, borrowOverride, borrowAction)
+      navDerivedRow("Switch", context: title, target, .activate)
+      navDerivedRow("Assign", context: title, target, .assign)
+      navDerivedRow("Borrow", context: title, target, .borrow)
     }
   }
 
@@ -1023,16 +961,15 @@ extension SettingsView {
   func navDerivedRow(
     _ label: LocalizedStringResource,
     context: LocalizedStringResource,
-    _ modifiersKP: WritableKeyPath<AppSettings.Shortcuts, [String]>,
-    _ keyKP: WritableKeyPath<AppSettings.Shortcuts, String?>,
-    _ overrideKP: WritableKeyPath<AppSettings.Shortcuts, HotKey?>,
-    _ action: HotKeyAction,
+    _ target: WorkspaceNavigationTarget,
+    _ operation: WorkspaceNavigationOperation,
   ) -> some View {
     let shortcuts = config.settings.shortcuts
-    let mods = HotKey.modifierSymbols(from: shortcuts[keyPath: modifiersKP])
-    let key = shortcuts[keyPath: keyKP]
+    let field = target.shortcut(for: operation)
+    let mods = HotKey.modifierSymbols(from: shortcuts[modifiers: operation])
+    let key = shortcuts[target]
     let combo = (key?.isEmpty == false) && !mods.isEmpty ? mods + HotKey.keySymbol(forName: key ?? "") : ""
-    let hasOverride = shortcuts[keyPath: overrideKP] != nil
+    let hasOverride = shortcuts[field] != nil
     HStack(spacing: 10) {
       Text(label)
         .font(.callout)
@@ -1041,55 +978,31 @@ extension SettingsView {
       ComboCapsule(text: combo, dimmed: hasOverride)
       Text("or").font(.caption).foregroundStyle(.tertiary)
       ShortcutRecorder(
-        hotKey: shortcuts[keyPath: overrideKP],
+        hotKey: shortcuts[field],
         accessibilityLabel: "\(String(localized: label)): \(String(localized: context))",
-        conflict: { config.shortcutConflict(for: $0, excluding: action) },
+        conflict: { config.shortcutConflict(for: $0, excluding: field.action) },
         onRecordingChanged: { store.send(.shortcutRecordingChanged($0)) },
-      ) { hotKey in $config.withLock { $0.settings.shortcuts[keyPath: overrideKP] = hotKey } }
+      ) { store.send(.shortcutRecorded(field, $0)) }
       Spacer()
     }
     .padding(.leading, 12)
-  }
-
-  /// Conflict title for a candidate key equivalent. The key generates three
-  /// combos — switch / assign / borrow modifier + key — each checked against
-  /// every other binding (excluding this target's matching action). Nil when
-  /// all three are free / unbound.
-  func keyEquivalentConflict(
-    _ char: String,
-    switch switchAction: HotKeyAction,
-    switchOverride: HotKey?,
-    assign assignAction: HotKeyAction,
-    assignOverride: HotKey?,
-    borrow borrowAction: HotKeyAction,
-    borrowOverride: HotKey?,
-  ) -> String? {
-    config.navigationKeyEquivalentConflict(
-      for: char,
-      switchAction: switchAction,
-      switchOverride: switchOverride,
-      assignAction: assignAction,
-      assignOverride: assignOverride,
-      borrowAction: borrowAction,
-      borrowOverride: borrowOverride,
-    )
   }
 
   /// A labeled row of modifier toggle buttons (⌃⌥⇧⌘) editing one modifier
   /// list (e.g. switch vs assign).
   func modifierToggleRow(
     _ title: LocalizedStringResource,
-    _ keyPath: WritableKeyPath<AppSettings.Shortcuts, [String]>,
+    _ operation: WorkspaceNavigationOperation,
     description: LocalizedStringResource,
   ) -> some View {
     VStack(alignment: .leading, spacing: 4) {
       HStack {
         Text(title)
         Spacer(minLength: 16)
-        modifierToggle("⌃", "ctrl", keyPath)
-        modifierToggle("⌥", "alt", keyPath)
-        modifierToggle("⇧", "shift", keyPath)
-        modifierToggle("⌘", "cmd", keyPath)
+        modifierToggle("⌃", "ctrl", operation)
+        modifierToggle("⌥", "alt", operation)
+        modifierToggle("⇧", "shift", operation)
+        modifierToggle("⌘", "cmd", operation)
       }
       Text(description)
         .font(.caption)
@@ -1103,19 +1016,11 @@ extension SettingsView {
   func modifierToggle(
     _ symbol: String,
     _ token: String,
-    _ keyPath: WritableKeyPath<AppSettings.Shortcuts, [String]>,
+    _ operation: WorkspaceNavigationOperation,
   ) -> some View {
     Toggle(symbol, isOn: Binding(
-      get: { config.settings.shortcuts[keyPath: keyPath].contains(token) },
-      set: { on in
-        $config.withLock { c in
-          var mods = c.settings.shortcuts[keyPath: keyPath].filter { $0 != token }
-          if on {
-            mods.append(token)
-          }
-          c.settings.shortcuts[keyPath: keyPath] = mods
-        }
-      },
+      get: { config.settings.shortcuts[modifiers: operation].contains(token) },
+      set: { store.send(.modifierChanged(operation, token: token, enabled: $0)) },
     ))
     .toggleStyle(.button)
   }
@@ -1123,8 +1028,7 @@ extension SettingsView {
   @ContentBuilder
   func shortcut(
     _ title: LocalizedStringResource,
-    _ action: HotKeyAction,
-    _ keyPath: WritableKeyPath<AppSettings.Shortcuts, HotKey?>,
+    _ field: ShortcutSetting,
     description: LocalizedStringResource? = nil,
   ) -> some View {
     // Plain centered HStack rather than LabeledContent: the latter aligns
@@ -1134,13 +1038,11 @@ extension SettingsView {
       Text(title)
       Spacer(minLength: 16)
       ShortcutRecorder(
-        hotKey: config.settings.shortcuts[keyPath: keyPath],
+        hotKey: config.settings.shortcuts[field],
         accessibilityLabel: title,
-        conflict: { config.shortcutConflict(for: $0, excluding: action) },
+        conflict: { config.shortcutConflict(for: $0, excluding: field.action) },
         onRecordingChanged: { store.send(.shortcutRecordingChanged($0)) },
-      ) { hotKey in
-        $config.withLock { $0.settings.shortcuts[keyPath: keyPath] = hotKey }
-      }
+      ) { store.send(.shortcutRecorded(field, $0)) }
     }
     // Non-obvious actions get a caption below the recorder, matching the
     // toggle/picker rows; self-explanatory directional ones pass none.
@@ -1162,35 +1064,22 @@ extension SettingsView {
 
 private struct GestureBindingsSection: View {
   let title: LocalizedStringResource
-  @Binding var bindings: AppSettings.GestureBindings
-
-  let isEnabled: Bool
-  let config: AppConfig
+  let fingerCount: Int
+  let store: StoreOf<SettingsFeature>
 
   var body: some View {
     Section(title) {
-      GestureBindingPicker(
-        direction: .left,
-        selection: $bindings.left,
-        config: config,
-      )
-      GestureBindingPicker(
-        direction: .right,
-        selection: $bindings.right,
-        config: config,
-      )
-      GestureBindingPicker(
-        direction: .up,
-        selection: $bindings.up,
-        config: config,
-      )
-      GestureBindingPicker(
-        direction: .down,
-        selection: $bindings.down,
-        config: config,
-      )
+      ForEach(GestureDirection.allCases) { direction in
+        let gesture = TrackpadGesture(fingerCount: fingerCount, direction: direction)
+        GestureBindingPicker(
+          direction: direction,
+          selection: store.config.settings.gestures.action(for: gesture),
+          config: store.config,
+          select: { store.send(.gestureSelected(gesture, $0)) },
+        )
+      }
     }
-    .disabled(!isEnabled)
+    .disabled(!store.config.settings.gestures.enabled)
   }
 }
 
@@ -1201,9 +1090,9 @@ private struct GestureBindingPicker: View {
   // MARK: Internal
 
   let direction: GestureDirection
-  @Binding var selection: GestureAction
-
+  let selection: GestureAction
   let config: AppConfig
+  let select: (GestureAction) -> Void
 
   var body: some View {
     LabeledContent {
@@ -1228,7 +1117,7 @@ private struct GestureBindingPicker: View {
                     Menu(workspace.name) {
                       actionButton(.activateWorkspace(workspace.id))
                       actionButton(.assignAppToWorkspace(workspace.id))
-                      if profile.id == config.activeProfile?.id {
+                      if GestureAction.borrowWorkspace(workspace.id).isAvailable(in: config) {
                         actionButton(.borrowWorkspace(workspace.id))
                       }
                     }
@@ -1261,7 +1150,7 @@ private struct GestureBindingPicker: View {
 
   private func actionButton(_ action: GestureAction) -> some View {
     Button {
-      selection = action
+      select(action)
     } label: {
       if action == selection {
         Label {
@@ -1384,7 +1273,8 @@ private struct AppMinimumSizeRow: View {
   let row: AppMinimumSizesFeature.Row
   let isMeasuring: Bool
   let showsNoWindowNote: Bool
-  let onCommit: (_ minWidth: Int?, _ minHeight: Int?) -> Void
+  let onTextChanged: (AppMinimumSizesFeature.Dimension, String) -> Void
+  let onCommit: () -> Void
   let onCaptureCurrentSize: () -> Void
   let onRemove: () -> Void
 
@@ -1403,29 +1293,21 @@ private struct AppMinimumSizeRow: View {
           .foregroundStyle(.secondary)
       }
     }
-    .onChange(of: row.minWidth, initial: true) { _, newValue in
-      widthText = Self.formatDimension(newValue)
-    }
-    .onChange(of: row.minHeight, initial: true) { _, newValue in
-      heightText = Self.formatDimension(newValue)
-    }
     .onChange(of: focusedField) { previous, current in
       if previous != nil, current != previous {
-        commitDimensions()
+        onCommit()
+      }
+    }
+    .onDisappear {
+      if row.hasDraft {
+        onCommit()
       }
     }
   }
 
   // MARK: Private
 
-  private enum Field: Hashable {
-    case width
-    case height
-  }
-
-  @State private var widthText = ""
-  @State private var heightText = ""
-  @FocusState private var focusedField: Field?
+  @FocusState private var focusedField: AppMinimumSizesFeature.Dimension?
 
   private var appLabel: some View {
     HStack(spacing: 10) {
@@ -1448,7 +1330,7 @@ private struct AppMinimumSizeRow: View {
       Text("W")
         .font(.caption)
         .foregroundStyle(.secondary)
-      TextField(text: $widthText, prompt: Text("Auto")) {
+      TextField(text: text(.width), prompt: Text("Auto")) {
         Text("Minimum width in points")
       }
       .labelsHidden()
@@ -1457,14 +1339,14 @@ private struct AppMinimumSizeRow: View {
       .multilineTextAlignment(.trailing)
       .frame(width: 62)
       .focused($focusedField, equals: .width)
-      .onSubmit(commitDimensions)
+      .onSubmit(onCommit)
       Text("×")
         .font(.caption)
         .foregroundStyle(.secondary)
       Text("H")
         .font(.caption)
         .foregroundStyle(.secondary)
-      TextField(text: $heightText, prompt: Text("Auto")) {
+      TextField(text: text(.height), prompt: Text("Auto")) {
         Text("Minimum height in points")
       }
       .labelsHidden()
@@ -1473,7 +1355,7 @@ private struct AppMinimumSizeRow: View {
       .multilineTextAlignment(.trailing)
       .frame(width: 62)
       .focused($focusedField, equals: .height)
-      .onSubmit(commitDimensions)
+      .onSubmit(onCommit)
       Text("px")
         .font(.caption)
         .foregroundStyle(.secondary)
@@ -1502,25 +1384,30 @@ private struct AppMinimumSizeRow: View {
     .buttonStyle(.borderless)
   }
 
-  private static func parseDimension(_ raw: String) -> Int? {
-    let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty, let value = Int(trimmed), value > 0 else { return nil }
-    return value
+  private func text(_ dimension: AppMinimumSizesFeature.Dimension) -> Binding<String> {
+    Binding(get: { row.text(for: dimension) }, set: { onTextChanged(dimension, $0) })
   }
 
-  private static func formatDimension(_ value: Int?) -> String {
-    guard let value else { return "" }
-    return "\(value)"
-  }
+}
 
-  private func commitDimensions() {
-    let parsedWidth = Self.parseDimension(widthText)
-    let parsedHeight = Self.parseDimension(heightText)
-    widthText = Self.formatDimension(parsedWidth)
-    heightText = Self.formatDimension(parsedHeight)
-    if parsedWidth != row.minWidth || parsedHeight != row.minHeight {
-      onCommit(parsedWidth, parsedHeight)
+// MARK: - UpdateChannelPicker
+
+/// The same opt-in and explanation appear in Settings and the setup draft.
+struct UpdateChannelPicker: View {
+  @Binding var selection: UpdateChannel
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Picker("Update channel", selection: $selection) {
+        ForEach(UpdateChannel.allCases) { channel in
+          Text(channel.displayName).tag(channel)
+        }
+      }
+      .pickerStyle(.menu)
+      Text(UpdateChannel.guidance)
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
     }
   }
-
 }

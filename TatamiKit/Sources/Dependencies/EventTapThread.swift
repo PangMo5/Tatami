@@ -35,7 +35,11 @@ final class EventTapThread: @unchecked Sendable {
         pendingOperations.removeAll(keepingCapacity: true)
         runLoop = workerRunLoop
       }
-      RunLoop.current.run()
+      while true {
+        autoreleasepool {
+          _ = CFRunLoopRunInMode(.defaultMode, 60, true)
+        }
+      }
     }
     thread.name = "dev.PangMo5.Tatami.event-tap"
     thread.qualityOfService = .userInteractive
@@ -46,16 +50,17 @@ final class EventTapThread: @unchecked Sendable {
 
   static let shared = EventTapThread()
 
-  /// Attach a run-loop source (e.g. a `CGEventTap`'s) to this thread.
+  /// Tap installation and teardown already run inside `perform`. Attach
+  /// synchronously so a newly enabled tap cannot receive a packet before its
+  /// source (and the mirror relay's downstream observer) is ready.
   func addSource(_ source: CFRunLoopSource) {
-    let transfer = SourceTransfer(source: source)
-    perform { CFRunLoopAddSource(CFRunLoopGetCurrent(), transfer.source, .commonModes) }
+    precondition(CFRunLoopGetCurrent() === runLoop)
+    CFRunLoopAddSource(runLoop, source, .commonModes)
   }
 
-  /// Detach a previously attached run-loop source.
   func removeSource(_ source: CFRunLoopSource) {
-    let transfer = SourceTransfer(source: source)
-    perform { CFRunLoopRemoveSource(CFRunLoopGetCurrent(), transfer.source, .commonModes) }
+    precondition(CFRunLoopGetCurrent() === runLoop)
+    CFRunLoopRemoveSource(runLoop, source, .commonModes)
   }
 
   /// Schedule `work` to run on the event-tap thread. Tap install/teardown
@@ -76,12 +81,6 @@ final class EventTapThread: @unchecked Sendable {
   }
 
   // MARK: Private
-
-  /// Retains a CF source across admission; attachment and removal both execute
-  /// on the event thread, and the wrapper never mutates its reference.
-  private struct SourceTransfer: @unchecked Sendable {
-    let source: CFRunLoopSource
-  }
 
   /// Startup admission is buffered; UI callers never wait for thread creation.
   private let schedulingLock = NSLock()

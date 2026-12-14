@@ -173,7 +173,9 @@ private func focusWindow(
       focusAXLatestRequest.isCurrent(request),
       isEligible()
     else { return }
-    NSRunningApplication(processIdentifier: pid)?.activate()
+    if NSWorkspace.shared.frontmostApplication?.processIdentifier != pid {
+      NSRunningApplication(processIdentifier: pid)?.activate()
+    }
   }
   @Dependency(\.sls) var sls
   let focusStarted = ContinuousClock.now
@@ -314,9 +316,9 @@ func awaitPendingWindowFocusMutations() async {
 
 /// Maps synchronous AX IPC to one serial GCD lane per target process.
 ///
-/// Queue selection is itself synchronous (callers immediately enqueue a GCD
-/// block), so a narrow lock protects only the PID-to-queue map. AX work never
-/// runs under the lock.
+/// Count accepted operations until they return, including cancelled work.
+/// A lane can vanish only when no queued or executing IPC still owns it.
+/// All mutable state is protected by the admission lock.
 final class AXPIDSerialQueueRegistry: @unchecked Sendable {
 
   // MARK: Lifecycle
@@ -327,25 +329,51 @@ final class AXPIDSerialQueueRegistry: @unchecked Sendable {
 
   // MARK: Internal
 
-  func queue(for pid: pid_t) -> DispatchQueue {
+  var activePIDCount: Int {
+    lock.withLock { lanes.count }
+  }
+
+  func enqueue(for pid: pid_t, _ operation: @escaping @Sendable () -> Void) {
     lock.withLock {
-      if let queue = queues[pid] {
-        return queue
-      }
-      let queue = DispatchQueue(
+      let lane = lanes[pid] ?? Lane(queue: DispatchQueue(
         label: "\(label).pid-\(pid)",
         qos: .userInitiated,
-      )
-      queues[pid] = queue
-      return queue
+      ))
+      lanes[pid] = lane
+      lane.pending += 1
+      lane.queue.async { [self] in
+        operation()
+        lock.withLock {
+          guard let active = lanes[pid] else { preconditionFailure("Missing AX lane") }
+          active.pending -= 1
+          if active.pending == 0 {
+            lanes[pid] = nil
+          }
+        }
+      }
     }
   }
 
   // MARK: Private
 
+  private final class Lane {
+
+    // MARK: Lifecycle
+
+    init(queue: DispatchQueue) {
+      self.queue = queue
+    }
+
+    // MARK: Internal
+
+    let queue: DispatchQueue
+    var pending = 0
+
+  }
+
   private let label: String
   private let lock = NSLock()
-  private var queues = [pid_t: DispatchQueue]()
+  private var lanes = [pid_t: Lane]()
 
 }
 
@@ -416,7 +444,7 @@ private func performFocusOffMain(
   let cancellation = FocusAXCancellationFlag()
   return await withTaskCancellationHandler {
     await withCheckedContinuation { continuation in
-      focusAXQueues.queue(for: pid).async {
+      focusAXQueues.enqueue(for: pid) {
         continuation.resume(
           returning: performFocusAX(
             pid: pid,
@@ -449,7 +477,7 @@ private func focusAppFrontOffMain(
   let cancellation = FocusAXCancellationFlag()
   return await withTaskCancellationHandler {
     await withCheckedContinuation { continuation in
-      focusAXQueues.queue(for: pid).async {
+      focusAXQueues.enqueue(for: pid) {
         continuation.resume(
           returning: focusAppFrontAX(
             pid: pid,

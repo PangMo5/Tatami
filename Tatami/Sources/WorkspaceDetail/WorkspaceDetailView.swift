@@ -7,17 +7,6 @@ import SFSafeSymbols
 import SwiftUI
 import TatamiKit
 
-// MARK: - ActivationSlice
-
-/// The sibling activation store's per-workspace slice, mirrored into the layout
-/// reducer. Equatable so `.onChange` only fires on real changes.
-private struct ActivationSlice: Equatable {
-  var liveTree: BSPNode<WindowKey>?
-  var liveZoomed: Set<WindowKey>
-  var isActive: Bool
-  var restorationBindings: [SlotID: WindowKey]
-}
-
 // MARK: - WorkspaceDetailView
 
 struct WorkspaceDetailView: View {
@@ -81,32 +70,35 @@ struct WorkspaceDetailView: View {
               Text("Name")
               Spacer(minLength: 16)
               let pendingName = store.pendingSuggestion?.name
-              TextField("", text: $nameDraft)
-                .textFieldStyle(.roundedBorder)
-                .frame(maxWidth: 360)
-                .focused(editorFocus, equals: .workspaceName(workspace.id))
-                .onSubmit { commitNameDraft() }
-                .onChange(of: editorFocus.wrappedValue) { previous, current in
-                  if previous == .workspaceName(workspace.id), previous != current {
-                    commitNameDraft()
-                  }
+              TextField("", text: Binding(
+                get: { store.editableName },
+                set: { store.send(.nameDraftChanged(workspace.id, $0)) },
+              ))
+              .textFieldStyle(.roundedBorder)
+              .frame(maxWidth: 360)
+              .focused(editorFocus, equals: .workspaceName(workspace.id))
+              .onSubmit { store.send(.nameEditingEnded(workspace.id)) }
+              .onChange(of: editorFocus.wrappedValue) { previous, current in
+                if previous == .workspaceName(workspace.id), previous != current {
+                  store.send(.nameEditingEnded(workspace.id))
                 }
-                .opacity(pendingName == nil ? 1 : 0)
-                .allowsHitTesting(pendingName == nil)
-                .accessibilityHidden(pendingName != nil)
-                .overlay {
-                  if let pendingName {
-                    WorkspaceSuggestedNameOverlay(
-                      suggestedName: pendingName,
-                      isLoading: store.isSuggestingIdentity,
-                      onApply: {
-                        syncNameDraftForAppliedSuggestion(pendingName)
-                        store.send(.applySuggestedName)
-                      },
-                      onDismiss: { store.send(.dismissSuggestedName) },
-                    )
-                  }
+              }
+              .opacity(pendingName == nil ? 1 : 0)
+              .allowsHitTesting(pendingName == nil)
+              .accessibilityHidden(pendingName != nil)
+              .overlay {
+                if let pendingName {
+                  WorkspaceSuggestedNameOverlay(
+                    suggestedName: pendingName,
+                    isLoading: store.isSuggestingIdentity,
+                    onApply: {
+                      editorFocus.wrappedValue = nil
+                      store.send(.applySuggestedName)
+                    },
+                    onDismiss: { store.send(.dismissSuggestedName) },
+                  )
                 }
+              }
             }
             .animation(.snappy(duration: 0.22), value: store.pendingSuggestion?.name)
 
@@ -129,7 +121,7 @@ struct WorkspaceDetailView: View {
                   key: workspace.keyEquivalent,
                   modifierSymbols: "",
                   accessibilityLabel: "Key equivalent",
-                  conflict: { keyEquivalentConflict($0) },
+                  conflict: { store.state.keyEquivalentConflict($0) },
                   onRecordingChanged: { store.send(.shortcutRecordingChanged($0)) },
                 ) { store.send(.keyEquivalentChanged($0)) }
               }
@@ -184,8 +176,8 @@ struct WorkspaceDetailView: View {
                 onSuggest: { store.send(.suggestIdentityTapped(locale)) },
                 onRetry: { store.send(.retrySuggestedIdentity(locale)) },
                 onApplyAll: {
-                  if let name = store.pendingSuggestion?.name {
-                    syncNameDraftForAppliedSuggestion(name)
+                  if store.pendingSuggestion?.name != nil {
+                    editorFocus.wrappedValue = nil
                   }
                   store.send(.applySuggestedIdentity)
                 },
@@ -253,22 +245,15 @@ struct WorkspaceDetailView: View {
           StackGroupsSection(
             groups: workspace.stackGroups,
             apps: store.apps.map(\.app),
-            appModes: Dictionary(
-              store.apps.map { ($0.bundleIdentifier, $0.layout) },
-              uniquingKeysWith: { first, _ in first },
-            ),
             stackAll: Binding(
               get: { workspace.stackAllAssignedApps },
               set: { store.send(.stackAllAssignedAppsChanged($0)) },
             ),
-            onSave: { group, moves in
-              store.send(.stackGroupSaved(group, movingFrom: moves))
-              return store.workspace?.stackGroups.contains {
-                $0.id == group.id && $0.name == group.name && $0.bundleIdentifiers == group.bundleIdentifiers
-              } == true
-            },
-            onRemove: { store.send(.stackGroupRemoved($0)) },
+            onEdit: { store.send(.stackGroupTapped($0)) },
           )
+          .sheet(item: $store.scope(state: \.$stackGroupEditor, action: \.stackGroupEditor)) {
+            StackGroupEditor(store: $0)
+          }
 
           Section {
             // Each action derives from the workspace key (its modifier in
@@ -394,17 +379,7 @@ struct WorkspaceDetailView: View {
         .navigationTitle(workspace.name)
         .toolbar {
           ToolbarItem(placement: .primaryAction) {
-            let active = isActive(workspace)
-            Button {
-              store.send(.activateTapped)
-            } label: {
-              Label(
-                active ? "Active" : "Activate",
-                systemImage: active ? "checkmark.circle.fill" : "play.fill",
-              )
-            }
-            .disabled(active || activationStore.isActivating)
-            .help(active ? "This workspace is already active." : "Activate this workspace.")
+            WorkspaceActivationButton(store: store, activationStore: activationStore)
           }
         }
         .sheet(isPresented: $store.isAppPickerPresented) {
@@ -415,37 +390,13 @@ struct WorkspaceDetailView: View {
             onCancel: { store.send(.appPickerDismissed) },
           )
         }
-        .sheet(item: $importReview) { review in
-          SyncPreviewSheet(
-            title: "Copy from “\(review.workspaceName)”",
-            message: "Copy each change from “\(review.workspaceName)” (\(review.profileName)) into this workspace. Uncheck anything you'd rather keep.",
-            applyTitle: "Copy",
-            groups: importGroups(review),
-            confirmationKind: .copyWorkspace,
-            validateSelection: { excluded in
-              importConflicts(review, excluding: excluded)
-            },
-            onApply: { excluded, suppressed in applyImport(review, excluding: excluded, suppressFuture: suppressed) },
-          )
+        .sheet(item: $store.scope(state: \.$syncReview, action: \.syncReview)) { review in
+          SyncPreviewSheet(store: review)
         }
-        .onChange(of: workspace.id, initial: true) { _, _ in
-          // A reused detail view must not carry its text-field focus or draft
-          // into the newly selected workspace.
-          commitNameDraft()
-          if case .workspaceName(let owner) = editorFocus.wrappedValue, owner != workspace.id {
+        .onChange(of: workspace.id, initial: true) { _, id in
+          if case .workspaceName(let owner) = editorFocus.wrappedValue, owner != id {
             editorFocus.wrappedValue = .workspaces
           }
-          nameDraftWorkspaceID = workspace.id
-          originalNameDraft = workspace.name
-          nameDraft = workspace.name
-        }
-        // A sidebar inline rename keeps the workspace identity. Refresh only
-        // this draft instead of rebuilding the whole detail view (which would
-        // discard its scroll position, sheets, and transient highlighting).
-        .onChange(of: workspace.name) { _, name in
-          guard editorFocus.wrappedValue != .workspaceName(workspace.id), nameDraftWorkspaceID == workspace.id else { return }
-          originalNameDraft = name
-          nameDraft = name
         }
         // Keyed on the workspace so re-running per selection re-fetches the
         // display list (a plain `.task` only fires on first appearance, which
@@ -457,33 +408,13 @@ struct WorkspaceDetailView: View {
         .onChange(of: locale) { _, newLocale in
           store.send(.refreshSuggestionAvailability(newLocale))
         }
-        .onChange(of: workspace.apps.map(\.bundleIdentifier)) { _, _ in
-          if store.pendingSuggestion != nil || store.isSuggestingIdentity || store.suggestionError != nil {
-            store.send(.dismissSuggestedIdentity)
-          }
-        }
+        .onChange(of: workspace.apps.map(\.bundleIdentifier)) { store.send(.assignedAppsChanged) }
         .onChange(of: store.pendingSuggestion?.name) { _, suggestedName in
           if suggestedName != nil, editorFocus.wrappedValue == .workspaceName(workspace.id) {
-            commitNameDraft()
+            store.send(.nameEditingEnded(workspace.id))
             editorFocus.wrappedValue = nil
           }
         }
-        // Mirror the sibling activation store's slice for this workspace into the
-        // layout reducer (it can't read the activation subtree directly). The
-        // Equatable gate fires only on real changes to this workspace's tree /
-        // zoom / active state.
-        .onChange(of: activationSlice(workspace.id), initial: true) { _, slice in
-          store.send(.layout(.activationObserved(
-            liveTree: slice.liveTree,
-            liveZoomed: slice.liveZoomed,
-            isActive: slice.isActive,
-            restorationBindings: slice.restorationBindings,
-          )))
-        }
-        // Refresh the pinned-display picker when monitors are plugged/unplugged.
-        .onReceive(
-          NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
-        ) { _ in store.send(.refreshDisplays) }
         .persistentChangeAlert(
           $store.scope(state: \.alert, action: \.alert),
           suppressible: store.alert?.buttons.contains(where: { $0.role == .destructive }) == true,
@@ -514,58 +445,13 @@ struct WorkspaceDetailView: View {
 
   // MARK: Private
 
-  /// A chosen source workspace for the "copy from" review sheet.
-  private struct WorkspaceImportReview: Identifiable {
-    let baseline: AppConfig
-    let profileId: Profile.ID
-    let profileName: String
-    let targetWorkspaceId: Workspace.ID
-    let workspaceId: Workspace.ID
-    let workspaceName: String
-
-    var id: String {
-      "\(profileId.uuidString):\(workspaceId.uuidString)"
-    }
-  }
-
   @Environment(\.locale) private var locale
-  @State private var nameDraft = ""
   @State private var symbolPickerPresented = false
   /// App row briefly tinted after a "Configure in Apps" jump, so the user's eye
   /// lands on the right row.
   @State private var highlightedApp: String?
-  /// The workspace picked to copy from — drives the review sheet.
-  @State private var importReview: WorkspaceImportReview?
-  @State private var nameDraftWorkspaceID: Workspace.ID?
-  @State private var originalNameDraft = ""
 
   private let highlightFlash = Duration.seconds(1.6)
-
-  /// True when *this* workspace is the currently-active one on any
-  /// display. Drives the toolbar Activate button's disabled state.
-  private func isActive(_ workspace: Workspace) -> Bool {
-    activationStore.activeWorkspacesByDisplay.values.contains(workspace.id)
-  }
-
-  private func activationSlice(_ id: Workspace.ID) -> ActivationSlice {
-    ActivationSlice(
-      liveTree: activationStore.tilingTrees[id],
-      liveZoomed: activationStore.fullscreenZoomed[id] ?? [],
-      isActive: activationStore.activeWorkspacesByDisplay.values.contains(id),
-      restorationBindings: activationStore.layoutRestorationBindings[id] ?? [:],
-    )
-  }
-
-  /// Conflict title for a candidate key equivalent on this workspace. The one
-  /// key generates three combos — switch+key (activate), assign+key, borrow+key
-  /// — so each is checked against every other binding (excluding this
-  /// workspace's matching action). Nil when all three are free / unbound.
-  private func keyEquivalentConflict(_ char: String) -> String? {
-    store.config.workspaceKeyEquivalentConflict(
-      for: char,
-      workspaceId: store.state.workspaceId,
-    )
-  }
 
   /// A shortcut row whose default is "modifier + the workspace key equivalent"
   /// (shown read-only in a capsule) with an explicit-shortcut override beside.
@@ -609,21 +495,7 @@ struct WorkspaceDetailView: View {
                 ForEach(sources, id: \.id) { ws in
                   let hasChanges = WorkspaceSync.hasChanges(from: ws, to: workspace)
                   Button {
-                    let baseline = store.config
-                    guard
-                      let profileSnapshot = baseline.profiles.first(where: { $0.id == profile.id }),
-                      let workspaceSnapshot = profileSnapshot.workspaces[id: ws.id],
-                      let targetSnapshot = baseline.workspace(id: store.workspaceId),
-                      WorkspaceSync.hasChanges(from: workspaceSnapshot, to: targetSnapshot)
-                    else { return }
-                    importReview = WorkspaceImportReview(
-                      baseline: baseline,
-                      profileId: profileSnapshot.id,
-                      profileName: profileSnapshot.name,
-                      targetWorkspaceId: store.workspaceId,
-                      workspaceId: workspaceSnapshot.id,
-                      workspaceName: workspaceSnapshot.name,
-                    )
+                    store.send(.copyFromTapped(profile: profile.id, workspace: ws.id))
                   } label: {
                     if hasChanges {
                       Text(verbatim: ws.name)
@@ -648,97 +520,6 @@ struct WorkspaceDetailView: View {
         .font(.caption).foregroundStyle(.secondary)
       }
     }
-  }
-
-  private func importGroups(_ review: WorkspaceImportReview) -> [SyncChangeGroup] {
-    guard
-      let sourceWorkspace = review.baseline.profiles.first(where: { $0.id == review.profileId })?
-        .workspaces[id: review.workspaceId],
-      let target = review.baseline.workspace(id: review.targetWorkspaceId)
-    else { return [] }
-    var groups = [SyncChangeGroup]()
-    let appChanges = WorkspaceSync.appChanges(from: sourceWorkspace.apps, to: target.apps)
-    if !appChanges.isEmpty {
-      groups.append(SyncChangeGroup(
-        id: "apps",
-        title: String(localized: "Apps"),
-        items: appChanges.map { SyncChangeItem($0, prefix: "") },
-      ))
-    }
-    let fieldChanges = WorkspaceSync.fieldChanges(from: sourceWorkspace, to: target)
-    if !fieldChanges.isEmpty {
-      groups.append(SyncChangeGroup(
-        id: "settings",
-        title: String(localized: "Settings"),
-        items: fieldChanges.map { SyncChangeItem($0, prefix: "") },
-      ))
-    }
-    return groups
-  }
-
-  private func commitNameDraft() {
-    guard let id = nameDraftWorkspaceID, nameDraft != originalNameDraft else { return }
-    store.send(.nameSubmitted(nameDraft, workspaceID: id))
-    originalNameDraft = nameDraft
-  }
-
-  private func syncNameDraftForAppliedSuggestion(_ suggestedName: String) {
-    originalNameDraft = suggestedName
-    nameDraft = suggestedName
-    if editorFocus.wrappedValue == .workspaceName(store.workspaceId) {
-      editorFocus.wrappedValue = nil
-    }
-  }
-
-  private func applyImport(
-    _ review: WorkspaceImportReview,
-    excluding excluded: Set<String>,
-    suppressFuture: Bool,
-  ) {
-    let exclusions = importExclusions(excluded)
-    store.send(.importWorkspace(
-      targetWorkspace: review.targetWorkspaceId,
-      sourceProfile: review.profileId,
-      sourceWorkspace: review.workspaceId,
-      baseline: review.baseline,
-      excludingApps: exclusions.apps,
-      excludingFields: exclusions.fields,
-      suppressFuture: suppressFuture,
-    ))
-  }
-
-  private func importConflicts(
-    _ review: WorkspaceImportReview,
-    excluding excluded: Set<String>,
-  ) -> [String: [WorkspaceShortcutConflict]] {
-    let exclusions = importExclusions(excluded)
-    guard
-      let projection = review.baseline.workspaceImportProjection(
-        into: review.targetWorkspaceId,
-        from: review.profileId,
-        sourceWorkspace: review.workspaceId,
-        excludingApps: exclusions.apps,
-        excludingFields: exclusions.fields,
-      )
-    else { return [:] }
-    return Dictionary(grouping: projection.conflicts) { conflict in
-      SyncChangeItem.fieldId("", conflict.selection.field.rawValue)
-    }
-  }
-
-  private func importExclusions(
-    _ excluded: Set<String>
-  ) -> (apps: Set<String>, fields: Set<String>) {
-    var excApps = Set<String>()
-    var excFields = Set<String>()
-    for id in excluded {
-      if id.hasPrefix("app:") {
-        excApps.insert(String(id.dropFirst(4)))
-      } else if id.hasPrefix("field:") {
-        excFields.insert(String(id.dropFirst(6)))
-      }
-    }
-    return (excApps, excFields)
   }
 
 }
@@ -888,55 +669,101 @@ struct AppIcon: View {
 
   let bundleIdentifier: String
   let iconPath: String?
+  var fallbackSystemImage = "app.dashed"
 
   var body: some View {
-    Group {
-      if loaded?.identity == identity, let image = loaded?.image {
-        Image(decorative: image, scale: 1)
-          .resizable()
-          .scaledToFit()
-      } else {
-        Image(systemName: "app.dashed")
-          .foregroundStyle(.secondary)
-      }
-    }
-    .task(id: identity) {
-      let requested = identity
-      let image = await AppIconLoader.shared.load(bundleIdentifier: bundleIdentifier, iconPath: iconPath)
-      guard !Task.isCancelled else { return }
-      loaded = (requested, image)
+    // A split changes tile paths. A remounted tile must not briefly switch
+    // to the placeholder and then invalidate its row for a cache hit.
+    if let image = currentImage {
+      Image(decorative: image, scale: 1)
+        .resizable()
+        .scaledToFit()
+    } else {
+      Image(systemName: fallbackSystemImage)
+        .foregroundStyle(.secondary)
+        .task(id: identity) {
+          let requested = identity
+          let image = await AppIconLoader.shared.load(bundleIdentifier: bundleIdentifier, iconPath: iconPath)
+          guard !Task.isCancelled, let image else { return }
+          loaded = (requested, image)
+        }
     }
   }
 
   // MARK: Private
 
-  @State private var loaded: (identity: String, image: CGImage?)?
+  @State private var loaded: (identity: String, image: CGImage)?
 
   private var identity: String {
     bundleIdentifier + "\n" + (iconPath ?? "")
+  }
+
+  private var currentImage: CGImage? {
+    if let loaded, loaded.identity == identity {
+      return loaded.image
+    }
+    return AppIconLoader.shared.cached(identity)
   }
 
 }
 
 // MARK: - AppIconLoader
 
-/// Mutable AppKit images remain on this serial worker. Only an immutable,
-/// rasterized CGImage crosses to SwiftUI; scrolling never performs disk I/O.
-private actor AppIconLoader {
+/// Only immutable bitmaps and in-flight reads are shared by SwiftUI callers.
+/// A tile's cancellation does not cancel another tile's pending read.
+@MainActor
+private final class AppIconLoader {
 
   // MARK: Internal
 
   static let shared = AppIconLoader()
+
+  func cached(_ identity: String) -> CGImage? {
+    cache.object(forKey: identity as NSString)
+  }
+
+  func load(bundleIdentifier: String, iconPath: String?) async -> CGImage? {
+    let key = bundleIdentifier + "\n" + (iconPath ?? "")
+    if let hit = cached(key) {
+      return hit
+    }
+    if let existing = pending[key] {
+      return await existing.value
+    }
+    let task = Task { [reader] in await reader.load(bundleIdentifier: bundleIdentifier, iconPath: iconPath) }
+    pending[key] = task
+    let image = await task.value
+    pending[key] = nil
+    if let image {
+      cache.setObject(image, forKey: key as NSString)
+    }
+    return image
+  }
+
+  // MARK: Private
+
+  private let reader = AppIconReader()
+  private var pending = [String: Task<CGImage?, Never>]()
+  private let cache: NSCache<NSString, CGImage> = {
+    let cache = NSCache<NSString, CGImage>()
+    cache.countLimit = 256
+    return cache
+  }()
+
+}
+
+// MARK: - AppIconReader
+
+/// All AppKit image access and file reads stay on the serial worker.
+private actor AppIconReader {
+
+  // MARK: Internal
 
   nonisolated var unownedExecutor: UnownedSerialExecutor {
     executor.asUnownedSerialExecutor()
   }
 
   func load(bundleIdentifier: String, iconPath: String?) -> CGImage? {
-    let key = (bundleIdentifier + "\n" + (iconPath ?? "")) as NSString
-    if let hit = cache.object(forKey: key) {
-      return hit
-    }
     let image: NSImage? =
       if let iconPath, let fromFile = NSImage(contentsOfFile: iconPath) {
         fromFile
@@ -945,19 +772,12 @@ private actor AppIconLoader {
       } else {
         nil
       }
-    guard let bitmap = image?.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
-    cache.setObject(bitmap, forKey: key)
-    return bitmap
+    return image?.cgImage(forProposedRect: nil, context: nil, hints: nil)
   }
 
   // MARK: Private
 
   private let executor = DispatchSerialQueue(label: "dev.PangMo5.Tatami.app-icons", qos: .userInitiated)
-  private let cache: NSCache<NSString, CGImage> = {
-    let cache = NSCache<NSString, CGImage>()
-    cache.countLimit = 256
-    return cache
-  }()
 
 }
 
@@ -1040,4 +860,26 @@ struct AppPickerSheet: View {
     }
   }
 
+}
+
+// MARK: - WorkspaceActivationButton
+
+/// An activation transition changes this button, not every row in the form.
+private struct WorkspaceActivationButton: View {
+  let store: StoreOf<WorkspaceDetailFeature>
+  let activationStore: StoreOf<WorkspaceActivationFeature>
+
+  var body: some View {
+    let active = store.layout.isActive
+    Button {
+      store.send(.activateTapped)
+    } label: {
+      Label(
+        active ? "Active" : "Activate",
+        systemImage: active ? "checkmark.circle.fill" : "play.fill",
+      )
+    }
+    .disabled(active || activationStore.isActivating)
+    .help(active ? "This workspace is already active." : "Activate this workspace.")
+  }
 }

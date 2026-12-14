@@ -532,19 +532,17 @@ private struct OnboardingWelcomeStep: View {
 
 private struct OnboardingAccessStep: View {
 
-  // MARK: Internal
-
   let store: StoreOf<OnboardingFeature>
 
   var body: some View {
     OnboardingSection(title: "Accessibility") {
-      Text(openedSettings
+      Text(store.didRequestAccessibility
         ? "Once Tatami is enabled, reopen it to continue here."
         : "Enable Tatami in System Settings to let it arrange your windows.")
         .font(.callout)
         .foregroundStyle(.secondary)
 
-      if openedSettings {
+      if store.didRequestAccessibility {
         HStack {
           Button("Relaunch Tatami") { store.send(.relaunchButtonTapped) }
             .buttonStyle(.borderedProminent)
@@ -553,17 +551,12 @@ private struct OnboardingAccessStep: View {
         }
       } else {
         Button("Open System Settings") {
-          openedSettings = true
           store.send(.grantAccessibilityButtonTapped)
         }
         .buttonStyle(.borderedProminent)
       }
     }
   }
-
-  // MARK: Private
-
-  @State private var openedSettings = false
 
 }
 
@@ -1717,20 +1710,13 @@ private struct OnboardingLocalAIAgentCard: View {
     return parts.isEmpty ? nil : parts.joined(separator: " · ")
   }
 
-  @ContentBuilder
   private func agentIcon(for agent: OnboardingLocalAIAgent) -> some View {
-    if NSWorkspace.shared.urlForApplication(withBundleIdentifier: agent.companionAppBundleIdentifier) != nil {
-      AppIcon(bundleIdentifier: agent.companionAppBundleIdentifier, iconPath: nil)
-        .frame(width: 20, height: 20)
-        .shadow(color: .black.opacity(0.14), radius: 1.5, y: 0.5)
-        .accessibilityHidden(true)
-    } else {
-      Image(systemName: "terminal.fill")
-        .font(.callout.weight(.semibold))
-        .foregroundStyle(Color.accentColor)
-        .frame(width: 20, height: 20)
-        .accessibilityHidden(true)
-    }
+    AppIcon(bundleIdentifier: agent.companionAppBundleIdentifier, iconPath: nil, fallbackSystemImage: "terminal.fill")
+      .frame(width: 20, height: 20)
+      .font(.callout.weight(.semibold))
+      .foregroundStyle(Color.accentColor)
+      .shadow(color: .black.opacity(0.14), radius: 1.5, y: 0.5)
+      .accessibilityHidden(true)
   }
 
   @ContentBuilder
@@ -2411,7 +2397,7 @@ private struct OnboardingTilingStep: View {
               OnboardingInlineNotice(
                 icon: "rectangle.split.2x1",
                 title: "Add a second app to practice structural edits",
-                detail: "Focus and Zoom work with one window, but Cycle, Swap, Resize, Split, and Balance become visible with at least two BSP leaves.",
+                detail: "Use two or more tiles to practice resizing, balancing, and resetting the layout.",
                 tint: .orange,
                 buttonTitle: nil,
                 action: { },
@@ -2475,7 +2461,8 @@ private struct OnboardingTilingStep: View {
           shortcutRow("Grow", "Adjust the selected split ratio", .resizeGrow)
           shortcutRow("Flip split", "Toggle the selected branch between horizontal and vertical", .toggleOrientation)
           shortcutRow("Zoom", "Toggle workspace fullscreen for the selected tile", .toggleFullscreen)
-          shortcutRow("Balance", "Follow Auto-balance; Off rebuilds the BSP layout.", .balance)
+          shortcutRow("Balance layout", "Even out rows and columns while keeping the current arrangement.", .balance)
+          shortcutRow("Reset layout", "Rebuild the layout from the current tile order and keep stacks together.", .resetLayout)
         }
       }
 
@@ -2571,7 +2558,12 @@ private struct OnboardingTilingStep: View {
       (
         .balance,
         "Balance the current layout",
-        "Balance follows Auto-balance. Off rebuilds the canonical BSP layout.",
+        "Even out rows and columns while keeping the current arrangement.",
+      ),
+      (
+        .resetLayout,
+        "Reset Layout",
+        "Rebuild the layout from the current tile order and keep stacks together.",
       ),
     ]
     if let index = lessons.firstIndex(where: { !store.practices.contains($0.0) }) {
@@ -2581,7 +2573,7 @@ private struct OnboardingTilingStep: View {
     return (
       "Complete",
       "You exercised the full tiling toolset",
-      "Focus, cycle, swap, resize, split, zoom, and balance all changed only this draft monitor.",
+      "You practiced these commands on the sample display.",
       true,
     )
   }
@@ -3531,6 +3523,8 @@ private struct OnboardingFinishOptions: View {
             detail: "Moving the pointer over a managed window gives it keyboard focus. Leave this Off if you prefer clicks and shortcuts to control focus explicitly.",
             isOn: $store.draft.settings.focus.focusFollowsMouse,
           )
+          Divider()
+          UpdateChannelPicker(selection: $store.draft.settings.general.updateChannel)
           Divider()
           OnboardingSettingToggle(
             title: "Check for updates automatically",

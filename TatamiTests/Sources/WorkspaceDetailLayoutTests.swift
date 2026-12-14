@@ -230,6 +230,42 @@ struct WorkspaceLayoutFeatureTests {
   }
 
   @Test
+  func `inactive balance preserves rows and reset uses the pinned portrait display`() async {
+    let portrait = DisplayName("Portrait")
+    let ws = Workspace(name: "Writing", displayHint: portrait, apps: [
+      AppAssignment(bundleIdentifier: "a", name: "Editor"),
+      AppAssignment(bundleIdentifier: "b", name: "Notes"),
+    ])
+    let stack = BSPLeaf(windowList: [slot("a"), slot("a", 1)])
+    let original = BSPNode.branch(BSPBranch(
+      split: .vertical,
+      ratio: 0.72,
+      left: .leaf(stack),
+      right: .leaf(slot("b")),
+    ))
+    var state = makeState(ws)
+    state.layoutSnapshot = LayoutSnapshot(tree: original)
+    state.$config.withLock { $0.settings.layout.autoBalance = .horizontal }
+    let saved = LockIsolated<[LayoutSnapshot]>([])
+    let store = TestStore(initialState: state) { WorkspaceLayoutFeature() } withDependencies: {
+      $0.displays.workArea = { target in
+        #expect(target == portrait)
+        return CGRect(x: 0, y: 0, width: 900, height: 1400)
+      }
+      $0.layoutStore.save = { _, snapshot in saved.withValue { $0.append(snapshot) } }
+    }
+    store.exhaustivity = .off
+    await store.send(.balance)
+    await store.finish()
+    #expect(saved.value.map(\.tree) == [original.balanced()])
+    await store.send(.resetLayout)
+    await store.finish()
+    let reset = BSPNode.branch(BSPBranch(split: .horizontal, ratio: 0.5, left: .leaf(stack), right: .leaf(slot("b"))))
+    #expect(saved.value.map(\.tree) == [original.balanced(), reset])
+    #expect(store.state.layoutSnapshot?.tree == reset)
+  }
+
+  @Test
   func `inactive edits use the same projected tree as the preview`() async {
     let ws = Workspace(name: "Work", apps: [
       AppAssignment(bundleIdentifier: "a", name: "A"),

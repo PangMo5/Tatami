@@ -1264,9 +1264,16 @@ struct OnboardingCommandReference: View {
           CommandItem(
             id: "balance",
             title: "Balance layout",
-            detail: "Follow Auto-balance; Off rebuilds the BSP layout.",
+            detail: "Even out rows and columns while keeping the current arrangement.",
             practice: "Tiling Lab",
             actions: [.balance],
+          ),
+          CommandItem(
+            id: "resetLayout",
+            title: "Reset layout",
+            detail: "Rebuild the layout from the current tile order and keep stacks together.",
+            practice: "Tiling Lab",
+            actions: [.resetLayout],
           ),
         ],
       ),
@@ -1569,7 +1576,8 @@ struct OnboardingLayoutToolbar: View {
       commandGroup("Layout") {
         iconButton("Flip split", symbol: "rectangle.split.2x1", command: .orientation)
         iconButton("Zoom window", symbol: "arrow.up.left.and.arrow.down.right", command: .fullscreen)
-        iconButton("Balance layout", symbol: "square.grid.2x2", command: .balance)
+        iconButton("Balance layout", symbol: "equal.circle", command: .balance)
+        iconButton("Reset layout", symbol: "arrow.counterclockwise", command: .resetLayout)
       }
     }
     .frame(maxWidth: .infinity, alignment: .center)

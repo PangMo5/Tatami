@@ -5,22 +5,6 @@ import ComposableArchitecture
 import SwiftUI
 import TatamiKit
 
-// MARK: - WorkspaceChainEditorPresentation
-
-struct WorkspaceChainEditorPresentation: Identifiable, Equatable {
-  let id = UUID()
-  let chain: WorkspaceChain
-  let original: WorkspaceChain?
-
-  static func editing(_ chain: WorkspaceChain) -> Self {
-    Self(chain: chain, original: chain)
-  }
-
-  static func creating(_ chain: WorkspaceChain) -> Self {
-    Self(chain: chain, original: nil)
-  }
-}
-
 // MARK: - ProfileWorkspaceChainsSection
 
 /// Profile-scoped overview. A chain is symmetric, so it lives beside profile
@@ -30,10 +14,10 @@ struct ProfileWorkspaceChainsSection: View {
   // MARK: Internal
 
   @Bindable var store: StoreOf<ProfileDetailFeature>
-  @Binding var editor: WorkspaceChainEditorPresentation?
 
   var body: some View {
     if let profile = store.profile {
+      let invalidIDs = store.invalidChainIDs
       Section {
         if profile.workspaceChains.isEmpty {
           Text("No workspace chains yet.")
@@ -43,17 +27,15 @@ struct ProfileWorkspaceChainsSection: View {
             WorkspaceChainSettingsRow(
               chain: entry.chain,
               profile: profile,
-              hasIssues: validation.issues.contains {
-                $0.affectedChainIDs.contains(entry.chain.id)
-              },
-              onEdit: { editor = .editing(entry.chain) },
+              hasIssues: invalidIDs.contains(entry.chain.id),
+              onEdit: { store.send(.workspaceChainTapped(entry.chain)) },
               onDelete: { store.send(.deleteWorkspaceChainRequested(entry.chain)) },
             )
           }
         }
 
         Button {
-          editor = .creating(WorkspaceChain(name: nextChainName(in: profile)))
+          store.send(.workspaceChainTapped(nil))
         } label: {
           Label("Add Workspace Chain", systemImage: "plus")
         }
@@ -71,11 +53,6 @@ struct ProfileWorkspaceChainsSection: View {
 
   // MARK: Private
 
-  private var validation: WorkspaceChainValidation {
-    store.profile?.validateWorkspaceChains()
-      ?? WorkspaceChainValidation(validChains: [], issues: [])
-  }
-
   private func chainEntries(in profile: Profile) -> [WorkspaceChainListEntry] {
     var occurrences = [WorkspaceChain.ID: Int]()
     return profile.workspaceChains.map { chain in
@@ -86,14 +63,6 @@ struct ProfileWorkspaceChainsSection: View {
         chain: chain,
       )
     }
-  }
-
-  private func nextChainName(in profile: Profile) -> String {
-    let base = String(localized: "Workspace Chain")
-    let names = Set(profile.workspaceChains.compactMap(\.name))
-    var number = profile.workspaceChains.count + 1
-    while names.contains("\(base) \(number)") { number += 1 }
-    return "\(base) \(number)"
   }
 
 }
@@ -184,23 +153,13 @@ private struct WorkspaceChainSettingsRow: View {
 /// workspace and is shown here as context rather than edited a second time.
 struct WorkspaceChainEditorView: View {
 
-  // MARK: Lifecycle
-
-  init(
-    store: StoreOf<ProfileDetailFeature>,
-    chain: WorkspaceChain,
-    original: WorkspaceChain?,
-  ) {
-    self.store = store
-    self.original = original
-    _draft = State(initialValue: chain)
-  }
-
   // MARK: Internal
 
-  @Bindable var store: StoreOf<ProfileDetailFeature>
+  @Bindable var store: StoreOf<WorkspaceChainEditorFeature>
 
   var body: some View {
+    let validation = store.validation
+    let validationMessage = validation.blockingMessage
     NavigationStack {
       if let profile = store.profile {
         Form {
@@ -228,7 +187,7 @@ struct WorkspaceChainEditorView: View {
               .font(.caption)
               .foregroundStyle(.orange)
               .accessibilityElement(children: .combine)
-            } else if let repairMessage {
+            } else if case .repair(let repairMessage) = validation {
               Label(repairMessage, systemImage: "wrench.and.screwdriver")
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -268,15 +227,18 @@ struct WorkspaceChainEditorView: View {
             Button("Cancel") { dismiss() }
           }
           ToolbarItem(placement: .confirmationAction) {
-            Button("Save") { save() }
+            Button("Save") { store.send(.saveTapped) }
               .disabled(validationMessage != nil)
               .help(validationMessage ?? String(localized: "Save this workspace chain"))
           }
         }
         .sheet(isPresented: $isWorkspacePickerPresented) {
           WorkspaceChainWorkspacePicker(
-            workspaces: candidateWorkspaces(in: profile),
-            onSelect: addWorkspace,
+            workspaces: store.candidateWorkspaces,
+            onSelect: { workspace in
+              store.send(.workspaceAdded(workspace.id))
+              isWorkspacePickerPresented = false
+            },
             onCancel: { isWorkspacePickerPresented = false },
           )
         }
@@ -303,15 +265,15 @@ struct WorkspaceChainEditorView: View {
 
   @Environment(\.dismiss) private var dismiss
   @State private var activeDragEntryID: WorkspaceChainReferenceEntry.ID?
-  @State private var draft: WorkspaceChain
   @State private var dropTargetEntryID: WorkspaceChainReferenceEntry.ID?
-  @State private var isCommitting = false
   @State private var isWorkspacePickerPresented = false
 
-  private let original: WorkspaceChain?
+  private var draft: WorkspaceChain {
+    store.draft
+  }
 
   private var isExisting: Bool {
-    original != nil
+    store.original != nil
   }
 
   private var editorTitle: LocalizedStringResource {
@@ -321,21 +283,12 @@ struct WorkspaceChainEditorView: View {
   private var chainName: Binding<String> {
     Binding(
       get: { draft.name ?? "" },
-      set: { draft.name = $0 },
+      set: { store.send(.nameChanged($0)) },
     )
   }
 
   private var selectedEntries: [WorkspaceChainReferenceEntry] {
-    var occurrences = [Workspace.ID: Int]()
-    return draft.workspaceIDs.enumerated().map { index, workspaceID in
-      let occurrence = occurrences[workspaceID, default: 0]
-      occurrences[workspaceID] = occurrence + 1
-      return WorkspaceChainReferenceEntry(
-        id: .init(workspaceID: workspaceID, occurrence: occurrence),
-        index: index,
-        workspaceID: workspaceID,
-      )
-    }
+    store.selectedEntries
   }
 
   private var dropIndicator: DropIndicator? {
@@ -352,128 +305,6 @@ struct WorkspaceChainEditorView: View {
     )
   }
 
-  private var validationIssues: [WorkspaceChainValidationIssue] {
-    // `Store.send` publishes the saved chain synchronously, while the sheet
-    // remains visible for one dismissal frame. Validation has already passed at
-    // that point; rebuilding a hypothetical profile from the stale `original`
-    // would append the submitted draft beside its saved replacement and invent
-    // a self-conflict.
-    guard !isCommitting else { return [] }
-    guard var profile = store.profile else { return [] }
-    if let index = editedChainIndex(in: profile.workspaceChains) {
-      profile.workspaceChains[index] = draft
-    } else {
-      profile.workspaceChains.append(draft)
-    }
-    return profile.validateWorkspaceChains().issues.filter(isIssueRelevantToDraft)
-  }
-
-  private var validationMessage: String? {
-    // Saving already passed this validation. Keep the dismissal frame inert so
-    // the synchronous Shared update cannot surface transient diagnostics.
-    guard !isCommitting else { return nil }
-    if let original, store.profile?.workspaceChains.contains(original) != true {
-      return String(localized: "This workspace chain changed. Close the editor and open it again.")
-    }
-    guard let issue = blockingValidationIssues.first else { return nil }
-    return switch issue {
-    case .tooFewWorkspaces:
-      String(localized: "Add at least two workspaces.")
-    case .duplicateChainID:
-      String(localized: "Another workspace chain has the same identifier.")
-    case .duplicateWorkspace:
-      String(localized: "A workspace appears more than once in this chain.")
-    case .duplicateDynamicWorkspace:
-      String(localized: "A workspace appears more than once in the Chain Dynamic list.")
-    case .dynamicWorkspaceOutsideChain:
-      String(localized: "Chain Dynamic references a workspace outside this chain.")
-    case .workspaceInMultipleChains:
-      String(localized: "One of these workspaces already belongs to another workspace chain.")
-    case .unknownWorkspace:
-      String(localized: "One of these workspaces no longer exists.")
-    case .scratchpadWorkspace:
-      String(localized: "Scratchpads cannot join workspace chains.")
-    }
-  }
-
-  /// Duplicate internal IDs can come from a hand-edited config. Saving an
-  /// otherwise valid chain assigns it a fresh ID in the feature reducer.
-  private var blockingValidationIssues: [WorkspaceChainValidationIssue] {
-    validationIssues.filter { issue in
-      switch issue {
-      case .duplicateChainID,
-           .duplicateDynamicWorkspace,
-           .dynamicWorkspaceOutsideChain:
-        false
-      default:
-        true
-      }
-    }
-  }
-
-  private var repairMessage: String? {
-    if
-      validationIssues.contains(where: { issue in
-        switch issue {
-        case .duplicateDynamicWorkspace,
-             .dynamicWorkspaceOutsideChain:
-          true
-        default:
-          false
-        }
-      })
-    {
-      return String(localized: "Saving will repair the Chain Dynamic references.")
-    }
-    if
-      validationIssues.contains(where: { issue in
-        if case .duplicateChainID = issue {
-          true
-        } else {
-          false
-        }
-      })
-    {
-      return String(
-        localized: "This workspace chain shares an internal identifier. Saving will repair it."
-      )
-    }
-    return nil
-  }
-
-  /// Duplicate chain IDs make `affectedChainIDs` alone ambiguous: an issue in
-  /// the other hand-edited chain must not block repairing this draft. Attribute
-  /// reference problems by the draft's actual contents instead.
-  private func isIssueRelevantToDraft(_ issue: WorkspaceChainValidationIssue) -> Bool {
-    switch issue {
-    case .duplicateChainID(let chainID):
-      chainID == draft.id
-
-    case .tooFewWorkspaces(let chainID):
-      chainID == draft.id && draft.workspaceIDs.count < 2
-
-    case .duplicateWorkspace(let chainID, let workspaceID):
-      chainID == draft.id
-        && draft.workspaceIDs.count(where: { $0 == workspaceID }) > 1
-
-    case .duplicateDynamicWorkspace(let chainID, let workspaceID):
-      chainID == draft.id
-        && draft.dynamicWorkspaceIDs.count(where: { $0 == workspaceID }) > 1
-
-    case .dynamicWorkspaceOutsideChain(let chainID, let workspaceID):
-      chainID == draft.id
-        && draft.dynamicWorkspaceIDs.contains(workspaceID)
-        && !draft.workspaceIDs.contains(workspaceID)
-
-    case .workspaceInMultipleChains(let workspaceID, _):
-      draft.workspaceIDs.contains(workspaceID)
-
-    case .unknownWorkspace(let chainID, let workspaceID),
-         .scratchpadWorkspace(let chainID, let workspaceID):
-      chainID == draft.id && draft.workspaceIDs.contains(workspaceID)
-    }
-  }
-
   private func workspaceRow(
     _ entry: WorkspaceChainReferenceEntry,
     profile: Profile,
@@ -486,15 +317,15 @@ struct WorkspaceChainEditorView: View {
       displayHint: workspace?.displayHint,
       isDynamicInChain: workspace.map { draft.isDynamicInChain($0) } ?? false,
       showsPlacement: workspace != nil,
-      issue: referenceIssue(for: entry, profile: profile),
+      issue: store.state.referenceIssue(for: entry),
       position: entry.index + 1,
       positionCount: draft.workspaceIDs.count,
       canMoveEarlier: entry.index > draft.workspaceIDs.startIndex,
       canMoveLater: entry.index < draft.workspaceIDs.index(before: draft.workspaceIDs.endIndex),
-      onMoveEarlier: { moveWorkspace(at: entry.index, by: -1) },
-      onMoveLater: { moveWorkspace(at: entry.index, by: 1) },
-      onRemove: { removeWorkspace(at: entry.index) },
-      onSetDynamicInChain: { setDynamicInChain($0, workspaceID: entry.workspaceID) },
+      onMoveEarlier: { store.send(.move(entry.id, by: -1), animation: .snappy(duration: 0.2)) },
+      onMoveLater: { store.send(.move(entry.id, by: 1), animation: .snappy(duration: 0.2)) },
+      onRemove: { store.send(.workspaceRemoved(entry.id)) },
+      onSetDynamicInChain: { store.send(.dynamicChanged(entry.workspaceID, $0)) },
       onDragBegan: { beginDragging(entry.id) },
       onDragEnded: { endDragging(entry.id) },
     )
@@ -541,106 +372,6 @@ struct WorkspaceChainEditorView: View {
       .allowsHitTesting(false)
   }
 
-  private func referenceIssue(
-    for entry: WorkspaceChainReferenceEntry,
-    profile: Profile,
-  ) -> String? {
-    guard let workspace = profile.workspaces[id: entry.workspaceID] else {
-      return String(localized: "This workspace no longer exists. Remove it to repair the chain.")
-    }
-    if workspace.kind == .scratchpad {
-      return String(localized: "Scratchpads cannot join workspace chains. Remove it to repair the chain.")
-    }
-    if entry.id.occurrence > 0 {
-      return String(localized: "This workspace appears more than once. Remove the duplicate.")
-    }
-    if workspacesUsedByOtherChains(in: profile).contains(entry.workspaceID) {
-      return String(
-        localized: "Already used by another workspace chain. Remove it here or edit the other chain."
-      )
-    }
-    return nil
-  }
-
-  private func candidateWorkspaces(in profile: Profile) -> [Workspace] {
-    let selected = Set(draft.workspaceIDs)
-    let usedElsewhere = workspacesUsedByOtherChains(in: profile)
-    return profile.workspaces.filter { workspace in
-      workspace.kind == .normal
-        && !selected.contains(workspace.id)
-        && !usedElsewhere.contains(workspace.id)
-    }
-  }
-
-  private func workspacesUsedByOtherChains(in profile: Profile) -> Set<Workspace.ID> {
-    Set(otherChains(in: profile).flatMap(\.workspaceIDs))
-  }
-
-  private func otherChains(in profile: Profile) -> [WorkspaceChain] {
-    var chains = profile.workspaceChains
-    if let index = editedChainIndex(in: chains) {
-      chains.remove(at: index)
-    }
-    return chains
-  }
-
-  /// Before Save, the immutable snapshot is the concurrency guard: if it no
-  /// longer exists, the editor must report an external change. After the
-  /// synchronous Save, that exact value has legitimately been replaced (and a
-  /// duplicate internal ID may have been repaired), so identify the submitted
-  /// chain by its user-authored content for the one dismissal frame.
-  private func editedChainIndex(in chains: [WorkspaceChain]) -> Int? {
-    guard isCommitting else {
-      return original.flatMap { chains.firstIndex(of: $0) }
-    }
-    let submittedName = normalizedChainName(draft.name)
-    return chains.firstIndex { chain in
-      chain.workspaceIDs == draft.workspaceIDs
-        && chain.dynamicWorkspaceIDs == draft.dynamicWorkspaceIDs
-        && normalizedChainName(chain.name) == submittedName
-    } ?? original.flatMap { chains.firstIndex(of: $0) }
-  }
-
-  private func normalizedChainName(_ name: String?) -> String? {
-    let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines)
-    return trimmed?.isEmpty == false ? trimmed : nil
-  }
-
-  private func addWorkspace(_ workspace: Workspace) {
-    guard
-      workspace.kind == .normal,
-      !draft.workspaceIDs.contains(workspace.id)
-    else { return }
-    draft.workspaceIDs.append(workspace.id)
-    isWorkspacePickerPresented = false
-  }
-
-  private func removeWorkspace(at index: Int) {
-    guard draft.workspaceIDs.indices.contains(index) else { return }
-    let workspaceID = draft.workspaceIDs.remove(at: index)
-    draft.dynamicWorkspaceIDs.removeAll { $0 == workspaceID }
-  }
-
-  private func setDynamicInChain(_ isDynamic: Bool, workspaceID: Workspace.ID) {
-    draft.dynamicWorkspaceIDs.removeAll { $0 == workspaceID }
-    if isDynamic {
-      draft.dynamicWorkspaceIDs.append(workspaceID)
-    }
-    draft.normalizeDynamicWorkspaceIDs()
-  }
-
-  private func moveWorkspace(at index: Int, by offset: Int) {
-    let destination = index + offset
-    guard
-      draft.workspaceIDs.indices.contains(index),
-      draft.workspaceIDs.indices.contains(destination)
-    else { return }
-    withAnimation(.snappy(duration: 0.2)) {
-      draft.workspaceIDs.swapAt(index, destination)
-      draft.normalizeDynamicWorkspaceIDs()
-    }
-  }
-
   private func beginDragging(_ entryID: WorkspaceChainReferenceEntry.ID) {
     activeDragEntryID = entryID
   }
@@ -660,84 +391,39 @@ struct WorkspaceChainEditorView: View {
     guard
       let payload = payloads.first,
       let sourceID = WorkspaceChainReferenceEntry.ID(dragPayload: payload),
-      let sourceIndex = selectedEntries.firstIndex(where: { $0.id == sourceID }),
-      let targetIndex = selectedEntries.firstIndex(where: { $0.id == targetID })
+      selectedEntries.contains(where: { $0.id == sourceID }),
+      selectedEntries.contains(where: { $0.id == targetID })
     else { return false }
-
-    guard sourceIndex != targetIndex else {
-      activeDragEntryID = nil
-      dropTargetEntryID = nil
-      return true
-    }
-
-    var reordered = draft.workspaceIDs
-    let movedWorkspaceID = reordered.remove(at: sourceIndex)
-    let after = sourceIndex < targetIndex
-    var insertionIndex = targetIndex + (after ? 1 : 0)
-    if sourceIndex < insertionIndex {
-      insertionIndex -= 1
-    }
-    insertionIndex = min(max(insertionIndex, reordered.startIndex), reordered.endIndex)
-
     withAnimation(.snappy(duration: 0.2)) {
-      reordered.insert(movedWorkspaceID, at: insertionIndex)
-      draft.workspaceIDs = reordered
-      draft.normalizeDynamicWorkspaceIDs()
+      store.send(.dropped(sourceID, onto: targetID))
       activeDragEntryID = nil
       dropTargetEntryID = nil
     }
     return true
   }
 
-  private func save() {
-    guard validationMessage == nil else { return }
-    // `Store.send` updates synchronously. Freeze draft validation while the
-    // saved replacement remains onscreen during dismissal. The reducer still
-    // rejects structural conflicts independently and presents the parent alert.
-    draft.normalizeDynamicWorkspaceIDs()
-    isCommitting = true
-    store.send(.saveWorkspaceChain(original: original, updated: draft))
-    dismiss()
-  }
-
 }
 
-// MARK: - WorkspaceChainReferenceEntry
+extension WorkspaceChainReferenceEntry.ID {
 
-private struct WorkspaceChainReferenceEntry: Identifiable {
-  struct ID: Hashable {
+  // MARK: Lifecycle
 
-    // MARK: Lifecycle
-
-    init(workspaceID: Workspace.ID, occurrence: Int) {
-      self.workspaceID = workspaceID
-      self.occurrence = occurrence
-    }
-
-    init?(dragPayload: String) {
-      guard
-        let separator = dragPayload.lastIndex(of: ":"),
-        let workspaceID = UUID(uuidString: String(dragPayload[..<separator])),
-        let occurrence = Int(dragPayload[dragPayload.index(after: separator)...]),
-        occurrence >= 0
-      else { return nil }
-      self.init(workspaceID: workspaceID, occurrence: occurrence)
-    }
-
-    // MARK: Internal
-
-    let workspaceID: Workspace.ID
-    let occurrence: Int
-
-    var dragPayload: String {
-      "\(workspaceID.uuidString):\(occurrence)"
-    }
-
+  fileprivate init?(dragPayload: String) {
+    guard
+      let separator = dragPayload.lastIndex(of: ":"),
+      let workspaceID = UUID(uuidString: String(dragPayload[..<separator])),
+      let occurrence = Int(dragPayload[dragPayload.index(after: separator)...]),
+      occurrence >= 0
+    else { return nil }
+    self.init(workspaceID: workspaceID, occurrence: occurrence)
   }
 
-  let id: ID
-  let index: Int
-  let workspaceID: Workspace.ID
+  // MARK: Fileprivate
+
+  fileprivate var dragPayload: String {
+    "\(workspaceID.uuidString):\(occurrence)"
+  }
+
 }
 
 // MARK: - WorkspaceChainWorkspaceRow

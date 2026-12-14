@@ -6,6 +6,7 @@ import ApplicationServices
 import CoreGraphics
 import Dependencies
 import DependenciesMacros
+import DequeModule
 import Foundation
 
 /// Performs only the synchronous AX messaging portion of focused-window
@@ -65,7 +66,7 @@ private func liveFrontmostWorkWindow(_ bundleId: String, expectedPID: pid_t) asy
   let cancellation = AXReadCancellationFlag()
   let key: WindowKey? = await withTaskCancellationHandler {
     await withCheckedContinuation { continuation in
-      windowReadAXQueues.queue(for: pid).async {
+      windowReadAXQueues.enqueue(for: pid) {
         guard
           !cancellation.isCancelled,
           let key = resolveFocusedWindowKey(pid: pid, bundleId: bundleId)
@@ -137,7 +138,7 @@ actor WindowDiscoveryCoordinator {
   init(scan: Scan? = nil) {
     self.scan = scan ?? { process, _, sls, cancellation in
       await withCheckedContinuation { continuation in
-        windowReadAXQueues.queue(for: process.pid).async {
+        windowReadAXQueues.enqueue(for: process.pid) {
           continuation.resume(
             returning: cancellation.isCancelled
               ? WindowCapabilityDiscovery()
@@ -436,7 +437,9 @@ private func liveFocusedWindowKeyAsync() async -> WindowKey? {
     NSWorkspace.shared.frontmostApplication?.isEqual(app) == true
   else { return nil }
   let identity = FrontmostAppIdentity(pid: pid, bundleId: bundleId)
-  return await resolveFocusedWindowKeyAsync(identity)
+  let key = await resolveFocusedWindowKeyAsync(identity)
+  guard !Task.isCancelled, NSWorkspace.shared.frontmostApplication?.isEqual(app) == true else { return nil }
+  return key
 }
 
 private func resolveFocusedWindowKeyAsync(
@@ -445,7 +448,7 @@ private func resolveFocusedWindowKeyAsync(
   let cancellation = AXReadCancellationFlag()
   return await withTaskCancellationHandler {
     await withCheckedContinuation { continuation in
-      windowReadAXQueues.queue(for: identity.pid).async {
+      windowReadAXQueues.enqueue(for: identity.pid) {
         let resolved =
           cancellation.isCancelled
             ? nil
@@ -463,11 +466,15 @@ private func resolveFocusedWindowKeyAsync(
   }
 }
 
-/// Resolve one exact window's current AX frame. Unlike the tiled frame map,
-/// this also covers workspace-owned floating and unmanaged windows selected by
-/// MRU restoration.
-private func liveWindowFrame(_ key: WindowKey) -> CGRect? {
-  let axApp = AXUIElementCreateApplication(key.pid)
+/// Resolve exact identities from one AX enumeration of the owning process.
+/// This also covers floating windows selected by MRU restoration.
+private func liveWindowFrames(
+  pid: pid_t,
+  ids: Set<CGWindowID>,
+  cancellation: AXReadCancellationFlag,
+) -> [CGWindowID: CGRect] {
+  guard !cancellation.isCancelled, !ids.isEmpty else { return [:] }
+  let axApp = AXUIElementCreateApplication(pid)
   AXUIElementSetMessagingTimeout(axApp, 0.25)
   var raw: CFTypeRef?
   guard
@@ -477,23 +484,28 @@ private func liveWindowFrame(_ key: WindowKey) -> CGRect? {
       &raw,
     ) == .success,
     let windows = raw as? [AXUIElement]
-  else { return nil }
+  else { return [:] }
+  var frames = [CGWindowID: CGRect]()
   for window in windows {
+    guard !cancellation.isCancelled else { return [:] }
     var wid: CGWindowID = 0
-    guard _AXUIElementGetWindow(window, &wid) == .success, wid == key.windowID else { continue }
+    guard _AXUIElementGetWindow(window, &wid) == .success, ids.contains(wid) else { continue }
     AXUIElementSetMessagingTimeout(window, 0.25)
-    return AXWindowGeometry.frame(of: window)
+    frames[wid] = AXWindowGeometry.frame(of: window)
+    if frames.count == ids.count {
+      break
+    }
   }
-  return nil
+  return frames
 }
 
-private func liveWindowFrameAsync(_ key: WindowKey) async -> CGRect? {
+private func liveWindowFramesAsync(pid: pid_t, ids: Set<CGWindowID>) async -> [CGWindowID: CGRect] {
   let cancellation = AXReadCancellationFlag()
   return await withTaskCancellationHandler {
     await withCheckedContinuation { continuation in
-      windowReadAXQueues.queue(for: key.pid).async {
-        let frame = cancellation.isCancelled ? nil : liveWindowFrame(key)
-        continuation.resume(returning: cancellation.isCancelled ? nil : frame)
+      windowReadAXQueues.enqueue(for: pid) {
+        let frames = liveWindowFrames(pid: pid, ids: ids, cancellation: cancellation)
+        continuation.resume(returning: cancellation.isCancelled ? [:] : frames)
       }
     }
   } onCancel: {
@@ -505,24 +517,21 @@ private func liveWindowFrameAsync(_ key: WindowKey) async -> CGRect? {
 /// requiring them to be on screen. A hidden window being unhidden is live
 /// before `.optionOnScreenOnly` publishes it; checking the exact candidate
 /// also avoids materializing dictionaries for every system window.
-private func liveExistingWindowKeys(_ keys: [WindowKey]) -> Set<WindowKey> {
-  var existing = Set<WindowKey>()
-  for key in keys {
+func liveExistingWindowKeys(
+  _ keys: [WindowKey],
+  descriptions: (Set<CGWindowID>) -> [[String: Any]]? = readWindowDescriptions,
+) -> Set<WindowKey>? {
+  guard !keys.isEmpty else { return [] }
+  guard let windows = descriptions(Set(keys.map(\.windowID))) else { return nil }
+  var owners = [CGWindowID: pid_t]()
+  for entry in windows {
     guard
-      let windows = CGWindowListCopyWindowInfo(
-        [.optionIncludingWindow, .excludeDesktopElements],
-        key.windowID,
-      ) as? [[String: Any]],
-      windows.contains(where: { window in
-        (window[kCGWindowNumber as String] as? NSNumber)?.uint32Value
-          == key.windowID
-          && (window[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value
-          == key.pid
-      })
+      let id = entry[kCGWindowNumber as String] as? CGWindowID,
+      let pid = entry[kCGWindowOwnerPID as String] as? pid_t
     else { continue }
-    existing.insert(key)
+    owners[id] = pid
   }
-  return existing
+  return Set(keys.filter { owners[$0.windowID] == $0.pid })
 }
 
 private func liveWindowTitles(
@@ -542,6 +551,7 @@ private func liveWindowTitles(
       AXUIElementCopyAttributeValue(axApp, kAXWindowsAttribute as CFString, &raw) == .success,
       let windows = raw as? [AXUIElement]
     else { continue }
+    var requested = Set(group.map(\.windowID))
     var titleByWindowID = [CGWindowID: String]()
     for window in windows {
       if isCancelled() {
@@ -549,7 +559,11 @@ private func liveWindowTitles(
       }
       AXUIElementSetMessagingTimeout(window, 0.25)
       var wid: CGWindowID = 0
-      guard _AXUIElementGetWindow(window, &wid) == .success, wid != 0 else { continue }
+      guard
+        _AXUIElementGetWindow(window, &wid) == .success,
+        wid != 0,
+        requested.remove(wid) != nil
+      else { continue }
       var titleRaw: CFTypeRef?
       if
         AXUIElementCopyAttributeValue(window, kAXTitleAttribute as CFString, &titleRaw) == .success,
@@ -557,6 +571,9 @@ private func liveWindowTitles(
         !title.isEmpty
       {
         titleByWindowID[wid] = title
+      }
+      if requested.isEmpty {
+        break
       }
     }
     for key in group where titleByWindowID[key.windowID] != nil {
@@ -730,6 +747,8 @@ struct WindowSnapshotClient: Sendable {
   var windowFrame: @Sendable (_ key: WindowKey) -> CGRect? = { _ in nil }
   var windowFrameAsync:
     @Sendable (_ key: WindowKey) async -> AsyncWindowSnapshot<CGRect?> = { _ in .unavailable }
+  var acknowledgedWindowFrames:
+    @Sendable (_ pid: pid_t, _ ids: Set<CGWindowID>) async -> AsyncWindowSnapshot<[CGWindowID: CGRect]> = { _, _ in .unavailable }
   /// Exact visible geometry for focus/MFF. A newly opened app can display its
   /// window before it answers AX frame requests. WindowServer owns the visible
   /// surface and does not wait on that app's run loop.
@@ -738,6 +757,10 @@ struct WindowSnapshotClient: Sendable {
   /// Fresh geometry for every on-screen window from one WindowServer snapshot.
   /// This is local IPC rather than a per-app AX round trip.
   var onScreenWindowFrames: @Sendable () -> [CGWindowID: CGRect] = { [:] }
+  /// Targeted current geometry when the consumer already knows the window
+  /// identities. Hidden or replaced windows never supply a visible frame.
+  var targetedOnScreenWindowFramesAsync:
+    @Sendable ([WindowKey]) async -> AsyncWindowSnapshot<[CGWindowID: CGRect]> = { _ in .unavailable }
   /// Placement for eligible identities, including off-screen windows, plus
   /// independent on-screen evidence from the same worker-side census. nil is
   /// an unavailable census, not an authoritative absence of windows.
@@ -750,7 +773,7 @@ struct WindowSnapshotClient: Sendable {
   var onScreenWindowSurfaces:
     @Sendable () -> [CGWindowID: WindowServerSurface] = { [:] }
   var onScreenWindowSurfacesAsync:
-    @Sendable () async -> AsyncWindowSnapshot<[CGWindowID: WindowServerSurface]> = { .unavailable }
+    @Sendable () async -> AsyncWindowSnapshot<[CGWindowID: WindowServerSurface]?> = { .unavailable }
   /// Preserves WindowServer's front-to-back order for the onboarding diagrams.
   var onScreenWindowsInStackingOrder:
     @Sendable () async -> [WindowServerWindow]? = { nil }
@@ -765,8 +788,10 @@ struct WindowSnapshotClient: Sendable {
   /// including live hidden windows not yet published as on-screen.
   var existingWindowKeys:
     @Sendable (_ keys: [WindowKey]) -> Set<WindowKey> = { _ in [] }
+  /// A nil value denotes an unavailable WindowServer query. Only a successful
+  /// query can establish that all candidates have actually closed.
   var existingWindowKeysAsync:
-    @Sendable ([WindowKey]) async -> AsyncWindowSnapshot<Set<WindowKey>> = { _ in .unavailable }
+    @Sendable ([WindowKey]) async -> AsyncWindowSnapshot<Set<WindowKey>?> = { _ in .unavailable }
   /// Bundle ids of every running app (any activation policy — the
   /// skip-empty cycle counts background-only members too).
   var runningBundleIds: @Sendable () -> Set<String> = { [] }
@@ -786,7 +811,7 @@ extension WindowSnapshotClient {
     case .unavailable:
       // Existing dependency fixtures supply visible geometry only. This
       // adapter is never used by the live client, whose failure is .value(nil).
-      let visible = await onScreenWindowFramesOffMain()
+      guard let visible = await onScreenWindowFramesOffMain() else { return nil }
       let frames = Dictionary(
         keys.compactMap { key in visible[key.windowID].map { (key, $0) } },
         uniquingKeysWith: { first, _ in first },
@@ -795,28 +820,74 @@ extension WindowSnapshotClient {
     }
   }
 
-  func onScreenWindowSurfacesOffMain() async -> [CGWindowID: WindowServerSurface] {
+  func onScreenWindowSurfacesOffMain() async -> [CGWindowID: WindowServerSurface]? {
     switch await onScreenWindowSurfacesAsync() {
     case .value(let surfaces): surfaces
     case .unavailable: onScreenWindowSurfaces()
     }
   }
 
-  func onScreenWindowFramesOffMain() async -> [CGWindowID: CGRect] {
+  func onScreenWindowFramesOffMain() async -> [CGWindowID: CGRect]? {
     switch await onScreenWindowSurfacesAsync() {
-    case .value(let surfaces): surfaces.mapValues(\.frame)
+    case .value(let surfaces): surfaces?.mapValues(\.frame)
     case .unavailable: onScreenWindowFrames()
     }
   }
 
-  func onScreenWindowIDsOffMain() async -> Set<CGWindowID> {
+  func onScreenWindowFramesOffMain(_ keys: [WindowKey]) async -> [CGWindowID: CGRect] {
+    guard !keys.isEmpty, !Task.isCancelled else { return [:] }
+    switch await targetedOnScreenWindowFramesAsync(keys) {
+    case .value(let frames):
+      return frames
+    case .unavailable:
+      // Existing test dependencies supply the full geometry endpoint.
+      let ids = Set(keys.map(\.windowID))
+      return await onScreenWindowFramesOffMain()?.filter { ids.contains($0.key) } ?? [:]
+    }
+  }
+
+  /// During native zoom, WindowServer can publish the new size before the
+  /// origin. Confirm drift with the owning app before charging a failed
+  /// repair or learning a size constraint. Missing surfaces stay missing.
+  func verifiedPresentationFrames(
+    _ keys: Set<WindowKey>,
+    checkingAgainst targets: [WindowKey: CGRect],
+  ) async -> [CGWindowID: CGRect] {
+    var frames = await onScreenWindowFramesOffMain(Array(keys))
+    guard !targets.isEmpty, !Task.isCancelled else { return frames }
+    var pending = [pid_t: Set<CGWindowID>]()
+    for (key, target) in targets {
+      guard
+        let frame = frames[key.windowID],
+        WindowTilerClient.frameWritePlan(current: frame, target: target, tolerance: 1.5) != .none
+      else { continue }
+      pending[key.pid, default: []].insert(key.windowID)
+    }
+    guard !pending.isEmpty else { return frames }
+    await withTaskGroup(of: (Set<CGWindowID>, AsyncWindowSnapshot<[CGWindowID: CGRect]>).self) { group in
+      for (pid, ids) in pending {
+        group.addTask { [acknowledgedWindowFrames] in
+          (ids, await acknowledgedWindowFrames(pid, ids))
+        }
+      }
+      for await (ids, snapshot) in group {
+        // Lightweight clients provide one authoritative frame source. The
+        // live endpoint returns .value, omitting any unconfirmed identities.
+        guard case .value(let acknowledged) = snapshot else { continue }
+        for id in ids { frames[id] = acknowledged[id] }
+      }
+    }
+    return frames
+  }
+
+  func onScreenWindowIDsOffMain() async -> Set<CGWindowID>? {
     switch await onScreenWindowSurfacesAsync() {
-    case .value(let surfaces): Set(surfaces.keys)
+    case .value(let surfaces): surfaces.map { Set($0.keys) }
     case .unavailable: onScreenWindowIDs()
     }
   }
 
-  func existingWindowKeysOffMain(_ keys: [WindowKey]) async -> Set<WindowKey> {
+  func existingWindowKeysOffMain(_ keys: [WindowKey]) async -> Set<WindowKey>? {
     switch await existingWindowKeysAsync(keys) {
     case .value(let keys): keys
     case .unavailable: existingWindowKeys(keys)
@@ -1152,18 +1223,21 @@ extension WindowSnapshotClient: DependencyKey {
         preconditionFailure("Live window-frame reads require windowFrameOffMain")
       },
       windowFrameAsync: { key in
-        .value(await liveWindowFrameAsync(key))
+        .value(await liveWindowFramesAsync(pid: key.pid, ids: [key.windowID])[key.windowID])
+      },
+      acknowledgedWindowFrames: { pid, ids in
+        .value(await liveWindowFramesAsync(pid: pid, ids: ids))
       },
       visibleWindowFrameAsync: { key in
-        let windows = await windowServerWindows([.optionOnScreenOnly, .excludeDesktopElements])
-        let frame = windows.first {
-          $0.id == key.windowID && $0.surface.ownerPID == key.pid && $0.alpha > 0
-            && $0.surface.frame.width > 1 && $0.surface.frame.height > 1
-        }?.surface.frame
-        return .value(frame)
+        .value(await metadataWorker.run {
+          readOnScreenWindowFrames([key], requireVisibleSurface: true)[key.windowID]
+        })
       },
       onScreenWindowFrames: {
         preconditionFailure("Live WindowServer reads require onScreenWindowFramesOffMain")
+      },
+      targetedOnScreenWindowFramesAsync: { keys in
+        .value(await metadataWorker.run { readOnScreenWindowFrames(keys) })
       },
       placementSnapshotAsync: { keys in
         .value(await windowPlacementSnapshot(keys))
@@ -1172,8 +1246,9 @@ extension WindowSnapshotClient: DependencyKey {
         preconditionFailure("Live WindowServer reads require onScreenWindowSurfacesOffMain")
       },
       onScreenWindowSurfacesAsync: {
-        let windows = await windowServerWindows([.optionOnScreenOnly, .excludeDesktopElements])
-        return .value(Dictionary(uniqueKeysWithValues: windows.map { ($0.id, $0.surface) }))
+        guard let windows = await windowServerWindowsIfAvailable([.optionOnScreenOnly, .excludeDesktopElements])
+        else { return .value(nil) }
+        return .value(Dictionary(windows.map { ($0.id, $0.surface) }, uniquingKeysWith: { first, _ in first }))
       },
       onScreenWindowsInStackingOrder: {
         await windowServerWindowsIfAvailable([.optionOnScreenOnly, .excludeDesktopElements])
@@ -1244,8 +1319,10 @@ extension WindowSnapshotClient: DependencyKey {
     focusedWindowKeyForAppAsync: { _, _ in .unavailable },
     windowFrame: { _ in nil },
     windowFrameAsync: { _ in .unavailable },
+    acknowledgedWindowFrames: { _, _ in .unavailable },
     visibleWindowFrameAsync: { _ in .unavailable },
     onScreenWindowFrames: { [:] },
+    targetedOnScreenWindowFramesAsync: { _ in .unavailable },
     placementSnapshotAsync: { _ in .unavailable },
     onScreenWindowSurfaces: { [:] },
     onScreenWindowSurfacesAsync: { .unavailable },
@@ -1261,6 +1338,47 @@ extension WindowSnapshotClient: DependencyKey {
     windowTitlesAsync: { _ in .unavailable },
   )
   static let previewValue = testValue
+}
+
+// MARK: - InvalidationHistory
+
+/// Bounded history of invalidations. A scan predating an evicted record
+/// must conservatively reject unknown identities. New scans remain eligible.
+struct InvalidationHistory<ID: Hashable> {
+
+  // MARK: Lifecycle
+
+  init(capacity: Int) {
+    self.capacity = capacity
+  }
+
+  // MARK: Internal
+
+  subscript(id: ID) -> UInt64 {
+    epochs[id] ?? floor
+  }
+
+  mutating func record(_ id: ID, epoch: UInt64) {
+    epochs[id] = epoch
+    order.append((id, epoch))
+    while epochs.count > capacity {
+      let oldest = order.removeFirst()
+      guard epochs[oldest.id] == oldest.epoch else { continue }
+      floor = oldest.epoch
+      epochs[oldest.id] = nil
+    }
+    if order.count > capacity * 2 {
+      order.removeAll { epochs[$0.id] != $0.epoch }
+    }
+  }
+
+  // MARK: Private
+
+  private let capacity: Int
+  private var epochs = [ID: UInt64]()
+  private var order = Deque<(id: ID, epoch: UInt64)>()
+  private var floor: UInt64 = 0
+
 }
 
 // MARK: - WindowKeyCache
@@ -1329,7 +1447,7 @@ final class WindowKeyCache {
 
   func invalidationGeneration(for bundleIds: [String]) -> UInt64 {
     bundleIds.reduce(unknownWindowInvalidationEpoch) {
-      max($0, bundleInvalidationEpoch[$1, default: 0])
+      max($0, bundleInvalidationEpoch[$1])
     }
   }
 
@@ -1345,7 +1463,7 @@ final class WindowKeyCache {
 
   func invalidate(bundleId: String) {
     currentInvalidationEpoch &+= 1
-    bundleInvalidationEpoch[bundleId] = currentInvalidationEpoch
+    bundleInvalidationEpoch.record(bundleId, epoch: currentInvalidationEpoch)
     let keys = entries.keys.filter { $0.bundleId == bundleId }
     guard !keys.isEmpty else { return }
     for key in keys { entries[key] = nil }
@@ -1354,12 +1472,12 @@ final class WindowKeyCache {
 
   func invalidate(pid: pid_t, bundleId: String) {
     currentInvalidationEpoch &+= 1
-    bundleInvalidationEpoch[bundleId] = currentInvalidationEpoch
+    bundleInvalidationEpoch.record(bundleId, epoch: currentInvalidationEpoch)
     var changed = false
     for key in Array(entries.keys) where key.bundleId == bundleId {
       guard let cached = entries[key] else { continue }
       let filtered = cached.filter { $0.pid != pid }
-      guard filtered.count != cached.count else { continue }
+      guard cached.isEmpty || filtered.count != cached.count else { continue }
       entries[key] = filtered.isEmpty ? nil : filtered
       changed = true
     }
@@ -1373,54 +1491,36 @@ final class WindowKeyCache {
   /// while scans that began before this edge are rejected and refreshed.
   func markDirty(bundleId: String) {
     currentInvalidationEpoch &+= 1
-    bundleInvalidationEpoch[bundleId] = currentInvalidationEpoch
+    bundleInvalidationEpoch.record(bundleId, epoch: currentInvalidationEpoch)
+    // Empty observations cannot serve as a last-known window. In particular
+    // a fullscreen surface may become resizable again after a Space change.
+    for resizable in [true, false] {
+      let key = Key(bundleId: bundleId, requireResizable: resizable)
+      if entries[key]?.isEmpty == true {
+        entries[key] = nil
+      }
+    }
   }
 
   func invalidate(windowIDs: Set<CGWindowID>) {
     guard !windowIDs.isEmpty else { return }
     currentInvalidationEpoch &+= 1
     var matchedWindowIDs = Set<CGWindowID>()
-    var affectedBundleIds = Set<String>()
-    for (key, cachedKeys) in entries {
-      let matches = cachedKeys.filter { windowIDs.contains($0.windowID) }
-      if !matches.isEmpty {
-        affectedBundleIds.insert(key.bundleId)
-        matchedWindowIDs.formUnion(matches.map(\.windowID))
+    for key in Array(entries.keys) {
+      guard let cached = entries[key], cached.contains(where: { windowIDs.contains($0.windowID) }) else { continue }
+      let filtered = cached.filter { window in
+        guard windowIDs.contains(window.windowID) else { return true }
+        matchedWindowIDs.insert(window.windowID)
+        return false
       }
-    }
-    for bundleId in affectedBundleIds {
-      bundleInvalidationEpoch[bundleId] = currentInvalidationEpoch
+      bundleInvalidationEpoch.record(key.bundleId, epoch: currentInvalidationEpoch)
+      entries[key] = filtered.isEmpty ? nil : filtered
     }
     if !windowIDs.isSubset(of: matchedWindowIDs) {
-      // An id that was never cached may still belong to an in-flight scan.
-      // Treat only that ambiguous case as relevant to every request.
       unknownWindowInvalidationEpoch = currentInvalidationEpoch
     }
-    for windowID in windowIDs {
-      windowInvalidationEpoch[windowID] = currentInvalidationEpoch
-    }
-    if windowInvalidationEpoch.count > 4_096 {
-      let oldest = windowInvalidationEpoch
-        .sorted { $0.value < $1.value }
-        .prefix(windowInvalidationEpoch.count - 4_096)
-      for (windowID, epoch) in oldest {
-        evictedWindowInvalidationFloor = max(evictedWindowInvalidationFloor, epoch)
-        windowInvalidationEpoch[windowID] = nil
-      }
-    }
-    var changed = false
-    for key in Array(entries.keys) {
-      let cached = entries[key] ?? []
-      let filtered = cached.filter { !windowIDs.contains($0.windowID) }
-      guard filtered.count != cached.count else { continue }
-      // Destroying the last known surface is not an authoritative answer that
-      // the app has no windows forever. Apps such as KakaoTalk replace their
-      // WindowServer surface while hidden; leaving `[]` warm here prevents the
-      // next cache-first Borrow from ever discovering the replacement.
-      entries[key] = filtered.isEmpty ? nil : filtered
-      changed = true
-    }
-    if changed {
+    for id in windowIDs { windowInvalidationEpoch.record(id, epoch: currentInvalidationEpoch) }
+    if !matchedWindowIDs.isEmpty {
       publishManagedWindows()
     }
   }
@@ -1441,6 +1541,97 @@ final class WindowKeyCache {
   /// answer, and overwriting with nothing would poison every consumer
   /// until the app recovers.
   func store(_ discovery: WindowDiscovery, bundleIds: [String], requireResizable: Bool) {
+    if updateEntries(discovery, bundleIds: bundleIds, requireResizable: requireResizable) {
+      publishManagedWindows()
+    }
+  }
+
+  /// Commit a discovery and read the resulting authoritative cache entries.
+  /// `updateEntries` preserves prior keys for unreachable bundles and transient
+  /// subrole flaps, so resolving from the cache avoids duplicating that
+  /// correctness policy in the synchronous and async call paths.
+  func storeAndResolve(
+    _ discovery: WindowDiscovery,
+    bundleIds: [String],
+    requireResizable: Bool,
+    ifUnchangedSince expectedInvalidationEpoch: UInt64? = nil,
+  ) -> [WindowKey] {
+    let result = updateAndResolve(
+      discovery,
+      bundleIds: bundleIds,
+      requireResizable: requireResizable,
+      ifUnchangedSince: expectedInvalidationEpoch,
+    )
+    if result.changed {
+      publishManagedWindows()
+    }
+    return result.keys
+  }
+
+  /// Commit both eligibility views from one capability-complete scan. Applying
+  /// the same invalidation epoch to each view keeps them coherent while still
+  /// returning the exact per-mode cache result (including retained/unreachable
+  /// preservation).
+  func storeAndResolve(
+    _ discovery: WindowCapabilityDiscovery,
+    bundleIds: [String],
+    ifUnchangedSince expectedInvalidationEpoch: UInt64? = nil,
+  ) -> WindowCapabilitySnapshot {
+    let (movableKeys, movableChanged) = updateAndResolve(
+      discovery.discovery(requireResizable: false),
+      bundleIds: bundleIds,
+      requireResizable: false,
+      ifUnchangedSince: expectedInvalidationEpoch,
+    )
+    let (resizableKeys, resizableChanged) = updateAndResolve(
+      discovery.discovery(requireResizable: true),
+      bundleIds: bundleIds,
+      requireResizable: true,
+      ifUnchangedSince: expectedInvalidationEpoch,
+    )
+    // Publish a single coherent population. A mixed old/new view would
+    // momentarily expose retired ids to FFM and resubscribe SLS twice.
+    if movableChanged || resizableChanged {
+      publishManagedWindows()
+    }
+    let observedBundles = Set((discovery.movableKeys + discovery.resizableKeys + discovery.unclassifiedKeys
+        + movableKeys + resizableKeys).map(\.bundleId))
+    let emptyBundles = Set(bundleIds).subtracting(discovery.unreachable).subtracting(observedBundles).filter { bundleId in
+      guard let epoch = expectedInvalidationEpoch else { return true }
+      return invalidationGeneration(for: [bundleId]) <= epoch
+    }
+    return WindowCapabilitySnapshot(
+      movableKeys: movableKeys,
+      resizableKeys: resizableKeys,
+      unclassifiedKeys: discovery.unclassifiedKeys.filter { key in
+        guard bundleIds.contains(key.bundleId), !discovery.unreachable.contains(key.bundleId) else { return false }
+        guard let epoch = expectedInvalidationEpoch else { return true }
+        return bundleInvalidationEpoch[key.bundleId] <= epoch
+          && invalidationEpoch(for: key.windowID) <= epoch
+      },
+      emptyBundleIds: emptyBundles,
+    )
+  }
+
+  // MARK: Private
+
+  private struct Key: Hashable {
+    var bundleId: String
+    var requireResizable: Bool
+  }
+
+  private var entries = [Key: [WindowKey]]()
+  private var bundleInvalidationEpoch = InvalidationHistory<String>(capacity: 512)
+  private var windowInvalidationEpoch = InvalidationHistory<CGWindowID>(capacity: 4_096)
+  private var unknownWindowInvalidationEpoch: UInt64 = 0
+  /// Last id set handed to `setManaged` / `sls.watchWindows`. An unchanged
+  /// window population — the common case, since most discoveries (focus
+  /// change, resize, front-switch reconcile) add or remove nothing — skips
+  /// the redundant Set copy under lock and the SLS re-subscribe.
+  private var lastPublishedIDs = Set<CGWindowID>()
+
+  private func updateEntries(_ discovery: WindowDiscovery, bundleIds: [String], requireResizable: Bool) -> Bool {
+    var changed = false
     let grouped = Dictionary(grouping: discovery.keys, by: \.bundleId)
     for bundleId in bundleIds where !discovery.unreachable.contains(bundleId) {
       let cacheKey = Key(bundleId: bundleId, requireResizable: requireResizable)
@@ -1455,26 +1646,24 @@ final class WindowKeyCache {
           discovery.retained.contains($0.windowID) && !freshIDs.contains($0.windowID)
         }
       }
+      guard entries[cacheKey] != fresh else { continue }
       entries[cacheKey] = fresh
+      changed = true
     }
-    publishManagedWindows()
+    return changed
   }
 
-  /// Commit a discovery and read the resulting authoritative cache entries.
-  /// `store` preserves prior keys for unreachable bundles and transient
-  /// subrole flaps, so resolving from the cache avoids duplicating that
-  /// correctness policy in the synchronous and async call paths.
-  func storeAndResolve(
+  private func updateAndResolve(
     _ discovery: WindowDiscovery,
     bundleIds: [String],
     requireResizable: Bool,
-    ifUnchangedSince expectedInvalidationEpoch: UInt64? = nil,
-  ) -> [WindowKey] {
+    ifUnchangedSince expectedInvalidationEpoch: UInt64?,
+  ) -> (keys: [WindowKey], changed: Bool) {
     var eligibleDiscovery = discovery
     var eligibleBundleIds = bundleIds
     if let expectedInvalidationEpoch {
       eligibleBundleIds = bundleIds.filter {
-        bundleInvalidationEpoch[$0, default: 0] <= expectedInvalidationEpoch
+        bundleInvalidationEpoch[$0] <= expectedInvalidationEpoch
       }
       let eligibleBundles = Set(eligibleBundleIds)
       eligibleDiscovery.keys = discovery.keys.filter {
@@ -1496,7 +1685,7 @@ final class WindowKeyCache {
         "filtered stale discovery after cache invalidation: \(bundleIds)",
       )
     }
-    store(
+    let changed = updateEntries(
       eligibleDiscovery,
       bundleIds: eligibleBundleIds,
       requireResizable: requireResizable,
@@ -1511,79 +1700,14 @@ final class WindowKeyCache {
         )
       }
     }
-    return resolvedCachedKeys(
-      bundleIds,
-      requireResizable: requireResizable,
-    )
+    return (resolvedCachedKeys(bundleIds, requireResizable: requireResizable), changed)
   }
-
-  /// Commit both eligibility views from one capability-complete scan. Applying
-  /// the same invalidation epoch to each view keeps them coherent while still
-  /// returning the exact per-mode cache result (including retained/unreachable
-  /// preservation).
-  func storeAndResolve(
-    _ discovery: WindowCapabilityDiscovery,
-    bundleIds: [String],
-    ifUnchangedSince expectedInvalidationEpoch: UInt64? = nil,
-  ) -> WindowCapabilitySnapshot {
-    let movableKeys = storeAndResolve(
-      discovery.discovery(requireResizable: false),
-      bundleIds: bundleIds,
-      requireResizable: false,
-      ifUnchangedSince: expectedInvalidationEpoch,
-    )
-    let resizableKeys = storeAndResolve(
-      discovery.discovery(requireResizable: true),
-      bundleIds: bundleIds,
-      requireResizable: true,
-      ifUnchangedSince: expectedInvalidationEpoch,
-    )
-    let observedBundles = Set((discovery.movableKeys + discovery.resizableKeys + discovery.unclassifiedKeys
-        + movableKeys + resizableKeys).map(\.bundleId))
-    let emptyBundles = Set(bundleIds).subtracting(discovery.unreachable).subtracting(observedBundles).filter { bundleId in
-      guard let epoch = expectedInvalidationEpoch else { return true }
-      return invalidationGeneration(for: [bundleId]) <= epoch
-    }
-    return WindowCapabilitySnapshot(
-      movableKeys: movableKeys,
-      resizableKeys: resizableKeys,
-      unclassifiedKeys: discovery.unclassifiedKeys.filter { key in
-        guard bundleIds.contains(key.bundleId), !discovery.unreachable.contains(key.bundleId) else { return false }
-        guard let epoch = expectedInvalidationEpoch else { return true }
-        return bundleInvalidationEpoch[key.bundleId, default: 0] <= epoch
-          && invalidationEpoch(for: key.windowID) <= epoch
-      },
-      emptyBundleIds: emptyBundles,
-    )
-  }
-
-  // MARK: Private
-
-  private struct Key: Hashable {
-    var bundleId: String
-    var requireResizable: Bool
-  }
-
-  private var entries = [Key: [WindowKey]]()
-  private var bundleInvalidationEpoch = [String: UInt64]()
-  private var windowInvalidationEpoch = [CGWindowID: UInt64]()
-  /// Exact tombstones are capped, but an old in-flight scan must not resurrect
-  /// an id whose tombstone was evicted. For scans older than this conservative
-  /// floor, an unknown id is rejected; scans started afterwards remain valid.
-  private var evictedWindowInvalidationFloor: UInt64 = 0
-  private var unknownWindowInvalidationEpoch: UInt64 = 0
-  /// Last id set handed to `setManaged` / `sls.watchWindows`. An unchanged
-  /// window population — the common case, since most discoveries (focus
-  /// change, resize, front-switch reconcile) add or remove nothing — skips
-  /// the redundant Set copy under lock and the SLS re-subscribe.
-  private var lastPublishedIDs = Set<CGWindowID>()
 
   private func invalidationEpoch(for windowID: CGWindowID) -> UInt64 {
-    windowInvalidationEpoch[windowID] ?? evictedWindowInvalidationFloor
+    windowInvalidationEpoch[windowID]
   }
 
-  /// Republish the managed-window id set for the FFM hit-test. Every
-  /// discovery funnels through `store`, keeping the snapshot in step.
+  /// Publish the managed-window id set for the FFM hit-test after a commit.
   private func publishManagedWindows() {
     let ids = Set(entries.values.flatMap { $0 }.map(\.windowID))
     // Both sinks are idempotent "set state to this" calls; when the id set is

@@ -159,6 +159,16 @@ struct WorkspaceTourStage: View {
     scene == .exercise(.stackGroups) && moment.showsInput && !moment.showsOutcome
   }
 
+  private var layoutButtonCue: LocalizedStringResource? {
+    guard input == .click, moment.pressesInput else { return nil }
+    switch scene {
+    case .exercise(.resize): return moment.showsSecondInput ? "Grow window" : "Flip split"
+    case .exercise(.balance): return "Balance layout"
+    case .exercise(.resetLayout): return "Reset layout"
+    default: return nil
+    }
+  }
+
   private func windowContents(frame: TourStageFrame, drag: TourDragMotion?, canvas: CGRect) -> some View {
     ZStack {
       if let borrowed = frame.borrowed {
@@ -288,6 +298,16 @@ struct WorkspaceTourStage: View {
           .position(x: canvas.midX, y: canvas.midY)
           .zIndex(3)
           .transition(.scale(scale: 0.94).combined(with: .opacity))
+      }
+      if let layoutButtonCue {
+        Label(layoutButtonCue, systemImage: "cursorarrow.click")
+          .font(.caption.weight(.semibold))
+          .padding(.horizontal, 10)
+          .padding(.vertical, 5)
+          .background(.regularMaterial, in: .capsule)
+          .position(x: canvas.midX, y: canvas.midY)
+          .zIndex(3)
+          .accessibilityHidden(true)
       }
 
       if let pointer = drag?.pointer ?? frame.pointer {
@@ -645,12 +665,9 @@ private struct TourStageFrame {
       ]
 
     case .resize,
-         .balance:
-      let original = Self.writingTree
-      let enlarged = OnboardingLiveExercise.resize.layoutEdit(in: original).map { original.applying($0) } ?? original
-      let balanced = exercise.layoutEdit(in: enlarged).map { enlarged.applying($0) } ?? enlarged
-      let tree = exercise == .resize ? (after ? enlarged : original) : (after ? balanced : enlarged)
-      tiles = layout(tree, focus: .draft)
+         .balance,
+         .resetLayout:
+      tiles = layout(OnboardingTourLayout.sizingExample(from: Self.writingTree, at: moment), focus: .draft)
 
     case .zoom:
       tiles = layout(Self.writingTree, focus: .draft, zoomed: after ? [.draft] : [])

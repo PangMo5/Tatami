@@ -1,4 +1,67 @@
 {
+  "80710b56fc425338": {
+    "en": "Smoother workspace switching and more control over window layouts.",
+    "ko": "작업 공간 전환이 더 매끄러워지고 창 배치를 원하는 대로 조절하기 쉬워졌어요.",
+    "ja": "ワークスペースの切り替えがよりスムーズになり、ウインドウのレイアウトを調整しやすくなりました。",
+    "zh-Hans": "工作区切换更流畅，窗口布局调整更灵活。",
+    "zh-Hant": "工作空間切換更流暢，視窗佈局調整更靈活。"
+  },
+  "9513051385aad3b4": {
+    "en": "**Switch and tile with fewer pauses.** Tatami avoids repeated window checks and tiles windows without waiting for layout saves. It releases completed tasks to limit memory buildup during long sessions.",
+    "ko": "**작업 공간 전환과 타일링이 더 매끄러워졌어요.** 같은 창을 반복해서 확인하는 일을 줄였어요. 배치 저장이 끝나기 전에 타일링을 마치고, 완료한 작업을 바로 정리해 오래 켜 뒀을 때 메모리 사용량이 늘어나는 현상을 줄였어요.",
+    "ja": "**ワークスペース切り替え時の待ち時間を短縮。** ウインドウの重複チェックを減らし、レイアウトの保存中でもタイル表示を完了できるようにしました。完了した処理を順次解放し、長時間使い続けたときのメモリ使用量の増加を抑えます。",
+    "zh-Hans": "**切换工作区时减少等待。** Tatami 减少了重复的窗口检查，在保存布局的同时也能完成平铺。已完成的任务会及时释放，减缓长时间使用时的内存增长。",
+    "zh-Hant": "**切換工作空間時減少等待。** Tatami 減少了重複的視窗檢查，儲存佈局時也能完成視窗並排。已完成的工作會即時釋放，減緩長時間使用時的記憶體用量增長。"
+  },
+  "09bd9552f8b50696": {
+    "en": "**Balance or reset.** Balance Layout evens out rows and columns while preserving splits, regardless of Auto-balance. Reset Layout rebuilds splits in tile order. Both preserve stacks. Practice both in Guided Setup.",
+    "ko": "**배치 균등과 배치 초기화를 분리했어요.** 배치 균등은 자동 균등 배치 설정과 관계없이 분할 구조를 유지하면서 행 높이와 열 너비를 맞춰요. 배치 초기화는 타일 순서대로 공간을 다시 나눠요. 두 동작 모두 스택을 유지하며 설정 안내에서 연습할 수 있어요.",
+    "ja": "**均等化とリセットを使い分けられます。** 「レイアウトを均等化」は自動均等化の設定にかかわらず、分割を保ち、行の高さと列の幅をそろえます。「レイアウトをリセット」はタイル順に分割し直します。どちらもスタックを維持します。ガイド設定でお試しください。",
+    "zh-Hans": "**均衡布局和重置布局分开操作。** “均衡布局”保留分割结构，均分行高和列宽，不受自动均衡设置影响。“重置布局”按平铺顺序重新分割空间。两种操作都保留窗口堆叠关系，可在引导设置中练习。",
+    "zh-Hant": "**平衡佈局與重設佈局分開操作。** 「平衡佈局」會保留分割結構，平均分配列高與欄寬，不受自動平衡設定影響。「重設佈局」會依並排順序重新分割空間。兩者都保留視窗堆疊關係，可在引導設定中練習。"
+  },
+  "b8bc7c5c3e42cc17": {
+    "en": "**Shortcuts and scripts.** Existing setups keep the Balance shortcut and leave Reset Layout unassigned. New setups recommend {0}. Scripts that used {1} to rebuild splits should use {2}.",
+    "ko": "**단축키와 스크립트를 확인하세요.** 기존 설정에서는 배치 균등 단축키가 유지되고 배치 초기화 단축키는 비어 있어요. 새 설정에서는 배치 초기화에 {0}을 권장해요. 스크립트에서 배치를 다시 만들 때 쓰던 {1} 명령은 {2} 명령으로 바꿔 주세요.",
+    "ja": "**ショートカットとスクリプトをご確認ください。** 均等化のショートカットはそのままです。リセットには既存の設定ではキーを割り当てず、新しい設定では {0} を推奨します。スクリプトでレイアウトを組み直すために {1} を使っていた場合は、{2} に変更してください。",
+    "zh-Hans": "**请检查快捷键和脚本。** 原有的均衡快捷键保持不变。现有配置未给重置布局分配快捷键，新配置推荐使用 {0}。如果脚本用 {1} 重建布局，请改用 {2}。",
+    "zh-Hant": "**請檢查快速鍵和指令稿。** 原有的平衡快速鍵維持不變。現有設定未替重設佈局指派快速鍵，新設定建議使用 {0}。如果指令稿原先使用 {1} 重建佈局，請改用 {2}。"
+  },
+  "a7bac4078d74c9f7": {
+    "en": "**Resize by hand.** Release an outer edge to snap even a single window back to its tile. Moving a divider keeps the new proportions. Tiles also recover more reliably after macOS zoom.",
+    "ko": "**창 크기를 조절한 뒤에도 타일이 유지돼요.** 창이 하나여도 바깥쪽 가장자리를 끌었다 놓으면 원래 타일에 맞춰져요. 창 사이의 경계를 옮기면 새 비율을 유지해요. macOS에서 확대한 창이 가끔 원래 배치로 돌아오지 않던 문제도 고쳤어요.",
+    "ja": "**マウスでウインドウのサイズを調整。** ウインドウが 1 つでも、外側の端をドラッグして離すと元のタイルに収まります。境界線を動かすと新しい比率を保ちます。macOS でズームした後にウインドウがタイルに戻らないことがある問題も修正しました。",
+    "zh-Hans": "**用鼠标调整窗口大小。** 拖动外边缘并松开后，即使只有一个窗口，它也会回到原来的平铺区域。拖动分隔线会保留新的比例。还修复了使用 macOS 窗口缩放后偶尔无法恢复平铺的问题。",
+    "zh-Hant": "**用滑鼠調整視窗大小。** 拖移外側邊緣再放開，即使只有一個視窗，也會回到原本的並排區域。拖移分隔線會保留新比例。也修正了使用 macOS 視窗縮放後偶爾無法恢復並排的問題。"
+  },
+  "9ec2bcbdbd580288": {
+    "en": "**Switch on the intended display.** With separate Spaces, automatic switches follow the window you activate. Workspace shortcuts follow the pointer. Pinned workspaces keep their assigned display.",
+    "ko": "**여러 화면에서 전환할 때 원하는 위치에 열려요.** 디스플레이마다 별도의 데스크톱을 쓸 때는 활성화한 앱 창이 있는 화면에서 작업 공간이 자동으로 전환돼요. 단축키로 전환하면 포인터가 있는 화면에 열려요. 화면을 고정한 작업 공간은 지정한 화면에 열려요.",
+    "ja": "**意図したディスプレイで切り替え。** ディスプレイごとに個別の操作スペースを使う場合、自動切り替えではアクティブにしたウインドウのディスプレイを使います。ワークスペースのショートカットはポインタのあるディスプレイに適用されます。表示先を固定したワークスペースは指定先に開きます。",
+    "zh-Hans": "**在预期的显示器上切换。** 各显示器使用单独的空间时，工作区会在你激活的窗口所在的显示器上自动切换。工作区快捷键仍使用指针所在的显示器。已固定的工作区会在指定显示器上打开。",
+    "zh-Hant": "**在預期的顯示器上切換。** 各顯示器使用獨立空間時，工作空間會在你啟用的視窗所在的顯示器上自動切換。工作空間快速鍵仍會使用游標所在的顯示器。已固定的工作空間會在指定的顯示器上開啟。"
+  },
+  "a92dd80d736cd658": {
+    "en": "**Keep typing.** Fixed an issue that could drop keystrokes during Accessibility permission checks.",
+    "ko": "**키 입력 누락을 고쳤어요.** 손쉬운 사용 권한을 확인하는 순간에 입력한 글자가 가끔 빠지던 문제를 해결했어요.",
+    "ja": "**キー入力の取りこぼしを修正。** Tatami がアクセシビリティの権限を確認する際にキー入力が失われることがある問題を修正しました。",
+    "zh-Hans": "**修复按键遗漏问题。** Tatami 检查辅助功能权限时，偶尔会遗漏同时发生的按键输入。",
+    "zh-Hant": "**修正按鍵遺漏問題。** Tatami 檢查輔助使用權限時，偶爾會遺漏同時發生的按鍵輸入。"
+  },
+  "61ca0af87f3582f6": {
+    "en": "**Try Nightly previews** in **Settings → General → Updates**. Stable is the default. Switching back to Stable stops previews and keeps your build until a newer stable release arrives.",
+    "ko": "**나이틀리에서 새 기능을 미리 써 보세요.** 기본값은 안정 버전이에요. **설정 → 일반 → 업데이트**에서 나이틀리를 선택할 수 있어요. 안정 버전으로 돌아가면 나이틀리 안내를 중단하고, 더 새로운 안정 버전이 나올 때까지 현재 버전을 유지해요.",
+    "ja": "**ナイトリー版を試せます。** 既定は安定版です。開発中の機能を試すには、**設定 → 一般 → アップデート**でナイトリー版を選びます。安定版に戻すとナイトリー版の案内が止まり、より新しい安定版が出るまで現在のバージョンが維持されます。",
+    "zh-Hans": "**试用每夜版。** 默认仍为稳定版。要体验实验性功能，请在**设置 → 通用 → 更新**中选择每夜版。切换回稳定版后，你将停止接收每夜版更新，当前版本会保留到有更新的稳定版发布为止。",
+    "zh-Hant": "**試用每夜版。** 預設仍為穩定版。若要試用實驗性功能，請在**設定 → 一般 → 更新**中選擇每夜版。切換回穩定版後，你就不會再收到每夜版更新，並會繼續使用目前的版本，直到較新的穩定版推出。"
+  },
+  "bd1d8aa120d57c3c": {
+    "en": "**Before downgrading**, back up {0}. Older versions may discard {1} and {2} when saving.",
+    "ko": "**이전 버전을 설치하기 전에** {0} 파일을 백업해 두세요. 이전 버전에서 설정을 저장하면 새로 추가된 {1} 및 {2} 설정이 사라질 수 있어요.",
+    "ja": "**以前のバージョンに戻す前に** {0} をバックアップしてください。以前のバージョンで設定を保存すると、新しい {1} と {2} の設定が失われる場合があります。",
+    "zh-Hans": "**降级前**请备份 {0}。旧版本保存配置时，可能会丢弃新增的 {1} 和 {2} 设置。",
+    "zh-Hant": "**降級前**請備份 {0}。舊版儲存設定時，可能會遺失新增的 {1} 和 {2} 設定。"
+  },
   "23b19b67e468daf9": {
     "en": "More reliable window focus and Guided Setup.",
     "ko": "창 포커스와 설정 안내를 더 안정적으로 다듬었어요.",
@@ -461,12 +524,12 @@
     "zh-Hans": "**放大与分割：** 让一个窗口铺满工作区，或切换分割方向。",
     "zh-Hant": "**放大與分割：** 讓一個視窗鋪滿工作空間，或切換分割方向。"
   },
-  "33edd0f9856737a5": {
-    "en": "**Tree transforms:** Rotate, mirror, and balance the layout.",
-    "ko": "**배치 변환:** 회전·뒤집기·균등 배치를 사용할 수 있어요.",
-    "ja": "**配置の変換：** 回転、反転、均等配置が使えます。",
-    "zh-Hans": "**布局树变换：** 旋转、镜像和均衡布局。",
-    "zh-Hant": "**排列樹變換：** 旋轉、鏡像與平均排列。"
+  "51ca7558c191cbe7": {
+    "en": "Rotate or mirror the layout in the editor. **Balance** evens out rows and columns while keeping your splits. **Reset Layout** rebuilds the splits in the current tile order. Both keep stacks together.",
+    "ko": "편집기에서 배치를 회전하거나 뒤집을 수 있어요. **배치 균등**은 지금의 분할 구조를 유지하면서 행 높이와 열 너비를 고르게 맞춰요. **배치 초기화**는 현재 타일 순서대로 공간을 다시 나눠요. 두 명령 모두 스택을 유지해요.",
+    "ja": "エディタでレイアウトを回転したり、反転したりできます。**均等化**は分割の構成を保ったまま行の高さと列の幅をそろえます。**レイアウトをリセット**は現在のタイル順で分割し直します。どちらもスタックを維持します。",
+    "zh-Hans": "在编辑器中旋转或镜像布局。**均衡**保留分割结构，均分行高和列宽。**重置布局**按当前平铺区域的顺序重新分割空间。两种操作都会保留堆叠的窗口。",
+    "zh-Hant": "在編輯器中旋轉或鏡像翻轉佈局。**平衡**會保留分割結構，平均分配列高與欄寬。**重設佈局**會依目前的區塊順序重新分割空間。兩種操作都會保留堆疊的視窗。"
   },
   "c9ce5ad78cd364b8": {
     "en": "**Drag editing:** Swap or re-insert a window with a live placement preview. Manual edge resizing synchronizes back into the tree.",
@@ -713,12 +776,26 @@
     "zh-Hans": "**可脚本化 CLI：** 使用 {0}、{1} 等领域命令。",
     "zh-Hant": "**可指令稿化 CLI：** 使用 {0}、{1} 等領域指令。"
   },
-  "8c8d4d1a411bf7c2": {
-    "en": "**Automatic updates:** Receive releases through Sparkle.",
-    "ko": "**자동 업데이트:** Sparkle로 새 릴리스를 받아요.",
-    "ja": "**自動更新：** Sparkle で新しいリリースを受け取れます。",
-    "zh-Hans": "**自动更新：** 通过 Sparkle 获取新版本。",
-    "zh-Hant": "**自動更新：** 透過 Sparkle 取得新版本。"
+  "131381db723e9972": {
+    "en": "**Update channels** let you stay on stable releases or opt in to Nightly previews through Sparkle.",
+    "ko": "**업데이트 채널**에서 Sparkle을 통해 안정 버전만 받을지, 나이틀리 미리보기도 받을지 선택할 수 있어요.",
+    "ja": "**アップデートチャンネル**では、Sparkle で安定版のみを受け取るか、ナイトリー版も受け取るかを選べます。",
+    "zh-Hans": "在**更新渠道**中选择通过 Sparkle 只接收稳定版，或同时接收每夜版。",
+    "zh-Hant": "在**更新管道**中選擇透過 Sparkle 只接收穩定版，或同時接收每夜版。"
+  },
+  "4e0c4a0aa248aa61": {
+    "en": "Update channels",
+    "ko": "업데이트 채널",
+    "ja": "アップデートチャンネル",
+    "zh-Hans": "更新渠道",
+    "zh-Hant": "更新管道"
+  },
+  "3e6705d0a021123b": {
+    "en": "Homebrew and the main download both install the stable release. To try upcoming changes in the same signed app, open **Settings → General → Updates** and choose **Nightly** under **Update channel**. Both channels offer newer stable releases. Switching back to **Stable** stops preview updates and keeps your current build until a newer stable release is available.",
+    "ko": "Homebrew나 공식 사이트에서 Tatami를 설치하면 안정 버전으로 시작해요. 같은 앱에서 서명된 미리보기 버전도 받으려면 **설정 → 일반 → 업데이트**의 **업데이트 채널**에서 **나이틀리**를 선택하세요. 두 채널 모두 새 안정 버전을 받을 수 있어요. **안정 버전**으로 돌아가면 나이틀리 안내가 중단되고, 더 새로운 안정 버전이 나올 때까지 현재 버전을 유지해요.",
+    "ja": "Homebrew と公式サイトのダウンロードでは安定版がインストールされます。同じ署名済みアプリで新機能を先に試すには、**設定 → 一般 → アップデート**の**アップデートチャンネル**で**ナイトリー版**を選びます。どちらのチャンネルでも新しい安定版を受け取れます。**安定版**に戻すとナイトリー版の案内が止まり、より新しい安定版が出るまで現在のバージョンを使えます。",
+    "zh-Hans": "通过 Homebrew 或官网的下载按钮安装的都是稳定版。要在同一个已签名的应用中抢先体验新功能，请在**设置 → 通用 → 更新**的**更新渠道**中选择**每夜版**。两个渠道都会提供更新的稳定版。切换回**稳定版**后，你将停止接收每夜版更新，当前版本会保留到有更新的稳定版发布为止。",
+    "zh-Hant": "透過 Homebrew 或官網的下載按鈕安裝的都是穩定版。若想在同一個已簽署的 App 中搶先試用新功能，請到**設定 → 一般 → 更新**，在**更新管道**中選擇**每夜版**。兩個管道都會提供較新的穩定版。切換回**穩定版**後，你就不會再收到每夜版更新，並會繼續使用目前的版本，直到較新的穩定版推出。"
   },
   "8ef7823ca89be623": {
     "en": "Guided setup",
@@ -1238,12 +1315,26 @@
     "zh-Hans": "切换聚焦分割的方向。",
     "zh-Hant": "切換聚焦分割的方向。"
   },
-  "b3350309e0d8695b": {
-    "en": "Rebalance the active layout.",
-    "ko": "활성 배치를 균등하게 맞춰요.",
-    "ja": "現在の配置を均等にします。",
-    "zh-Hans": "重新均衡活动布局。",
-    "zh-Hant": "重新平均調整作用中排列。"
+  "730082e8c8aac1e3": {
+    "en": "Even out rows and columns while keeping split directions, tile order, and stacks. Works with any Auto-balance setting.",
+    "ko": "분할 방향과 타일 순서, 스택을 유지하면서 행 높이와 열 너비를 고르게 맞춰요. 자동 균등 배치 설정과 관계없이 동작해요.",
+    "ja": "分割方向、タイルの順序、スタックを保ち、行の高さと列の幅をそろえます。自動均等化の設定には左右されません。",
+    "zh-Hans": "保留分割方向、平铺顺序和堆叠关系，均分行高和列宽。此命令不受自动均衡设置影响。",
+    "zh-Hant": "保留分割方向、並排順序和堆疊關係，平均分配列高與欄寬。此指令不受自動平衡設定影響。"
+  },
+  "3b648d8299a78d6c": {
+    "en": "Rebuild the splits in the current tile order using {0}. Keep each stack together.",
+    "ko": "타일 순서를 유지하고 {0} 설정에 따라 공간을 다시 나눠요. 한 타일에 모아 둔 창은 계속 함께 표시해요.",
+    "ja": "現在のタイル順で {0} に従って分割し直します。スタックは維持します。",
+    "zh-Hans": "按当前平铺区域的顺序，依照 {0} 重新分割空间。已堆叠的窗口仍在一起。",
+    "zh-Hant": "依目前的區塊順序，按照 {0} 重新分割空間。已堆疊的視窗仍會放在一起。"
+  },
+  "20f3ceea66678dba": {
+    "en": "If a script used {0} with Auto-balance off to rebuild the layout, use {1} for that step. Both commands act on the workspace containing the focused tile, including a borrowed workspace. If the focused window is outside the tiled layout, neither command changes it.",
+    "ko": "자동 균등 배치를 끄고 {0} 명령으로 배치를 다시 만들었다면 스크립트의 해당 명령을 {1} 명령으로 바꿔 주세요. 두 명령 모두 포커스한 타일이 속한 작업 공간에 적용돼요. 빌려온 작업 공간도 마찬가지예요. 타일링 대상이 아닌 창에 포커스가 있으면 배치가 바뀌지 않아요.",
+    "ja": "自動均等化をオフにして {0} でレイアウトを組み直していたスクリプトでは、その処理を {1} に変更してください。どちらのコマンドも、借りたワークスペースを含め、フォーカス中のタイルがあるワークスペースに適用されます。フォーカス中のウインドウがタイル表示の対象外の場合、配置は変わりません。",
+    "zh-Hans": "如果脚本以前在关闭自动均衡时用 {0} 重建布局，请将这一步改为 {1}。两条命令均作用于当前聚焦的平铺窗口所在的工作区，包括借用的工作区。如果当前聚焦的窗口不参与平铺，布局不会改变。",
+    "zh-Hant": "如果指令稿原本在關閉自動平衡時使用 {0} 重建佈局，請將這一步改為 {1}。這兩個指令都會套用到焦點所在的並排視窗所屬的工作空間，包含借用的工作空間。如果焦點視窗未參與並排，佈局就會維持不變。"
   },
   "807a9bab039a8bbb": {
     "en": "Pause or resume Tatami tiling globally.",
@@ -1504,12 +1595,40 @@
     "zh-Hans": "将 Tatami 注册为登录项，登录时启动。",
     "zh-Hant": "將 Tatami 註冊為登入項目，登入時啟動。"
   },
-  "7690499bd5924ef9": {
-    "en": "Periodically check for new releases.",
-    "ko": "새 릴리스를 주기적으로 확인해요.",
-    "ja": "新しいリリースを定期的に確認します。",
-    "zh-Hans": "定期检查新版本。",
-    "zh-Hant": "定期檢查新版本。"
+  "6ae2e639d55fe263": {
+    "en": "Use {0} for stable releases only or {1} to include public previews. Missing or invalid values select {2}.",
+    "ko": "안정 버전만 받으려면 {0}, 공개 미리보기도 받으려면 {1} 값을 사용하세요. 값이 없거나 올바르지 않으면 {2} 설정을 적용해요.",
+    "ja": "安定版のみを受け取るには {0}、公開プレビューも受け取るには {1} を指定します。値が未指定または無効な場合は {2} になります。",
+    "zh-Hans": "选择 {0} 仅接收稳定版，选择 {1} 同时接收公开预览版。未设置或值无效时使用 {2}。",
+    "zh-Hant": "選擇 {0} 只接收穩定版，選擇 {1} 同時接收公開預覽版。未設定或值無效時使用 {2}。"
+  },
+  "ed76ed1b1a0598a6": {
+    "en": "Periodically check for updates on the selected channel.",
+    "ko": "선택한 채널에서 새 버전을 주기적으로 확인해요.",
+    "ja": "選択したチャンネルで定期的にアップデートを確認します。",
+    "zh-Hans": "定期检查所选渠道中的更新。",
+    "zh-Hant": "定期檢查所選管道的更新。"
+  },
+  "75d9c6411b0395ba": {
+    "en": "Choose **Stable** or **Nightly** in **Settings → General → Updates**. Installing a Nightly disk image leaves your channel preference unchanged. Switching back to **Stable** stops preview offers and keeps your current build until a newer stable release is available.",
+    "ko": "**설정 → 일반 → 업데이트**에서 **안정 버전** 또는 **나이틀리**를 선택하세요. 나이틀리 설치 파일로 앱을 설치해도 채널 설정은 바뀌지 않아요. **안정 버전**으로 돌아가면 나이틀리 안내가 중단돼요. 지금 설치한 버전은 더 새로운 안정 버전이 나올 때까지 그대로 유지돼요.",
+    "ja": "**設定 → 一般 → アップデート**で**安定版**または**ナイトリー版**を選びます。ナイトリー版のディスクイメージからインストールしてもチャンネルの設定は変わりません。**安定版**に戻すとナイトリー版の案内が止まり、より新しい安定版が出るまで現在のバージョンが維持されます。",
+    "zh-Hans": "在**设置 → 通用 → 更新**中选择**稳定版**或**每夜版**。通过每夜版磁盘映像安装应用不会改变渠道设置。切换回**稳定版**后，你将停止接收每夜版更新。当前版本会保留到有更新的稳定版发布为止。",
+    "zh-Hant": "在**設定 → 一般 → 更新**中選擇**穩定版**或**每夜版**。從每夜版磁碟映像檔安裝 App 不會變更管道設定。切換回**穩定版**後，你就不會再收到每夜版更新，並會繼續使用目前的版本，直到較新的穩定版推出。"
+  },
+  "3ea41c97dfae7e3f": {
+    "en": "The release workflow checks {0} daily. It publishes a Nightly preview only when the app differs from both the latest stable release and the last successful Nightly. Documentation changes alone never trigger a preview.",
+    "ko": "배포 시스템은 매일 {0} 브랜치를 확인해요. 최신 안정 버전과 직전 나이틀리 모두에 없는 앱 변경 사항이 있을 때만 새 나이틀리를 배포해요. 문서만 바뀐 날에는 배포하지 않아요.",
+    "ja": "リリース用のワークフローが毎日 1 回、{0} ブランチの変更を確認します。アプリの内容が最新の安定版とも前回公開したナイトリー版とも異なる場合のみ、新しいナイトリー版を公開します。ドキュメントだけの変更では公開しません。",
+    "zh-Hans": "发布系统每天检查一次 {0} 分支。仅当应用与最新稳定版和上次成功发布的每夜版均有差异时，才会发布新的每夜版。仅修改文档不会触发发布。",
+    "zh-Hant": "發布系統每天檢查一次 {0} 分支。只有當 App 與最新穩定版及上次成功發布的每夜版都有差異時，才會發布新的每夜版。只有文件變更時不會發布。"
+  },
+  "22d757fa7be6b191": {
+    "en": "Your update channel and check frequency are independent. Even with automatic checks off, you can choose **Check for Updates…** at any time.",
+    "ko": "업데이트 채널과 확인 주기는 따로 설정해요. 자동 확인을 꺼도 언제든 **업데이트 확인…**을 눌러 새 버전을 확인할 수 있어요.",
+    "ja": "アップデートチャンネルと確認頻度は別々に設定できます。自動確認をオフにしても、いつでも**アップデートを確認…**を選べます。",
+    "zh-Hans": "更新渠道和检查频率可以分别设置。即使关闭自动检查，你也可以随时选择**检查更新…**。",
+    "zh-Hant": "更新管道與檢查頻率可分別設定。即使關閉自動檢查，你仍可隨時選擇**檢查更新…**。"
   },
   "5fad63b2d83e5ef9": {
     "en": "Background update-check frequency: {0}, {1}, or {2}.",
@@ -1644,12 +1763,12 @@
     "zh-Hans": "显示借用、归还及方向选择提示。",
     "zh-Hant": "顯示借用、歸還及方向選擇提示。"
   },
-  "944120f5ae728897": {
-    "en": "Layout commands without a visual cue of their own (balance).",
-    "ko": "균등 배치처럼 자체 시각 효과가 없는 명령 결과를 알려줘요.",
-    "ja": "均等配置など、独自の視覚変化を示さない操作の結果を表示します。",
-    "zh-Hans": "为均衡布局等没有独立视觉提示的命令显示反馈。",
-    "zh-Hant": "為平均排列等沒有獨立視覺提示的指令顯示回饋。"
+  "025fdc3f2b403074": {
+    "en": "Show feedback for Balance and Reset Layout.",
+    "ko": "배치 균등과 배치 초기화 결과를 화면에 알려줘요.",
+    "ja": "均等化とレイアウトのリセットの結果を表示します。",
+    "zh-Hans": "显示均衡和重置布局的操作反馈。",
+    "zh-Hant": "顯示平衡和重設佈局的操作回饋。"
   },
   "321c349c6eb19780": {
     "en": "Screen position for compact action feedback: {0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, or {8}. The interactive app/window switcher stays centered independently.",
@@ -1686,19 +1805,33 @@
     "zh-Hans": "平铺区域与屏幕边缘之间的像素间距。",
     "zh-Hant": "並排區域與螢幕邊緣之間的像素間距。"
   },
-  "15189197a3fc7760": {
-    "en": "Re-equalize splits after every insert/remove. One of {0}, {1}, {2}, {3}. (Legacy bool values still decode: {4} → {5}, {6} → {7}.)",
-    "ko": "창을 넣거나 뺄 때 비율을 다시 맞춰요. {0}, {1}, {2}, {3} 중에서 골라요. 예전 bool 값도 {4} → {5}, {6} → {7}로 읽을 수 있어요.",
-    "ja": "追加・削除時に比率を整えます。{0}、{1}、{2}、{3} から選び、従来の bool も {4} → {5}、{6} → {7} として読めます。",
-    "zh-Hans": "每次插入或移除后重新均衡分割，可选 {0}、{1}、{2}、{3}。旧 bool 仍可解析：{4} → {5}、{6} → {7}。",
-    "zh-Hant": "每次插入或移除後重新平均調整分割，可選 {0}、{1}、{2}、{3}。舊 bool 仍可解析：{4} → {5}、{6} → {7}。"
+  "bea254a4e7141f41": {
+    "en": "Split direction for new windows and Reset Layout. Choose {0} to follow the shape of the available space, {1} for rows, or {2} for columns.",
+    "ko": "새 창을 추가하거나 배치를 초기화할 때 공간을 나누는 방향이에요. {0}는 남은 공간의 가로세로 비율에 따라 방향을 정해요. {1}은 위아래로, {2}은 좌우로 나눠요.",
+    "ja": "新しいウインドウの追加時とレイアウトのリセット時の分割方向です。{0} は空き領域の縦横比に従い、{1} は上下、{2} は左右に分割します。",
+    "zh-Hans": "添加窗口和重置布局时的分割方向。{0} 根据可用空间的宽高比决定方向，{1} 上下分行，{2} 左右分列。",
+    "zh-Hant": "加入視窗和重設佈局時的分割方向。{0} 依可用空間的長寬比決定方向，{1} 上下分列，{2} 左右分欄。"
   },
-  "17b6da6a03976aa1": {
-    "en": "Default split axis when a new window splits a tile: {0} (aspect-based), {1}, {2}.",
-    "ko": "새 창이 들어올 때 기본으로 나누는 방향이에요. {0}(화면 비율 기준), {1}, {2}를 사용할 수 있어요.",
-    "ja": "新しいウインドウで分割するときの既定方向です。{0}（縦横比で判断）、{1}、{2} を使えます。",
-    "zh-Hans": "新窗口分割区域时的默认轴：{0}（按宽高比）、{1}、{2}。",
-    "zh-Hant": "新視窗分割區域時的預設軸：{0}（依寬高比）、{1}、{2}。"
+  "7a50e6c887fb408b": {
+    "en": "Balance and Reset Layout",
+    "ko": "배치 균등과 배치 초기화",
+    "ja": "均等化とレイアウトのリセット",
+    "zh-Hans": "均衡和重置布局",
+    "zh-Hant": "平衡和重設佈局"
+  },
+  "0421dc1604e9b4a5": {
+    "en": "**Balance** keeps the current splits and evens out both rows and columns. A stack counts as one tile. Windows in fullscreen zoom are excluded. Three tiles side by side get equal widths. If the left column contains two tiles, one above the other, and the right column contains one tile, each column gets half the width. The two tiles on the left share the height equally. Gaps and minimum window sizes still apply.",
+    "ko": "**배치 균등**은 현재 분할 구조를 유지하면서 행 높이와 열 너비를 고르게 맞춰요. 스택은 타일 하나로 세고 전체 화면으로 확대한 창은 제외해요. 타일 세 개가 가로로 나란히 있으면 너비가 모두 같아져요. 왼쪽에 두 개가 위아래로 있고 오른쪽에 한 개가 있으면 양쪽의 너비가 같아지고 왼쪽 타일 두 개의 높이도 같아져요. 창 사이 간격과 창의 최소 크기도 반영해요.",
+    "ja": "**均等化**は現在の分割を保ったまま、行の高さと列の幅をそろえます。スタックは 1 つのタイルとして数え、全画面ズーム中のウインドウは除外します。タイルが横に 3 つ並んでいれば、すべて同じ幅になります。左列に上下 2 つ、右列に 1 つある場合は、左右の列に幅を半分ずつ割り当て、左列の 2 つを同じ高さにします。間隔とウインドウの最小サイズも考慮します。",
+    "zh-Hans": "**均衡**保留当前分割结构，均分行高和列宽。堆叠的窗口算作一个平铺区域，全屏放大的窗口不参与均衡。三个窗口横向并排时，宽度相同。如果左列有上下两个窗口，右列有一个窗口，两列各占一半宽度，左列的两个窗口均分高度。窗口间距和最小尺寸仍然生效。",
+    "zh-Hant": "**平衡**會保留目前的分割結構，平均分配列高與欄寬。堆疊的視窗算作一個區塊，全螢幕放大的視窗不參與平衡。三個視窗橫向並排時，寬度相同。如果左欄有上下兩個視窗，右欄有一個視窗，兩欄各占一半寬度，左欄的兩個視窗平均分配高度。視窗間距和最小尺寸仍會生效。"
+  },
+  "1062f50a58da1b9d": {
+    "en": "**Reset Layout** rebuilds the splits in tile order. With two or more tiles, the first takes half the available space. Tatami keeps dividing the remaining space in half until the last tile fills what is left. Each split follows {0}. Both commands keep each stack together and work independently of {1}.",
+    "ko": "**배치 초기화**는 현재 타일 순서대로 공간을 다시 나눠요. 타일이 두 개 이상이면 첫 타일이 전체 공간의 절반을 차지해요. 그다음부터는 남은 공간을 절반씩 나누고 마지막 타일이 남은 공간을 채워요. 나누는 방향은 {0} 설정을 따라요. 두 명령 모두 스택을 그대로 유지하고 {1} 설정과 관계없이 동작해요.",
+    "ja": "**レイアウトをリセット**はタイルの順序を保って領域を分割し直します。タイルが 2 つ以上ある場合、最初のタイルに領域の半分を割り当て、残りの領域を順に半分に分けます。最後のタイルが残りの領域を埋めます。分割方向は {0} に従います。どちらのコマンドもスタックを維持し、{1} の設定には左右されません。",
+    "zh-Hans": "**重置布局**按当前平铺顺序重新分割空间。有两个或更多区域时，第一个区域占一半可用空间，接下来依次将剩余空间对半分，最后一个区域占满余下的空间。每次分割的方向由 {0} 决定。两条命令都会保留窗口堆叠关系，也都不受 {1} 设置影响。",
+    "zh-Hant": "**重設佈局**會依目前的並排順序重新分割空間。有兩個以上的區塊時，第一個區塊占一半可用空間，接著依序將剩餘空間對半分，最後一個區塊填滿餘下的空間。每次分割的方向由 {0} 決定。兩個指令都會保留視窗堆疊關係，也都不受 {1} 設定影響。"
   },
   "33a1d566c2760a0f": {
     "en": "Which child of the new split holds the inserted window: {0} (top/left) or {1} (bottom/right).",
@@ -1707,12 +1840,12 @@
     "zh-Hans": "新分割中放置新窗口的一侧：{0}（上、左）或 {1}（下、右）。",
     "zh-Hant": "新分割中放置新視窗的一側：{0}（上、左）或 {1}（下、右）。"
   },
-  "ed3fe2e278b34b23": {
-    "en": "Move the cursor to the window Tatami focuses. Directional focus, app/window switching, workspace changes, close refocus, Swap, toggling a split's orientation, and fullscreen zoom in either direction carry it to the new position. Always on Top and Leave As Is targets use their live window frame. When the switch came from activating an app outside Tatami, such as from the Dock or Spotlight, the cursor goes to the window the system actually raised rather than the workspace's most recently used one. The pointer is left alone whenever the pointer itself caused the change: clicking a window, releasing a drag, a drag that swaps or splits, and a drag that snaps back. Grow/shrink and Balance stay out too, so holding a key down does not re-center on every repeat.",
-    "ko": "Tatami가 포커스한 창으로 커서를 옮겨요. 방향 포커스, 앱·창 전환, 작업 공간 변경, 창 닫기 뒤 포커스, 교체, 분할 방향 변경, 확대·복귀에서 새 위치로 따라가요. 항상 위·그대로 두기 창은 실제 창 영역을 사용해요. Dock이나 Spotlight에서 앱을 켰다면 최근 창이 아니라 시스템이 실제로 올린 창을 따라가요. 클릭이나 드래그 놓기, 드래그 교체·삽입·원위치 복귀처럼 포인터가 시작한 변경에서는 포인터를 그대로 둬요. 늘리기·줄이기·균등 배치에서도 움직이지 않아 키를 누르고 있을 때마다 중앙으로 돌아가지 않아요.",
-    "ja": "Tatami が選んだウインドウへカーソルを移します。方向操作、アプリ・ウインドウ切り替え、ワークスペース変更、閉じた後、入れ替え、分割方向、ズームの往復に追従します。手前・そのままでは実際の枠を使います。Dock や Spotlight からの起動では、最近のウインドウでなくシステムが実際に上げたものへ移ります。クリック、ドラッグ完了、入れ替え・分割・戻しなどポインタ自身が原因の変更では動かしません。拡大・縮小・均等配置でも動かさず、キーの連続入力で毎回中央へ戻ることを防ぎます。",
-    "zh-Hans": "把指针移到 Tatami 聚焦的窗口。方向焦点、应用窗口切换、工作区变化、关闭后恢复焦点、交换、分割方向和全屏放大的进入退出都会移动指针。置顶和保持原样使用实际窗口边框。通过 Dock、Spotlight 等外部激活应用时，跟随系统实际置前的窗口，而非工作区最近窗口。点击、结束拖移、拖移交换或分割、拖移回弹等由指针引起的变化不移动指针。放大缩小和均衡也排除在外，避免按住键时每次都重新居中。",
-    "zh-Hant": "把游標移到 Tatami 聚焦的視窗。方向焦點、App 視窗切換、工作空間變化、關閉後還原焦點、交換、分割方向與全螢幕放大的進入離開都會移動游標。置頂和維持原狀使用實際視窗邊框。透過 Dock、Spotlight 等外部啟用 App 時，跟隨系統實際置前的視窗，而非工作空間最近視窗。點按、結束拖移、拖移交換或分割、拖移彈回等由游標引起的變化不移動游標。放大縮小與平均排列也排除在外，避免按住鍵時每次都重新置中。"
+  "e02ada96e288a767": {
+    "en": "Move the pointer to the focused window when you change focus, switch apps, windows or workspaces, close the focused window, swap tiles, change split direction, or enter or exit fullscreen zoom. Always on Top and Leave As Is use the live window frame. When you activate an app from the Dock or Spotlight, the pointer follows the window macOS brings forward. The pointer stays put for clicks, drag operations (including swaps, splits and snap-backs), Grow, Shrink, Balance and Reset Layout.",
+    "ko": "포커스를 바꾸거나 앱·창·작업 공간을 전환할 때 포커스한 창으로 포인터를 옮겨요. 창을 닫아 포커스가 옮겨지거나 타일 위치를 맞바꿀 때, 분할 방향을 바꾸거나 전체 화면 확대를 켜고 끌 때도 따라가요. 항상 위와 그대로 두기는 실제 창 위치를 기준으로 해요. Dock이나 Spotlight에서 앱을 활성화하면 macOS가 앞으로 가져온 창을 따라가요. 클릭하거나 드래그할 때는 포인터가 그대로 있어요. 창을 늘리거나 줄일 때, 배치 균등이나 배치 초기화를 실행할 때도 마찬가지예요.",
+    "ja": "フォーカスの移動、アプリ・ウインドウ・ワークスペースの切り替え、フォーカス中のウインドウを閉じたとき、タイルの入れ替え、分割方向の変更、全画面ズームの切り替えに合わせてポインタを移動します。「常に手前」と「そのまま」では実際のウインドウの位置を使います。Dock や Spotlight からアプリを選ぶと、macOS が手前に表示したウインドウに移ります。クリック、ドラッグ（入れ替え、分割、元の位置への復帰を含む）、拡大・縮小、均等化、レイアウトのリセットではポインタを移動しません。",
+    "zh-Hans": "移动焦点、切换应用、窗口或工作区、关闭当前窗口、交换平铺位置、更改分割方向或切换全屏放大时，指针会移到聚焦的窗口。置顶和保持原样的窗口以实际位置为准。从程序坞或聚焦搜索激活应用时，指针会跟随 macOS 置前的窗口。点击、拖移（包括交换、分割和回到原位）、放大、缩小、均衡和重置布局时，指针留在原处。",
+    "zh-Hant": "移動焦點、切換 App、視窗或工作空間、關閉目前視窗、互換視窗位置、變更分割方向或切換全螢幕放大時，游標會移到取得焦點的視窗。置頂和維持原狀的視窗以實際位置為準。從 Dock 或 Spotlight 啟用 App 時，游標會跟隨 macOS 移到最前方的視窗。按一下、拖移（包括互換、分割和回到原位）、放大、縮小、平衡和重設佈局時，游標會留在原處。"
   },
   "492b3dd56892a142": {
     "en": "Hide the cursor on a workspace switch until the mouse moves.",
@@ -1903,12 +2036,12 @@
     "zh-Hans": "**窗口切换：** {0}、{1}",
     "zh-Hant": "**視窗切換：** {0}、{1}"
   },
-  "b355850aa6e387c7": {
-    "en": "**Layout:** {0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}",
-    "ko": "**배치:** {0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}",
-    "ja": "**配置：** {0}、{1}、{2}、{3}、{4}、{5}、{6}、{7}、{8}",
-    "zh-Hans": "**布局：** {0}、{1}、{2}、{3}、{4}、{5}、{6}、{7}、{8}",
-    "zh-Hant": "**排列：** {0}、{1}、{2}、{3}、{4}、{5}、{6}、{7}、{8}"
+  "3e9326cc8de7b090": {
+    "en": "**Layout:** {0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}",
+    "ko": "**배치:** {0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}",
+    "ja": "**配置：** {0}、{1}、{2}、{3}、{4}、{5}、{6}、{7}、{8}、{9}",
+    "zh-Hans": "**布局：** {0}、{1}、{2}、{3}、{4}、{5}、{6}、{7}、{8}、{9}",
+    "zh-Hant": "**排列：** {0}、{1}、{2}、{3}、{4}、{5}、{6}、{7}、{8}、{9}"
   },
   "ee9b8ce97006583d": {
     "en": "**Apps and tiling:** {0}, {1}, {2}, {3}, {4} ({5} remains the stable configuration identifier for **Always on Top**)",
@@ -2176,12 +2309,12 @@
     "zh-Hans": "把聚焦窗口放大到整个工作区。",
     "zh-Hant": "把聚焦視窗放大到整個工作空間。"
   },
-  "7cbbfb513558f444": {
-    "en": "Apply the configured {0} axes. With Auto-balance off, rebuild the canonical BSP topology and ratios from the current window order.",
-    "ko": "설정한 {0} 축을 적용해요. 자동 균등 배치가 꺼져 있으면 현재 창 순서로 표준 BSP 구조와 비율을 다시 만들어요.",
-    "ja": "設定した {0} の軸を適用します。自動均等化がオフなら、現在の順番から標準 BSP 構造と比率を再構築します。",
-    "zh-Hans": "应用配置的 {0} 轴。关闭自动均衡时，根据当前窗口顺序重建标准 BSP 拓扑和比例。",
-    "zh-Hant": "套用設定的 {0} 軸。關閉自動平均排列時，依目前視窗順序重建標準 BSP 拓樸與比例。"
+  "e561a8b1b46bce9d": {
+    "en": "Even out row heights and column widths while keeping the current splits.",
+    "ko": "현재 분할 구조를 유지하면서 행 높이와 열 너비를 고르게 맞춰요.",
+    "ja": "現在の分割を保ち、行の高さと列の幅をそろえます。",
+    "zh-Hans": "保留当前分割结构，均分行高和列宽。",
+    "zh-Hant": "保留目前的分割結構，平均分配列高與欄寬。"
   },
   "d6ad9d1029c5c7cd": {
     "en": "Switch apps or windows inside the visible Tatami workspace. Unlike Command-Tab, this excludes unrelated running apps; unlike Command-backtick, it can cross between apps.",
@@ -2302,12 +2435,26 @@
     "zh-Hans": "切换全屏",
     "zh-Hant": "切換全螢幕"
   },
+  "011598349717878b": {
+    "en": "Existing configurations keep their Balance shortcut and leave Reset Layout unbound. To add the recommended shortcut, record {0} under **Settings → Tiling → Move & Resize** or add {1} under {2}.",
+    "ko": "기존 설정에서는 배치 균등 단축키가 유지되고 배치 초기화 단축키는 비어 있어요. 권장 단축키를 쓰려면 **설정 → 타일링 → 이동과 크기 조절**에서 {0}을 등록하거나 {2} 아래에 {1}을 추가하세요.",
+    "ja": "既存の設定では均等化のショートカットが維持され、レイアウトのリセットにはキーが割り当てられません。推奨キーを使うには、**設定 → タイル表示 → 移動とサイズ変更**で {0} を登録するか、{2} に {1} を追加してください。",
+    "zh-Hans": "现有配置保留均衡快捷键，重置布局的快捷键留空。要使用推荐的快捷键，请在**设置 → 平铺 → 移动与调整大小**中录入 {0}，或在 {2} 下添加 {1}。",
+    "zh-Hant": "現有設定會保留平衡快速鍵，重設佈局的快速鍵則留空。若要使用建議的快速鍵，請在**設定 → 並排 → 移動與調整大小**中錄製 {0}，或在 {2} 下加入 {1}。"
+  },
   "d05e07b7c14e596a": {
     "en": "Balance",
-    "ko": "균등 배치",
+    "ko": "배치 균등",
     "ja": "均等化",
     "zh-Hans": "均衡",
     "zh-Hant": "平衡"
+  },
+  "a4c510e209e0047b": {
+    "en": "Reset Layout",
+    "ko": "배치 초기화",
+    "ja": "レイアウトをリセット",
+    "zh-Hans": "重置布局",
+    "zh-Hant": "重設佈局"
   },
   "a01d634656f7f4b1": {
     "en": "Switch to next / previous window",
@@ -5103,12 +5250,12 @@
     "zh-Hans": "搜索范围是设置控件和分区名称，不包含工作区名称、应用分配、钩子内容或任意配置值。",
     "zh-Hant": "搜尋範圍是設定控制項和區段名稱，不包含工作空間名稱、App 指派、掛鉤內容或任意設定值。"
   },
-  "f30dce6174465a61": {
-    "en": "Equalize splits when genuinely new windows are inserted or existing windows are removed. Returning saved windows keep their restored proportions. One of {0}, {1}, {2}, {3}. (Legacy bool values still decode: {4} → {5}, {6} → {7}.)",
-    "ko": "새 창을 추가하거나 기존 창을 제거하면 분할 비율을 고르게 맞춰요. 저장된 자리로 돌아온 창은 복원한 비율을 유지해요. {0}, {1}, {2}, {3} 중에서 골라요. 예전 bool 값도 {4} → {5}, {6} → {7}로 읽을 수 있어요.",
-    "ja": "新しいウインドウの追加や既存ウインドウの削除時に分割を均等にします。保存済みの位置に戻るウインドウは復元した比率を維持します。{0}、{1}、{2}、{3} から選べます。従来の bool も {4} → {5}、{6} → {7} として読めます。",
-    "zh-Hans": "插入全新窗口或移除现有窗口时均衡分割。返回已保存位置的窗口保留恢复的比例。可选 {0}、{1}、{2}、{3}。旧 bool 仍可解析：{4} → {5}、{6} → {7}。",
-    "zh-Hant": "插入全新視窗或移除現有視窗時平均調整分割。回到已儲存位置的視窗保留還原的比例。可選 {0}、{1}、{2}、{3}。舊 bool 仍可解析：{4} → {5}、{6} → {7}。"
+  "70d923d9a0519af8": {
+    "en": "Choose what to balance when you add or remove a window. Leave it off ({0}) or balance rows ({1}), columns ({2}), or both ({3}). Restored windows keep their saved proportions. Legacy {4} and {5} map to {6} and {7} respectively.",
+    "ko": "창을 추가하거나 제거할 때 자동으로 크기를 맞출 방향을 선택해요. 끄기({0}), 행({1}), 열({2}), 양쪽({3}) 중에서 고를 수 있어요. 복원한 창은 저장된 비율을 유지해요. 이전 설정에서 {4}는 양쪽({6}), {5}는 끄기({7})에 해당해요.",
+    "ja": "ウインドウの追加・削除時に自動でそろえる方向を、オフ（{0}）、行（{1}）、列（{2}）、両方（{3}）から選びます。復元したウインドウは保存時の比率を保ちます。従来の {4} は {6}、{5} は {7} として読み込みます。",
+    "zh-Hans": "选择添加或移除窗口时要自动均衡的方向。可选关闭（{0}）、行（{1}）、列（{2}）或两个方向（{3}）。恢复的窗口保留已保存的比例。旧值 {4} 和 {5} 分别对应 {6} 和 {7}。",
+    "zh-Hant": "選擇加入或移除視窗時要自動平衡的方向。可選關閉（{0}）、列（{1}）、欄（{2}）或兩個方向（{3}）。還原的視窗會保留已儲存的比例。舊值 {4} 和 {5} 分別對應 {6} 和 {7}。"
   },
   "aba1ab804e6f6a65": {
     "en": "Borrow uses the same saved layout. Tatami loads that layout before accepting window notifications that could otherwise replace it with a new default layout. This preserves split directions, proportions, and fullscreen zoom when a borrowed workspace is opened after relaunch.",

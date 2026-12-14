@@ -12,6 +12,76 @@ import Testing
 
 struct WindowTilerClientTests {
 
+  @Test
+  func `targeted geometry batches identities and distinguishes hidden windows from replacements`() {
+    let visible = WindowKey(pid: 1, windowID: 10, bundleId: "visible")
+    let hidden = WindowKey(pid: 2, windowID: 20, bundleId: "hidden")
+    let replaced = WindowKey(pid: 3, windowID: 30, bundleId: "replaced")
+    let transparent = WindowKey(pid: 4, windowID: 40, bundleId: "transparent")
+    let missing = WindowKey(pid: 5, windowID: 50, bundleId: "missing")
+    let keys = [visible, hidden, replaced, transparent, missing, hidden]
+    let frame = CGRect(x: 10, y: 20, width: 500, height: 600)
+    var queries = [Set<CGWindowID>]()
+    func descriptions(_ ids: Set<CGWindowID>) -> [[String: Any]]? {
+      queries.append(ids)
+      return [visible, hidden, replaced, transparent].map { key in
+        [
+          kCGWindowNumber as String: key.windowID,
+          kCGWindowOwnerPID as String: key == replaced ? 100 : key.pid,
+          kCGWindowLayer as String: 0,
+          kCGWindowIsOnscreen as String: key != hidden,
+          kCGWindowAlpha as String: key == transparent ? 0.0 : 1.0,
+          kCGWindowBounds as String: [
+            "X": frame.minX,
+            "Y": frame.minY,
+            "Width": frame.width,
+            "Height": frame.height,
+          ],
+        ]
+      }
+    }
+    let existing = liveExistingWindowKeys(keys, descriptions: descriptions)
+    #expect(existing == [visible, hidden, transparent])
+    let frames = readOnScreenWindowFrames(keys, descriptions: descriptions)
+    #expect(frames == [visible.windowID: frame, transparent.windowID: frame])
+    let pointerFrames = readOnScreenWindowFrames(keys, requireVisibleSurface: true, descriptions: descriptions)
+    #expect(pointerFrames == [visible.windowID: frame])
+    #expect(queries == Array(repeating: Set(keys.map(\.windowID)), count: 3))
+  }
+
+  @Test
+  func `unavailable identity validation cannot confirm that a hidden Borrow window has closed`() async {
+    let key = WindowKey(pid: 1, windowID: 10, bundleId: "app")
+    #expect(liveExistingWindowKeys([key], descriptions: { _ in nil }) == nil)
+    #expect(liveExistingWindowKeys([key], descriptions: { _ in [] }) == [])
+    #expect(liveExistingWindowKeys([], descriptions: { _ in nil }) == [])
+    var client = WindowSnapshotClient.testValue
+    client.existingWindowKeysAsync = { _ in .value(nil) }
+    client.existingWindowKeys = { _ in
+      Issue.record("An unavailable live snapshot must not query the synchronous fixture")
+      return []
+    }
+    #expect(await client.existingWindowKeysOffMain([key]) == nil)
+  }
+
+  @Test
+  func `an exact presentation read never reuses a full display census`() async {
+    let key = WindowKey(pid: 1, windowID: 10, bundleId: "app")
+    let requests = LockIsolated<[[WindowKey]]>([])
+    var client = WindowSnapshotClient.testValue
+    client.targetedOnScreenWindowFramesAsync = { keys in
+      requests.withValue { $0.append(keys) }
+      return .value([:])
+    }
+    client.onScreenWindowFrames = {
+      Issue.record("Unexpected full census")
+      return [:]
+    }
+    #expect(await client.onScreenWindowFramesOffMain([key]).isEmpty)
+    #expect(await client.onScreenWindowFramesOffMain([]).isEmpty)
+    #expect(requests.value == [[key]])
+  }
+
   @Test(arguments: [true, false], [true, false])
   func `same display frame writes converge when the app clamps to its current screen edges`(
     vertical: Bool,
@@ -349,7 +419,9 @@ struct WindowTilerClientTests {
     let appliedPIDs = LockIsolated<[pid_t]>([])
     let skipped = LockIsolated<[WindowFrameApplyCoordinator.Skip]>([])
     let coordinator = WindowFrameApplyCoordinator(
-      currentFrames: {
+      currentFrames: { keys in
+        #expect(keys == [key])
+        #expect(!Thread.isMainThread)
         snapshotCount.withValue { $0 += 1 }
         return [key.windowID: target]
       },
@@ -366,6 +438,7 @@ struct WindowTilerClientTests {
     #expect(snapshotCount.value == 1)
     #expect(appliedPIDs.value.isEmpty)
     #expect(skipped.value == [.request(frameCount: 1)])
+    #expect(coordinator.activePIDCount == 0)
   }
 
   @Test
@@ -376,8 +449,9 @@ struct WindowTilerClientTests {
     let appliedPIDs = LockIsolated<[pid_t]>([])
     let skipped = LockIsolated<[WindowFrameApplyCoordinator.Skip]>([])
     let coordinator = WindowFrameApplyCoordinator(
-      currentFrames: {
-        snapshotCount.withValue { count in
+      currentFrames: { keys in
+        #expect(keys == [key])
+        return snapshotCount.withValue { count in
           count += 1
           return count == 1 ? [:] : [key.windowID: target]
         }
@@ -395,6 +469,30 @@ struct WindowTilerClientTests {
     #expect(snapshotCount.value == 1)
     #expect(appliedPIDs.value == [key.pid])
     #expect(skipped.value.isEmpty)
+    #expect(coordinator.activePIDCount == 0)
+  }
+
+  @Test
+  func `forced BSP writes skip WindowServer and retire lanes across PID churn`() async {
+    let target = CGRect(x: 8, y: 41, width: 800, height: 600)
+    let applied = LockIsolated<[WindowKey]>([])
+    let coordinator = WindowFrameApplyCoordinator(
+      currentFrames: { _ in
+        Issue.record("A forced write does not consume a geometry snapshot")
+        return [:]
+      },
+      applyForPID: { pid, frames, visible, forced, _ in
+        #expect(forced && visible.isEmpty)
+        #expect(frames.keys.allSatisfy { $0.pid == pid })
+        applied.withValue { $0.append(contentsOf: frames.keys) }
+      },
+    )
+    let keys = (1...100).map { WindowKey(pid: pid_t($0), windowID: CGWindowID($0), bundleId: "app") }
+    for key in keys {
+      await coordinator.apply(FrameApplication(windowFrames: [key: target], forceAllFrames: true))
+    }
+    #expect(applied.value == keys)
+    #expect(coordinator.activePIDCount == 0)
   }
 
   @Test
@@ -407,7 +505,10 @@ struct WindowTilerClientTests {
       bufferingPolicy: .unbounded
     )
     let coordinator = WindowFrameApplyCoordinator(
-      currentFrames: { [:] },
+      currentFrames: { keys in
+        #expect(Set(keys) == [blocked, independent])
+        return [:]
+      },
       applyForPID: { pid, _, _, _, _ in
         startedPIDsContinuation.yield(pid)
         if pid == blocked.pid {
@@ -431,11 +532,58 @@ struct WindowTilerClientTests {
     await application.value
 
     #expect(bothStarted)
+    #expect(coordinator.activePIDCount == 0)
+  }
+
+  @Test
+  func `cancelled preflight releases overlapping tickets without delaying an independent forced write`() async {
+    let busy = WindowKey(pid: 1, windowID: 10, bundleId: "app.busy")
+    let idle = WindowKey(pid: 2, windowID: 20, bundleId: "app.idle")
+    let target = CGRect(x: 10, y: 20, width: 500, height: 600)
+    let release = DispatchSemaphore(value: 0)
+    let events = AsyncStream<String>.makeStream()
+    let writes = LockIsolated<[pid_t]>([])
+    let coordinator = WindowFrameApplyCoordinator(
+      currentFrames: { keys in
+        #expect(keys == [busy])
+        events.continuation.yield("preflight")
+        release.wait()
+        return [:]
+      },
+      applyForPID: { pid, _, _, forced, _ in
+        #expect(forced)
+        writes.withValue { $0.append(pid) }
+        if pid == idle.pid {
+          events.continuation.yield("independent")
+        }
+      },
+    )
+    let older = Task {
+      await coordinator.apply(FrameApplication(windowFrames: [busy: target]))
+    }
+    let started = await receives(["preflight"], from: events.stream)
+    older.cancel()
+    let replacement = Task {
+      await coordinator.apply(FrameApplication(
+        windowFrames: [busy: target, idle: target],
+        forceAllFrames: true,
+      ))
+    }
+    let independentFinished = await receives(["independent"], from: events.stream)
+    release.signal()
+    await older.value
+    await replacement.value
+    events.continuation.finish()
+    #expect(started)
+    #expect(independentFinished)
+    #expect(writes.value == [idle.pid, busy.pid])
+    #expect(coordinator.activePIDCount == 0)
   }
 
   @Test
   func `busy PID revalidates a current preflight after an older write`() async {
     let key = WindowKey(pid: 1, windowID: 10, bundleId: "app.latest")
+    let idle = WindowKey(pid: 2, windowID: 20, bundleId: "app.idle")
     let staleTarget = CGRect(x: 8, y: 41, width: 800, height: 600)
     let latestTarget = CGRect(x: 8, y: 41, width: 600, height: 600)
     let visibleFrames = LockIsolated<[CGWindowID: CGRect]>([:])
@@ -446,14 +594,17 @@ struct WindowTilerClientTests {
       bufferingPolicy: .unbounded
     )
     let coordinator = WindowFrameApplyCoordinator(
-      currentFrames: {
+      currentFrames: { keys in
         let count = snapshotCount.withValue {
           $0 += 1
           return $0
         }
         if count == 2 {
+          #expect(keys == [idle])
           eventsContinuation.yield("latest-preflight")
+          return [idle.windowID: latestTarget]
         }
+        #expect(keys == [key])
         return visibleFrames.value
       },
       applyForPID: { _, frames, _, _, isCancelled in
@@ -474,7 +625,7 @@ struct WindowTilerClientTests {
     let staleStarted = await receives(["stale-started"], from: events)
     visibleFrames.withValue { $0[key.windowID] = latestTarget }
     let latestApplication = Task {
-      await coordinator.apply(FrameApplication(windowFrames: [key: latestTarget]))
+      await coordinator.apply(FrameApplication(windowFrames: [key: latestTarget, idle: latestTarget]))
     }
     let latestPreflightFinished = await receives(["latest-preflight"], from: events)
     releaseStaleWrite.signal()
@@ -487,6 +638,7 @@ struct WindowTilerClientTests {
     #expect(snapshotCount.value == 3)
     #expect(writes.value == [staleTarget, latestTarget])
     #expect(visibleFrames.value[key.windowID] == latestTarget)
+    #expect(coordinator.activePIDCount == 0)
   }
 
 }

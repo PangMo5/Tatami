@@ -18,6 +18,11 @@ public struct AppMinimumSizesFeature {
 
   // MARK: Public
 
+  public enum Dimension: Hashable, Sendable {
+    case width
+    case height
+  }
+
   public struct Row: Identifiable, Equatable, Sendable {
 
     // MARK: Lifecycle
@@ -46,6 +51,22 @@ public struct AppMinimumSizesFeature {
       app.bundleIdentifier
     }
 
+    public var hasDraft: Bool {
+      !drafts.isEmpty
+    }
+
+    public func text(for dimension: Dimension) -> String {
+      let value = dimension == .width ? minWidth : minHeight
+      if let draft = drafts[dimension], draft.baseline == value {
+        return draft.text
+      }
+      return value.map(String.init) ?? ""
+    }
+
+    // MARK: Internal
+
+    var drafts = [Dimension: DimensionDraft]()
+
   }
 
   public enum MeasurementFeedback: Equatable, Sendable {
@@ -54,7 +75,12 @@ public struct AppMinimumSizesFeature {
 
   @ObservableState
   public struct State: Equatable {
+
+    // MARK: Lifecycle
+
     public init() { }
+
+    // MARK: Public
 
     @Shared(.tatamiConfig) public var config
     public var isAppPickerPresented = false
@@ -69,9 +95,16 @@ public struct AppMinimumSizesFeature {
       config.settings.layout.appMinimumSizes.map { entry in
         let app = knownApps[entry.bundleIdentifier]
           ?? MacApp(bundleIdentifier: entry.bundleIdentifier, name: entry.bundleIdentifier)
-        return Row(app: app, minWidth: entry.minWidth, minHeight: entry.minHeight)
+        var row = Row(app: app, minWidth: entry.minWidth, minHeight: entry.minHeight)
+        row.drafts = drafts[entry.bundleIdentifier] ?? [:]
+        return row
       }
     }
+
+    // MARK: Internal
+
+    var drafts = [String: [Dimension: DimensionDraft]]()
+
   }
 
   public enum Action: Equatable {
@@ -84,7 +117,8 @@ public struct AppMinimumSizesFeature {
     case appPickerAppSelected(MacApp)
     case chooseAppFileTapped
     case adaptToAppMinimumSizesChanged(Bool)
-    case minimumSizeChanged(bundleIdentifier: String, minWidth: Int?, minHeight: Int?)
+    case dimensionTextChanged(bundleIdentifier: String, dimension: Dimension, text: String)
+    case dimensionsCommitted(bundleIdentifier: String)
     case captureCurrentSizeTapped(bundleIdentifier: String)
     case currentSizeCaptured(bundleIdentifier: String, size: CGSize?)
     case appRemoveRequested(bundleIdentifier: String)
@@ -159,15 +193,38 @@ public struct AppMinimumSizesFeature {
         }
         return .none
 
-      case .minimumSizeChanged(let bundleId, let minWidth, let minHeight):
-        state.$config.withLock {
-          $0.settings.layout.updateAppMinimumSize(
+      case .dimensionTextChanged(let bundleId, let dimension, let text):
+        guard let current = state.config.settings.layout.appMinimumSizes.first(where: { $0.bundleIdentifier == bundleId })
+        else { return .none }
+        let baseline = dimension == .width ? current.minWidth : current.minHeight
+        state.drafts[bundleId, default: [:]][dimension] = DimensionDraft(baseline: baseline, text: text)
+        guard state.measuringBundleId == bundleId else { return .none }
+        state.measuringBundleId = nil
+        return .cancel(id: CancelID.measure)
+
+      case .dimensionsCommitted(let bundleId):
+        guard
+          let drafts = state.drafts.removeValue(forKey: bundleId),
+          drafts.values.contains(where: { $0.parsed != $0.baseline })
+        else { return .none }
+        let changed = state.$config.withLock { config in
+          guard let current = config.settings.layout.appMinimumSizes.first(where: { $0.bundleIdentifier == bundleId })
+          else { return false }
+          func resolved(_ dimension: Dimension, _ saved: Int?) -> Int? {
+            guard let draft = drafts[dimension], draft.baseline == saved else { return saved }
+            return draft.parsed
+          }
+          let width = resolved(.width, current.minWidth)
+          let height = resolved(.height, current.minHeight)
+          guard width != current.minWidth || height != current.minHeight else { return false }
+          config.settings.layout.updateAppMinimumSize(
             bundleIdentifier: bundleId,
-            minWidth: minWidth,
-            minHeight: minHeight,
+            minWidth: width,
+            minHeight: height,
           )
+          return true
         }
-        if case .noVisibleWindow(let feedbackBundleId) = state.measurementFeedback, feedbackBundleId == bundleId {
+        if changed, state.measurementFeedback == .noVisibleWindow(bundleIdentifier: bundleId) {
           state.measurementFeedback = nil
         }
         return .none
@@ -187,7 +244,7 @@ public struct AppMinimumSizesFeature {
             await send(.currentSizeCaptured(bundleIdentifier: bundleId, size: nil))
             return
           }
-          let visibleFrames = await windowSnapshot.onScreenWindowFramesOffMain()
+          let visibleFrames = await windowSnapshot.onScreenWindowFramesOffMain(keys)
           guard !Task.isCancelled else { return }
           let matchedFrame: CGRect?
           if let visible = keys.compactMap({ visibleFrames[$0.windowID] }).first(where: { $0.width > 1 && $0.height > 1 }) {
@@ -209,9 +266,8 @@ public struct AppMinimumSizesFeature {
         .cancellable(id: CancelID.measure, cancelInFlight: true)
 
       case .currentSizeCaptured(let bundleId, let size):
-        if state.measuringBundleId == bundleId {
-          state.measuringBundleId = nil
-        }
+        guard state.measuringBundleId == bundleId else { return .none }
+        state.measuringBundleId = nil
         guard state.config.settings.layout.appMinimumSizes.contains(where: { $0.bundleIdentifier == bundleId }) else {
           return .none
         }
@@ -220,6 +276,7 @@ public struct AppMinimumSizesFeature {
           return .none
         }
         state.measurementFeedback = nil
+        state.drafts[bundleId] = nil
         state.$config.withLock {
           $0.settings.layout.updateAppMinimumSize(
             bundleIdentifier: bundleId,
@@ -249,13 +306,13 @@ public struct AppMinimumSizesFeature {
           $0.settings.layout.removeAppMinimumSize(bundleIdentifier: bundleId)
         }
         state.knownApps[bundleId] = nil
-        if state.measuringBundleId == bundleId {
-          state.measuringBundleId = nil
-        }
-        if case .noVisibleWindow(let feedbackBundleId) = state.measurementFeedback, feedbackBundleId == bundleId {
+        state.drafts[bundleId] = nil
+        if state.measurementFeedback == .noVisibleWindow(bundleIdentifier: bundleId) {
           state.measurementFeedback = nil
         }
-        return .none
+        guard state.measuringBundleId == bundleId else { return .none }
+        state.measuringBundleId = nil
+        return .cancel(id: CancelID.measure)
 
       case .alert:
         return .none
@@ -274,6 +331,17 @@ public struct AppMinimumSizesFeature {
   }
 
   // MARK: Internal
+
+  /// Keep uncommitted field text separate from the live config. An external
+  /// edit to the same axis wins, while edits to the other axis are preserved.
+  struct DimensionDraft: Equatable, Sendable {
+    let baseline: Int?
+    let text: String
+
+    var parsed: Int? {
+      AppMinimumSize.normalizedDimension(Int(text.trimmingCharacters(in: .whitespacesAndNewlines)))
+    }
+  }
 
   @Dependency(\.runningApps) var runningApps
   @Dependency(\.appChooser) var appChooser

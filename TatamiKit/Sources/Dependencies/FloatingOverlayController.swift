@@ -107,6 +107,42 @@ private final class FloatingOverlayAXCancellationFlag: @unchecked Sendable {
 
 }
 
+// MARK: - FloatingFocusEvidence
+
+/// One focus transfer has one z-order. When the target is not a floating
+/// app, only the exact source identities matter. Hidden windows still exist,
+/// so resolve every missing identity together before retiring any panel.
+struct FloatingFocusEvidence: Sendable {
+  var existing = Set<WindowKey>()
+  var windows = [WindowServerWindow]()
+
+  static func capture(
+    _ keys: [WindowKey],
+    checksOcclusion: Bool,
+    onScreen: () -> [WindowServerWindow]? = {
+      readWindowServerWindowsIfAvailable([.optionOnScreenOnly, .excludeDesktopElements])
+    },
+    lookup: ([WindowKey]) -> Set<WindowKey>? = { liveExistingWindowKeys($0) },
+  ) -> Self? {
+    guard !keys.isEmpty else { return Self() }
+    var evidence = Self()
+    if checksOcclusion {
+      guard let windows = onScreen() else { return nil }
+      evidence.windows = windows
+      let owners = Dictionary(windows.map { ($0.id, $0.surface.ownerPID) }, uniquingKeysWith: { first, _ in first })
+      for key in keys where owners[key.windowID] == key.pid {
+        evidence.existing.insert(key)
+      }
+    }
+    let missing = keys.filter { !evidence.existing.contains($0) }
+    if !missing.isEmpty {
+      guard let confirmed = lookup(missing) else { return nil }
+      evidence.existing.formUnion(confirmed)
+    }
+    return evidence
+  }
+}
+
 // MARK: - FloatingOverlayVisibilityWorker
 
 /// Serializes the repeated WindowServer z-order probes used by suppression.
@@ -116,12 +152,18 @@ private final class FloatingOverlayVisibilityWorker: @unchecked Sendable {
 
   // MARK: Internal
 
-  static func isVisuallyOnTop(_ input: FloatingOverlayVisibilityInput) -> Bool {
+  enum FrameRead: Sendable {
+    case unavailable
+    case missing
+    case visible(CGRect)
+  }
+
+  static func isVisuallyOnTop(_ input: FloatingOverlayVisibilityInput, in windows: [WindowServerWindow]) -> Bool {
     isFloatingMirrorSourceExposed(
       input.key,
       frame: input.frame,
       ignoringPIDs: input.floatingPIDs,
-      windows: readWindowServerWindows([.optionOnScreenOnly, .excludeDesktopElements]),
+      windows: windows,
       sourceWindowIDs: input.sourceWindowIDs,
       mirrorWindowIDs: input.mirrorWindowIDs,
     )
@@ -135,7 +177,7 @@ private final class FloatingOverlayVisibilityWorker: @unchecked Sendable {
           continuation.resume(
             returning: cancellation.isCancelled
               ? false
-              : Self.isVisuallyOnTop(input)
+              : Self.isVisuallyOnTop(input, in: readWindowServerWindows([.optionOnScreenOnly, .excludeDesktopElements]))
           )
         }
       }
@@ -161,25 +203,30 @@ private final class FloatingOverlayVisibilityWorker: @unchecked Sendable {
     }
   }
 
-  func windowExists(_ key: WindowKey) async -> Bool {
-    await withCheckedContinuation { continuation in
-      queue.async {
-        let entries = CGWindowListCopyWindowInfo(.optionIncludingWindow, key.windowID)
-          as? [[String: Any]] ?? []
-        continuation.resume(returning: entries.contains {
-          ($0[kCGWindowNumber as String] as? CGWindowID) == key.windowID
-            && ($0[kCGWindowOwnerPID as String] as? pid_t) == key.pid
-        })
+  func focusEvidence(_ keys: [WindowKey], checksOcclusion: Bool) async -> FloatingFocusEvidence? {
+    let cancellation = FloatingOverlayAXCancellationFlag()
+    return await withTaskCancellationHandler {
+      await withCheckedContinuation { continuation in
+        queue.async {
+          continuation.resume(returning: cancellation.isCancelled
+            ? nil
+            : FloatingFocusEvidence.capture(keys, checksOcclusion: checksOcclusion))
+        }
       }
+    } onCancel: {
+      cancellation.cancel()
     }
   }
 
-  func windowFrame(_ key: WindowKey) async -> CGRect? {
+  func windowFrame(_ key: WindowKey) async -> FrameRead {
     await withCheckedContinuation { continuation in
       queue.async {
-        let frame = readWindowServerWindows([.optionOnScreenOnly, .excludeDesktopElements])
-          .first { $0.id == key.windowID && $0.surface.ownerPID == key.pid }?.surface.frame
-        continuation.resume(returning: frame)
+        guard let windows = readWindowServerWindowsIfAvailable([.optionOnScreenOnly, .excludeDesktopElements]) else {
+          continuation.resume(returning: .unavailable)
+          return
+        }
+        let frame = windows.first { $0.id == key.windowID && $0.surface.ownerPID == key.pid }?.surface.frame
+        continuation.resume(returning: frame.map(FrameRead.visible) ?? .missing)
       }
     }
   }
@@ -891,20 +938,24 @@ final class FloatingOverlayController {
     let targetIsFloating = panels.keys.contains { $0.pid == pid }
     var needsCommit = false
     var restoredFrames = [CGWindowID: CGRect]()
-    for key in Array(panels.keys) where key.pid != pid {
-      // Same dead-window rule as didActivate.
-      let exists = await visibilityWorker.windowExists(key)
-      guard !Task.isCancelled, generation == focusPresentationGeneration else { return nil }
-      guard panels[key] != nil else { continue }
-      guard exists else {
+    let before = panels
+    let keys = before.keys.filter { $0.pid != pid }
+    let evidence = keys.isEmpty ? FloatingFocusEvidence() : await visibilityWorker.focusEvidence(
+      keys,
+      checksOcclusion: targetIsFloating,
+    )
+    guard !Task.isCancelled, generation == focusPresentationGeneration else { return nil }
+    guard let evidence else {
+      debugLog.log("Mirror", "focus preparation rejected: window evidence unavailable")
+      return nil
+    }
+    for key in keys {
+      guard before[key] === panels[key] else { continue }
+      guard evidence.existing.contains(key) else {
         removeWindow(key)
         continue
       }
-      // Same occlusion rule as didActivate: when focus moves to a float,
-      // an unoccluded sibling float keeps showing its real window — no
-      // mirror needed.
-      let isOnTop = targetIsFloating ? await isVisuallyOnTop(key) : false
-      guard !Task.isCancelled, generation == focusPresentationGeneration else { return nil }
+      let isOnTop = targetIsFloating && isVisuallyOnTop(key, in: evidence)
       if isOnTop {
         suppressMirror(key)
         continue
@@ -1010,6 +1061,7 @@ final class FloatingOverlayController {
   private var localCursorMonitor: Any?
   /// Native windows awaiting a fresh capture after cursor exit.
   private var pendingCursorRestores = Set<WindowKey>()
+  private var cursorExitTasks = [WindowKey: Task<Void, Never>]()
   private var interactionOrder = [WindowKey]()
   /// Sibling mirrors dropped to `.normal` level just below the focused
   /// float's real window (tile-occluded siblings that must keep their
@@ -1115,14 +1167,14 @@ final class FloatingOverlayController {
         continue
       }
       guard !Task.isCancelled, desired.contains(key) else {
-        capture.stop()
+        capture.tearDown()
         panel.orderOut(nil)
         continue
       }
       // The proxy has no separate mouse-button route. Establish both native
       // event taps before publishing it to geometry and presentation workers.
       guard await clickTap?.enable() == true else {
-        capture.stop()
+        capture.tearDown()
         panel.orderOut(nil)
         return
       }
@@ -1131,7 +1183,7 @@ final class FloatingOverlayController {
       // set observe a half-created panel, cancel its owner, and then skip
       // creating a replacement because `panels[key]` was already non-nil.
       guard !Task.isCancelled, desired.contains(key), panels[key] == nil else {
-        capture.stop()
+        capture.tearDown()
         panel.orderOut(nil)
         disableInputIfIdle()
         if Task.isCancelled {
@@ -1212,7 +1264,8 @@ final class FloatingOverlayController {
       debugLog.log("Mirror", "removed \(key.bundleId)#\(key.windowID)")
     }
     nativeInputLeases[key] = nil
-    captures[key]?.stop()
+    cursorExitTasks.removeValue(forKey: key)?.cancel()
+    captures[key]?.tearDown()
     captures.removeValue(forKey: key)
     if let panel = panels[key] {
       MirrorWindowRegistry.shared.set(mirror: CGWindowID(panel.windowNumber), target: nil)
@@ -1305,20 +1358,21 @@ final class FloatingOverlayController {
     noteFocus(pid)
     let generation = focusPresentationGeneration
     let targetIsFloating = panels.keys.contains { $0.pid == pid }
-    for key in Array(panels.keys) where key.pid != pid {
-      // A dead window's mirror is torn down, never shown: quitting a
-      // floating app fires this activation (macOS focuses the next app)
-      // *before* the reducer's terminate-sync removes the panel, which
-      // used to resurrect the mirror as a frozen ghost.
-      let exists = await visibilityWorker.windowExists(key)
-      guard !Task.isCancelled, generation == focusPresentationGeneration else { return }
-      guard panels[key] != nil else { continue }
-      guard exists else {
+    let before = panels
+    let keys = before.keys.filter { $0.pid != pid }
+    let evidence = keys.isEmpty ? FloatingFocusEvidence() : await visibilityWorker.focusEvidence(
+      keys,
+      checksOcclusion: targetIsFloating,
+    )
+    guard !Task.isCancelled, generation == focusPresentationGeneration else { return }
+    // A failed census cannot authorize removing or restoring a sibling.
+    for key in keys {
+      guard let evidence, before[key] === panels[key] else { continue }
+      guard evidence.existing.contains(key) else {
         removeWindow(key)
         continue
       }
-      let isOnTop = targetIsFloating ? await isVisuallyOnTop(key) : false
-      guard !Task.isCancelled, generation == focusPresentationGeneration else { return }
+      let isOnTop = targetIsFloating && isVisuallyOnTop(key, in: evidence)
       if isOnTop {
         suppressMirror(key)
       } else {
@@ -1535,6 +1589,7 @@ final class FloatingOverlayController {
       {
         guard !Task.isCancelled, suppressed.contains(key), captures[key] === capture else { return }
         view.setStill(still)
+        capture.releaseStillBuffer()
       }
     }
   }
@@ -1544,6 +1599,11 @@ final class FloatingOverlayController {
   /// Floating apps' own windows are deliberately excluded: while a float
   /// holds focus, the floats sort themselves through native activation
   /// z-order, so a sibling float above is never a reason to keep a mirror.
+  private func isVisuallyOnTop(_ key: WindowKey, in evidence: FloatingFocusEvidence) -> Bool {
+    guard let input = visibilityInput(for: key) else { return false }
+    return FloatingOverlayVisibilityWorker.isVisuallyOnTop(input, in: evidence.windows)
+  }
+
   private func isVisuallyOnTop(_ key: WindowKey) async -> Bool {
     guard let input = visibilityInput(for: key) else { return false }
     return await visibilityWorker.isVisuallyOnTop(input)
@@ -1594,6 +1654,7 @@ final class FloatingOverlayController {
     suppressed.remove(key)
     pendingCursorRestores.remove(key)
     cursorInside.removeValue(forKey: key)
+    cursorExitTasks.removeValue(forKey: key)?.cancel()
     syncSuppressedFrames()
     hideTasks.removeValue(forKey: key)?.cancel()
     removeCursorMonitorIfIdle()
@@ -1672,10 +1733,10 @@ final class FloatingOverlayController {
       .otherMouseUp,
     ]
     cursorMonitor = NSEvent.addGlobalMonitorForEvents(matching: mask) { [weak self] _ in
-      Task { @MainActor [weak self] in await self?.handleCursorMoved(NSEvent.mouseLocation) }
+      MainActor.assumeIsolated { self?.handleCursorMoved(NSEvent.mouseLocation) }
     }
     localCursorMonitor = NSEvent.addLocalMonitorForEvents(matching: mask) { [weak self] event in
-      Task { @MainActor [weak self] in await self?.handleCursorMoved(NSEvent.mouseLocation) }
+      MainActor.assumeIsolated { self?.handleCursorMoved(NSEvent.mouseLocation) }
       return event
     }
   }
@@ -1712,14 +1773,14 @@ final class FloatingOverlayController {
   /// click, a hotkey) the mirror is already up. This is what removes the
   /// "floating dips behind for a moment" race: focus-time restores can
   /// never beat the z-order change; cursor-exit restores don't have to.
-  private func handleCursorMoved(_ cursor: NSPoint) async {
-    guard nativeInputLeases.isEmpty else { return }
+  private func handleCursorMoved(_ cursor: NSPoint) {
+    guard nativeInputLeases.isEmpty, !pendingCursorRestores.isEmpty || !suppressed.isEmpty else { return }
     for key in Array(pendingCursorRestores) {
       _ = reclaimPendingNativeWindow(key, at: cursor)
     }
     guard NSEvent.pressedMouseButtons == 0 else { return }
     let generation = focusPresentationGeneration
-    for key in Array(suppressed) {
+    for key in suppressed {
       // Only the *focused* float swaps back to its mirror when the cursor
       // leaves it. A hidden unoccluded sibling stays hidden — its real
       // window shows itself, and brushing the cursor across it must not
@@ -1733,29 +1794,48 @@ final class FloatingOverlayController {
       let inside = panel.frame.contains(cursor)
       let wasInside = cursorInside[key] ?? true
       cursorInside[key] = inside
-      if wasInside, !inside {
-        debugLog.log("FocusDiag", "cursor-exit restore \(key.bundleId)#\(key.windowID)")
-        // Lift demoted siblings back to the floating band on cursor exit —
-        // the last race-free moment before a possible native click-focus
-        // on a tile: a demoted (.normal) mirror left below would get
-        // raised over by the clicked window before the mouse-down tap's
-        // main-actor hop lands (the "sibling dips behind, pops back up"
-        // flicker with focus-follows-mouse off). But only *after* this
-        // mirror is opaque: lifting in the same beat puts a sibling's
-        // .floating mirror above the still-uncovered real window
-        // (.normal), visibly dropping the focused float behind the
-        // sibling at their overlap until the first fresh frame lands.
-        let frame = await visibilityWorker.windowFrame(key)
-        guard !Task.isCancelled, generation == focusPresentationGeneration else { return }
-        guard suppressed.contains(key), panels[key] != nil else { continue }
-        guard let frame else { removeWindow(key)
-          continue
+      if inside {
+        if !wasInside {
+          cursorExitTasks.removeValue(forKey: key)?.cancel()
         }
-        refresh(key, windowFrame: frame)
-        if NSEvent.pressedMouseButtons != 0 || AXWindowGeometry.flipToCocoa(frame).contains(NSEvent.mouseLocation) {
+        continue
+      }
+      guard wasInside else { continue }
+      // Most motion stays inside one panel. Only a real exit starts IPC.
+      // Re-entry, replacement and native input invalidate this exact read.
+      cursorExitTasks.removeValue(forKey: key)?.cancel()
+      cursorExitTasks[key] = Task { [weak self, weak panel, visibilityWorker] in
+        guard !Task.isCancelled else { return }
+        let read = await visibilityWorker.windowFrame(key)
+        guard !Task.isCancelled, let self else { return }
+        cursorExitTasks[key] = nil
+        guard
+          generation == focusPresentationGeneration,
+          let panel,
+          panels[key] === panel,
+          suppressed.contains(key),
+          nativeInputLeases.isEmpty
+        else { return }
+        switch read {
+        case .unavailable:
+          // No visibility evidence. Preserve the mirror and let the next
+          // pointer observation check again.
           cursorInside[key] = true
-          continue
+          return
+
+        case .missing:
+          removeWindow(key)
+          return
+
+        case .visible(let frame):
+          refresh(key, windowFrame: frame)
+          if NSEvent.pressedMouseButtons != 0 || AXWindowGeometry.flipToCocoa(frame).contains(NSEvent.mouseLocation) {
+            cursorInside[key] = true
+            return
+          }
         }
+        // Do not lift a demoted sibling above the native window until this
+        // mirror is opaque and has delivered its first fresh frame.
         restoreMirror(key, waitForFrame: true) { [weak self] in
           self?.applyStackOrder()
         }
@@ -1772,6 +1852,7 @@ final class FloatingOverlayController {
       !geometryUnavailable.contains(key),
       !captureUnavailable.contains(key)
     else { return false }
+    cursorExitTasks.removeValue(forKey: key)?.cancel()
     nativeInputLeases[key] = id
     interactionOrder.removeAll { $0 == key }
     interactionOrder.insert(key, at: 0)
@@ -1848,7 +1929,7 @@ final class FloatingOverlayController {
     if suppressed.contains(key) {
       cursorInside[key] = true
     }
-    await handleCursorMoved(NSEvent.mouseLocation)
+    handleCursorMoved(NSEvent.mouseLocation)
   }
 
   private func reportNativeInputFailure(_ reason: String) {
@@ -1864,11 +1945,16 @@ final class FloatingOverlayController {
     let generation = focusPresentationGeneration
     guard !suppressed.isEmpty else { return }
     focusedFloatPid = nil
-    for key in Array(panels.keys) {
-      let exists = await visibilityWorker.windowExists(key)
-      guard !Task.isCancelled, generation == focusPresentationGeneration else { return }
-      guard panels[key] != nil else { continue }
-      guard exists else {
+    let before = panels
+    let keys = Array(before.keys)
+    guard
+      let evidence = await visibilityWorker.focusEvidence(keys, checksOcclusion: false),
+      !Task.isCancelled,
+      generation == focusPresentationGeneration
+    else { return }
+    for key in keys {
+      guard before[key] === panels[key] else { continue }
+      guard evidence.existing.contains(key) else {
         removeWindow(key)
         continue
       }

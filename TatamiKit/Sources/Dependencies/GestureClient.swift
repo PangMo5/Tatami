@@ -175,8 +175,9 @@ private final class TrackpadSwipeRecognizer: @unchecked Sendable {
   /// macOS 26. The other CGEvent taps (BorrowChordClient/MirrorClickTap) also
   /// handle events straight in the callout with no actor hop.
   fileprivate func consume(type: CGEventType, event: CGEvent) {
-    guard EventTapAccess.shared.permitsInput() else { return }
+    guard EventTapAccess.shared.permitsCallbackInput else { return }
     if type == .tapDisabledByUserInput || type == .tapDisabledByTimeout {
+      EventTapAccess.shared.revalidateCaptureAccess()
       debugLog.log("Gesture", "tap disabled by system (\(type.rawValue)) — re-enabling")
       if let tap {
         CGEvent.tapEnable(tap: tap, enable: true)

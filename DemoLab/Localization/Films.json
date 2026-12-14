@@ -183,12 +183,19 @@
       "zh-Hans": "选择借用位置",
       "zh-Hant": "選擇借用位置"
     },
-    "Balance resets the BSP layout when Auto-balance is off.": {
-      "en": "Balance resets the BSP layout when Auto-balance is off.",
-      "ko": "자동 균등 배치가 꺼져 있으면 기본 BSP 배치로 되돌려요.",
-      "ja": "自動均等配置がオフの場合、基本の BSP 配置に戻します。",
-      "zh-Hans": "关闭自动均衡时，均衡命令会恢复默认 BSP 布局。",
-      "zh-Hant": "關閉自動平衡時，平衡指令會恢復預設 BSP 排列。"
+    "Balance makes the rows equal and keeps them stacked.": {
+      "en": "Balance makes the rows equal and keeps them stacked.",
+      "ko": "배치 균등은 위아래 배치를 유지하고 두 창의 높이를 맞춰요.",
+      "ja": "均等化すると、上下の配置を保ったまま高さがそろいます。",
+      "zh-Hans": "均衡布局会保留上下排列，让两个窗口等高。",
+      "zh-Hant": "平衡佈局會保留上下排列，讓兩個視窗等高。"
+    },
+    "Balance the current arrangement or reset the layout from the keyboard.": {
+      "en": "Balance the current arrangement or reset the layout from the keyboard.",
+      "ko": "단축키로 현재 배치를 고르게 맞추거나 기본 배치로 되돌려요.",
+      "ja": "キー操作で今の配置のままサイズをそろえたり、レイアウトをリセットしたりできます。",
+      "zh-Hans": "用快捷键均衡当前布局，或恢复默认布局。",
+      "zh-Hant": "使用快速鍵平衡目前的佈局，或還原預設佈局。"
     },
     "Borrow adds another workspace beside the current one.": {
       "en": "Borrow adds another workspace beside the current one.",
@@ -1030,6 +1037,13 @@
       "zh-Hans": "重新打开应用，仍会恢复相同布局。",
       "zh-Hant": "重新開啟 App，仍會還原相同配置。"
     },
+    "Reset puts the tiles side by side again.": {
+      "en": "Reset puts the tiles side by side again.",
+      "ko": "배치를 초기화하면 두 창이 다시 나란히 놓여요.",
+      "ja": "リセットすると、2つのウインドウが再び左右に並びます。",
+      "zh-Hans": "重置布局后，两个窗口会重新左右并排。",
+      "zh-Hant": "重設佈局後，兩個視窗會再次左右並排。"
+    },
     "Resize a split, switch workspaces, and reopen an app without losing the proportions.": {
       "en": "Resize a split, switch workspaces, and reopen an app without losing the proportions.",
       "ko": "비율을 바꾼 뒤 작업 공간을 오가고 앱을 다시 열어도 배치를 유지해요.",
@@ -1218,13 +1232,6 @@
       "ja": "選択中のウインドウと隣のウインドウを入れ替えます。",
       "zh-Hans": "交换当前选中窗口与相邻窗口的位置。",
       "zh-Hant": "交換目前選取視窗與相鄰視窗的位置。"
-    },
-    "Swap windows, change a split, resize it, and balance the workspace.": {
-      "en": "Swap windows, change a split, resize it, and balance the workspace.",
-      "ko": "창을 바꾸고 나누는 방향과 크기를 조절한 뒤 전체 비율을 맞춰요.",
-      "ja": "ウインドウを入れ替え、分割の向きと大きさを変え、全体を整えます。",
-      "zh-Hans": "交换窗口、改变分割方向、调整大小，再均衡整个布局。",
-      "zh-Hant": "交換視窗、變更分割方向、調整大小，再平均調整整個排列。"
     },
     "Switch a note between Always on Top and tiled placement, and interact with its real controls.": {
       "en": "Switch a note between Always on Top and tiled placement, and interact with its real controls.",

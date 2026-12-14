@@ -218,30 +218,10 @@ struct ProfileScopedHotKeyTests {
     settings.shortcuts.assignModifiers = []
     settings.shortcuts.borrowModifiers = []
     settings.shortcuts.focusLeft = derivedKey
-    let config = AppConfig(settings: settings)
-
-    #expect(
-      config.navigationKeyEquivalentConflict(
-        for: "a",
-        switchAction: .switchToRecentWorkspace,
-        switchOverride: explicitKey,
-        assignAction: .assignFocusedAppToRecentWorkspace,
-        assignOverride: nil,
-        borrowAction: .borrowRecentWorkspace,
-        borrowOverride: nil,
-      ) == nil
-    )
-
-    #expect(
-      config.navigationKeyEquivalentConflict(
-        for: "a",
-        switchAction: .switchToRecentWorkspace,
-        switchOverride: nil,
-        assignAction: .assignFocusedAppToRecentWorkspace,
-        assignOverride: nil,
-        borrowAction: .borrowRecentWorkspace,
-        borrowOverride: nil,
-      ) == String(localized: "Focus left")
-    )
+    var config = AppConfig(settings: settings)
+    config.settings.shortcuts.switchToRecentWorkspace = explicitKey
+    #expect(config.navigationKeyEquivalentConflict(for: "a", target: .recent) == nil)
+    config.settings.shortcuts.switchToRecentWorkspace = nil
+    #expect(config.navigationKeyEquivalentConflict(for: "a", target: .recent) == String(localized: "Focus left"))
   }
 }

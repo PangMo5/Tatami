@@ -12,13 +12,17 @@ struct PersistentConfirmationTests {
   func `a name draft finishing during navigation saves to its original workspace`() async {
     let old = Workspace(name: "Old")
     let current = Workspace(name: "Current")
-    let state = WorkspaceDetailFeature.State(workspaceId: current.id)
+    let state = WorkspaceListFeature.State()
     state.$config.withLock { $0.profiles = [Profile(name: "Default", workspaces: [old, current])] }
-    let store = TestStore(initialState: state) { WorkspaceDetailFeature() }
+    let store = TestStore(initialState: state) { WorkspaceListFeature() }
     store.exhaustivity = .off
-    await store.send(.nameSubmitted("Edited old workspace", workspaceID: old.id))
+    await store.send(.sidebarSelected(.workspace(old.id)))
+    await store.send(.detail(.nameDraftChanged(old.id, "Edited old workspace")))
+    #expect(store.state.config.workspace(id: old.id)?.name == "Old")
+    await store.send(.sidebarSelected(.workspace(current.id)))
+    await store.send(.detail(.nameEditingEnded(old.id)))
     #expect(store.state.config.workspace(id: old.id)?.name == "Edited old workspace")
-    #expect(store.state.workspace?.name == "Current")
+    #expect(store.state.detail?.editableName == "Current")
     await store.finish()
   }
 

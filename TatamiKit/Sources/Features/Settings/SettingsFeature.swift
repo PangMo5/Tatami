@@ -4,10 +4,8 @@
 import ComposableArchitecture
 import Foundation
 
-/// Owns the *side-effecting* state behind the Settings screen — CLI install
-/// status, Accessibility permission, and update availability. The declarative
-/// config toggles stay as `@Shared` bindings in the view; this reducer holds
-/// only the logic that talks to the system (install, permission, relaunch).
+/// Each edit updates just its field in the latest shared configuration. The
+/// feature also owns navigation, shortcut validation and OS interactions.
 @Reducer
 public struct SettingsFeature {
 
@@ -17,11 +15,41 @@ public struct SettingsFeature {
 
   // MARK: Public
 
+  public enum Pane: String, CaseIterable, Identifiable, Sendable {
+    case general
+    case tiling
+    case workspaces
+    case workspaceKeys
+    case focusMouse
+    case gestures
+    case appearance
+    case hooks
+
+    public var id: String {
+      rawValue
+    }
+  }
+
+  public struct SearchSelection: Equatable, Sendable {
+    public let id: String
+    public let request: UInt64
+  }
+
   @ObservableState
   public struct State: Equatable {
+
+    // MARK: Lifecycle
+
     public init() { }
 
+    // MARK: Public
+
     @Shared(.tatamiConfig) public var config
+    public var pane: Pane? = .general
+    public var searchText = ""
+    public var searchSelection: SearchSelection?
+    public var isCLIReferencePresented = false
+    public var confirmationGroup: ConfirmationKind.Group?
     public var cli = CLIStatus()
     public var hooks = HookSettingsFeature.State()
     public var overlayAwareApps = OverlayAwareAppsFeature.State()
@@ -32,10 +60,49 @@ public struct SettingsFeature {
     public var hasScreenRecordingPermission = true
     public var suppressConfirmation = false
     @Presents public var alert: AlertState<Action.Alert>?
+
+    /// SwiftUI observes these only in the sidebar. Keep text input independent
+    /// of form rendering and use the latest config for shortcut aliases.
+    public var isSearching: Bool {
+      !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    public var searchResults: [SettingsSearchItem] {
+      guard isSearching else { return [] }
+      return SettingsSearch.results(for: searchText, in: SettingsSearchCatalog.items(config: config))
+    }
+
+    /// A projected writable field lets BindingReducer apply a single change
+    /// atomically instead of replacing a potentially stale AppSettings copy.
+    public subscript<Value: Sendable & Equatable>(
+      setting path: WritableKeyPath<AppSettings, Value> & Sendable
+    ) -> Value {
+      get { config.settings[keyPath: path] }
+      set {
+        guard config.settings[keyPath: path] != newValue else { return }
+        $config.withLock { $0.settings[keyPath: path] = newValue }
+      }
+    }
+
+    // MARK: Internal
+
+    var searchRequest: UInt64 = 0
+
   }
 
-  public enum Action {
-    /// View appeared — read current status and start the updater stream.
+  public enum Action: BindableAction {
+    case binding(BindingAction<State>)
+    case paneSelected(Pane?)
+    case searchResultSelected(SettingsSearchItem)
+    case sectionRequested(Pane)
+    case guidedSetupTapped
+    case revealDebugLogTapped
+    case shortcutRecorded(ShortcutSetting, HotKey?)
+    case navigationKeyRecorded(WorkspaceNavigationTarget, String?)
+    case modifierChanged(WorkspaceNavigationOperation, token: String, enabled: Bool)
+    case gestureSelected(TrackpadGesture, GestureAction)
+    case confirmationChanged(ConfirmationKind, Bool)
+    /// View appeared — read current status and observe permission changes.
     case task
     case refreshCLIStatus
     case cliStatusLoaded(CLIStatus)
@@ -67,6 +134,7 @@ public struct SettingsFeature {
 
   public var body: some ReducerOf<Self> {
     CombineReducers {
+      BindingReducer()
       Scope(state: \.hooks, action: \.hooks) {
         HookSettingsFeature()
       }
@@ -78,6 +146,79 @@ public struct SettingsFeature {
       }
       Reduce { state, action in
         switch action {
+        case .binding:
+          return .none
+
+        case .paneSelected(let pane):
+          guard state.pane != pane else { return .none }
+          state.pane = pane
+          state.searchSelection = nil
+          return .none
+
+        case .searchResultSelected(let item):
+          guard let pane = Pane(rawValue: item.pane) else { return .none }
+          state.pane = pane
+          state.searchRequest &+= 1
+          state.searchSelection = SearchSelection(id: item.id, request: state.searchRequest)
+          return .none
+
+        case .sectionRequested(let pane):
+          state.searchText = ""
+          state.searchSelection = nil
+          state.pane = pane
+          return .none
+
+        case .guidedSetupTapped:
+          return .none
+
+        case .revealDebugLogTapped:
+          return .run { [appCommands] _ in await appCommands.revealDebugLog() }
+
+        case .shortcutRecorded(let field, let key):
+          guard state.config.settings.shortcuts[field] != key else { return .none }
+          if let key, !key.canRecordGlobally || state.config.shortcutConflict(for: key, excluding: field.action) != nil {
+            return .none
+          }
+          state.$config.withLock { $0.settings.shortcuts[field] = key }
+          return .none
+
+        case .navigationKeyRecorded(let target, let key):
+          guard state.config.settings.shortcuts[target] != key else { return .none }
+          if let key, state.config.navigationKeyEquivalentConflict(for: key, target: target) != nil {
+            return .none
+          }
+          state.$config.withLock { $0.settings.shortcuts[target] = key }
+          return .none
+
+        case .modifierChanged(let operation, let token, let enabled):
+          state.$config.withLock { config in
+            var modifiers = config.settings.shortcuts[modifiers: operation].filter { $0 != token }
+            if enabled {
+              modifiers.append(token)
+            }
+            config.settings.shortcuts[modifiers: operation] = modifiers
+          }
+          return .none
+
+        case .gestureSelected(let gesture, let action):
+          guard
+            gesture.fingerCount == 3 || gesture.fingerCount == 4,
+            action.isAvailable(in: state.config),
+            state.config.settings.gestures.action(for: gesture) != action
+          else { return .none }
+          state.$config.withLock { config in
+            if gesture.fingerCount == 3 {
+              config.settings.gestures.threeFinger[gesture.direction] = action
+            } else {
+              config.settings.gestures.fourFinger[gesture.direction] = action
+            }
+          }
+          return .none
+
+        case .confirmationChanged(let kind, let enabled):
+          state.$config.withLock { $0.settings.confirmations[kind] = enabled }
+          return .none
+
         case .confirmationSuppressionChanged(let suppressed):
           state.suppressConfirmation = suppressed
           return .none
@@ -96,12 +237,14 @@ public struct SettingsFeature {
               for await _ in accessibility.changes() {
                 await send(.accessibilityChanged)
               }
-            },
+            }
+            .cancellable(id: CancelID.accessibility, cancelInFlight: true),
             .run { [screenRecording] send in
               for await _ in screenRecording.changes() {
                 await send(.screenRecordingChanged)
               }
-            },
+            }
+            .cancellable(id: CancelID.screenRecording, cancelInFlight: true),
           )
 
         case .refreshCLIStatus:
@@ -110,7 +253,7 @@ public struct SettingsFeature {
             guard !Task.isCancelled else { return }
             await send(.cliStatusLoaded(status))
           }
-          .cancellable(id: "cli-status", cancelInFlight: true)
+          .cancellable(id: CancelID.cliStatus, cancelInFlight: true)
 
         case .cliStatusLoaded(let status):
           state.cli = status
@@ -177,7 +320,10 @@ public struct SettingsFeature {
           return .run { [accessibility] _ in await accessibility.relaunch() }
 
         case .checkForUpdatesTapped:
-          return .run { [updater] _ in await updater.checkForUpdates() }
+          return .run { @MainActor [appCommands, updater, config = state.$config] _ in
+            appCommands.activate()
+            updater.checkForUpdates(UpdatePreferences(config.wrappedValue.settings.general))
+          }
 
         case .shortcutRecordingChanged(let recording):
           return .run { [hotKeys] _ in await hotKeys.setRecording(recording) }
@@ -207,10 +353,19 @@ public struct SettingsFeature {
 
   // MARK: Internal
 
+  @Dependency(\.appCommands) var appCommands
   @Dependency(\.cliInstaller) var cliInstaller
   @Dependency(\.accessibility) var accessibility
   @Dependency(\.screenRecording) var screenRecording
   @Dependency(\.updater) var updater
   @Dependency(\.hotKeys) var hotKeys
+
+  // MARK: Private
+
+  private enum CancelID {
+    case accessibility
+    case cliStatus
+    case screenRecording
+  }
 
 }

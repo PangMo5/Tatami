@@ -162,6 +162,7 @@ resizeShrink = "ctrl + alt - -"
 toggleOrientation = "ctrl + alt - s"
 toggleFullscreen = "ctrl + alt - return"
 balance = "ctrl + alt - e"
+resetLayout = "ctrl + alt - r"
 
 cycleNextWindow = "alt - tab"
 cyclePreviousWindow = "alt + shift - tab"

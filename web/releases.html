@@ -29,7 +29,7 @@
 <header class="releases-head">
   <p class="eyebrow">Release notes</p>
   <h1>What's new</h1>
-  <p class="sub">Every version of Tatami, newest first. Release notes are shown in their original language.</p>
+  <p class="sub">Stable releases, newest first. Release notes appear in their original language. See <a href="https://github.com/PangMo5/Tatami/releases">all releases on GitHub</a> for Nightly previews.</p>
 </header>
 
 <div class="release-list" id="list" data-no-notes="No notes." data-load-error="Could not load the changelog. Read the original releases on">
@@ -72,7 +72,7 @@
     return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   }
 
-  // Split CHANGELOG.md into version sections (each starts with a "## " heading).
+  // Every level-two heading ends a section. Only stable version headings start one.
   function parse(md) {
     const entries = [];
     let cur = null;
@@ -80,7 +80,8 @@
       const h = line.match(/^##\s+(.+?)\s*$/);
       if (h) {
         if (cur) entries.push(cur);
-        cur = { head: h[1], body: [] };
+        const release = h[1].match(/^v?(\d+\.\d+\.\d+)(?:\s+\((\d{4}-\d{2}-\d{2})\))?$/);
+        cur = release ? { version: release[1], date: release[2], body: [] } : null;
       } else if (cur) {
         cur.body.push(line);
       }
@@ -105,10 +106,9 @@
 
     list.innerHTML = "";
     for (const e of entries) {
-      const m = e.head.match(/^(.+?)\s+\((\d{4}-\d{2}-\d{2})\)$/);
-      const version = (m ? m[1] : e.head).trim();
-      const date = m ? fmtDate(m[2].trim()) : "";
-      const tag = "v" + version.replace(/^v/, "");
+      const version = e.version;
+      const date = e.date ? fmtDate(e.date) : "";
+      const tag = "v" + version;
       const body = e.body.join("\n").trim();
 
       const el = document.createElement("article");

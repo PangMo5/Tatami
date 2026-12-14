@@ -5,7 +5,7 @@
 # Tatami <img src="Resources/Marketing/app-icon.png" align="right" height="128" />
 
 [![Latest release](https://img.shields.io/github/v/release/PangMo5/Tatami?sort=semver)](https://github.com/PangMo5/Tatami/releases/latest)
-[![Download](https://img.shields.io/github/downloads/PangMo5/Tatami/total)](https://github.com/PangMo5/Tatami/releases)
+[![Download](https://img.shields.io/github/downloads/PangMo5/Tatami/total)](https://github.com/PangMo5/Tatami/releases/latest)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-blue)
 [![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL%203.0--only-blue)](LICENSE)
 
@@ -102,7 +102,7 @@ displays, and automation that work together, with native settings and no SIP cha
 - **Keyboard operations:** With the recommended bindings, use `ctrl + alt` with `h`, `j`, `k`, or `l` to focus, arrow keys to swap, and `=` or `-` to grow or shrink the focused tile.
 - **Interactive window switching:** Tap the window-switch shortcut for an immediate switch, or hold its modifier for a compact app / window switcher. It stays scoped to the display under the pointer, can include Shared Apps, shows each window's current state, and lets you choose the exact target with the keyboard or pointer.
 - **Zoom and splits:** Fill the workspace with one window or toggle split orientation.
-- **Tree transforms:** Rotate, mirror, and balance the layout.
+- Rotate or mirror the layout in the editor. **Balance** evens out rows and columns while keeping your splits. **Reset Layout** rebuilds the splits in the current tile order. Both keep stacks together.
 - **Drag editing:** Swap or re-insert a window with a live placement preview. Manual edge resizing synchronizes back into the tree.
 - **Persistent layouts:** Keep each workspace's tree and ratios across workspace switches, relaunches, and system sleep.
 - **Configurable spacing:** Set inner and outer gaps.
@@ -170,7 +170,7 @@ displays, and automation that work together, with native settings and no SIP cha
 - **Plain TOML:** Edit `~/.config/tatami/config.toml` with XDG support and live reloads.
 - **Native hook editor:** Add, edit, delete, enable, or disable lifecycle and action-feedback hooks in **Settings → Hooks**, including their executable, argv, environment, working directory, and timeout.
 - **Scriptable CLI:** Use domain commands such as `tatami workspace activate <workspace>` and `tatami workspace list`.
-- **Automatic updates:** Receive releases through Sparkle.
+- **Update channels** let you stay on stable releases or opt in to Nightly previews through Sparkle.
 
 <br clear="right" />
 
@@ -206,6 +206,14 @@ brew install --cask pangmo5/tap/tatami
 Or download the signed & notarized `.dmg` from the
 [latest release](https://github.com/PangMo5/Tatami/releases/latest). Each
 release also links its exact corresponding source archive.
+
+### Update channels
+
+Homebrew and the main download both install the stable release. To try
+upcoming changes in the same signed app, open **Settings → General → Updates**
+and choose **Nightly** under **Update channel**. Both channels offer newer
+stable releases. Switching back to **Stable** stops preview updates and keeps
+your current build until a newer stable release is available.
 
 ### Build from source
 

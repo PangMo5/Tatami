@@ -193,6 +193,13 @@ struct MarkerWindowStack: Sendable {
 
   var order: [CGWindowID: Int]
 
+  /// A normal-level panel participates in macOS window snapping, even
+  /// with ignoresMouseEvents enabled. Move the badge one level above a
+  /// normal window before mouse-down. Keep floating and mirror levels intact.
+  static func nativeBadgeLevel(ownerLayer: Int) -> Int {
+    ownerLayer == NSWindow.Level.normal.rawValue ? ownerLayer + 1 : ownerLayer
+  }
+
   func exposure(of frame: CGRect, on owner: CGWindowID, ignoring markers: Set<CGWindowID>) -> Exposure {
     guard
       !frame.isEmpty,
@@ -201,10 +208,12 @@ struct MarkerWindowStack: Sendable {
       windows[rank].surface.frame.contains(frame)
     else { return .unavailable }
     let layer = windows[rank].surface.layer
-    // The compositor already places higher layers above both the owner and
-    // its badge. Their bounds can include clear areas, such as the Dock canvas.
+    // A normal window can cover the badge's owner even though the badge
+    // itself is above that window. Check both levels. Higher layers already
+    // composite above both and can include clear areas such as the Dock.
+    let badgeLevel = Self.nativeBadgeLevel(ownerLayer: layer)
     let cover = windows[..<rank].first { window in
-      window.surface.layer == layer && window.alpha > 0 && !markers.contains(window.id)
+      (layer...badgeLevel).contains(window.surface.layer) && window.alpha > 0 && !markers.contains(window.id)
         && !window.surface.frame.intersection(frame).isEmpty
     }
     guard let cover else { return .exposed }
@@ -254,6 +263,43 @@ private final class MarkerGeometryCancellationFlag: @unchecked Sendable {
 
   private let lock = NSLock()
   private var cancelled = false
+
+}
+
+// MARK: - MarkerPresentationWatch
+
+/// A compositor transition starts at an AX change or at overview exit.
+/// Polls may add unresolved keys but cannot extend their own lifetime. Use
+/// the existing frame-presentation bound for both paths, including a failed
+/// census. An unavailable result never publishes an empty marker stack.
+struct MarkerPresentationWatch {
+
+  // MARK: Internal
+
+  mutating func start(
+    _ keys: Set<WindowKey>,
+    now: ContinuousClock.Instant = .now,
+    isNewTransition: Bool = true,
+  ) {
+    pending.formUnion(keys)
+    if isNewTransition || deadline == nil {
+      deadline = now + .milliseconds(250)
+    }
+  }
+
+  mutating func remove(_ key: WindowKey) {
+    pending.remove(key)
+  }
+
+  func shouldWait(for unsettled: Set<WindowKey>?, now: ContinuousClock.Instant = .now) -> Bool {
+    guard let deadline, now < deadline else { return false }
+    return unsettled.map { !pending.isDisjoint(with: $0) } ?? true
+  }
+
+  // MARK: Private
+
+  private var pending = Set<WindowKey>()
+  private var deadline: ContinuousClock.Instant?
 
 }
 
@@ -385,6 +431,9 @@ private final class MarkerGeometryWorker: @unchecked Sendable {
   private var coveringKeys = Set<WindowKey>()
   private var elements = [WindowKey: AXUIElement]()
   private var nativeFrames = [WindowKey: CGRect]()
+  /// While the compositor catches up, repeated polls of a subscribed AX
+  /// window at the same server rect need no further synchronous AX queries.
+  private var checkedServerFrames = [WindowKey: CGRect]()
   private var keyByWindowID = [CGWindowID: WindowKey]()
   private var observers = [pid_t: AXObserver]()
   private var subscribed = Set<WindowKey>()
@@ -396,8 +445,7 @@ private final class MarkerGeometryWorker: @unchecked Sendable {
   private var presentationObserver: Timer?
   private var nativeFrameMatches = Set<WindowKey>()
   private var overviewAnimatedWindows = Set<WindowKey>()
-  private var pendingFramePresentation = Set<WindowKey>()
-  private var framePresentationDeadline: ContinuousClock.Instant?
+  private var presentationWatch = MarkerPresentationWatch()
   private let focusLock = NSLock()
   private var latestFocusSnapshotGeneration: UInt64 = 0
   private var currentFocusSnapshot: (
@@ -593,6 +641,7 @@ private final class MarkerGeometryWorker: @unchecked Sendable {
   private func snapshotSurfaces(
     _ keys: Set<WindowKey>,
     forceFrameReadFor: Set<WindowKey> = [],
+    isPresentationCheck: Bool = false,
     isCancelled: @Sendable () -> Bool,
   ) -> MarkerNativeSnapshot? {
     guard !keys.isEmpty else {
@@ -621,6 +670,7 @@ private final class MarkerGeometryWorker: @unchecked Sendable {
         }
       }
       overviewWindowIDs = overviewIDs
+      checkedServerFrames.removeAll(keepingCapacity: true)
       observePresentation()
       // Mission Control owns this stack until its last surface is gone.
       // Keep the placed panels transient and don't commit preview ordering.
@@ -639,12 +689,15 @@ private final class MarkerGeometryWorker: @unchecked Sendable {
       var surface = windows[index].surface
       // A matching server frame needs no IPC. Otherwise ask the actual AX
       // window, including when the server is showing a transformed thumbnail.
-      if forceFrameReadFor.contains(key) || nativeFrames[key] != surface.frame {
+      let alreadyChecked = isPresentationCheck && subscribed.contains(key) && checkedServerFrames[key] == surface.frame
+      if forceFrameReadFor.contains(key) || (!alreadyChecked && nativeFrames[key] != surface.frame) {
+        checkedServerFrames[key] = nil
         if let element = elements[key], let frame = AXWindowGeometry.frame(of: element), !frame.isEmpty {
           if nativeFrames[key] != frame {
             changedNativeFrames.insert(key)
           }
           nativeFrames[key] = frame
+          checkedServerFrames[key] = surface.frame
         }
       }
       // A temporary AX failure during a transition cannot authorize a new
@@ -664,8 +717,7 @@ private final class MarkerGeometryWorker: @unchecked Sendable {
         // AX can announce the final frame before WindowServer presents it.
         // Follow only that observed transition, with a bound for apps whose
         // AX and server frames never agree (for example, custom title bars).
-        pendingFramePresentation.formUnion(pending)
-        framePresentationDeadline = .now + .milliseconds(250)
+        presentationWatch.start(pending, isNewTransition: !isPresentationCheck)
         observePresentation()
       }
     }
@@ -689,24 +741,30 @@ private final class MarkerGeometryWorker: @unchecked Sendable {
       return
     }
     for id in overviewWindowIDs {
-      guard let rows = CGWindowListCopyWindowInfo(.optionIncludingWindow, id) as? [[String: Any]] else { return }
-      if rows.contains(where: { ($0[kCGWindowIsOnscreen as String] as? Bool) == true }) {
+      guard let rows = CGWindowListCopyWindowInfo(.optionIncludingWindow, id) as? [[String: Any]] else { break }
+      if rows.contains(where: {
+        ($0[kCGWindowIsOnscreen as String] as? Bool) == true
+          && ($0[kCGWindowAlpha as String] as? Double ?? 1) > 0
+      }) {
         return
       }
     }
-    let keys = targetKeys
-    guard let snapshot = snapshotSurfaces(keys, isCancelled: { false }) else { return }
-    // The overview background can order out while its thumbnails are still
-    // being restored. Only wait for windows observed animating away from a
-    // previously matching native frame, and permit windows that left screen.
-    guard snapshot.unsettledFrames.isDisjoint(with: overviewAnimatedWindows) else { return }
-    if
-      let deadline = framePresentationDeadline,
-      .now < deadline,
-      !snapshot.unsettledFrames.isDisjoint(with: pendingFramePresentation)
-    {
+    if !overviewWindowIDs.isEmpty {
+      // The last overview surface can leave before its thumbnails finish.
+      // Apply the same finite convergence policy as an ordinary AX change.
+      presentationWatch.start(overviewAnimatedWindows)
+      overviewWindowIDs.removeAll()
+      overviewAnimatedWindows.removeAll()
+    }
+    guard let snapshot = snapshotSurfaces(targetKeys, isPresentationCheck: true, isCancelled: { false }) else {
+      // Another overview may already own the stack. Otherwise a failed
+      // census must not leave a 30 Hz timer running for the entire session.
+      if overviewWindowIDs.isEmpty, !presentationWatch.shouldWait(for: nil) {
+        stopObservingPresentation()
+      }
       return
     }
+    guard !presentationWatch.shouldWait(for: snapshot.unsettledFrames) else { return }
     stopObservingPresentation()
     nativeFrameMatches = Set(snapshot.surfaces.keys).subtracting(snapshot.unsettledFrames)
     let update = MarkerGeometryUpdate(snapshot: snapshot, targetGeneration: targetGeneration)
@@ -719,8 +777,8 @@ private final class MarkerGeometryWorker: @unchecked Sendable {
     presentationObserver = nil
     overviewWindowIDs.removeAll()
     overviewAnimatedWindows.removeAll()
-    pendingFramePresentation.removeAll()
-    framePresentationDeadline = nil
+    presentationWatch = MarkerPresentationWatch()
+    checkedServerFrames.removeAll(keepingCapacity: true)
   }
 
   private func removeStaleElements() {
@@ -744,7 +802,10 @@ private final class MarkerGeometryWorker: @unchecked Sendable {
       }
       elements[key] = nil
       nativeFrames[key] = nil
+      checkedServerFrames[key] = nil
       nativeFrameMatches.remove(key)
+      overviewAnimatedWindows.remove(key)
+      presentationWatch.remove(key)
       keyByWindowID[key.windowID] = nil
       pendingGeometryKeys.remove(key)
     }
@@ -1042,14 +1103,16 @@ private final class MarkerController {
     } else if let native = nativeSurfaces[key] {
       bounds = native.frame
       sourceID = key.windowID
-      level = NSWindow.Level(rawValue: native.layer)
+      level = NSWindow.Level(rawValue: MarkerWindowStack.nativeBadgeLevel(ownerLayer: native.layer))
     } else {
       panel.orderOut(nil)
       exposedKeys.remove(key)
       lastFrame[key] = nil
       return nil
     }
-    let content = dotRect(in: bounds, size: style.contentSize, corner: corner).insetBy(dx: glowPadding, dy: glowPadding)
+    let markerRect = dotRect(in: bounds, size: style.contentSize, corner: corner)
+    let cocoa = AXWindowGeometry.flipToCocoa(markerRect)
+    let content = markerRect.insetBy(dx: glowPadding, dy: glowPadding)
     let exposure = stack.exposure(of: content, on: sourceID, ignoring: markerIDs)
     if exposure == .exposed {
       exposedKeys.insert(key)
@@ -1057,7 +1120,10 @@ private final class MarkerController {
       exposedKeys.remove(key)
       hideImmediately(panel)
     }
-    place(panel, key: key, style: style, windowFrame: bounds)
+    if panel.frame != cocoa {
+      panel.setFrame(cocoa, display: true, animate: false)
+    }
+    lastFrame[key] = cocoa
     let levelChanged = panel.level != level
     if levelChanged {
       panel.level = level
@@ -1087,14 +1153,6 @@ private final class MarkerController {
       panel.animator().alphaValue = 0
     }
     panel.alphaValue = 0
-  }
-
-  private func place(_ panel: NSPanel, key: WindowKey, style: Style, windowFrame: CGRect) {
-    let cocoa = AXWindowGeometry.flipToCocoa(dotRect(in: windowFrame, size: style.contentSize, corner: corner))
-    if panel.frame != cocoa {
-      panel.setFrame(cocoa, display: true, animate: false)
-    }
-    lastFrame[key] = cocoa
   }
 
   /// Visibility only, from the *cached* dot rect — no AX round trip. Used by
@@ -1134,7 +1192,8 @@ private final class MarkerController {
     let needed = hideOnHover && !exposedKeys.isEmpty
     if needed, hoverMonitor == nil {
       hoverMonitor = NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved) { [weak self] _ in
-        Task { @MainActor [weak self] in
+        // AppKit delivers NSEvent monitors on the main thread.
+        MainActor.assumeIsolated {
           self?.handleHover(cursor: NSEvent.mouseLocation)
         }
       }

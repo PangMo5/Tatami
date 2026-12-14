@@ -37,7 +37,7 @@ struct FrameApplication: Sendable, Hashable {
 ///
 /// Each submission reserves its place on every PID lane before taking the fast
 /// WindowServer snapshot. A lane that was busy at reservation time always gets
-/// one queued revalidation, even when the outer snapshot looked current, so an
+/// one queued revalidation after all earlier operations complete, so an
 /// older partial write cannot land after the fast path and leave stale geometry
 /// behind. Reservations are submitted in-order even when concurrent preflights
 /// finish out-of-order.
@@ -63,7 +63,7 @@ final class WindowFrameApplyCoordinator: Sendable {
   }
 
   typealias CancellationCheck = @Sendable () -> Bool
-  typealias CurrentFrames = @Sendable () -> [CGWindowID: CGRect]
+  typealias CurrentFrames = @Sendable ([WindowKey]) -> [CGWindowID: CGRect]
   typealias ApplyForPID = @Sendable (
     _ pid: pid_t,
     _ frames: [WindowKey: CGRect],
@@ -73,86 +73,77 @@ final class WindowFrameApplyCoordinator: Sendable {
   ) -> Void
   typealias DidSkip = @Sendable (Skip) -> Void
 
+  var activePIDCount: Int {
+    laneRegistry.activePIDCount
+  }
+
   func apply(_ request: FrameApplication) async {
     guard !request.windowFrames.isEmpty, !Task.isCancelled else { return }
 
     let framesByPID = Dictionary(grouping: request.windowFrames, by: { $0.key.pid })
       .mapValues { Dictionary(uniqueKeysWithValues: $0) }
-    let reservation = await laneRegistry.reserve(pids: Array(framesByPID.keys))
-    guard !Task.isCancelled else {
-      for ticket in reservation.tickets.values {
-        ticket.lane.completeWithoutWork(ticket: ticket.ticket)
+    let tickets = laneRegistry.reserve(pids: framesByPID.keys)
+
+    // A forced mutation never consumes current geometry. A busy lane must wait
+    // for its older writer before reading geometry, so exclude it from the
+    // shared preflight too. Keep synchronous IPC off the cooperative executor.
+    let idleKeys = request.forceAllFrames ? [] : request.windowFrames.keys.filter {
+      tickets[$0.pid]?.wasBusy == false
+    }
+    let visible: [CGWindowID: CGRect] =
+      if idleKeys.isEmpty {
+        [:]
+      } else {
+        await preflightQueue.run { [currentFrames] in currentFrames(idleKeys) }
+      }
+
+    var queued = [PIDWork]()
+    for (pid, frames) in framesByPID {
+      guard let ticket = tickets[pid] else { preconditionFailure("Missing PID reservation") }
+      let pending = ticket.wasBusy
+        ? frames
+        : WindowTilerClient.framesNeedingApply(
+          targets: frames,
+          visibleFrames: visible,
+          forceAllFrames: request.forceAllFrames,
+        )
+      if pending.isEmpty || Task.isCancelled {
+        laneRegistry.completeWithoutWork(ticket)
+      } else {
+        queued.append(PIDWork(ticket: ticket, frames: pending))
+      }
+    }
+    guard !queued.isEmpty else {
+      if !Task.isCancelled {
+        didSkip(.request(frameCount: request.windowFrames.count))
       }
       return
     }
 
-    // Keep the cheap WindowServer probe out of every AX lane. Already-current
-    // PIDs with an idle lane return without queueing any worker operation.
-    let initialVisibleFrames = currentFrames()
-    let initiallyPending = WindowTilerClient.framesNeedingApply(
-      targets: request.windowFrames,
-      visibleFrames: initialVisibleFrames,
-      forceAllFrames: request.forceAllFrames,
-    )
-    let pidsNeedingWrite = Set(initiallyPending.keys.map(\.pid))
-    let work = framesByPID.compactMap { pid, frames -> PIDWork? in
-      guard let ticket = reservation.tickets[pid] else { return nil }
-      return PIDWork(
-        pid: pid,
-        frames: frames,
-        lane: ticket.lane,
-        ticket: ticket.ticket,
-        needsWrite: pidsNeedingWrite.contains(pid),
-        wasBusy: ticket.wasBusy,
-      )
-    }
-    let queuedWork = work.filter { $0.needsWrite || $0.wasBusy }
-    for item in work where !item.needsWrite && !item.wasBusy {
-      item.lane.completeWithoutWork(ticket: item.ticket)
-    }
-    guard !queuedWork.isEmpty else {
-      didSkip(.request(frameCount: request.windowFrames.count))
-      return
-    }
-
     let cancellation = SynchronousCancellationFlag()
-    let currentFramesSnapshot = currentFrames
-    let applyPID = applyForPID
-    let reportSkip = didSkip
     await withTaskCancellationHandler {
       await withTaskGroup(of: Void.self) { group in
-        for item in queuedWork {
-          group.addTask {
-            await item.lane.perform(
-              ticket: item.ticket
-            ) {
+        for item in queued {
+          group.addTask { [self] in
+            await laneRegistry.perform(item.ticket) { [self] in
               let isCancelled: CancellationCheck = { cancellation.isCancelled }
               guard !isCancelled() else { return }
-
-              // An older same-PID operation may have completed or partially
-              // written since the fast preflight. Re-snapshot only after a
-              // busy lane reaches us. An idle lane has no older Tatami writer,
-              // so the shared fast snapshot is already its exact baseline and
-              // avoids one full WindowServer enumeration per app.
-              let visibleFrames = item.wasBusy
-                ? currentFramesSnapshot()
-                : initialVisibleFrames
-              let pendingFrames = WindowTilerClient.framesNeedingApply(
-                targets: item.frames,
-                visibleFrames: visibleFrames,
-                forceAllFrames: request.forceAllFrames,
-              )
-              guard !pendingFrames.isEmpty else {
-                reportSkip(.pid(item.pid, frameCount: item.frames.count))
+              let pid = item.ticket.pid
+              let current: [CGWindowID: CGRect]
+              let pending: [WindowKey: CGRect]
+              if item.ticket.wasBusy, !request.forceAllFrames {
+                current = currentFrames(Array(item.frames.keys))
+                pending = WindowTilerClient.framesNeedingApply(targets: item.frames, visibleFrames: current)
+              } else {
+                current = visible
+                pending = item.frames
+              }
+              guard !pending.isEmpty else {
+                didSkip(.pid(pid, frameCount: item.frames.count))
                 return
               }
-              applyPID(
-                item.pid,
-                pendingFrames,
-                visibleFrames,
-                request.forceAllFrames,
-                isCancelled,
-              )
+              guard !isCancelled() else { return }
+              applyForPID(pid, pending, current, request.forceAllFrames, isCancelled)
             }
           }
         }
@@ -165,115 +156,61 @@ final class WindowFrameApplyCoordinator: Sendable {
   // MARK: Private
 
   private struct PIDWork: Sendable {
-    var pid: pid_t
+    var ticket: WindowFrameApplyLaneRegistry.Ticket
     var frames: [WindowKey: CGRect]
-    var lane: WindowFrameApplyLane
-    var ticket: UInt64
-    var needsWrite: Bool
-    var wasBusy: Bool
   }
 
   private let currentFrames: CurrentFrames
   private let applyForPID: ApplyForPID
   private let didSkip: DidSkip
   private let laneRegistry = WindowFrameApplyLaneRegistry()
+  private let preflightQueue = BlockingWorkQueue(label: "dev.PangMo5.Tatami.frame-preflight")
 
-}
-
-// MARK: - WindowFrameApplyReservation
-
-private struct WindowFrameApplyReservation: Sendable {
-  var tickets: [pid_t: WindowFrameApplyLaneTicket]
-}
-
-// MARK: - WindowFrameApplyLaneTicket
-
-private struct WindowFrameApplyLaneTicket: Sendable {
-  var lane: WindowFrameApplyLane
-  var ticket: UInt64
-  var wasBusy: Bool
 }
 
 // MARK: - WindowFrameApplyLaneRegistry
 
-private actor WindowFrameApplyLaneRegistry {
+/// The lock guards admission and submission order only. Dispatch the ready
+/// prefix before unlocking so a later submitter cannot overtake it. AX work
+/// runs on independent queues and never owns this lock during IPC.
+private final class WindowFrameApplyLaneRegistry: @unchecked Sendable {
 
   // MARK: Internal
 
-  func reserve(pids: [pid_t]) -> WindowFrameApplyReservation {
-    var tickets = [pid_t: WindowFrameApplyLaneTicket]()
-    tickets.reserveCapacity(pids.count)
-    for pid in pids {
-      let lane: WindowFrameApplyLane
-      if let existing = lanes[pid] {
-        lane = existing
-      } else {
-        lane = WindowFrameApplyLane(pid: pid)
-        lanes[pid] = lane
-      }
-      let reservation = lane.reserve()
-      tickets[pid] = WindowFrameApplyLaneTicket(
-        lane: lane,
-        ticket: reservation.ticket,
-        wasBusy: reservation.wasBusy,
-      )
-    }
-    return WindowFrameApplyReservation(tickets: tickets)
+  struct Ticket: Sendable {
+    let pid: pid_t
+    let number: UInt64
+    let wasBusy: Bool
   }
 
-  // MARK: Private
-
-  private var lanes = [pid_t: WindowFrameApplyLane]()
-
-}
-
-// MARK: - WindowFrameApplyLane
-
-/// The lock only protects synchronous admission metadata. Blocking AX calls run
-/// on `queue`; they never execute while the lock is held.
-private final class WindowFrameApplyLane: @unchecked Sendable {
-
-  // MARK: Lifecycle
-
-  init(pid: pid_t) {
-    queue = DispatchQueue(
-      label: "dev.PangMo5.Tatami.ax-frame-apply.\(pid)",
-      qos: .userInitiated,
-    )
+  var activePIDCount: Int {
+    lock.withLock { lanes.count }
   }
 
-  // MARK: Internal
-
-  /// Reserve ordering before WindowServer preflight. `wasBusy` includes older
-  /// reservations whose preflight has not submitted yet, not only work already
-  /// running on the Dispatch queue.
-  func reserve() -> (ticket: UInt64, wasBusy: Bool) {
+  func reserve(pids: some Sequence<pid_t>) -> [pid_t: Ticket] {
     lock.withLock {
-      nextTicket &+= 1
-      let wasBusy = unresolvedReservationCount > 0
-      unresolvedReservationCount += 1
-      return (ticket: nextTicket, wasBusy: wasBusy)
+      var tickets = [pid_t: Ticket]()
+      for pid in pids {
+        let lane = lanes[pid] ?? Lane(pid: pid)
+        lanes[pid] = lane
+        tickets[pid] = Ticket(pid: pid, number: lane.nextTicket, wasBusy: lane.outstanding > 0)
+        lane.nextTicket &+= 1
+        lane.outstanding += 1
+      }
+      return tickets
     }
   }
 
-  func completeWithoutWork(ticket: UInt64) {
-    let ready = lock.withLock {
-      submissions[ticket] = .noWork
-      return dequeueReadySubmissions()
-    }
-    enqueue(ready)
+  func completeWithoutWork(_ ticket: Ticket) {
+    submit(ticket, .noWork)
   }
 
   func perform(
-    ticket: UInt64,
+    _ ticket: Ticket,
     _ operation: @escaping @Sendable () -> Void,
   ) async {
     await withCheckedContinuation { continuation in
-      let ready = lock.withLock {
-        submissions[ticket] = .work(operation, continuation)
-        return dequeueReadySubmissions()
-      }
-      enqueue(ready)
+      submit(ticket, .work(operation, continuation))
     }
   }
 
@@ -284,39 +221,59 @@ private final class WindowFrameApplyLane: @unchecked Sendable {
     case work(@Sendable () -> Void, CheckedContinuation<Void, Never>)
   }
 
-  private let queue: DispatchQueue
-  private let lock = NSLock()
-  private var nextTicket: UInt64 = 0
-  private var nextTicketToEnqueue: UInt64 = 1
-  private var unresolvedReservationCount = 0
-  private var submissions = [UInt64: Submission]()
+  private final class Lane {
 
-  private func dequeueReadySubmissions() -> [Submission] {
-    var ready = [Submission]()
-    while let submission = submissions.removeValue(forKey: nextTicketToEnqueue) {
-      nextTicketToEnqueue &+= 1
-      if case .noWork = submission {
-        unresolvedReservationCount -= 1
-      }
-      ready.append(submission)
+    // MARK: Lifecycle
+
+    init(pid: pid_t) {
+      self.pid = pid
     }
-    return ready
+
+    // MARK: Internal
+
+    let pid: pid_t
+    var nextTicket: UInt64 = 0
+    var nextToEnqueue: UInt64 = 0
+    var outstanding = 0
+    var submissions = [UInt64: Submission]()
+    lazy var queue = DispatchQueue(
+      label: "dev.PangMo5.Tatami.ax-frame-apply.\(pid)",
+      qos: .userInitiated,
+    )
+
   }
 
-  private func enqueue(_ submissions: [Submission]) {
-    for submission in submissions {
-      switch submission {
-      case .noWork:
-        continue
-      case .work(let operation, let continuation):
-        queue.async { [self] in
-          operation()
-          lock.withLock {
-            self.unresolvedReservationCount -= 1
+  private let lock = NSLock()
+  private var lanes = [pid_t: Lane]()
+
+  private func submit(_ ticket: Ticket, _ submission: Submission) {
+    let pid = ticket.pid
+    lock.withLock {
+      guard let lane = lanes[pid] else { preconditionFailure("Missing PID lane") }
+      lane.submissions[ticket.number] = submission
+      while let next = lane.submissions.removeValue(forKey: lane.nextToEnqueue) {
+        lane.nextToEnqueue &+= 1
+        switch next {
+        case .noWork:
+          finishLocked(pid)
+        case .work(let operation, let continuation):
+          lane.queue.async { [self] in
+            operation()
+            lock.withLock { finishLocked(pid) }
+            continuation.resume()
           }
-          continuation.resume()
         }
       }
+    }
+  }
+
+  /// Hold the lane across queued work and any unsubmitted preflight. A PID
+  /// can be reused after a relaunch, so an idle queue has no lasting owner.
+  private func finishLocked(_ pid: pid_t) {
+    guard let lane = lanes[pid] else { preconditionFailure("Missing PID lane") }
+    lane.outstanding -= 1
+    if lane.outstanding == 0 {
+      lanes[pid] = nil
     }
   }
 
@@ -384,7 +341,7 @@ extension WindowTilerClient: DependencyKey {
     // Non-prompting check: prompting here would re-pop the system dialog on
     // every tile pass while ungranted. The single startup prompt + the
     // Settings → General → Permissions UI own the prompting.
-    let trusted = await MainActor.run { isAccessibilityTrusted() }
+    let trusted = await permissionQueue.run { AXIsProcessTrusted() }
     guard trusted else {
       logger.warning(
         """
@@ -471,8 +428,9 @@ extension WindowTilerClient: DependencyKey {
 
   // MARK: Private
 
+  private static let permissionQueue = BlockingWorkQueue(label: "dev.PangMo5.Tatami.frame-trust")
   private static let frameApplyCoordinator = WindowFrameApplyCoordinator(
-    currentFrames: currentOnScreenWindowFrames,
+    currentFrames: { readOnScreenWindowFrames($0) },
     applyForPID: { pid, frames, visibleFrames, forceAllFrames, isCancelled in
       applyForApp(
         pid: pid,
@@ -511,7 +469,7 @@ extension WindowTilerClient: DependencyKey {
     // later frame writes indefinitely.
     AXUIElementSetMessagingTimeout(axApp, 1.0)
 
-    // Discover every window once + map CGWindowID → AXUIElement.
+    // Stop resolving AX identities once all requested targets are found.
     var raw: CFTypeRef?
     guard
       AXUIElementCopyAttributeValue(
@@ -528,13 +486,23 @@ extension WindowTilerClient: DependencyKey {
     }
     guard !isCancelled() else { return }
 
+    var missing = Set(entries.map { $0.key.windowID })
     var lookup = [CGWindowID: AXUIElement]()
     for window in windows {
       guard !isCancelled() else { return }
       var wid: CGWindowID = 0
-      if _AXUIElementGetWindow(window, &wid) == .success, wid != 0 {
+      if _AXUIElementGetWindow(window, &wid) == .success, wid != 0, missing.remove(wid) != nil {
         lookup[wid] = window
+        if missing.isEmpty {
+          break
+        }
       }
+    }
+    if lookup.isEmpty {
+      for (key, _) in entries {
+        debugLog.log("Tiler", "apply \(key.bundleId)#\(key.windowID) → missing-window")
+      }
+      return
     }
 
     // AXEnhancedUserInterface workaround. With the attribute ON,
@@ -569,14 +537,13 @@ extension WindowTilerClient: DependencyKey {
         debugLog.log("Tiler", "apply \(key.bundleId)#\(key.windowID) → missing-window")
         continue
       }
-      let writeGeneration = WindowFrameWriteTracker.shared.begin(key, target: frame)
       let outcome = applyFrame(
         frame,
+        key: key,
         currentFrame: forceAllFrames ? nil : visibleFrames[key.windowID],
         to: window,
         isCancelled: isCancelled,
       )
-      WindowFrameWriteTracker.shared.finish(key, generation: writeGeneration)
       if logging {
         debugLog.log(
           "Tiler",
@@ -588,6 +555,7 @@ extension WindowTilerClient: DependencyKey {
 
   private static func applyFrame(
     _ frame: CGRect,
+    key: WindowKey,
     currentFrame: CGRect?,
     to window: AXUIElement,
     isCancelled: @escaping @Sendable () -> Bool,
@@ -603,15 +571,33 @@ extension WindowTilerClient: DependencyKey {
     }
     guard !isCancelled() else { return "cancelled" }
 
+    // Only actual setters can emit an echo. Keep the guard for a partial or
+    // timed-out write, but never resurrect it for an already retired element.
+    let tracker = WindowFrameWriteTracker.shared
+    var generation: UInt64?
+    var expectsEcho = true
+    defer {
+      if let generation {
+        tracker.finish(key, generation: generation, expectsEcho: expectsEcho)
+      }
+    }
+    func write(_ attribute: CFString, _ value: AXValue) -> AXError {
+      if generation == nil {
+        generation = tracker.begin(key, target: frame)
+      }
+      let result = AXUIElementSetAttributeValue(window, attribute, value)
+      expectsEcho = result != .invalidUIElement
+      return result
+    }
     func setPosition() -> AXError {
       var position = CGPoint(x: frame.minX, y: frame.minY)
       guard let value = AXValueCreate(.cgPoint, &position) else { return .success }
-      return AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, value)
+      return write(kAXPositionAttribute as CFString, value)
     }
     func setSize() -> AXError {
       var size = CGSize(width: frame.width, height: frame.height)
       guard let value = AXValueCreate(.cgSize, &size) else { return .success }
-      return AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, value)
+      return write(kAXSizeAttribute as CFString, value)
     }
 
     let crossesDisplays = currentFrame.flatMap {
@@ -732,21 +718,22 @@ struct WindowServerWindow: Sendable {
   var isOnScreen = true
 }
 
-private let windowServerReadQueue = BlockingWorkQueue(label: "dev.PangMo5.Tatami.window-server-read")
+private let windowServerReads = QueuedSnapshotReader<CGWindowListOption.RawValue, [WindowServerWindow]?>(
+  label: "dev.PangMo5.Tatami.window-server-read",
+  read: { readWindowServerWindowsIfAvailable(CGWindowListOption(rawValue: $0)) },
+)
 
 func windowServerWindows(_ options: CGWindowListOption) async -> [WindowServerWindow] {
   await windowServerWindowsIfAvailable(options) ?? []
 }
 
 func windowServerWindowsIfAvailable(_ options: CGWindowListOption) async -> [WindowServerWindow]? {
-  await windowServerReadQueue.run { readWindowServerWindowsIfAvailable(options) }
+  await windowServerReads.snapshot(for: options.rawValue)
 }
 
 func windowPlacementSnapshot(_ keys: [WindowKey]) async -> WindowPlacementSnapshot? {
-  await windowServerReadQueue.run {
-    guard let windows = readWindowServerWindowsIfAvailable([.optionAll, .excludeDesktopElements]) else { return nil }
-    return WindowPlacementSnapshot(windows: windows, keys: keys)
-  }
+  guard let windows = await windowServerWindowsIfAvailable([.optionAll, .excludeDesktopElements]) else { return nil }
+  return WindowPlacementSnapshot(windows: windows, keys: keys)
 }
 
 /// Synchronous core for the dedicated frame writer and snapshot workers only.
@@ -757,34 +744,57 @@ func readWindowServerWindows(_ options: CGWindowListOption) -> [WindowServerWind
 func readWindowServerWindowsIfAvailable(_ options: CGWindowListOption) -> [WindowServerWindow]? {
   precondition(!Thread.isMainThread, "WindowServer IPC must run on a worker")
   guard let entries = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else { return nil }
-  return entries.compactMap { entry in
-    guard
-      let id = entry[kCGWindowNumber as String] as? CGWindowID,
-      let pid = entry[kCGWindowOwnerPID as String] as? pid_t,
-      let layer = entry[kCGWindowLayer as String] as? Int,
-      let bounds = entry[kCGWindowBounds as String] as? [String: CGFloat],
-      let x = bounds["X"],
-      let y = bounds["Y"],
-      let width = bounds["Width"],
-      let height = bounds["Height"]
-    else { return nil }
-    return WindowServerWindow(
-      id: id,
-      surface: WindowServerSurface(
-        ownerPID: pid,
-        layer: layer,
-        frame: CGRect(x: x, y: y, width: width, height: height),
-      ),
-      title: entry[kCGWindowName as String] as? String,
-      alpha: (entry[kCGWindowAlpha as String] as? Double) ?? 1,
-      isOnScreen: (entry[kCGWindowIsOnscreen as String] as? Bool) ?? false,
-    )
-  }
+  return entries.compactMap(windowServerWindow)
 }
 
-private func currentOnScreenWindowFrames() -> [CGWindowID: CGRect] {
-  Dictionary(uniqueKeysWithValues: readWindowServerWindows([.optionOnScreenOnly, .excludeDesktopElements])
-    .map { ($0.id, $0.surface.frame) })
+private func windowServerWindow(_ entry: [String: Any]) -> WindowServerWindow? {
+  guard
+    let id = entry[kCGWindowNumber as String] as? CGWindowID,
+    let pid = entry[kCGWindowOwnerPID as String] as? pid_t,
+    let layer = entry[kCGWindowLayer as String] as? Int,
+    let bounds = entry[kCGWindowBounds as String] as? [String: CGFloat],
+    let x = bounds["X"],
+    let y = bounds["Y"],
+    let width = bounds["Width"],
+    let height = bounds["Height"]
+  else { return nil }
+  return WindowServerWindow(
+    id: id,
+    surface: WindowServerSurface(
+      ownerPID: pid,
+      layer: layer,
+      frame: CGRect(x: x, y: y, width: width, height: height),
+    ),
+    title: entry[kCGWindowName as String] as? String,
+    alpha: (entry[kCGWindowAlpha as String] as? Double) ?? 1,
+    isOnScreen: (entry[kCGWindowIsOnscreen as String] as? Bool) ?? false,
+  )
+}
+
+/// A targeted read includes hidden windows. Match both the owner and the
+/// current visibility before accepting geometry for tiling or presentation.
+/// Pointer warping additionally requires a nontransparent, real-sized surface.
+func readOnScreenWindowFrames(
+  _ keys: [WindowKey],
+  requireVisibleSurface: Bool = false,
+  descriptions: (Set<CGWindowID>) -> [[String: Any]]? = readWindowDescriptions,
+) -> [CGWindowID: CGRect] {
+  let requested = Dictionary(grouping: keys, by: \.windowID)
+  guard !requested.isEmpty, let entries = descriptions(Set(requested.keys)) else { return [:] }
+  var frames = [CGWindowID: CGRect]()
+  for entry in entries {
+    guard
+      let window = windowServerWindow(entry),
+      window.isOnScreen,
+      requested[window.id]?.contains(where: { $0.pid == window.surface.ownerPID }) == true
+    else { continue }
+    let frame = window.surface.frame
+    if requireVisibleSurface, !(window.alpha > 0 && frame.width > 1 && frame.height > 1) {
+      continue
+    }
+    frames[window.id] = frame
+  }
+  return frames
 }
 
 // MARK: - WindowServerLayerEvidence
@@ -836,21 +846,17 @@ func classifyWindowIdentity(
   return .inspectCapabilities
 }
 
-/// Resolve only the AX-enumerated windows instead of materializing every
-/// WindowServer surface on each per-process discovery task. CoreGraphics uses
-/// an unretained CFArray of opaque `CGWindowID` values for this API rather than
-/// ordinary `CFNumber` elements, hence the nil callbacks below.
-private func windowServerLayers(
-  for windowIDs: [CGWindowID],
-  ownerPID: pid_t,
-) -> [CGWindowID: Int]? {
-  let requested = Set(windowIDs.filter { $0 != kCGNullWindowID })
-  guard !requested.isEmpty else { return [:] }
+/// Resolve a set of exact identities in one WindowServer call. CoreGraphics
+/// takes an unretained CFArray of opaque CGWindowID values (nil callbacks).
+func readWindowDescriptions(_ windowIDs: Set<CGWindowID>) -> [[String: Any]]? {
+  precondition(!Thread.isMainThread, "WindowServer IPC must run on a worker")
+  let requested = windowIDs.subtracting([kCGNullWindowID])
+  guard !requested.isEmpty else { return [] }
 
   var opaqueIDs: [UnsafeRawPointer?] = requested.map {
     UnsafeRawPointer(bitPattern: UInt($0))
   }
-  let descriptions: [[String: Any]]? = opaqueIDs.withUnsafeMutableBufferPointer {
+  return opaqueIDs.withUnsafeMutableBufferPointer {
     values -> [[String: Any]]? in
     guard
       let windowArray = CFArrayCreate(
@@ -863,7 +869,14 @@ private func windowServerLayers(
     else { return nil }
     return raw as? [[String: Any]]
   }
-  guard let descriptions else { return nil }
+}
+
+private func windowServerLayers(
+  for windowIDs: [CGWindowID],
+  ownerPID: pid_t,
+) -> [CGWindowID: Int]? {
+  let requested = Set(windowIDs)
+  guard let descriptions = readWindowDescriptions(requested) else { return nil }
 
   var layers = [CGWindowID: Int]()
   layers.reserveCapacity(descriptions.count)
@@ -978,12 +991,16 @@ struct WindowCapabilityDiscovery: Sendable {
 /// run-loop selection but does not explicitly document general AX thread
 /// safety, so AX references stay confined to the worker that creates them.
 func runningPIDsByBundle(_ bundleIds: [String]) async -> [String: [pid_t]] {
+  guard !bundleIds.isEmpty else { return [:] }
   let requested = Set(bundleIds)
   var pidsByBundle = [String: [pid_t]]()
+  // Activation policy can query LaunchServices. Resolve it only for requested
+  // bundles and let the PID resolver validate process lifetime once.
   let running = NSWorkspace.shared.runningApplications.filter {
-    !$0.isTerminated && $0.activationPolicy == .regular
-      && requested.contains($0.bundleIdentifier ?? "")
+    guard let bundleId = $0.bundleIdentifier, requested.contains(bundleId) else { return false }
+    return $0.activationPolicy == .regular
   }
+  guard !running.isEmpty else { return [:] }
   for (app, pid) in await applicationProcessIdentifiers(running) {
     if let bundleId = app.bundleIdentifier {
       pidsByBundle[bundleId, default: []].append(pid)
@@ -1064,10 +1081,12 @@ func discoverWindowCapabilities(
       var identifiedWindows = [(element: AXUIElement, windowID: CGWindowID)]()
       identifiedWindows.reserveCapacity(windows.count)
       for window in windows {
+        guard !isCancelled() else { break }
         var windowID: CGWindowID = 0
         _ = _AXUIElementGetWindow(window, &windowID)
         identifiedWindows.append((window, windowID))
       }
+      guard !isCancelled() else { break }
       let windowServerLayers = windowServerLayers(
         for: identifiedWindows.map { $0.windowID },
         ownerPID: pid,
@@ -1155,33 +1174,37 @@ func discoverWindowCapabilities(
           kAXPositionAttribute as CFString,
           &movable,
         )
+        if movError == .cannotComplete {
+          unreachable.insert(bundleId)
+          reject(widProbe, "timeout")
+          break
+        }
+        guard movable.boolValue else {
+          reject(widProbe, "notMovable")
+          continue
+        }
+        guard !isCancelled() else { break }
         let resError = AXUIElementIsAttributeSettable(
           window,
           kAXSizeAttribute as CFString,
           &resizable,
         )
-        if movError == .cannotComplete || resError == .cannotComplete {
+        if resError == .cannotComplete {
           unreachable.insert(bundleId)
           reject(widProbe, "timeout")
           break
         }
-        if !movable.boolValue {
-          reject(widProbe, "notSettable(mov=\(movable.boolValue),res=\(resizable.boolValue))")
+        guard !isCancelled() else { break }
+        // The AX identity already resolved for the owner/layer check. Use the
+        // same ID for Spaces and both capability views.
+        if sls.spacesForWindow(widProbe).count > 1 {
+          reject(widProbe, "sticky")
           continue
         }
-        if let key = WindowKey(axWindow: window, pid: pid, bundleId: bundleId) {
-          // Sticky windows (pinned to all Spaces) must not be tiled —
-          // they'd duplicate into every workspace's tree.
-          if sls.spacesForWindow(key.windowID).count > 1 {
-            reject(widProbe, "sticky")
-            continue
-          }
-          movableKeys.append(key)
-          if resizable.boolValue {
-            resizableKeys.append(key)
-          }
-        } else {
-          reject(widProbe, "noWid")
+        let key = WindowKey(pid: pid, windowID: widProbe, bundleId: bundleId)
+        movableKeys.append(key)
+        if resizable.boolValue {
+          resizableKeys.append(key)
         }
       }
       if logging {

@@ -29,13 +29,15 @@ public enum OnboardingTourScene: Hashable, Sendable {
     case .autoTile: 4.3
     case .exercise(.stackGroups): 5.0
     case .split,
+         .exercise(.resize),
          .exercise(.keepPosition),
          .exercise(.alwaysOnTop),
          .exercise(.switchProfile): 3.75
     case .exercise(.zoom),
          .exercise(.scratchpad),
          .exercise(.drag): 3.45
-    case .exercise(.balance): 2.1
+    case .exercise(.balance),
+         .exercise(.resetLayout): 2.6
     case .exercise(.workspaceChain): 5.1
     case .exercise(.borrow),
          .exercise(.automaticProfile),
@@ -51,6 +53,7 @@ public enum OnboardingTourScene: Hashable, Sendable {
     case .exercise(.stackGroups): 0.70
     case .exercise(.workspaceChain): 0.95
     case .split,
+         .exercise(.resize),
          .exercise(.keepPosition),
          .exercise(.alwaysOnTop),
          .exercise(.switchProfile): 0.90
@@ -63,6 +66,7 @@ public enum OnboardingTourScene: Hashable, Sendable {
     switch self {
     case .autoTile: 1.75
     case .split,
+         .exercise(.resize),
          .exercise(.keepPosition),
          .exercise(.alwaysOnTop),
          .exercise(.switchProfile): 1.65
@@ -76,6 +80,7 @@ public enum OnboardingTourScene: Hashable, Sendable {
     case .exercise(.stackGroups): 1.55
     case .exercise(.workspaceChain): 2.25
     case .split,
+         .exercise(.resize),
          .exercise(.keepPosition),
          .exercise(.alwaysOnTop),
          .exercise(.switchProfile): 2.20
@@ -139,6 +144,7 @@ public enum OnboardingTourChapter: CaseIterable, Sendable {
         .exercise(.drag),
         .exercise(.resize),
         .exercise(.balance),
+        .exercise(.resetLayout),
         .exercise(.zoom),
       ]
 

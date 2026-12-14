@@ -18,6 +18,23 @@ actor ManagedDesktopNavigator {
 
   static let shared = ManagedDesktopNavigator()
 
+  /// A warm binding can be deleted before the fresh native read. Adopt the
+  /// replacement using the same rules as the reducer, and only when that
+  /// read proves the previous Desktop no longer exists on this display.
+  static func validatedRequest(
+    _ request: ManagedDesktopPreparation,
+    in snapshot: DesktopSpaces,
+  ) -> ManagedDesktopPreparation? {
+    guard let row = snapshot.space(on: request.display) else { return nil }
+    guard !row.userDesktops.contains(request.home) else { return request }
+    var desktops = ManagedDesktops()
+    desktops.observe(snapshot, displays: [request.display])
+    guard let home = desktops.resolveHomeForExplicitActivation(on: request.display) else { return nil }
+    var replacement = request
+    replacement.home = home
+    return replacement
+  }
+
   func prepare(_ request: ManagedDesktopPreparation) async -> ManagedDesktopPreparationResult {
     let previous = tail
     let task = Task {
@@ -94,22 +111,31 @@ actor ManagedDesktopNavigator {
       cancellation.cancel()
     }
     // Cancellation does not skip system-setting restoration.
-    let restorationError: String? = await worker.run {
-      resources.move = nil
-      guard let lease = resources.lease else { return nil }
-      do { try shortcuts.restore(lease)
-        return nil
-      } catch { return error.localizedDescription }
+    var restorationError: String?
+    if resources.move != nil || resources.lease != nil {
+      restorationError = await worker.run {
+        resources.move = nil
+        guard let lease = resources.lease else { return nil }
+        do {
+          try shortcuts.restore(lease)
+          return nil
+        } catch { return error.localizedDescription }
+      }
     }
     await monitor.stop()
     if let restorationError {
       return .failed(restorationError)
     }
+    // A real key or click can supersede a request while it restores the
+    // symbolic shortcut or awaits the final main-actor monitor teardown.
+    if cancellation.isCancelled || Task.isCancelled {
+      return .cancelled
+    }
     return result
   }
 
   private static func perform(
-    _ request: ManagedDesktopPreparation,
+    _ originalRequest: ManagedDesktopPreparation,
     cancellation: NativePreparationCancellation,
     resources: NativePreparationResources,
   ) async throws -> (spaces: DesktopSpaces, changed: Bool) {
@@ -118,29 +144,13 @@ actor ManagedDesktopNavigator {
     // immediately and at display-frame intervals; no UI work runs on this wait.
     let deadline = ContinuousClock.now + .seconds(10)
     try check(cancellation, deadline: deadline)
-    var changed = false
     let initial = try await snapshot(sls)
-    guard let initialDisplay = initial.space(on: request.display), initialDisplay.userDesktops.contains(request.home) else {
-      throw Failure("The target monitor or its managed Desktop is unavailable")
-    }
-    let candidates = try await worker.runThrowing {
-      try initialDisplay.fullscreenWindows.compactMap { window -> FullscreenCandidate? in
-        guard
-          let application = NSRunningApplication(processIdentifier: window.pid),
-          let bundleID = application.bundleIdentifier
-        else {
-          throw Failure("The owner of a native fullscreen window is unavailable")
-        }
-        guard request.bundleIDs.contains(bundleID) else { return nil }
-        guard let started = application.launchDate else { throw Failure("The fullscreen process identity is unavailable") }
-        return FullscreenCandidate(window: window, identity: WindowIdentity(
-          windowID: window.windowID,
-          pid: window.pid,
-          bundleID: bundleID,
-          started: started,
-        ))
-      }
-    }
+    guard
+      let request = validatedRequest(originalRequest, in: initial),
+      let initialDisplay = initial.space(on: request.display)
+    else { throw Failure("The target monitor or its managed Desktop is unavailable") }
+    var changed = request.home != originalRequest.home
+    let candidates = try await fullscreenCandidates(on: initialDisplay, for: request)
     for candidate in candidates {
       try check(cancellation, deadline: deadline)
       let current = try await readySnapshot(sls, cancellation: cancellation, deadline: deadline)
@@ -165,6 +175,7 @@ actor ManagedDesktopNavigator {
           AXUIElementIsAttributeSettable(window.element, "AXFullScreen" as CFString, &settable) == .success,
           settable.boolValue
         else { throw Failure("The requested window does not allow native fullscreen changes") }
+        try check(cancellation, deadline: deadline)
         guard AXUIElementSetAttributeValue(window.element, "AXFullScreen" as CFString, kCFBooleanFalse) == .success else {
           throw Failure("The requested window could not leave native fullscreen")
         }
@@ -179,20 +190,12 @@ actor ManagedDesktopNavigator {
         deadline: deadline,
       )
     }
-    var current = try await readySnapshot(sls, cancellation: cancellation, deadline: deadline)
-    let remainingSnapshot = current
-    let remaining = try await worker.runThrowing {
-      try (remainingSnapshot.space(on: request.display)?.fullscreenWindows ?? []).contains { window in
-        guard
-          let application = NSRunningApplication(processIdentifier: window.pid),
-          let bundleID = application.bundleIdentifier
-        else {
-          throw Failure("The remaining fullscreen owner could not be verified")
-        }
-        return request.bundleIDs.contains(bundleID)
-      }
+    var current = initial
+    if !candidates.isEmpty {
+      current = try await readySnapshot(sls, cancellation: cancellation, deadline: deadline)
+      guard let row = current.space(on: request.display), try await fullscreenCandidates(on: row, for: request).isEmpty
+      else { throw Failure("The requested fullscreen windows changed during activation") }
     }
-    guard !remaining else { throw Failure("The requested fullscreen windows changed during activation") }
     let movedWindows = try await returnWorkspaceWindows(
       request,
       snapshot: current,
@@ -202,10 +205,14 @@ actor ManagedDesktopNavigator {
       deadline: deadline,
     )
     changed = changed || movedWindows
+    // The placement scan can suspend even when it finds nothing to move.
+    // Validate against a fresh display row before returning or navigating.
     current = try await readySnapshot(sls, cancellation: cancellation, deadline: deadline)
     guard let display = current.space(on: request.display), display.userDesktops.contains(request.home) else {
       throw Failure("The managed Desktop changed during activation")
     }
+    guard try await fullscreenCandidates(on: display, for: request).isEmpty
+    else { throw Failure("The requested fullscreen windows changed during activation") }
     if display.currentSpace != request.home {
       changed = true
       // Preserve a user's held shortcut modifiers; post the native shortcut
@@ -243,6 +250,31 @@ actor ManagedDesktopNavigator {
     return (current, changed)
   }
 
+  private static func fullscreenCandidates(
+    on display: DesktopSpaces.Display,
+    for request: ManagedDesktopPreparation,
+  ) async throws -> [FullscreenCandidate] {
+    guard !display.fullscreenWindows.isEmpty, !request.bundleIDs.isEmpty else { return [] }
+    return try await worker.runThrowing {
+      var applications = [pid_t: NSRunningApplication]()
+      return try display.fullscreenWindows.compactMap { window -> FullscreenCandidate? in
+        guard
+          let application = applications[window.pid] ?? NSRunningApplication(processIdentifier: window.pid),
+          let bundleID = application.bundleIdentifier
+        else { throw Failure("The owner of a native fullscreen window is unavailable") }
+        applications[window.pid] = application
+        guard request.bundleIDs.contains(bundleID) else { return nil }
+        guard let started = application.launchDate else { throw Failure("The fullscreen process identity is unavailable") }
+        return FullscreenCandidate(window: window, identity: WindowIdentity(
+          windowID: window.windowID,
+          pid: window.pid,
+          bundleID: bundleID,
+          started: started,
+        ))
+      }
+    }
+  }
+
   private static func returnWorkspaceWindows(
     _ request: ManagedDesktopPreparation,
     snapshot: DesktopSpaces,
@@ -254,10 +286,15 @@ actor ManagedDesktopNavigator {
     guard let display = snapshot.space(on: request.display), display.userDesktops.contains(request.home) else {
       throw Failure("The target monitor or its managed Desktop changed")
     }
+    // NativeWindowSpaces.needsMove requires another ordinary Desktop on
+    // this display. Fullscreen rows alone do not satisfy that condition.
+    guard display.userDesktops.count > 1, !request.bundleIDs.isEmpty else { return false }
     let candidates = try await worker.runThrowing {
       guard let rows = CGWindowListCopyWindowInfo(.optionAll, kCGNullWindowID) as? [[String: Any]] else {
         throw Failure("Workspace window placement is unavailable")
       }
+      var owners = [pid_t: (bundle: String, started: Date)]()
+      var unrelated = Set<pid_t>()
       return try rows.compactMap { row -> WindowIdentity? in
         try check(cancellation, deadline: deadline)
         guard
@@ -265,26 +302,39 @@ actor ManagedDesktopNavigator {
           (row[kCGWindowAlpha as String] as? NSNumber)?.doubleValue ?? 0 > 0,
           let pid = (row[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value,
           let id = (row[kCGWindowNumber as String] as? NSNumber)?.uint32Value,
-          let app = NSRunningApplication(processIdentifier: pid),
-          let bundle = app.bundleIdentifier,
-          request.bundleIDs.contains(bundle),
-          let started = app.launchDate
+          !unrelated.contains(pid)
         else { return nil }
+        if owners[pid] == nil {
+          guard let app = NSRunningApplication(processIdentifier: pid), let bundle = app.bundleIdentifier else { return nil }
+          guard request.bundleIDs.contains(bundle) else {
+            unrelated.insert(pid)
+            return nil
+          }
+          guard let started = app.launchDate else { throw Failure("The workspace process identity is unavailable") }
+          owners[pid] = (bundle, started)
+        }
+        guard let owner = owners[pid] else { return nil }
         let spaces = try windowSpaces.spaces(for: id)
         guard NativeWindowSpaces.needsMove(spaces, on: display, home: request.home) else { return nil }
-        return WindowIdentity(windowID: id, pid: pid, bundleID: bundle, started: started)
+        return WindowIdentity(windowID: id, pid: pid, bundleID: owner.bundle, started: owner.started)
       }
     }
     guard !candidates.isEmpty else { return false }
     try check(cancellation, deadline: deadline)
+    let confirmed = try await readySnapshot(sls, cancellation: cancellation, deadline: deadline)
+    guard let liveDisplay = confirmed.space(on: request.display), liveDisplay.userDesktops == display.userDesktops else {
+      throw Failure("The target monitor or its managed Desktop changed")
+    }
     try await worker.runThrowing {
       guard !cancellation.isCancelled, candidates.allSatisfy(identityMatches) else { throw CancellationError() }
       for candidate in candidates {
-        guard NativeWindowSpaces.needsMove(try windowSpaces.spaces(for: candidate.windowID), on: display, home: request.home)
+        try check(cancellation, deadline: deadline)
+        guard NativeWindowSpaces.needsMove(try windowSpaces.spaces(for: candidate.windowID), on: liveDisplay, home: request.home)
         else {
           throw Failure("Workspace window placement changed before assignment")
         }
       }
+      try check(cancellation, deadline: deadline)
       resources.move = try windowSpaces.beginMove(candidates.map(\.windowID), to: request.home)
     }
     while true {
@@ -472,9 +522,9 @@ actor ManagedDesktopNavigator {
         guard let element = _AXUIElementCreateWithRemoteToken(token as CFData)?.takeRetainedValue() else { continue }
         AXUIElementSetMessagingTimeout(element, 1)
         guard
-          attribute(element, kAXRoleAttribute) as? String == kAXWindowRole,
           let id = windowID(element),
           let match = missing.firstIndex(where: { $0.windowID == id }),
+          attribute(element, kAXRoleAttribute) as? String == kAXWindowRole,
           identityMatches(missing[match])
         else { continue }
         resolved[id] = NativeAXWindow(element)

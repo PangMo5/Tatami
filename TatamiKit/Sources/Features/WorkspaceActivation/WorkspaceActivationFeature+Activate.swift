@@ -27,6 +27,9 @@ public struct DisplayAssignment: Equatable, Sendable {
   // MARK: Internal
 
   var presentation: DisplayRestorePresentation?
+  /// Only the explicit trigger can carry a newly prepared native Desktop.
+  /// Its companions retain the normal cache-first restore path.
+  var requiresRediscovery = false
 
 }
 
@@ -615,33 +618,22 @@ extension WorkspaceActivationFeature {
     ))
   }
 
-  /// Lay the tree out, trimming fullscreen-zoomed windows so the rest
-  /// of the tree shapes around as if they weren't present. Parent-zoom
-  /// is handled inside `tree.frames(...)` directly.
-  @MainActor
+  /// Resolve layout from one already-inset work area. Only capturing the
+  /// display geometry needs AppKit. Tree walks can run in the writer's effect.
   static func computeFrames(
     tree: BSPNode<WindowKey>?,
     settings: AppSettings,
-    targetDisplay: DisplayName?,
+    targetRect: CGRect,
     fullscreenZoomed: Set<WindowKey> = [],
-    targetRect: CGRect? = nil,
     observedMinimumSizes: ObservedMinimumSizes = ObservedMinimumSizes(),
     windowActionOrder: [WindowKey: UInt64] = [:],
   ) -> [WindowKey: CGRect] {
     guard let tree else { return [:] }
-    // `targetRect` (a composition sub-rect) is already inset; only the
-    // full-display path applies the outer gap.
-    @Dependency(\.displays) var displays
-    let workArea = targetRect ?? displays.workArea(targetDisplay).insetBy(
-      dx: CGFloat(settings.layout.gapOuter),
-      dy: CGFloat(settings.layout.gapOuter),
-    )
-    let minimumSize = observedMinimumSizes.minimumSizeLookup(layout: settings.layout)
     return tree.presentationFrames(
-      in: workArea,
+      in: targetRect,
       gap: CGFloat(settings.layout.gapInner),
       fullscreenZoomed: fullscreenZoomed,
-      minimumSize: minimumSize,
+      minimumSize: observedMinimumSizes.minimumSizeLookup(layout: settings.layout),
       overflowPriority: { windowActionOrder[$0] ?? 0 },
     )
   }
@@ -1861,7 +1853,8 @@ extension WorkspaceActivationFeature {
     if
       setFocus || followsCursor,
       let profile = state.config.activeProfile,
-      let workspace = profile.workspaces[id: workspaceId]
+      let workspace = profile.workspaces[id: workspaceId],
+      let chain = profile.validWorkspaceChain(containing: workspaceId)
     {
       let connected = displays.all()
       let resolvedDisplay: DisplayName? =
@@ -1882,8 +1875,7 @@ extension WorkspaceActivationFeature {
         }
       if
         let resolvedDisplay,
-        let actualDisplay = connected.first(where: { $0.matches(resolvedDisplay) }),
-        let chain = profile.validWorkspaceChain(containing: workspaceId)
+        let actualDisplay = connected.first(where: { $0.matches(resolvedDisplay) })
       {
         let trigger = DisplayAssignment(display: actualDisplay, workspace: workspaceId)
         let result = Self.planWorkspaceChain(
@@ -1915,6 +1907,9 @@ extension WorkspaceActivationFeature {
             connected: connected,
             state: state,
           )
+          if requiresReconciliation, let final = plan.indices.last {
+            plan[final].requiresRediscovery = true
+          }
           let cleanupHUDRequests: [ActionHUDRequest] =
             if
               let finalIndex = plan.indices.last,
@@ -2074,6 +2069,7 @@ extension WorkspaceActivationFeature {
       workspaceChainCleanup: cleanup,
       continuesCLIActivation: continuesCLIActivation,
       followsCursor: followsCursor,
+      requiresRediscovery: requiresReconciliation,
       state: &state,
     )
   }
@@ -2202,6 +2198,7 @@ extension WorkspaceActivationFeature {
     continuesCLIActivation: Bool = false,
     followsCursor: Bool = false,
     preserveHostTransients: Bool = false,
+    requiresRediscovery: Bool = false,
     state: inout State,
   ) -> Effect<Action> {
     let cancelCheck = cancelPendingReinvocationCheck(state: &state)
@@ -2219,6 +2216,7 @@ extension WorkspaceActivationFeature {
       continuesCLIActivation: continuesCLIActivation,
       followsCursor: followsCursor,
       preserveHostTransients: preserveHostTransients,
+      requiresRediscovery: requiresRediscovery,
       state: &state,
     ))
   }
@@ -2416,7 +2414,7 @@ extension WorkspaceActivationFeature {
     // Default false: a borrow summon's own layout should still carry the
     // cursor to the borrowed block. Only a pointer-driven flush sets this.
     preservesPointer: Bool = false,
-    isAutoAdaptation: Bool = false,
+    writeKind: LayoutWriteKind = .authoritative,
     state: inout State,
   ) -> Effect<Action> {
     guard state.desktops.isAvailable(on: display) else { return .none }
@@ -2442,72 +2440,61 @@ extension WorkspaceActivationFeature {
     let borrowedZoom = state.fullscreenZoomed[slot.workspace] ?? []
     let edge = slot.edge
     let fraction = slot.fraction
-    let shouldMonitorForAutoAdapt =
-      settings.layout.adaptToAppMinimumSizes && !isAutoAdaptation
-    let monitoredKeys = (monitorsPresentationChanges || shouldMonitorForAutoAdapt)
-      ? state.armPresentationMonitoring(
-        Set(hostTree.windows + (borrowedTree?.windows ?? [])),
-        preservesPointer: monitorsPresentationChanges ? preservesPointer : true,
-      )
-      : []
-    state.layoutWriteGeneration &+= 1
-    let layoutGeneration = state.layoutWriteGeneration
-    state.activeLayoutWriteGenerations.insert(layoutGeneration)
-    if isAutoAdaptation {
-      state.autoAdaptedLayoutGenerations.insert(layoutGeneration)
-    } else {
-      state.autoAdaptedLayoutGenerations.removeAll()
-    }
+    let (layoutGeneration, verificationKeys) = state.beginLayoutWrite(
+      windows: hostTree.windows + (borrowedTree?.windows ?? []),
+      kind: writeKind,
+      monitorsPresentationChanges: monitorsPresentationChanges,
+      preservesPointer: preservesPointer,
+      repairKeys: presentationRepairKeys,
+    )
     let observedMinimums = state.observedMinimumSizes
     let minimumSize = state.minimumSizeLookup()
     let windowActionOrder = state.windowActionOrder
     let writer = Effect<Action>.run { [tiler = windowTiler, displays] send in
-      let merged: [WindowKey: CGRect] = await MainActor.run {
-        let workArea = displays.workArea(display).insetBy(
+      let workArea = await MainActor.run {
+        displays.workArea(display).insetBy(
           dx: CGFloat(settings.layout.gapOuter),
           dy: CGFloat(settings.layout.gapOuter),
         )
-        let gap = CGFloat(settings.layout.gapInner)
-        let hostMinimum = Self.subtreeMinimumSize(
-          tree: hostTree,
-          fullscreenZoomed: hostZoom,
-          gap: gap,
-          minimumSize: minimumSize,
-        )
-        let borrowerMinimum = Self.subtreeMinimumSize(
-          tree: borrowedTree,
-          fullscreenZoomed: borrowedZoom,
-          gap: gap,
-          minimumSize: minimumSize,
-        )
-        let (hostRect, borrowedRect) = Self.subRects(
-          workArea: workArea,
-          edge: edge,
-          fraction: fraction,
-          gap: gap,
-          hostMinimum: hostMinimum,
-          borrowerMinimum: borrowerMinimum,
-        )
-        let hf = Self.computeFrames(
-          tree: hostTree,
-          settings: settings,
-          targetDisplay: display,
-          fullscreenZoomed: hostZoom,
-          targetRect: hostRect,
-          observedMinimumSizes: observedMinimums,
-          windowActionOrder: windowActionOrder,
-        )
-        let bf = Self.computeFrames(
-          tree: borrowedTree,
-          settings: settings,
-          targetDisplay: display,
-          fullscreenZoomed: borrowedZoom,
-          targetRect: borrowedRect,
-          observedMinimumSizes: observedMinimums,
-          windowActionOrder: windowActionOrder,
-        )
-        return hf.merging(bf) { current, _ in current }
       }
+      let gap = CGFloat(settings.layout.gapInner)
+      let hostMinimum = Self.subtreeMinimumSize(
+        tree: hostTree,
+        fullscreenZoomed: hostZoom,
+        gap: gap,
+        minimumSize: minimumSize,
+      )
+      let borrowerMinimum = Self.subtreeMinimumSize(
+        tree: borrowedTree,
+        fullscreenZoomed: borrowedZoom,
+        gap: gap,
+        minimumSize: minimumSize,
+      )
+      let (hostRect, borrowedRect) = Self.subRects(
+        workArea: workArea,
+        edge: edge,
+        fraction: fraction,
+        gap: gap,
+        hostMinimum: hostMinimum,
+        borrowerMinimum: borrowerMinimum,
+      )
+      let hf = Self.computeFrames(
+        tree: hostTree,
+        settings: settings,
+        targetRect: hostRect,
+        fullscreenZoomed: hostZoom,
+        observedMinimumSizes: observedMinimums,
+        windowActionOrder: windowActionOrder,
+      )
+      let bf = Self.computeFrames(
+        tree: borrowedTree,
+        settings: settings,
+        targetRect: borrowedRect,
+        fullscreenZoomed: borrowedZoom,
+        observedMinimumSizes: observedMinimums,
+        windowActionOrder: windowActionOrder,
+      )
+      let merged = hf.merging(bf) { current, _ in current }
       /// A Borrow's focus must not ride this writer's cancellation. Superseding
       /// layout writes are routine. A sync folding the borrowed window into the
       /// tree starts one, and they change where the block lands, not whether it
@@ -2559,7 +2546,7 @@ extension WorkspaceActivationFeature {
       .send(
         .layoutWriteFinished(
           generation: layoutGeneration,
-          verificationKeys: presentationRepairKeys.union(monitoredKeys),
+          verificationKeys: verificationKeys,
         )
       ),
     )
@@ -2856,7 +2843,7 @@ extension WorkspaceActivationFeature {
     currentRect: CGRect,
     direction: BSPDirection,
     state: State,
-  ) -> (target: WindowKey, display: DisplayName?, tree: BSPNode<WindowKey>, rect: CGRect, zoomed: Set<WindowKey>)? {
+  ) -> (target: WindowKey, tree: BSPNode<WindowKey>, rect: CGRect, zoomed: Set<WindowKey>)? {
     guard
       let display = state.displayShowing(currentId),
       let comp = state.compositionsByDisplay[display],
@@ -2906,7 +2893,7 @@ extension WorkspaceActivationFeature {
         < hypot($1.value.midX - center.x, $1.value.midY - center.y)
     }?.key
     guard let target else { return nil }
-    return (target, display, siblingTree, siblingRect, state.fullscreenZoomed[siblingId] ?? [])
+    return (target, siblingTree, siblingRect, state.fullscreenZoomed[siblingId] ?? [])
   }
 
   /// The display + rect a workspace's tree should tile into right now: its
@@ -2966,6 +2953,42 @@ extension WorkspaceActivationFeature {
 
   // MARK: Private
 
+  /// The live cache returns all warm bundles in caller order in one main
+  /// actor turn. Keep cold scans independent so a racing invalidation of an
+  /// empty entry is re-checked per bundle, even if another bundle has keys.
+  private static func activationWindowKeys(
+    _ bundleIDs: [String],
+    snapshot: WindowSnapshotClient,
+    requiresRediscovery: Bool,
+  ) async -> [WindowKey] {
+    guard !bundleIDs.isEmpty else { return [] }
+    // An observer can publish a pre-unhide empty answer after native
+    // preparation invalidated the cache. Read actual membership after reveal.
+    if requiresRediscovery {
+      // In-flight scans are keyed by the bundle invalidation generation.
+      // Do not join a scan that began while the app was still hidden.
+      await MainActor.run {
+        for bundleID in bundleIDs { snapshot.markBundleDirty(bundleID) }
+      }
+      guard !Task.isCancelled else { return [] }
+      return await snapshot.discoverKeysOffMain(bundleIDs, true)
+    }
+    if case .hit(let cached) = await snapshot.cachedKeysOnlyOffMain(bundleIDs, true) {
+      return cached
+    }
+    guard !Task.isCancelled else { return [] }
+    return await withTaskGroup(of: (Int, [WindowKey]).self) { group in
+      for (index, bundleID) in bundleIDs.enumerated() {
+        group.addTask {
+          (index, await snapshot.stableCachedKeysOffMain([bundleID], true))
+        }
+      }
+      var ordered = Array(repeating: [WindowKey](), count: bundleIDs.count)
+      for await (index, keys) in group { ordered[index] = keys }
+      return ordered.flatMap { $0 }
+    }
+  }
+
   private func activateWorkspace(
     workspaceId: Workspace.ID,
     setFocus: Bool,
@@ -2988,6 +3011,7 @@ extension WorkspaceActivationFeature {
     /// Re-invoking the host workspace directly dismisses Borrow and runs a
     /// full hide pass (`managedBundleIds: []`) like a fresh activation.
     preserveHostTransients: Bool = false,
+    requiresRediscovery: Bool = false,
     state: inout State,
   ) -> Effect<Action> {
     guard
@@ -3359,15 +3383,8 @@ extension WorkspaceActivationFeature {
     ))
     let sessionTree = state.tilingTrees[workspace.id]
     let pendingRestoration = state.pendingLayoutRestorations[workspace.id]
-    let restorationBindings = state.layoutRestorationBindings[workspace.id]
-      ?? sessionTree.map { slotToKey($0.windows) } ?? [:]
-    let residentSnapshot = sessionTree.map {
-      LayoutSnapshot(
-        liveTree: $0,
-        fullscreenZoomed: state.fullscreenZoomed[workspace.id] ?? [],
-        unresolvedSlots: state.unresolvedFullscreenZoomSlots[workspace.id] ?? [],
-      )
-    }
+    let previousBindings = state.layoutRestorationBindings[workspace.id]
+    let unresolvedSlots = state.unresolvedFullscreenZoomSlots[workspace.id] ?? []
     let sharedTiledBundleIds = Set(
       state.config.sharedApps.filter { $0.layout == .tiled }.map(\.bundleIdentifier)
     )
@@ -3384,7 +3401,9 @@ extension WorkspaceActivationFeature {
       }
     }
     let existingTargetKeys = Set(sessionTree?.windows ?? [])
-    let existingWindowOwners = Self.windowDisplayOwners(state: state)
+    let existingWindowOwners = partitionsSharedWindows && !sharedTiledBundleIds.isEmpty
+      ? Self.windowDisplayOwners(state: state)
+      : [:]
     let explicitSharedOwners = state.sharedWindowDisplayOwners
     let zoomed = state.fullscreenZoomed[workspace.id] ?? []
     let insertionPoint = state.insertionPoint[workspace.id]
@@ -3553,11 +3572,16 @@ extension WorkspaceActivationFeature {
             debugLog = debugLog,
             focus = focusManager,
             auxiliaryHUDRequests,
+            protectedWindowKeys,
             screenRecordingWarningHUDRequest,
           ] send in
             async let outgoingFocus: WindowKey? = {
               guard let outgoingFrontmostApp else { return nil as WindowKey? }
               return await snapshot.focusedWindowKeyOffMain(outgoingFrontmostApp)
+            }()
+            async let loadedLayout: LayoutSnapshot? = {
+              guard !isPaused, pendingRestoration == nil, sessionTree == nil else { return nil }
+              return await store.load(workspaceId)
             }()
             // Wall-clock per phase. AX round trips block on *other* apps' run
             // loops, so when a switch crawls under load this names the phase
@@ -3629,163 +3653,141 @@ extension WorkspaceActivationFeature {
               let persistedSnapshot: LayoutSnapshot? =
                 if let pendingRestoration {
                   pendingRestoration
-                } else if let residentSnapshot {
-                  residentSnapshot
+                } else if let sessionTree {
+                  LayoutSnapshot(liveTree: sessionTree, fullscreenZoomed: zoomed, unresolvedSlots: unresolvedSlots)
                 } else {
-                  await store.load(workspaceId)
+                  await loadedLayout
                 }
               guard !Task.isCancelled else { return }
-              // Cache-first discovery: a warm `WindowKeyCache` entry costs zero
-              // AX round trips. AX scans block on each target app's run loop
-              // (measured 50 ms–1.2 s per switch), which is what made switching
-              // crawl under system load. Each process has its own serialized AX
-              // lane, so independent apps can resolve concurrently without one
-              // slow app adding its timeout to every following bundle. Preserve
-              // configured order when flattening so fresh-tree placement stays
-              // deterministic.
-              let discovered = await withTaskGroup(
-                of: (Int, [WindowKey]).self,
-                returning: [WindowKey].self,
-              ) { group in
-                for (index, bundleId) in bundleIds.enumerated() {
-                  group.addTask {
-                    (index, await snapshot.stableCachedKeysOffMain([bundleId], true))
-                  }
-                }
-                var results = [(Int, [WindowKey])]()
-                for await result in group { results.append(result) }
-                return results.sorted { $0.0 < $1.0 }.flatMap(\.1)
-              }
+              let discovered = await Self.activationWindowKeys(
+                bundleIds,
+                snapshot: snapshot,
+                requiresRediscovery: requiresRediscovery,
+              )
               guard !Task.isCancelled else { return }
               let needsPlacement = partitionsSharedWindows && discovered.contains { sharedTiledBundleIds.contains($0.bundleId) }
               let geometry = needsPlacement ? await snapshot.placementSnapshotOffMain(discovered) : nil
-              let keys = await MainActor.run {
-                let bounds = Dictionary(displays.all().map { ($0, displays.bounds($0)) }, uniquingKeysWith: { first, _ in first })
-                let scoped = Self.scopedWindowKeys(
-                  discovered,
-                  sharedTiledBundleIds: sharedTiledBundleIds,
-                  existingTargetKeys: existingTargetKeys,
-                  protectedKeys: protectedWindowKeys,
-                  partitionSharedWindows: partitionsSharedWindows,
-                  targetDisplay: targetDisplay,
-                  displayBounds: bounds,
-                  existingOwners: existingWindowOwners,
-                  explicitOwners: explicitSharedOwners,
-                  onScreenWindowIDs: geometry.map { Set($0.onScreenFrames.keys) },
-                  windowFrame: { geometry?.frames[$0] },
-                )
-                if needsPlacement, debugLog.isEnabled() {
-                  debugLog.log("Scope", Self.windowScopeDescription(
-                    keys: discovered,
-                    accepted: scoped,
-                    target: targetDisplay,
-                    bounds: bounds,
-                    owners: existingWindowOwners,
-                    explicitOwners: explicitSharedOwners,
-                    existingTargetKeys: existingTargetKeys,
-                    geometry: geometry,
-                  ))
-                }
-                return scoped
-              }
-              mark("discover")
-              let (tree, frames, restoredZoom, unresolvedZoomSlots, bindings) = await MainActor.run {
-                () -> (
-                  BSPNode<WindowKey>?,
-                  [WindowKey: CGRect],
-                  Set<WindowKey>,
-                  Set<SlotID>,
-                  [SlotID: WindowKey],
-                ) in
-                let workArea = displays.workArea(targetDisplay).insetBy(
+              guard !Task.isCancelled else { return }
+              let (workArea, bounds) = await MainActor.run {
+                let area = displays.workArea(targetDisplay).insetBy(
                   dx: CGFloat(settings.layout.gapOuter),
                   dy: CGFloat(settings.layout.gapOuter),
                 )
-                var base = sessionTree
-                var persistedZoomSlots = [SlotID]()
-                let bindings = persistedSnapshot?.restorationBindings(
-                  keys: keys,
-                  retaining: restorationBindings,
-                ) ?? [:]
-                let liveBindings = bindings.filter { Set(keys).contains($0.value) }
-                if let snapshot = persistedSnapshot {
-                  base = BSPNode.hydrate(template: snapshot.tree, keyForSlot: liveBindings)
-                  persistedZoomSlots = snapshot.fullscreenZoomedSlots
-                }
-                let restoredLayout = base != nil
-                let merged = Self.mergeTree(
-                  existing: base,
-                  target: keys,
-                  focused: { outgoingFocusedWindow },
-                  insertionPoint: insertionPoint,
-                  workArea: workArea,
-                  settings: settings,
-                  grouping: grouping,
-                )
-                let axis = settings.layout.autoBalance
-                let preservesTiles = base.map { merged?.hasSameTileSubdivisions(as: $0) == true } ?? false
-                let insertedWindows = !Set(keys).isSubset(of: Set(base?.windows ?? []))
-                // No resident tree and no persisted template (or a template with
-                // zero matching windows) means the old shape is genuinely gone.
-                // Initialize from the same contract as explicit Balance:
-                // Auto-balance axes when enabled, canonical BSP when Off.
-                let tree =
-                  if restoredLayout {
-                    // Restoring an existing layout is not an insert. Re-entering
-                    // a workspace must not erase the user's saved proportions.
-                    axis == .none || !insertedWindows || preservesTiles ? merged : merged?.balanced(axis: axis)
-                  } else {
-                    merged?.balancedForCommand(
-                      autoBalance: axis,
-                      in: workArea,
-                      gap: CGFloat(settings.layout.gapInner),
-                      splitAxis: settings.layout.splitType.bspSplitAxis(),
-                    )
-                  }
-                let resolvedZoom: Set<WindowKey> = {
-                  if persistedSnapshot != nil {
-                    return Self.resolveFullscreenZoom(
-                      slots: persistedZoomSlots,
-                      keyForSlot: liveBindings,
-                      among: tree?.windows ?? [],
-                    )
-                  }
-                  return zoomed.intersection(keys)
-                }()
-                var effectiveActionOrder = windowActionOrder
-                var nextSequence = nextWindowActionSequence
-                let prioritizedKeys = Self.newlyPrioritizedWindows(
-                  existingKeys: existingTargetKeys,
-                  treeWindows: tree?.windows ?? [],
-                  prioritizedBundleId: prioritizedBundleId,
-                )
-                for key in prioritizedKeys {
-                  nextSequence &+= 1
-                  effectiveActionOrder[key] = nextSequence
-                }
-                let frames = Self.computeFrames(
-                  tree: tree,
-                  settings: settings,
-                  targetDisplay: targetDisplay,
-                  fullscreenZoomed: resolvedZoom,
-                  observedMinimumSizes: observedMinimumSizes,
-                  windowActionOrder: effectiveActionOrder,
-                )
-                let resolvedSlots = Set(liveBindings.keys)
-                let unresolvedZoomSlots =
-                  Set(persistedZoomSlots).subtracting(resolvedSlots)
-                return (tree, frames, resolvedZoom, unresolvedZoomSlots, bindings)
+                let bounds = needsPlacement
+                  ? Dictionary(displays.all().map { ($0, displays.bounds($0)) }, uniquingKeysWith: { first, _ in first })
+                  : [:]
+                return (area, bounds)
               }
+              let keys = Self.scopedWindowKeys(
+                discovered,
+                sharedTiledBundleIds: sharedTiledBundleIds,
+                existingTargetKeys: existingTargetKeys,
+                protectedKeys: protectedWindowKeys,
+                partitionSharedWindows: partitionsSharedWindows,
+                targetDisplay: targetDisplay,
+                displayBounds: bounds,
+                existingOwners: existingWindowOwners,
+                explicitOwners: explicitSharedOwners,
+                onScreenWindowIDs: geometry.map { Set($0.onScreenFrames.keys) },
+                windowFrame: { geometry?.frames[$0] },
+              )
+              if needsPlacement, debugLog.isEnabled() {
+                debugLog.log("Scope", Self.windowScopeDescription(
+                  keys: discovered,
+                  accepted: keys,
+                  target: targetDisplay,
+                  bounds: bounds,
+                  owners: existingWindowOwners,
+                  explicitOwners: explicitSharedOwners,
+                  existingTargetKeys: existingTargetKeys,
+                  geometry: geometry,
+                ))
+              }
+              mark("discover")
+              var base = sessionTree
+              var persistedZoomSlots = [SlotID]()
+              let bindings = persistedSnapshot?.restorationBindings(
+                keys: keys,
+                retaining: previousBindings ?? slotToKey(sessionTree?.windows ?? []),
+              ) ?? [:]
+              let liveKeys = Set(keys)
+              let liveBindings = bindings.filter { liveKeys.contains($0.value) }
+              if let snapshot = persistedSnapshot {
+                base = BSPNode.hydrate(template: snapshot.tree, keyForSlot: liveBindings)
+                persistedZoomSlots = snapshot.fullscreenZoomedSlots
+              }
+              let restoredLayout = base != nil
+              let merged = Self.mergeTree(
+                existing: base,
+                target: keys,
+                focused: { outgoingFocusedWindow },
+                insertionPoint: insertionPoint,
+                workArea: workArea,
+                settings: settings,
+                grouping: grouping,
+              )
+              let axis = settings.layout.autoBalance
+              let preservesTiles = base.map { merged?.hasSameTileSubdivisions(as: $0) == true } ?? false
+              let insertedWindows = !liveKeys.isSubset(of: Set(base?.windows ?? []))
+              // No resident tree and no persisted template (or a template with
+              // zero matching windows) means the old shape is genuinely gone.
+              // Initial placement follows the configured insertion policy.
+              // Only an explicit reset can rebuild a surviving layout.
+              let tree =
+                if restoredLayout {
+                  // Restoring an existing layout is not an insert. Re-entering
+                  // a workspace must not erase the user's saved proportions.
+                  axis == .none || !insertedWindows || preservesTiles ? merged : merged?.balanced(axis: axis)
+                } else if axis == .none {
+                  merged?.bspBalanced(
+                    in: workArea,
+                    gap: CGFloat(settings.layout.gapInner),
+                    splitAxis: settings.layout.splitType.bspSplitAxis(),
+                  )
+                } else {
+                  merged?.balanced(axis: axis)
+                }
+              let resolvedZoom: Set<WindowKey> = {
+                if persistedSnapshot != nil {
+                  return Self.resolveFullscreenZoom(
+                    slots: persistedZoomSlots,
+                    keyForSlot: liveBindings,
+                    among: tree?.windows ?? [],
+                  )
+                }
+                return zoomed.intersection(keys)
+              }()
+              var effectiveActionOrder = windowActionOrder
+              var nextSequence = nextWindowActionSequence
+              let prioritizedKeys = Self.newlyPrioritizedWindows(
+                existingKeys: existingTargetKeys,
+                treeWindows: tree?.windows ?? [],
+                prioritizedBundleId: prioritizedBundleId,
+              )
+              for key in prioritizedKeys {
+                nextSequence &+= 1
+                effectiveActionOrder[key] = nextSequence
+              }
+              let frames = Self.computeFrames(
+                tree: tree,
+                settings: settings,
+                targetRect: workArea,
+                fullscreenZoomed: resolvedZoom,
+                observedMinimumSizes: observedMinimumSizes,
+                windowActionOrder: effectiveActionOrder,
+              )
+              let resolvedSlots = Set(liveBindings.keys)
+              let unresolvedZoomSlots =
+                Set(persistedZoomSlots).subtracting(resolvedSlots)
               mark("layout")
-              // Cancellation can arrive while the main actor computes a large tree.
+              // Cancellation can arrive while computing a large tree.
               // Do not publish or persist a superseded workspace's layout snapshot.
               guard !Task.isCancelled else { return }
               await send(.tilingTreeUpdated(workspaceId: workspaceId, tree: tree))
               // macOS and the app decide how many windows reopen and when.
               // Keep every missing occurrence until it arrives or a user edits
               // the layout; the first window is not restoration completion.
-              let liveSlots = Set(bindings.filter { Set(keys).contains($0.value) }.keys)
-              let missingSlots = Set(persistedSnapshot?.tree.windows ?? []).subtracting(liveSlots)
+              let missingSlots = Set(persistedSnapshot?.tree.windows ?? []).subtracting(resolvedSlots)
               let stillRestoring = missingSlots.isEmpty ? nil : persistedSnapshot
               await send(.persistedLayoutRestorationUpdated(
                 workspaceId: workspaceId,
@@ -3795,24 +3797,9 @@ extension WorkspaceActivationFeature {
               if persistedSnapshot != nil {
                 await send(.persistedFullscreenZoomRestored(
                   workspaceId: workspaceId,
-                  keys: restoredZoom,
+                  keys: resolvedZoom,
                   unresolvedSlots: unresolvedZoomSlots,
                 ))
-              }
-              guard !Task.isCancelled else { return }
-              if let tree, stillRestoring == nil {
-                let slots = slotAssignment(tree.windows)
-                await store.save(
-                  workspaceId,
-                  LayoutSnapshot(
-                    tree: tree.mapWindows { slots[$0]! },
-                    fullscreenZoomedSlots: Set(
-                      restoredZoom.compactMap { slots[$0] }
-                    )
-                    .union(unresolvedZoomSlots)
-                    .sorted { ($0.bundleId, $0.occurrence) < ($1.bundleId, $1.occurrence) },
-                  ),
-                )
               }
               guard !Task.isCancelled else { return }
               if !frames.isEmpty {
@@ -3820,6 +3807,11 @@ extension WorkspaceActivationFeature {
               }
               mark("apply")
               guard !Task.isCancelled else { return }
+              // The reducer owns persistence independently of the cancellable
+              // presentation tail. Layout I/O cannot delay tiling or focus.
+              if tree != nil, stillRestoring == nil {
+                await send(.activationLayoutApplied(workspaceId: workspaceId, generation: activationGeneration))
+              }
               if !frames.isEmpty {
                 await send(
                   .presentationLayoutApplied(
@@ -3839,22 +3831,32 @@ extension WorkspaceActivationFeature {
                 generation: activationGeneration,
                 desktopObservation: DesktopObservation(spaces: await sls.desktopSpaces(), revision: 0),
               ))
+              mark("complete")
               guard !Task.isCancelled else { return }
               // Mirror floating windows onto always-on-top panels (the Topit /
               // Floaty technique): a foreign window's level can't be raised without
               // SIP, so instead of trying we paint a live mirror above the tiles.
               // Passing the resolved set (possibly empty) also tears down mirrors
               // for apps that were just un-floated or belong to another workspace.
-              // Same cache-first, per-bundle worker discovery as the tile pass
-              // above.
-              var floatingDiscovered = Set<WindowKey>()
-              for bundleId in presentationFloatingBundleIds {
+              // The snapshot client resolves misses concurrently per process.
+              let floatingKeys: Set<WindowKey>
+              if presentationFloatingBundleIds.isEmpty {
+                floatingKeys = []
+              } else if requiresRediscovery, !floatingBundleIds.isEmpty {
+                // Refresh only the returning floating apps. An AX timeout
+                // must not erase mirrors belonging to another display.
+                await MainActor.run {
+                  for bundleID in floatingBundleIds { snapshot.markBundleDirty(bundleID) }
+                }
                 guard !Task.isCancelled else { return }
-                floatingDiscovered.formUnion(
-                  await snapshot.cachedKeysOffMain([bundleId], false)
-                )
+                let refreshed = await snapshot.discoverKeysOffMain(floatingBundleIds, false)
+                guard !Task.isCancelled else { return }
+                let retained = presentationFloatingBundleIds.filter { !floatingBundleIds.contains($0) }
+                let cached = retained.isEmpty ? [] : await snapshot.cachedKeysOffMain(retained, false)
+                floatingKeys = Set(refreshed).union(cached)
+              } else {
+                floatingKeys = Set(await snapshot.cachedKeysOffMain(presentationFloatingBundleIds, false))
               }
-              let floatingKeys = floatingDiscovered
               mark("float")
               guard !Task.isCancelled else { return }
               await overlay.setFloating(floatingKeys)
@@ -3866,13 +3868,8 @@ extension WorkspaceActivationFeature {
               guard !Task.isCancelled else { return }
               if warpMouse {
                 var fallbackFrames = [WindowKey: CGRect]()
-                let liveWindowServerFrames = await snapshot.onScreenWindowFramesOffMain()
                 if let mruWindow, frames[mruWindow] == nil {
-                  if let frame = liveWindowServerFrames[mruWindow.windowID] {
-                    fallbackFrames[mruWindow] = frame
-                  } else if let frame = await snapshot.visibleWindowFrameOffMain(mruWindow) {
-                    fallbackFrames[mruWindow] = frame
-                  }
+                  fallbackFrames[mruWindow] = await snapshot.visibleWindowFrameOffMain(mruWindow)
                 }
                 guard !Task.isCancelled else { return }
                 // Read focus after the potentially blocking MRU geometry lookup,
@@ -3885,20 +3882,16 @@ extension WorkspaceActivationFeature {
                   frames[candidateFocus] == nil,
                   fallbackFrames[candidateFocus] == nil
                 {
-                  if let frame = liveWindowServerFrames[candidateFocus.windowID] {
+                  let frame = await snapshot.visibleWindowFrameOffMain(candidateFocus)
+                  guard !Task.isCancelled else { return }
+                  // Geometry is another suspension point. Validate focus again
+                  // and accept that frame only if the same window still owns it.
+                  let verifiedFocused = await snapshot.focusedWindowKeyOffMain()
+                  guard !Task.isCancelled else { return }
+                  if verifiedFocused == candidateFocus, let frame {
                     fallbackFrames[candidateFocus] = frame
-                  } else {
-                    let frame = await snapshot.visibleWindowFrameOffMain(candidateFocus)
-                    guard !Task.isCancelled else { return }
-                    // Geometry is another suspension point. Validate focus again
-                    // and accept that frame only if the same window still owns it.
-                    let verifiedFocused = await snapshot.focusedWindowKeyOffMain()
-                    guard !Task.isCancelled else { return }
-                    if verifiedFocused == candidateFocus, let frame {
-                      fallbackFrames[candidateFocus] = frame
-                    }
-                    liveFocused = verifiedFocused
                   }
+                  liveFocused = verifiedFocused
                 }
                 guard !Task.isCancelled else { return }
                 let warp: (key: WindowKey, rect: CGRect, live: WindowKey?)? = {
@@ -4154,13 +4147,15 @@ extension WorkspaceActivationFeature {
       // them. Arm their apps alongside the reveal; a replacement surface that
       // appears after discovery then gets an immediate sync.
       async let observation: Void = observer.observe(tiledBorrowedBundleIds)
-      await mgr.activate(request)
-      let restoredLayout: LayoutSnapshot? =
+      async let restoredTemplate: LayoutSnapshot? = {
         if let borrowedTemplate {
-          borrowedTemplate
-        } else {
-          await store.load(targetId)
+          return borrowedTemplate
         }
+        return await store.load(targetId)
+      }()
+      await mgr.activate(request)
+      guard !Task.isCancelled else { return }
+      let restoredLayout = await restoredTemplate
       guard !Task.isCancelled else { return }
       // Independent app processes resolve concurrently; WindowSnapshotClient
       // still serializes every AX operation per PID. This bounds cold Borrow
@@ -4195,35 +4190,47 @@ extension WorkspaceActivationFeature {
       // `.optionOnScreenOnly`; filtering there erased a live cached KakaoTalk
       // window and left the Borrow block empty until another window was opened.
       // Exact WindowServer existence still rejects a retired/reused key.
-      let existingKeys = await snapshot.existingWindowKeysOffMain(discovered)
+      guard let existingKeys = await snapshot.existingWindowKeysOffMain(discovered) else {
+        guard !Task.isCancelled else { return }
+        await send(.borrowWindowVerificationUnavailable(
+          display: display,
+          workspaceId: targetId,
+          generation: borrowGeneration,
+          restoredLayout: borrowedTemplate == nil ? restoredLayout : nil,
+        ))
+        return
+      }
       let keys = discovered.filter(existingKeys.contains)
-      let tree = await MainActor.run { () -> BSPNode<WindowKey>? in
-        let workArea = displays.workArea(display).insetBy(
+      guard !Task.isCancelled else { return }
+      let workArea = await MainActor.run {
+        displays.workArea(display).insetBy(
           dx: CGFloat(settings.layout.gapOuter),
           dy: CGFloat(settings.layout.gapOuter),
         )
-        let base: BSPNode<WindowKey>?
-        if let restoredLayout {
-          let bindings = restoredLayout.restorationBindings(keys: keys, retaining: borrowedBindings)
-          let live = bindings.filter { Set(keys).contains($0.value) }
-          base = BSPNode.hydrate(template: restoredLayout.tree, keyForSlot: live)
-        } else {
-          base = existingBorrowedTree
-        }
-        let merged = Self.mergeTree(
-          existing: base,
-          target: keys,
-          focused: { focusedForBorrowMerge },
-          insertionPoint: nil,
-          workArea: workArea,
-          settings: settings,
-          grouping: grouping,
-        )
-        let preservesTiles = base.map { merged?.hasSameTileSubdivisions(as: $0) == true } ?? false
-        let inserted = !Set(keys).isSubset(of: Set(base?.windows ?? []))
-        let axis = settings.layout.autoBalance
-        return axis == .none || !inserted || preservesTiles ? merged : merged?.balanced(axis: axis)
       }
+      let liveKeys = Set(keys)
+      let base: BSPNode<WindowKey>?
+      if let restoredLayout {
+        let bindings = restoredLayout.restorationBindings(keys: keys, retaining: borrowedBindings)
+        let live = bindings.filter { liveKeys.contains($0.value) }
+        base = BSPNode.hydrate(template: restoredLayout.tree, keyForSlot: live)
+      } else {
+        base = existingBorrowedTree
+      }
+      let merged = Self.mergeTree(
+        existing: base,
+        target: keys,
+        focused: { focusedForBorrowMerge },
+        insertionPoint: nil,
+        workArea: workArea,
+        settings: settings,
+        grouping: grouping,
+      )
+      let preservesTiles = base.map { merged?.hasSameTileSubdivisions(as: $0) == true } ?? false
+      let inserted = !liveKeys.isSubset(of: Set(base?.windows ?? []))
+      let axis = settings.layout.autoBalance
+      let tree = axis == .none || !inserted || preservesTiles ? merged : merged?.balanced(axis: axis)
+      guard !Task.isCancelled else { return }
       await send(
         .borrowedTilingTreeHydrated(
           display: display,

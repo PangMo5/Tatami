@@ -128,7 +128,7 @@ public struct WorkspaceListFeature {
     /// A sidebar rename is persisted only on Return or blur. Escape discards it.
     public var renameSession: RenameSession?
     /// Source snapshot currently being reviewed before a duplicate is queued.
-    public var duplicationReview: DuplicationReview?
+    @Presents public var duplicationReview: SyncReviewFeature.State?
     public var detail: WorkspaceDetailFeature.State?
     public var shared: SharedAppsFeature.State?
     /// Profile settings shown in the detail pane (like `detail` for a workspace).
@@ -209,6 +209,7 @@ public struct WorkspaceListFeature {
     case newProfileButtonTapped
     case duplicateProfileTapped(Profile.ID)
     case duplicateWorkspaceTapped(Workspace.ID)
+    case review(PresentationAction<SyncReviewFeature.Action>)
     case duplicationReviewConfirmed(excluding: Set<String>)
     case duplicationPrepared(DuplicationPreparation)
     case duplicationCommitted(DuplicationPreparation, Result<Void, any Error>)
@@ -305,7 +306,7 @@ public struct WorkspaceListFeature {
         }
         // Drop the saved layout too, so layouts.json doesn't accumulate orphaned
         // entries (the delete confirmation promises the layout is removed).
-        return .run { [layoutStore] _ in await layoutStore.clear(id) }
+        return .run { [writer = layoutStore.writer(for: [id])] _ in await writer.clear(id) }
 
       case .alert(.presented(.confirmProfileDeletion(let id))):
         // Clear the deleted profile's workspace layouts, then remove it. If it
@@ -335,8 +336,8 @@ public struct WorkspaceListFeature {
             ?? .send(.delegate(.profilesChanged)))
           : .send(.delegate(.profilesChanged))
         return .merge(
-          .run { [layoutStore] _ in
-            for wsId in wsIds { await layoutStore.clear(wsId) }
+          .run { [writer = layoutStore.writer(for: Set(wsIds))] _ in
+            _ = await writer.removeLayouts(wsIds)
           },
           switchAway,
         )
@@ -358,6 +359,7 @@ public struct WorkspaceListFeature {
         return .none
 
       case .topSelected(let top):
+        state.detail?.commitNameDraft()
         state.selectionRevision &+= 1
         state.topSelection = top
         switch top {
@@ -384,6 +386,7 @@ public struct WorkspaceListFeature {
         }
 
       case .sidebarSelected(let item):
+        state.detail?.commitNameDraft()
         state.selectionRevision &+= 1
         state.selection = item
         switch item {
@@ -409,19 +412,28 @@ public struct WorkspaceListFeature {
         let baseline = state.projectedDuplicationConfig ?? state.config
         guard let profile = baseline.profiles.first(where: { $0.id == id })
         else { return .none }
-        state.duplicationReview = DuplicationReview(source: .profile(profile), baseline: baseline)
+        let review = DuplicationReview(source: .profile(profile), baseline: baseline)
+        state.duplicationReview = .init(operation: .duplicate(review), config: state.$config)
         return .none
 
       case .duplicateWorkspaceTapped(let id):
         let baseline = state.projectedDuplicationConfig ?? state.config
         guard let workspace = baseline.workspace(id: id) else { return .none }
-        state.duplicationReview = DuplicationReview(source: .workspace(workspace), baseline: baseline)
+        let review = DuplicationReview(source: .workspace(workspace), baseline: baseline)
+        state.duplicationReview = .init(operation: .duplicate(review), config: state.$config)
 
+        return .none
+
+      case .review(.presented(.delegate(.apply))):
+        guard let review = state.duplicationReview else { return .none }
+        return .send(.duplicationReviewConfirmed(excluding: review.excluded))
+
+      case .review:
         return .none
 
       case .duplicationReviewConfirmed(let excludedItemIDs):
         guard
-          let review = state.duplicationReview,
+          let review = state.duplicationReview?.duplication,
           let pending = Self.prepareDuplication(
             review: review,
             excluding: excludedItemIDs,
@@ -593,6 +605,7 @@ public struct WorkspaceListFeature {
         return .none
       }
     }
+    .ifLet(\.$duplicationReview, action: \.review) { SyncReviewFeature() }
     .ifLet(\.detail, action: \.detail) {
       WorkspaceDetailFeature()
     }
@@ -771,7 +784,7 @@ public struct WorkspaceListFeature {
 
     let fieldChanges = WorkspaceSync.fieldChanges(from: source, to: copy)
     let excludedFields = Set(fieldChanges.compactMap { change in
-      if !includeShortcuts, isShortcutIdentity(change) {
+      if !includeShortcuts, change.shortcutField != nil {
         return change.id
       }
       return excludedItemIDs.contains(DuplicationOptionID.field(change.id, in: source.id))
@@ -811,27 +824,6 @@ public struct WorkspaceListFeature {
     )
   }
 
-  private static func isShortcutIdentity(_ change: WorkspaceFieldChange) -> Bool {
-    switch change {
-    case .keyEquivalent,
-         .activateShortcut,
-         .assignAppShortcut,
-         .borrowShortcut:
-      true
-    case .icon,
-         .kind,
-         .excludeFromCycle,
-         .appToFocus,
-         .displayHint,
-         .borrowEdge,
-         .borrowFraction,
-         .stackGroups,
-         .stackAllAssignedApps,
-         .appOrder:
-      false
-    }
-  }
-
   private func startNextDuplication(state: inout State) -> Effect<Action> {
     guard !state.isDuplicationInFlight else { return .none }
     guard !state.pendingDuplications.isEmpty else {
@@ -844,7 +836,7 @@ public struct WorkspaceListFeature {
     // Prepare external layout state first. The clone is published to the
     // shared config only after that atomic copy succeeds, so opening it can
     // never race a nil first load.
-    return .run { [layoutStore, configPersistence] send in
+    return .run { [writer = layoutStore.writer(for: Set(request.layoutMapping.values)), configPersistence] send in
       let configRevision: Data?
       do {
         configRevision = try await configPersistence.captureRevision(request.baseline)
@@ -856,7 +848,7 @@ public struct WorkspaceListFeature {
         if request.layoutMapping.isEmpty {
           true
         } else {
-          await layoutStore.copyLayouts(request.layoutMapping)
+          await writer.copyLayouts(request.layoutMapping)
         }
       await send(.duplicationPrepared(DuplicationPreparation(
         baseline: request.baseline,
@@ -891,8 +883,8 @@ public struct WorkspaceListFeature {
   }
 
   private func clearLayouts(_ workspaceIDs: [Workspace.ID]) -> Effect<Action> {
-    .run { [layoutStore, errorReporter] _ in
-      guard await layoutStore.removeLayouts(workspaceIDs) else {
+    .run { [writer = layoutStore.writer(for: Set(workspaceIDs)), errorReporter] _ in
+      guard await writer.removeLayouts(workspaceIDs) else {
         errorReporter.report(
           "Duplication",
           String(localized: "Incomplete duplicate layout cleanup"),
@@ -928,6 +920,7 @@ public struct WorkspaceListFeature {
   }
 
   private func select(_ target: NameTarget, state: inout State) {
+    state.detail?.commitNameDraft()
     switch target {
     case .profile(let id):
       let selectionChanged = state.topSelection != .profile(id)

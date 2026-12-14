@@ -25,11 +25,18 @@ struct DebugLogClient: Sendable {
   var setEnabled: @Sendable (Bool) -> Void
   /// Append a line. No-op when the writer is disabled. `category` is
   /// a short tag for the source ("AX", "Tiler", "Activation").
-  var log: @Sendable (_ category: String, _ message: String) -> Void
+  var write: @Sendable (_ category: String, _ message: String) -> Void
   /// Cheap gate for hot paths: building a log message can itself cost
   /// (string interpolation per mouse-move, per-window reject arrays in
   /// discovery) — check this before assembling anything expensive.
   var isEnabled: @Sendable () -> Bool = { false }
+
+  /// Interpolation can invoke LaunchServices or walk a whole BSP tree. Do
+  /// not evaluate it at all when diagnostics are disabled.
+  func log(_ category: String, _ message: @autoclosure () -> String) {
+    guard isEnabled() else { return }
+    write(category, message())
+  }
 }
 
 // MARK: DependencyKey
@@ -39,14 +46,14 @@ extension DebugLogClient: DependencyKey {
     let writer = DebugLogWriter()
     return DebugLogClient(
       setEnabled: { writer.setEnabled($0) },
-      log: { writer.log(category: $0, message: $1) },
+      write: { writer.log(category: $0, message: $1) },
       isEnabled: { writer.isEnabled },
     )
   }()
 
   static let testValue = DebugLogClient(
     setEnabled: { _ in },
-    log: { _, _ in },
+    write: { _, _ in },
     isEnabled: { false },
   )
 

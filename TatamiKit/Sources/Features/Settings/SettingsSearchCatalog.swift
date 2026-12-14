@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import Foundation
-import TatamiKit
 
 enum SettingsSearchCatalog {
   static func items(config: AppConfig) -> [SettingsSearchItem] {
@@ -12,6 +11,13 @@ enum SettingsSearchCatalog {
         pane: "general",
         title: "Launch at login",
         detail: "Start Tatami automatically when you log in.",
+      ),
+      SettingsSearchItem(
+        id: "general.updateChannel",
+        pane: "general",
+        title: "Update channel",
+        detail: UpdateChannel.guidance,
+        keywords: UpdateChannel.allCases.map(\.displayName),
       ),
       SettingsSearchItem(
         id: "general.checkForUpdatesAutomatically",
@@ -30,13 +36,13 @@ enum SettingsSearchCatalog {
         id: "layout.autoBalance",
         pane: "tiling",
         title: "Auto-balance",
-        detail: "Equalize every split whenever a window is added or removed.",
+        detail: "Balance rows or columns when you add or remove windows.",
       ),
       SettingsSearchItem(
         id: "layout.splitType",
         pane: "tiling",
         title: "Split direction",
-        detail: "Default axis when a new window splits an existing tile.",
+        detail: "Choose the split direction for new windows and layout resets.",
       ),
       SettingsSearchItem(
         id: "layout.windowPlacement",
@@ -116,9 +122,16 @@ enum SettingsSearchCatalog {
       SettingsSearchItem(
         id: "shortcuts.balance",
         pane: "tiling",
-        title: "Balance",
-        detail: "Follow Auto-balance; Off rebuilds the BSP layout.",
+        title: "Balance layout",
+        detail: "Even out rows and columns while keeping the current arrangement.",
         aliases: "\(config.settings.shortcuts.balance?.displayString ?? "")",
+      ),
+      SettingsSearchItem(
+        id: "shortcuts.resetLayout",
+        pane: "tiling",
+        title: "Reset layout",
+        detail: "Rebuild the layout from the current tile order and keep stacks together.",
+        aliases: "\(config.settings.shortcuts.resetLayout?.displayString ?? "")",
       ),
       SettingsSearchItem(
         id: "shortcuts.toggleFloating",
@@ -446,7 +459,7 @@ enum SettingsSearchCatalog {
         id: "hud.layout",
         pane: "appearance",
         title: "Layout commands",
-        detail: "Commands without a visual cue of their own (balance).",
+        detail: "Show feedback when you balance or reset the layout.",
       ),
       SettingsSearchItem(
         id: "hud.borrow",
@@ -523,7 +536,12 @@ enum SettingsSearchCatalog {
         id: "section.general.updates",
         pane: "general",
         title: "Updates",
-        keywords: ["Check for updates automatically", "Periodically check for new Tatami releases.", "Check frequency"],
+        keywords: [
+          "Update channel",
+          "Check for updates automatically",
+          "Periodically check for new Tatami releases.",
+          "Check frequency",
+        ],
       ),
       SettingsSearchItem(
         id: "section.general.command-line",
@@ -547,9 +565,9 @@ enum SettingsSearchCatalog {
         title: "Layout",
         keywords: [
           "Auto-balance",
-          "Equalize every split whenever a window is added or removed.",
+          "Balance rows or columns when you add or remove windows.",
           "Split direction",
-          "Default axis when a new window splits an existing tile.",
+          "Choose the split direction for new windows and layout resets.",
           "New window placement",
           "Which side of the new split holds the inserted window.",
         ],
@@ -719,7 +737,7 @@ enum SettingsSearchCatalog {
           "Fullscreen zoom",
           "A window zoomed to the workspace, or back.",
           "Layout commands",
-          "Commands without a visual cue of their own (balance).",
+          "Show feedback when you balance or reset the layout.",
           "Borrow",
           "Borrowing a workspace in beside another, or returning it.",
         ],

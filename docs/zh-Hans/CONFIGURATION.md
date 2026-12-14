@@ -50,9 +50,19 @@ ctrl + alt + shift + cmd - z
 |键|类型|默认值|说明|
 | --- | --- | --- | --- |
 |`launchAtLogin`|bool|`false`|将 Tatami 注册为登录项，登录时启动。|
-|`checkForUpdatesAutomatically`|bool|`true`|定期检查新版本。|
+|`updateChannel`|string|`"stable"`|选择 `"stable"` 仅接收稳定版，选择 `"nightly"` 同时接收公开预览版。未设置或值无效时使用 `"stable"`。|
+|`checkForUpdatesAutomatically`|bool|`true`|定期检查所选渠道中的更新。|
 |`checkInterval`|string|`"daily"`|后台更新检查频率：`hourly`、`daily` 或 `weekly`。|
 |`debugLogging`|bool|`false`|向 `~/.config/tatami/tatami.log` 追加诊断事件，首次启用时清空原内容。|
+
+<a id="update-channels"></a>
+### 更新渠道
+
+在**设置 → 通用 → 更新**中选择**稳定版**或**每夜版**。通过每夜版磁盘映像安装应用不会改变渠道设置。切换回**稳定版**后，你将停止接收每夜版更新。当前版本会保留到有更新的稳定版发布为止。
+
+发布系统每天检查一次 `main` 分支。仅当应用与最新稳定版和上次成功发布的每夜版均有差异时，才会发布新的每夜版。仅修改文档不会触发发布。
+
+更新渠道和检查频率可以分别设置。即使关闭自动检查，你也可以随时选择**检查更新…**。
 
 <a id="settingsconfirmations"></a>
 ## `[settings.confirmations]`
@@ -129,7 +139,7 @@ overlayAwareApps = ["notion.id"]
 |`tilingPaused`|bool|`true`|已暂停/继续平铺。|
 |`fullscreen`|bool|`true`|进入或退出工作区全屏放大。|
 |`borrow`|bool|`true`|显示借用、归还及方向选择提示。|
-|`layout`|bool|`true`|为均衡布局等没有独立视觉提示的命令显示反馈。|
+|`layout`|bool|`true`|显示均衡和重置布局的操作反馈。|
 |`position`|string|`"top"`|简短操作反馈的位置：`topLeading`、`top`、`topTrailing`、`leading`、`center`、`trailing`、`bottomLeading`、`bottom` 或 `bottomTrailing`。交互式应用窗口列表独立保持居中。|
 |`size`|string|`"default"`|简短操作反馈的整体大小：`small`、`default` 或 `large`。交互式应用窗口列表保持固定大小。|
 |`durationMs`|int|`900`|进入和退出动画之间完全可见的时长，单位毫秒。带后续提示时显示两倍时长。|
@@ -141,8 +151,8 @@ overlayAwareApps = ["notion.id"]
 | --- | --- | --- | --- |
 |`gapInner`|int|`8`|相邻平铺窗口之间的像素间距。|
 |`gapOuter`|int|`8`|平铺区域与屏幕边缘之间的像素间距。|
-|`autoBalance`|string|`"none"`|插入全新窗口或移除现有窗口时均衡分割。返回已保存位置的窗口保留恢复的比例。可选 `none`、`horizontal`、`vertical`、`both`。旧 bool 仍可解析：`true` → `both`、`false` → `none`。|
-|`splitType`|string|`"auto"`|新窗口分割区域时的默认轴：`auto`（按宽高比）、`horizontal`、`vertical`。|
+|`autoBalance`|string|`"none"`|选择添加或移除窗口时要自动均衡的方向。可选关闭（`none`）、行（`horizontal`）、列（`vertical`）或两个方向（`both`）。恢复的窗口保留已保存的比例。旧值 `true` 和 `false` 分别对应 `both` 和 `none`。|
+|`splitType`|string|`"auto"`|添加窗口和重置布局时的分割方向。`auto` 根据可用空间的宽高比决定方向，`horizontal` 上下分行，`vertical` 左右分列。|
 |`windowPlacement`|string|`"second"`|新分割中放置新窗口的一侧：`first`（上、左）或 `second`（下、右）。|
 |`adaptToAppMinimumSizes`|bool|`false`|当应用无法缩小到平铺框大小时，在当前会话中自动调整分割比例。检测到的最小尺寸仅保留在内存中，不会写入 `config.toml`。|
 |`appMinimumSizes`|table[]|`[]`|平铺和借用布局遵循的按应用最小窗口尺寸设置（`[[settings.layout.appMinimumSizes]]`）。每项包含 `bundleIdentifier` 以及可选的 `minWidth` 和 `minHeight`（单位为点）。|
@@ -152,6 +162,13 @@ overlayAwareApps = ["notion.id"]
 bundleIdentifier = "com.tinyspeck.slackmacgap"
 minWidth = 760
 ```
+
+<a id="balance-and-reset-layout"></a>
+### 均衡和重置布局
+
+**均衡**保留当前分割结构，均分行高和列宽。堆叠的窗口算作一个平铺区域，全屏放大的窗口不参与均衡。三个窗口横向并排时，宽度相同。如果左列有上下两个窗口，右列有一个窗口，两列各占一半宽度，左列的两个窗口均分高度。窗口间距和最小尺寸仍然生效。
+
+**重置布局**按当前平铺顺序重新分割空间。有两个或更多区域时，第一个区域占一半可用空间，接下来依次将剩余空间对半分，最后一个区域占满余下的空间。每次分割的方向由 `splitType` 决定。两条命令都会保留窗口堆叠关系，也都不受 `autoBalance` 设置影响。
 
 <a id="window-and-layout-restoration"></a>
 ### 窗口与布局恢复
@@ -174,7 +191,7 @@ Tatami 按应用和窗口顺序匹配布局位置，而不是按文稿名称。�
 
 |键|类型|默认值|说明|
 | --- | --- | --- | --- |
-|`mouseFollowsFocus`|bool|`false`|把指针移到 Tatami 聚焦的窗口。方向焦点、应用窗口切换、工作区变化、关闭后恢复焦点、交换、分割方向和全屏放大的进入退出都会移动指针。置顶和保持原样使用实际窗口边框。通过 Dock、Spotlight 等外部激活应用时，跟随系统实际置前的窗口，而非工作区最近窗口。点击、结束拖移、拖移交换或分割、拖移回弹等由指针引起的变化不移动指针。放大缩小和均衡也排除在外，避免按住键时每次都重新居中。|
+|`mouseFollowsFocus`|bool|`false`|移动焦点、切换应用、窗口或工作区、关闭当前窗口、交换平铺位置、更改分割方向或切换全屏放大时，指针会移到聚焦的窗口。置顶和保持原样的窗口以实际位置为准。从程序坞或聚焦搜索激活应用时，指针会跟随 macOS 置前的窗口。点击、拖移（包括交换、分割和回到原位）、放大、缩小、均衡和重置布局时，指针留在原处。|
 |`mouseHidesOnFocus`|bool|`false`|切换工作区时隐藏指针，直到鼠标移动。|
 |`focusFollowsMouse`|bool|`false`|指针移动时聚焦其下方窗口。|
 |`refocusOnClose`|bool|`true`|聚焦窗口关闭且应用已无窗口时，按最近使用顺序，把焦点移到工作区中剩下的窗口。|
@@ -248,7 +265,7 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 - **工作区：** `nextWorkspace`、`previousWorkspace`、`recentWorkspace`、`moveAppToNextWorkspace`、`moveAppToPreviousWorkspace`、`assignAppToRecentWorkspace`、`assignAppToNextWorkspace`、`assignAppToPreviousWorkspace`
 - **焦点与显示器：** `focusNextDisplay`、`focusPreviousDisplay`、`focusLeft`、`focusRight`、`focusUp`、`focusDown`
 - **窗口切换：** `cycleNextWindow`、`cyclePreviousWindow`
-- **布局：** `growWindow`、`shrinkWindow`、`swapLeft`、`swapRight`、`swapUp`、`swapDown`、`toggleOrientation`、`toggleFullscreen`、`balanceLayout`
+- **布局：** `growWindow`、`shrinkWindow`、`swapLeft`、`swapRight`、`swapUp`、`swapDown`、`toggleOrientation`、`toggleFullscreen`、`balanceLayout`、`resetLayout`
 - **应用与平铺：** `toggleFloating`、`toggleSharedFloating`、`toggleTiling`、`toggleAppInWorkspace`、`toggleAppInSharedApps`。`floating` 保留为**置顶**的稳定配置标识符。
 - **借用：** `borrowRecentWorkspace`、`borrowNextWorkspace`、`borrowPreviousWorkspace`、`dismissBorrow`
 - **未绑定：** `none`
@@ -327,7 +344,8 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 |`resizeGrow` / `resizeShrink`|根据父级分割的左右或上下方向，扩大或缩小当前选中窗口的区域|
 |`toggleOrientation`|切换聚焦平铺窗口的可见分割方向。全屏窗口保留已保存的位置；只有一个平铺窗口时不会改变。|
 |`toggleFullscreen`|把聚焦窗口放大到整个工作区。|
-|`balance`|应用配置的 `autoBalance` 轴。关闭自动均衡时，根据当前窗口顺序重建标准 BSP 拓扑和比例。|
+|`balance`|保留当前分割结构，均分行高和列宽。|
+|`resetLayout`|按当前平铺区域的顺序，依照 `splitType` 重新分割空间。已堆叠的窗口仍在一起。|
 |`cycleNextWindow` / `cyclePreviousWindow`|在可见的 Tatami 工作区内切换应用或窗口。排除 Command-Tab 中无关的运行应用，也能跨越 Command-backtick 的单应用范围。|
 |`moveToNextWorkspace` / `moveToPreviousWorkspace`|把聚焦应用移到前后工作区并跟随过去。|
 |`dismissBorrow`|归还借用工作区，恢复主工作区占满屏幕。|
@@ -343,6 +361,8 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 
 没有 `config.toml` 的全新配置会提供可立即使用的组合。`⌃⌥` 控制窗口和平铺，工作区**切换**使用 `⌃⌥⇧`，**分配**使用 `⌥⇧⌘`，避免单字符工作区键与 `⌃⌥` 焦点键冲突。所有设置都可重新录制或清除。
 
+现有配置保留均衡快捷键，重置布局的快捷键留空。要使用推荐的快捷键，请在**设置 → 平铺 → 移动与调整大小**中录入 `⌃⌥R`，或在 `[settings.shortcuts]` 下添加 `resetLayout = "ctrl + alt - r"`。
+
 |操作|快捷键|
 | --- | --- |
 |向左、下、上、右聚焦|`⌃⌥H` · `⌃⌥J` · `⌃⌥K` · `⌃⌥L`|
@@ -351,6 +371,7 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 |切换方向|`⌃⌥S`|
 |切换全屏|`⌃⌥⏎`|
 |均衡|`⌃⌥E`|
+|重置布局|`⌃⌥R`|
 |切换到前后窗口|`⌥⇥` · `⌥⇧⇥`|
 |切换置顶状态|`⌥⌘⏎`|
 |切换共享置顶状态|`⌥⇧⌘⏎`|

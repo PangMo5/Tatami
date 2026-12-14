@@ -33,6 +33,8 @@ public struct ProfileDetailFeature {
     /// any referenced by a workspace's `displayHint`. Loaded on appear.
     public var availableDisplays = [DisplayName]()
     public var suppressConfirmation = false
+    @Presents public var syncReview: SyncReviewFeature.State?
+    @Presents public var chainEditor: WorkspaceChainEditorFeature.State?
     @Presents public var alert: AlertState<Action.Alert>?
 
     public var profile: Profile? {
@@ -42,6 +44,11 @@ public struct ProfileDetailFeature {
     /// The active (running) profile — distinct from the selected/edited one.
     public var isActive: Bool {
       (config.activeProfileId ?? config.profiles.first?.id) == profileId
+    }
+
+    public var invalidChainIDs: Set<WorkspaceChain.ID> {
+      guard let profile else { return [] }
+      return Set(profile.validateWorkspaceChains().issues.flatMap(\.affectedChainIDs))
     }
 
     /// How this profile's auto-activation rule overlaps the other profiles'.
@@ -70,13 +77,17 @@ public struct ProfileDetailFeature {
     case symbolIconChanged(String?)
     case shortcutChanged(HotKey?)
     case shortcutRecordingChanged(Bool)
-    case autoActivationChanged(ProfileActivation?)
+    case autoActivationEdited(ProfileActivationEdit)
+    case workspaceChainTapped(WorkspaceChain?)
+    case chainEditor(PresentationAction<WorkspaceChainEditorFeature.Action>)
     case saveWorkspaceChain(
       original: WorkspaceChain?,
       updated: WorkspaceChain,
     )
     case deleteWorkspaceChainRequested(WorkspaceChain)
     case activateTapped
+    case syncReview(PresentationAction<SyncReviewFeature.Action>)
+    case copyFromTapped(Profile.ID)
     /// Apply a reviewed sync from `source` into this profile — the excluded
     /// maps carry the app bundle ids / field ids the user unchecked, per
     /// target workspace.
@@ -171,9 +182,28 @@ public struct ProfileDetailFeature {
         case .shortcutRecordingChanged(let recording):
           return .run { [hotKeys] _ in await hotKeys.setRecording(recording) }
 
-        case .autoActivationChanged(let rule):
-          mutate(state) { $0.autoActivation = rule }
+        case .autoActivationEdited(let edit):
+          let count = state.availableDisplays.count
+          mutate(state) { edit.apply(to: &$0.autoActivation, availableDisplays: count) }
           return .send(.delegate(.profilesChanged))
+
+        case .workspaceChainTapped(let original):
+          guard let profile = state.profile else { return .none }
+          state.chainEditor = WorkspaceChainEditorFeature.State(
+            profile: profile,
+            original: original,
+            config: state.$config,
+            uuid: { uuid() },
+          )
+          return .none
+
+        case .chainEditor(.presented(.saveTapped)):
+          guard let editor = state.chainEditor, editor.profileID == state.profileId, editor.isCommitting else { return .none }
+          state.chainEditor = nil
+          return .send(.saveWorkspaceChain(original: editor.original, updated: editor.draft))
+
+        case .chainEditor:
+          return .none
 
         case .saveWorkspaceChain(let original, var chain):
           guard var profile = state.profile else { return .none }
@@ -237,6 +267,39 @@ public struct ProfileDetailFeature {
         case .activateTapped:
           return .send(.delegate(.activateProfile(state.profileId)))
 
+        case .copyFromTapped(let sourceID):
+          let baseline = state.config
+          guard
+            sourceID != state.profileId,
+            let source = baseline.profiles.first(where: { $0.id == sourceID })
+          else { return .none }
+          let review = SyncReviewFeature.State(
+            operation: .profile(baseline: baseline, source: source, target: state.profileId),
+            config: state.$config,
+          )
+          if !review.groups.isEmpty {
+            state.syncReview = review
+          }
+          return .none
+
+        case .syncReview(.presented(.delegate(.apply(let suppress)))):
+          guard
+            let review = state.syncReview,
+            case .profile(let baseline, let source, let target) = review.operation
+          else { return .none }
+          state.syncReview = nil
+          return .send(.applyProfileSync(
+            target: target,
+            source: source.id,
+            baseline: baseline,
+            excludedApps: review.exclusions.apps,
+            excludedFields: review.exclusions.fields,
+            suppressFuture: suppress,
+          ))
+
+        case .syncReview:
+          return .none
+
         case .applyProfileSync(let target, let source, let baseline, let excludedApps, let excludedFields, let suppressFuture):
           guard
             state.profileId == target,
@@ -280,6 +343,8 @@ public struct ProfileDetailFeature {
         }
       }
     }
+    .ifLet(\.$syncReview, action: \.syncReview) { SyncReviewFeature() }
+    .ifLet(\.$chainEditor, action: \.chainEditor) { WorkspaceChainEditorFeature() }
     .ifLet(\.$alert, action: \.alert)
     .persistentConfirmations(
       config: \.$config,

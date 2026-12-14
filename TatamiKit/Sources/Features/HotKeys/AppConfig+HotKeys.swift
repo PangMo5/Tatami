@@ -74,33 +74,19 @@ extension AppConfig {
   /// only for actions that still use their derived modifier + key binding.
   public func navigationKeyEquivalentConflict(
     for keyName: String,
-    switchAction: HotKeyAction,
-    switchOverride: HotKey?,
-    assignAction: HotKeyAction,
-    assignOverride: HotKey?,
-    borrowAction: HotKeyAction,
-    borrowOverride: HotKey?,
+    target: WorkspaceNavigationTarget,
   ) -> String? {
     let shortcuts = settings.shortcuts
     return keyEquivalentConflict(
       for: keyName,
-      candidates: [
-        .init(
-          modifiers: shortcuts.keyEquivalentModifiers,
-          action: switchAction,
-          explicitOverride: switchOverride,
-        ),
-        .init(
-          modifiers: shortcuts.assignModifiers,
-          action: assignAction,
-          explicitOverride: assignOverride,
-        ),
-        .init(
-          modifiers: shortcuts.borrowModifiers,
-          action: borrowAction,
-          explicitOverride: borrowOverride,
-        ),
-      ],
+      candidates: WorkspaceNavigationOperation.allCases.map { operation in
+        let field = target.shortcut(for: operation)
+        return .init(
+          modifiers: shortcuts[modifiers: operation],
+          action: field.action,
+          explicitOverride: shortcuts[field],
+        )
+      },
       conflict: { hotKey, action in
         shortcutConflictAcrossProfiles(for: hotKey, excluding: action)
       },
@@ -260,100 +246,29 @@ extension AppConfig {
       }
     }
 
-    func add(_ action: HotKeyAction, _ key: HotKey?) {
-      if let key {
-        out.append(.init(action: action, hotKey: key))
-      }
-    }
     let shortcuts = settings.shortcuts
-    // Each nav target's switch / assign / borrow: explicit override wins, else
-    // the matching modifier + the target's key.
-    func addNavAction(_ action: HotKeyAction, override explicit: HotKey?, modifiers: Int, key char: String?) {
-      if let explicit {
-        out.append(.init(action: action, hotKey: explicit))
-      } else if modifiers != 0, let char, let keyCode = HotKey.keyCode(forName: char) {
-        out.append(.init(action: action, hotKey: HotKey(carbonKeyCode: keyCode, carbonModifiers: modifiers)))
+    for target in WorkspaceNavigationTarget.allCases {
+      let keyCode = shortcuts[target].flatMap { HotKey.keyCode(forName: $0) }
+      for operation in WorkspaceNavigationOperation.allCases {
+        let field = target.shortcut(for: operation)
+        if let explicit = shortcuts[field] {
+          out.append(.init(action: field.action, hotKey: explicit))
+        } else if let keyCode {
+          let modifiers =
+            switch operation {
+            case .activate: switchModifiers
+            case .assign: assignModifiers
+            case .borrow: borrowModifiers
+            }
+          guard modifiers != 0 else { continue }
+          out.append(.init(action: field.action, hotKey: HotKey(carbonKeyCode: keyCode, carbonModifiers: modifiers)))
+        }
       }
     }
-    addNavAction(
-      .switchToRecentWorkspace,
-      override: shortcuts.switchToRecentWorkspace,
-      modifiers: switchModifiers,
-      key: shortcuts.recentWorkspaceKey,
-    )
-    addNavAction(
-      .assignFocusedAppToRecentWorkspace,
-      override: shortcuts.assignRecentWorkspace,
-      modifiers: assignModifiers,
-      key: shortcuts.recentWorkspaceKey,
-    )
-    addNavAction(
-      .borrowRecentWorkspace,
-      override: shortcuts.borrowRecentWorkspace,
-      modifiers: borrowModifiers,
-      key: shortcuts.recentWorkspaceKey,
-    )
-    addNavAction(
-      .switchToNextWorkspace,
-      override: shortcuts.switchToNextWorkspace,
-      modifiers: switchModifiers,
-      key: shortcuts.nextWorkspaceKey,
-    )
-    addNavAction(
-      .assignFocusedAppToNextWorkspace,
-      override: shortcuts.assignNextWorkspace,
-      modifiers: assignModifiers,
-      key: shortcuts.nextWorkspaceKey,
-    )
-    addNavAction(
-      .borrowNextWorkspace,
-      override: shortcuts.borrowNextWorkspace,
-      modifiers: borrowModifiers,
-      key: shortcuts.nextWorkspaceKey,
-    )
-    addNavAction(
-      .switchToPreviousWorkspace,
-      override: shortcuts.switchToPreviousWorkspace,
-      modifiers: switchModifiers,
-      key: shortcuts.previousWorkspaceKey,
-    )
-    addNavAction(
-      .assignFocusedAppToPreviousWorkspace,
-      override: shortcuts.assignPreviousWorkspace,
-      modifiers: assignModifiers,
-      key: shortcuts.previousWorkspaceKey,
-    )
-    addNavAction(
-      .borrowPreviousWorkspace,
-      override: shortcuts.borrowPreviousWorkspace,
-      modifiers: borrowModifiers,
-      key: shortcuts.previousWorkspaceKey,
-    )
-    add(.moveFocusedAppToNextWorkspace, shortcuts.moveToNextWorkspace)
-    add(.moveFocusedAppToPreviousWorkspace, shortcuts.moveToPreviousWorkspace)
-    add(.focusNextDisplay, shortcuts.focusNextDisplay)
-    add(.focusPreviousDisplay, shortcuts.focusPreviousDisplay)
-    add(.focusLeft, shortcuts.focusLeft)
-    add(.focusRight, shortcuts.focusRight)
-    add(.focusUp, shortcuts.focusUp)
-    add(.focusDown, shortcuts.focusDown)
-    add(.cycleNextWindow, shortcuts.cycleNextWindow)
-    add(.cyclePreviousWindow, shortcuts.cyclePreviousWindow)
-    add(.resizeGrow, shortcuts.resizeGrow)
-    add(.resizeShrink, shortcuts.resizeShrink)
-    add(.swapLeft, shortcuts.swapLeft)
-    add(.swapRight, shortcuts.swapRight)
-    add(.swapUp, shortcuts.swapUp)
-    add(.swapDown, shortcuts.swapDown)
-    add(.toggleOrientation, shortcuts.toggleOrientation)
-    add(.toggleFullscreen, shortcuts.toggleFullscreen)
-    add(.balance, shortcuts.balance)
-    add(.toggleFloating, shortcuts.toggleFloating)
-    add(.toggleSharedFloating, shortcuts.toggleSharedFloating)
-    add(.toggleSpaceActivated, shortcuts.toggleSpaceActivated)
-    add(.toggleFocusedAppInActiveWorkspace, shortcuts.toggleFocusedAppInActiveWorkspace)
-    add(.toggleAppInSharedApps, shortcuts.toggleAppInSharedApps)
-    add(.dismissBorrow, shortcuts.dismissBorrow)
+    for field in ShortcutSetting.standalone {
+      guard let key = shortcuts[field] else { continue }
+      out.append(.init(action: field.action, hotKey: key))
+    }
     return out
   }
 

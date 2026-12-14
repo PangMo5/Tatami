@@ -13,6 +13,60 @@ struct WorkspaceMinimumSizeActivationTests {
   // MARK: Internal
 
   @Test
+  func `learning a minimum on one display preserves a deferred position repair on another`() async {
+    let first = Workspace(name: "Work")
+    let second = Workspace(name: "Reference")
+    let secondary = DisplayName("Secondary")
+    let secondaryArea = Self.screenArea.offsetBy(dx: Self.screenArea.width, dy: 0)
+    let left = WindowKey(pid: 1, windowID: 101, bundleId: "app.editor")
+    let right = WindowKey(pid: 2, windowID: 102, bundleId: "app.shell")
+    let other = WindowKey(pid: 3, windowID: 103, bundleId: "app.docs")
+    let state = Self.makeState(
+      workspaces: [first, second],
+      layout: .init(gapInner: 0, gapOuter: 0, adaptToAppMinimumSizes: true),
+    ) {
+      $0.activeWorkspacesByDisplay = [Self.display: first.id, secondary: second.id]
+      $0.tilingTrees[first.id] = .branch(.init(split: .vertical, ratio: 0.5, left: .leaf(left), right: .leaf(right)))
+      $0.tilingTrees[second.id] = .leaf(other)
+      $0.presentationConvergenceWindows = [left, right, other]
+      $0.layoutWriteGeneration = 2
+      $0.activeLayoutWriteGenerations = [1, 2]
+      $0.presentationWrites = [1: [left, right], 2: [other]]
+    }
+    let drift = secondaryArea.offsetBy(dx: 24, dy: 0)
+    let frames = LockIsolated([
+      left.windowID: CGRect(x: 0, y: 0, width: 880, height: 900),
+      right.windowID: CGRect(x: 720, y: 0, width: 720, height: 900),
+      other.windowID: drift,
+    ])
+    let store = TestStore(initialState: state) { WorkspaceActivationFeature() } withDependencies: {
+      $0.displays.workArea = { $0 == secondary ? secondaryArea : Self.screenArea }
+      $0.windowSnapshot.onScreenWindowFrames = { frames.value }
+      $0.windowSnapshot.acknowledgedWindowFrames = { _, ids in .value(frames.value.filter { ids.contains($0.key) }) }
+      $0.windowTiler.apply = { request in
+        // The secondary window stays displaced until its own writer corrects it.
+        frames.withValue { current in
+          for (key, frame) in request.windowFrames { current[key.windowID] = frame }
+        }
+      }
+    }
+    store.exhaustivity = .off
+    await store.send(.windowChanged(.windowFrameChanged(key: other, frame: drift)))
+    #expect(store.state.dirtyPresentationSnapshotWindows == [other])
+    await store.send(.layoutWriteFinished(generation: 2, verificationKeys: [other]))
+    await store.send(.layoutWriteFinished(generation: 1, verificationKeys: [left, right]))
+    await store.receive(\.presentationFramesResolved)
+    #expect(store.state.observedMinimumSizes.byBundleId[left.bundleId]?.width == 880)
+    await store.finish()
+    await store.skipReceivedActions(strict: false)
+    #expect(store.state.observedMinimumSizes.byBundleId[left.bundleId]?.width == 880)
+    #expect(frames.value[right.windowID]?.minX == 880)
+    #expect(frames.value[other.windowID] == secondaryArea)
+    #expect(store.state.dirtyPresentationSnapshotWindows.isEmpty)
+    #expect(store.state.presentationRepairAttempts.isEmpty)
+  }
+
+  @Test
   func `BSP activation respects configured per app minimum width`() async throws {
     let slackApp = AppAssignment(bundleIdentifier: "com.tinyspeck.slackmacgap", name: "Slack")
     let termApp = AppAssignment(bundleIdentifier: "com.apple.Terminal", name: "Terminal")

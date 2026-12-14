@@ -8,6 +8,9 @@ import Testing
 
 @MainActor
 struct OnboardingFeatureTests {
+
+  // MARK: Internal
+
   @Test
   func `a layout exercise needs an actual frame change for the same windows`() {
     let first = WindowKey(pid: 10, windowID: 11, bundleId: "first")
@@ -260,7 +263,7 @@ struct OnboardingFeatureTests {
   }
 
   @Test(arguments: [false, true])
-  func `live assignment commits only after permission and consent`(consented: Bool) {
+  func `live assignment commits only after permission and consent`(consented: Bool) async {
     let editor = MacApp(bundleIdentifier: "editor", name: "Editor")
     let workspace = Workspace(name: "Write")
     let otherWorkspace = Workspace(name: "Research")
@@ -276,23 +279,29 @@ struct OnboardingFeatureTests {
     state.onboarding.hasAccessibility = true
     state.onboarding.runningApps = [editor]
 
-    _ = AppFeature().body.reduce(into: &state, action: .onboarding(.appDestinationChanged(
+    let store = liveSetupStore(state, app: editor)
+    await store.send(.onboarding(.appDestinationChanged(
       editor.bundleIdentifier,
       .workspace(workspace.id),
     )))
-
-    #expect(state.onboarding.draft.workspace(id: workspace.id)?.apps.first?.bundleIdentifier == editor.bundleIdentifier)
-    #expect(state.config.workspace(id: workspace.id)?.apps.isEmpty == !consented)
-    #expect(state.onboarding.canRunLiveCommands == consented)
-    if consented {
-      #expect(state.config.workspace(id: workspace.id)?.apps.first?.autoOpen == true)
-      #expect(state.onboarding.baseline == state.config)
-    } else {
-      _ = AppFeature().body.reduce(into: &state, action: .onboarding(.beginLiveSetupButtonTapped))
-      #expect(state.onboarding.canRunLiveCommands)
-      #expect(state.config.workspace(id: workspace.id)?.apps.first?.bundleIdentifier == editor.bundleIdentifier)
-      #expect(state.onboarding.baseline == state.config)
+    #expect(store.state.onboarding.draft.workspace(id: workspace.id)?.apps.first?.bundleIdentifier == editor.bundleIdentifier)
+    #expect(store.state.config.workspace(id: workspace.id)?.apps.isEmpty == !consented)
+    #expect(store.state.onboarding.canRunLiveCommands == consented)
+    if !consented {
+      await store.finish()
+      #expect(store.state.config == config)
+      await store.send(.onboarding(.beginLiveSetupButtonTapped))
     }
+    await store.receive(\.onboarding.liveConfigurationCommitted)
+    await store.receive { action in
+      guard case .activation(.activateAndGatherManagedDesktop(let id, let setFocus, _, _)) = action else { return false }
+      return id == workspace.id && setFocus == !consented
+    }
+    await store.finish()
+    #expect(store.state.onboarding.canRunLiveCommands)
+    #expect(store.state.config.workspace(id: workspace.id)?.apps.first?.bundleIdentifier == editor.bundleIdentifier)
+    #expect(store.state.config.workspace(id: workspace.id)?.apps.first?.autoOpen == consented)
+    #expect(store.state.onboarding.baseline == store.state.config)
   }
 
   @Test
@@ -353,6 +362,7 @@ struct OnboardingFeatureTests {
     #expect(store.state.draft.settings.shortcuts.toggleFullscreen?.symbols == "⌃⌥↩")
     #expect(store.state.draft.settings.shortcuts.toggleFloating?.symbols == "⌥⌘↩")
     #expect(store.state.draft.settings.shortcuts.balance?.symbols == "⌃⌥E")
+    #expect(store.state.draft.settings.shortcuts.resetLayout?.symbols == "⌃⌥R")
     #expect(store.state.draft.settings.shortcuts.keyEquivalentModifiers == ["ctrl", "alt", "shift"])
     #expect(store.state.draft.settings.shortcuts.assignModifiers == ["alt", "shift", "cmd"])
     #expect(store.state.draft.settings.shortcuts.recentWorkspaceKey == "\\")
@@ -912,6 +922,42 @@ struct OnboardingFeatureTests {
   }
 
   @Test
+  func `stored practice resumes the same lesson across insertion of Reset Layout`() throws {
+    let config = OnboardingConfigSnapshot(AppConfig())
+    let sequence = OnboardingLiveExercise.guidedSequence
+    let reset = try #require(sequence.firstIndex(of: .resetLayout))
+    let mouse = try #require(sequence.firstIndex(of: .mouseFollowsFocus))
+    let progress = OnboardingProgress(
+      baseline: config,
+      demoActiveWorkspaceID: nil,
+      demoBorrowed: false,
+      demoFullscreenZoomed: [:],
+      demoLayoutMode: .tiled,
+      demoLayoutTree: nil,
+      draft: config,
+      contextStyle: .focused,
+      practices: [],
+      prefersScratchpads: true,
+      recurringWork: "",
+      roleDescription: "",
+      guidedPracticeExerciseIndex: reset,
+      pausedGuidedPracticeExerciseIndex: mouse,
+      step: .switching,
+    )
+    let data = try JSONEncoder().encode(progress)
+    let restored = try JSONDecoder().decode(OnboardingProgress.self, from: data)
+    #expect(restored.restoredGuidedPracticeIndex == reset)
+    #expect(restored.restoredPausedPracticeIndex == mouse)
+    var raw = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    raw["guidedLesson"] = nil
+    raw["pausedLesson"] = nil
+    raw["pausedGuidedPracticeExerciseIndex"] = mouse - 1
+    let legacy = try JSONDecoder().decode(OnboardingProgress.self, from: JSONSerialization.data(withJSONObject: raw))
+    #expect(legacy.restoredGuidedPracticeIndex == mouse)
+    #expect(legacy.restoredPausedPracticeIndex == mouse)
+  }
+
+  @Test
   func `borrow focuses its MRU window and MFF follows into the borrowed block`() async {
     let editor = MacApp(bundleIdentifier: "editor", name: "Editor")
     let chat = MacApp(bundleIdentifier: "chat", name: "Chat")
@@ -1126,6 +1172,7 @@ struct OnboardingFeatureTests {
   func `tiling lesson records every supported edit family independently`() async throws {
     let tree = try #require(BSPNode<SlotID>.synthesizedTemplate(tiledBundleIds: ["a", "b", "c"]))
     var state = OnboardingFeature.State()
+    state.demoActiveWorkspaceID = UUID()
     state.demoLayoutTree = tree
     state.demoSelectedSlot = tree.windows.first
     let store = TestStore(initialState: state) {
@@ -1142,10 +1189,20 @@ struct OnboardingFeatureTests {
       .swap(.south),
       .orientation,
       .fullscreen,
-      .balance,
     ] {
       await store.send(.demoCommandTapped(command))
     }
+    let zoomedTree = store.state.demoLayoutTree
+    await store.send(.demoCommandTapped(.balance))
+    await store.send(.demoCommandTapped(.resetLayout))
+    #expect(!store.state.practices.contains(.balance))
+    #expect(!store.state.practices.contains(.resetLayout))
+    #expect(store.state.demoLayoutTree == zoomedTree)
+    await store.send(.demoCommandTapped(.fullscreen))
+    await store.send(.demoDividerResized([], 0.74))
+    await store.send(.demoCommandTapped(.balance))
+    await store.send(.demoDividerResized([], 0.74))
+    await store.send(.demoCommandTapped(.resetLayout))
 
     #expect(store.state.practices.isSuperset(of: [
       .focus,
@@ -1155,7 +1212,50 @@ struct OnboardingFeatureTests {
       .orientation,
       .fullscreen,
       .balance,
+      .resetLayout,
     ]))
+  }
+
+  @Test
+  func `a rounded adjustment cannot award draft balance or reset`() async {
+    let a = SlotID(bundleId: "a", occurrence: 0)
+    let b = SlotID(bundleId: "b", occurrence: 0)
+    let initial = BSPNode<SlotID>.branch(.init(split: .vertical, ratio: 0.499, left: .leaf(a), right: .leaf(b)))
+    var state = OnboardingFeature.State()
+    state.demoLayoutTree = initial
+    let store = TestStore(initialState: state) { OnboardingFeature() } withDependencies: {
+      $0.onboardingProgress.save = { _ in }
+    }
+    store.exhaustivity = .off
+    await store.send(.demoCommandTapped(.balance))
+    await store.send(.demoCommandTapped(.resetLayout))
+    #expect(store.state.practices.isEmpty)
+    #expect(store.state.demoLayoutTree == initial)
+  }
+
+  @Test
+  func `draft shortcuts balance the current rows and an assigned reset gesture rebuilds columns`() async {
+    var state = OnboardingFeature.State()
+    let top = SlotID(bundleId: "draft", occurrence: 0)
+    let bottom = SlotID(bundleId: "outline", occurrence: 0)
+    state.demoLayoutTree = .branch(.init(split: .horizontal, ratio: 0.7, left: .leaf(top), right: .leaf(bottom)))
+    state.demoSelectedSlot = top
+    state.step = .tiling
+    state.draft.settings.layout.autoBalance = .vertical
+    state.draft.settings.layout.splitType = .vertical
+    state.draft.settings.gestures = .init(enabled: true, fourFinger: .init(up: .resetLayout))
+    let store = TestStore(initialState: state) { OnboardingFeature() } withDependencies: {
+      $0.onboardingProgress.save = { _ in }
+    }
+    store.exhaustivity = .off
+    await store.send(.demoShortcutPerformed(.balance))
+    #expect(store.state.demoLayoutTree == .branch(.init(split: .horizontal, ratio: 0.5, left: .leaf(top), right: .leaf(bottom))))
+    #expect(store.state.practices.contains(.balance))
+    #expect(!store.state.practices.contains(.resetLayout))
+    await store.send(.demoGesturePerformed(TrackpadGesture(fingerCount: 4, direction: .up)))
+    #expect(store.state.demoLayoutTree == .branch(.init(split: .vertical, ratio: 0.5, left: .leaf(top), right: .leaf(bottom))))
+    #expect(store.state.practices.contains(.resetLayout))
+    #expect(store.state.demoSelectedSlot == top)
   }
 
   @Test
@@ -2686,7 +2786,7 @@ struct OnboardingFeatureTests {
 
   @MainActor
   @Test
-  func `unconfigured structural exercises do not mutate user config and configured profile switch has no conflict`() throws {
+  func `unconfigured structural exercises do not mutate user config and configured profile switch has no conflict`() async throws {
     let app = MacApp(bundleIdentifier: "com.apple.Safari", name: "Safari")
     let workspace = Workspace(name: "Work", apps: [AppAssignment(app)])
     let originalProfile = Profile(name: "Default", workspaces: [workspace])
@@ -2697,55 +2797,6 @@ struct OnboardingFeatureTests {
     #expect(!OnboardingLiveExercise.guidedSequence.contains(.commandLine))
     #expect(!OnboardingLiveExercise.guidedSequence.contains(.hook))
     #expect(!OnboardingLiveExercise.guidedSequence.contains(.feedback))
-
-    var singleState = AppFeature.State()
-    singleState.$config.withLock { $0 = singleProfileConfig }
-    singleState.onboarding.isPresented = true
-    singleState.onboarding.liveSetupRequested = true
-    singleState.onboarding.hasAccessibility = true
-    singleState.onboarding.step = .switching
-    singleState.onboarding.draft = singleProfileConfig
-    singleState.onboarding.baseline = singleProfileConfig
-    singleState.onboarding.runningApps = [app]
-
-    for exercise: OnboardingLiveExercise in [.scratchpad, .sharedApps, .switchProfile, .workspaceChain] {
-      withDependencies {
-        $0.uuid = .incrementing
-        $0.onboardingProgress.save = { _ in }
-        $0.runningApps.current = { [app] }
-        $0.displays.current = { nil }
-      } operation: {
-        _ = AppFeature().body.reduce(into: &singleState, action: .onboarding(.liveTrialOpened(exercise)))
-      }
-      #expect(singleState.onboarding.temporaryTrialRestore == nil)
-      #expect(singleState.onboarding.draft == singleProfileConfig)
-      #expect(singleState.config.profiles.count == 1)
-      #expect(singleState.config.sharedApps.isEmpty)
-    }
-
-    // When two real profiles are configured, switching profile during live practice causes no conflict.
-    let deskProfile = Profile(name: "Desk", workspaces: [Workspace(name: "Desk Work", apps: [AppAssignment(app)])])
-    let twoProfileConfig = AppConfig(profiles: [originalProfile, deskProfile], activeProfileId: originalProfile.id)
-    var appState = AppFeature.State()
-    appState.$config.withLock { $0 = twoProfileConfig }
-    appState.onboarding.isPresented = true
-    appState.onboarding.liveSetupRequested = true
-    appState.onboarding.hasAccessibility = true
-    appState.onboarding.step = .switching
-    appState.onboarding.draft = twoProfileConfig
-    appState.onboarding.baseline = twoProfileConfig
-    appState.onboarding.runningApps = [app]
-    let switchProfileIndex = try #require(OnboardingLiveExercise.guidedSequence.firstIndex(of: .switchProfile))
-    appState.onboarding.guidedPracticeExerciseIndex = switchProfileIndex
-
-    withDependencies {
-      $0.uuid = .incrementing
-      $0.onboardingProgress.save = { _ in }
-      $0.runningApps.current = { [app] }
-      $0.displays.current = { nil }
-    } operation: {
-      _ = AppFeature().body.reduce(into: &appState, action: .onboarding(.liveTrialOpened(.switchProfile)))
-    }
 
     let before = OnboardingExerciseSnapshot(
       workspace: workspace.id,
@@ -2766,21 +2817,92 @@ struct OnboardingFeatureTests {
       visibleWorkspaceWindows: [],
       chainMembers: [],
     )
-    appState.onboarding.liveTrial?.latest = before
-    appState.onboarding.liveTrial?.before = before
 
-    withDependencies {
+    var singleState = AppFeature.State()
+    singleState.$config.withLock { $0 = singleProfileConfig }
+    singleState.onboarding.isPresented = true
+    singleState.onboarding.liveSetupRequested = true
+    singleState.onboarding.hasAccessibility = true
+    singleState.onboarding.step = .switching
+    singleState.onboarding.draft = singleProfileConfig
+    singleState.onboarding.baseline = singleProfileConfig
+    singleState.onboarding.runningApps = [app]
+
+    for exercise: OnboardingLiveExercise in [.scratchpad, .sharedApps, .switchProfile, .workspaceChain] {
+      let index = try #require(OnboardingLiveExercise.guidedSequence.firstIndex(of: exercise))
+      singleState.onboarding.guidedPracticeExerciseIndex = index
+      let store = liveSetupStore(singleState, app: app)
+      await store.send(.onboarding(.liveTrialOpened(exercise)))
+      await store.receive(\.onboarding.liveTrialConfigurationRefreshed)
+      await store.finish()
+      let id = try #require(store.state.onboarding.liveTrial?.id)
+      await store.send(.onboarding(.liveTrialRead(id, before)))
+      #expect(store.state.onboarding.liveTrial?.exercise == exercise)
+      #expect(store.state.onboarding.isGuidedOverviewOnly)
+      #expect(store.state.onboarding.temporaryTrialRestore == nil)
+      #expect(store.state.onboarding.draft == singleProfileConfig)
+      #expect(store.state.config == singleProfileConfig)
+      #expect(store.state.config.profiles.count == 1)
+      #expect(store.state.config.sharedApps.isEmpty)
+    }
+
+    // When two real profiles are configured, switching profile during live practice causes no conflict.
+    let deskProfile = Profile(name: "Desk", workspaces: [Workspace(name: "Desk Work", apps: [AppAssignment(app)])])
+    let twoProfileConfig = AppConfig(profiles: [originalProfile, deskProfile], activeProfileId: originalProfile.id)
+    var appState = AppFeature.State()
+    appState.$config.withLock { $0 = twoProfileConfig }
+    appState.onboarding.isPresented = true
+    appState.onboarding.liveSetupRequested = true
+    appState.onboarding.hasAccessibility = true
+    appState.onboarding.step = .switching
+    appState.onboarding.draft = twoProfileConfig
+    appState.onboarding.baseline = twoProfileConfig
+    appState.onboarding.runningApps = [app]
+    let switchProfileIndex = try #require(OnboardingLiveExercise.guidedSequence.firstIndex(of: .switchProfile))
+    appState.onboarding.guidedPracticeExerciseIndex = switchProfileIndex
+
+    let store = liveSetupStore(appState, app: app)
+    await store.send(.onboarding(.liveTrialOpened(.switchProfile)))
+    await store.receive(\.onboarding.liveTrialConfigurationRefreshed)
+    await store.finish()
+    let trialID = try #require(store.state.onboarding.liveTrial?.id)
+    await store.send(.onboarding(.liveTrialRead(trialID, before)))
+    await store.send(.onboarding(.liveTrialArmed))
+    #expect(store.state.onboarding.liveTrial?.before == before)
+    await store.send(.onboarding(.liveTrialProfileSelected(deskProfile.id)))
+    await store.receive { action in
+      guard case .activateProfile(let id, let focus, _) = action else { return false }
+      return id == deskProfile.id && focus == nil
+    }
+    await store.finish()
+    #expect(store.state.config.activeProfileId == deskProfile.id)
+    #expect(store.state.onboarding.baseline.activeProfileId == deskProfile.id)
+    #expect(store.state.onboarding.draft.activeProfileId == deskProfile.id)
+    await store.send(.onboarding(.guidedPracticeNext))
+    await store.receive(\.onboarding.liveTrialOpened)
+    await store.receive(\.onboarding.liveTrialConfigurationRefreshed)
+    await store.finish()
+    #expect(store.state.onboarding.liveTrial?.exercise == OnboardingLiveExercise.guidedSequence[switchProfileIndex + 1])
+    #expect(!store.state.onboarding.configurationConflict)
+    #expect(store.state.config.profiles.count == 2)
+  }
+
+  // MARK: Private
+
+  private func liveSetupStore(_ state: AppFeature.State, app: MacApp) -> TestStoreOf<AppFeature> {
+    let store = TestStore(initialState: state) { AppFeature() } withDependencies: {
       $0.uuid = .incrementing
       $0.onboardingProgress.save = { _ in }
       $0.runningApps.current = { [app] }
+      $0.borrowChord.setArmed = { _ in }
       $0.displays.current = { nil }
-    } operation: {
-      _ = AppFeature().body.reduce(into: &appState, action: .onboarding(.liveTrialProfileSelected(deskProfile.id)))
-      appState.$config.withLock { $0.activeProfileId = deskProfile.id }
-      _ = AppFeature().body.reduce(into: &appState, action: .onboarding(.guidedPracticeNext))
+      $0.displays.all = { [] }
+      $0.continuousClock = TestClock()
+      $0.floatingOverlay.retainOnly = { _ in }
+      $0.floatingOverlay.setFloating = { _ in }
     }
-
-    #expect(!appState.onboarding.configurationConflict)
-    #expect(appState.config.profiles.count == 2)
+    store.exhaustivity = .off
+    return store
   }
+
 }

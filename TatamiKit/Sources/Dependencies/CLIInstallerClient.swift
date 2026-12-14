@@ -47,6 +47,7 @@ public struct CLIStatus: Equatable, Sendable {
 /// `PATH` symlink so it can be scripted from the terminal.
 @DependencyClient
 struct CLIInstallerClient: Sendable {
+  var workspaceActivationCommand: @Sendable (Workspace.ID) -> String = { _ in "" }
   var status: @Sendable () async -> CLIStatus = { CLIStatus() }
   /// Symlink the bundled CLI onto `PATH` (prompts for admin rights).
   var install: @Sendable () async -> Void
@@ -64,6 +65,11 @@ extension CLIInstallerClient: DependencyKey {
     let homebrewPath = "/opt/homebrew/bin/tatami"
 
     return CLIInstallerClient(
+      workspaceActivationCommand: { id in
+        let socket = ProcessInfo.processInfo.environment["TATAMI_SOCKET_PATH"]
+        let prefix = socket.map { "TATAMI_SOCKET_PATH=\(shellQuoted($0)) " } ?? ""
+        return "\(prefix)\(shellQuoted(bundledPath)) workspace activate \(id.uuidString)"
+      },
       status: {
         await worker.run {
           let fm = FileManager.default
@@ -95,6 +101,7 @@ extension CLIInstallerClient: DependencyKey {
   }()
 
   static let testValue = CLIInstallerClient(
+    workspaceActivationCommand: { "tatami workspace activate \($0.uuidString)" },
     status: { CLIStatus() },
     install: { },
     uninstall: { },
@@ -109,12 +116,12 @@ extension DependencyValues {
   }
 }
 
-/// Run a shell command as administrator via AppleScript (surfaces the macOS
-/// auth prompt). `with administrator privileges` already elevates to root.
-private func shellQuoted(_ value: String) -> String {
+func shellQuoted(_ value: String) -> String {
   "'" + value.replacing("'", with: "'\"'\"'") + "'"
 }
 
+/// Run a shell command as administrator via AppleScript (surfaces the macOS
+/// auth prompt). `with administrator privileges` already elevates to root.
 private func runAdminScript(_ command: String) {
   let escaped = command.replacing("\\", with: "\\\\")
     .replacing("\"", with: "\\\"")

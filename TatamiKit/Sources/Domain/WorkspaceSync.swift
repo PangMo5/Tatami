@@ -288,18 +288,30 @@ public enum WorkspaceSync {
   public static func appChanges(from source: [AppAssignment], to target: [AppAssignment]) -> [AppChange] {
     let targetById = Dictionary(target.map { ($0.bundleIdentifier, $0) }, uniquingKeysWith: { a, _ in a })
     let sourceIds = Set(source.map(\.bundleIdentifier))
+    // One identity per row, even for hand-edited input containing a
+    // repeated assignment. Preserve apply's first add and last effective
+    // modification for each bundle, in original display order.
     var changes = [AppChange]()
-    for s in source {
-      if let t = targetById[s.bundleIdentifier] {
-        if t.layout != s.layout || t.autoOpen != s.autoOpen {
-          changes.append(AppChange(kind: .modify(before: t, after: s), bundleId: s.bundleIdentifier))
+    var index = [String: Int]()
+    for app in source {
+      let id = app.bundleIdentifier
+      if let previous = targetById[id] {
+        guard previous.layout != app.layout || previous.autoOpen != app.autoOpen else { continue }
+        let change = AppChange(kind: .modify(before: previous, after: app), bundleId: id)
+        if let position = index[id] {
+          changes[position] = change
+        } else {
+          index[id] = changes.count
+          changes.append(change)
         }
-      } else {
-        changes.append(AppChange(kind: .add(s), bundleId: s.bundleIdentifier))
+      } else if index[id] == nil {
+        index[id] = changes.count
+        changes.append(AppChange(kind: .add(app), bundleId: id))
       }
     }
-    for t in target where !sourceIds.contains(t.bundleIdentifier) {
-      changes.append(AppChange(kind: .remove(t), bundleId: t.bundleIdentifier))
+    for app in target where !sourceIds.contains(app.bundleIdentifier) && index[app.bundleIdentifier] == nil {
+      index[app.bundleIdentifier] = changes.count
+      changes.append(AppChange(kind: .remove(app), bundleId: app.bundleIdentifier))
     }
     return changes
   }

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 PangMo5 and contributors
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import Sharing
+import ComposableArchitecture
 import SwiftUI
 import TatamiKit
 
@@ -11,39 +11,9 @@ import TatamiKit
 /// caller so it can map an excluded id back to a workspace + app/field.
 struct SyncChangeItem: Identifiable {
 
-  // MARK: Lifecycle
-
-  init(
-    id: String,
-    parentId: String? = nil,
-    title: String,
-    detail: String,
-    detailTint: Color,
-    symbol: String?,
-    symbolTint: Color,
-    appBundleId: String?,
-    appIconPath: String?,
-    requiresConfirmation: Bool = false,
-  ) {
-    self.id = id
-    self.parentId = parentId
-    self.title = title
-    self.detail = detail
-    self.detailTint = detailTint
-    self.symbol = symbol
-    self.symbolTint = symbolTint
-    self.appBundleId = appBundleId
-    self.appIconPath = appIconPath
-    self.requiresConfirmation = requiresConfirmation
-  }
-
   // MARK: Internal
 
   let id: String
-  /// Optional parent toggle. When it is off this item stays remembered but is
-  /// disabled and treated as excluded, so re-enabling the parent restores the
-  /// user's per-item choices.
-  let parentId: String?
   let title: String
   let detail: String
   /// Colors the detail line — conveys add (green) / remove (red) / change.
@@ -54,26 +24,12 @@ struct SyncChangeItem: Identifiable {
   /// When set, the leading glyph is the app's real icon instead of a symbol.
   let appBundleId: String?
   let appIconPath: String?
-  let requiresConfirmation: Bool
 
-}
-
-// MARK: - SyncChangeGroup
-
-/// A titled group of changes (a workspace, or "Apps" / "Settings"). `symbol`
-/// is the SF Symbol shown beside the title — e.g. the workspace's own icon.
-struct SyncChangeGroup: Identifiable {
-  let id: String
-  let title: String
-  var symbol: String? = nil
-  let items: [SyncChangeItem]
 }
 
 extension SyncChangeItem {
 
-  // MARK: Lifecycle
-
-  init(_ change: AppChange, prefix: String, parentId: String? = nil) {
+  init(_ change: AppChange, id: String) {
     let title: String
     let detail: String
     let tint: Color
@@ -111,8 +67,7 @@ extension SyncChangeItem {
       (title, detail, tint, app) = (after.name, parts.joined(separator: " · "), .orange, after)
     }
     self.init(
-      id: Self.appId(prefix, change.bundleId),
-      parentId: parentId,
+      id: id,
       title: title,
       detail: detail,
       detailTint: tint,
@@ -120,16 +75,10 @@ extension SyncChangeItem {
       symbolTint: .secondary,
       appBundleId: app.bundleIdentifier,
       appIconPath: app.iconPath,
-      requiresConfirmation: {
-        if case .add = change.kind {
-          return false
-        }
-        return true
-      }(),
     )
   }
 
-  init(_ change: WorkspaceFieldChange, prefix: String, parentId: String? = nil) {
+  init(_ change: WorkspaceFieldChange, id: String) {
     var symbol = "pencil"
     var symbolTint = Color.secondary
     var appBundleId: String?
@@ -168,8 +117,7 @@ extension SyncChangeItem {
          .borrowShortcut: symbol = "command"
     }
     self.init(
-      id: Self.fieldId(prefix, change.id),
-      parentId: parentId,
+      id: id,
       title: String(localized: change.label),
       detail: "\(change.beforeText) → \(change.afterText)",
       detailTint: .secondary,
@@ -177,75 +125,67 @@ extension SyncChangeItem {
       symbolTint: symbolTint,
       appBundleId: appBundleId,
       appIconPath: nil,
-      requiresConfirmation: true,
     )
   }
 
-  // MARK: Internal
+  init(_ item: SyncReviewFeature.Item) {
+    switch item.content {
+    case .app(let change): self.init(change, id: item.id)
 
-  /// App-id key (namespaced): `"<prefix>app:<bundleId>"`.
-  static func appId(_ prefix: String, _ bundleId: String) -> String {
-    "\(prefix)app:\(bundleId)"
-  }
+    case .field(let change): self.init(change, id: item.id)
 
-  /// Field-id key (namespaced): `"<prefix>field:<fieldId>"`.
-  static func fieldId(_ prefix: String, _ fieldId: String) -> String {
-    "\(prefix)field:\(fieldId)"
+    case .includeWorkspace(let hasApps):
+      self.init(
+        id: item.id,
+        title: String(localized: "Include workspace"),
+        detail: hasApps
+          ? String(localized: "Copy its apps, settings, and saved layout.")
+          : String(localized: "Copy its settings and saved layout."),
+        detailTint: .secondary,
+        symbol: "checkmark.circle",
+        symbolTint: .accentColor,
+        appBundleId: nil,
+        appIconPath: nil,
+      )
+
+    case .profileIcon(let icon):
+      self.init(
+        id: item.id,
+        title: String(localized: "Profile icon"),
+        detail: String(localized: "Copy the profile's appearance."),
+        detailTint: .secondary,
+        symbol: icon,
+        symbolTint: .accentColor,
+        appBundleId: nil,
+        appIconPath: nil,
+      )
+
+    case .savedLayout:
+      self.init(
+        id: item.id,
+        title: String(localized: "Saved layout"),
+        detail: String(localized: "Copy the saved tiling tree, if one exists."),
+        detailTint: .secondary,
+        symbol: "rectangle.split.2x1",
+        symbolTint: .accentColor,
+        appBundleId: nil,
+        appIconPath: nil,
+      )
+    }
   }
 
 }
 
 // MARK: - SyncPreviewSheet
 
-/// A sheet that previews a set of changes grouped for review, each toggleable,
-/// and hands the caller back the ids the user *unchecked* on Apply.
 struct SyncPreviewSheet: View {
-
-  // MARK: Lifecycle
-
-  init(
-    title: LocalizedStringResource,
-    message: LocalizedStringResource,
-    applyTitle: LocalizedStringResource = "Apply",
-    groups: [SyncChangeGroup],
-    confirmationKind: ConfirmationKind?,
-    allowsEmptySelection: Bool = false,
-    validateSelection: @escaping (Set<String>) -> [String: [WorkspaceShortcutConflict]] = { _ in [:] },
-    onApply: @escaping (Set<String>, Bool) -> Void,
-  ) {
-    self.title = title
-    self.message = message
-    self.applyTitle = applyTitle
-    self.groups = groups
-    self.confirmationKind = confirmationKind
-    self.allowsEmptySelection = allowsEmptySelection
-    self.validateSelection = validateSelection
-    self.onApply = onApply
-    _selected = State(initialValue: Set(groups.flatMap { $0.items.map(\.id) }))
-  }
 
   // MARK: Internal
 
-  let title: LocalizedStringResource
-  let message: LocalizedStringResource
-  let applyTitle: LocalizedStringResource
-  let groups: [SyncChangeGroup]
-  let confirmationKind: ConfirmationKind?
-  /// Duplicate can intentionally create an empty shell after every content
-  /// option is unchecked. Existing Copy flows still require one selection.
-  let allowsEmptySelection: Bool
-  /// Validates the complete effective selection after projecting it into the
-  /// destination config. Keys are chooser item ids so each contributing field
-  /// can explain why Apply is unavailable.
-  let validateSelection: (_ excludedItemIds: Set<String>) -> [String: [WorkspaceShortcutConflict]]
-  let onApply: (_ excludedItemIds: Set<String>, _ suppressFuture: Bool) -> Void
+  @Bindable var store: StoreOf<SyncReviewFeature>
 
   var body: some View {
-    let selection = effectiveSelection
-    let excluded = allIds.subtracting(selection)
-    let conflictsByItem = validateSelection(excluded)
-    let hasShortcutConflicts = !conflictsByItem.values.allSatisfy(\.isEmpty)
-
+    let hasShortcutConflicts = !store.conflicts.isEmpty
     NavigationStack {
       Form {
         Section {
@@ -260,21 +200,26 @@ struct SyncPreviewSheet: View {
             .foregroundStyle(.orange)
           }
         }
-        ForEach(groups) { group in
+        ForEach(store.groups) { group in
           Section {
             ForEach(group.items) { item in
               SyncChangeRow(
-                item: item,
-                conflicts: conflictsByItem[item.id] ?? [],
-                isSelected: $selected[contains: item.id],
-                isParentSelected: item.parentId.map(selected.contains) ?? true,
+                item: SyncChangeItem(item),
+                conflicts: store.conflicts[item.id] ?? [],
+                isSelected: Binding(
+                  get: { store.selected.contains(item.id) },
+                  set: { store.send(.itemToggled(item.id, $0)) },
+                ),
+                isParentSelected: item.parentID.map(store.selected.contains) ?? true,
               )
             }
           } header: {
-            if let symbol = group.symbol {
-              Label(group.title, systemImage: symbol)
-            } else {
-              Text(group.title)
+            switch group.heading {
+            case .profile(let icon): Label("Profile", systemImage: icon)
+            case .workspace(let name, let symbol): Label(name, systemImage: symbol ?? "square.stack.3d.up")
+            case .apps: Text("Apps")
+            case .settings: Text("Settings")
+            case .layout: Text("Layout")
             }
           }
         }
@@ -286,69 +231,66 @@ struct SyncPreviewSheet: View {
           Button("Cancel") { dismiss() }
         }
         ToolbarItem(placement: .confirmationAction) {
-          Button(applyTitle) {
-            if
-              let confirmationKind,
-              config.settings.confirmations[confirmationKind],
-              groups.flatMap(\.items).contains(where: { selection.contains($0.id) && $0.requiresConfirmation })
-            {
-              pendingExcluded = excluded
-              suppressFuture = false
-              showsConfirmation = true
-            } else {
-              onApply(excluded, false)
-              dismiss()
-            }
-          }
-          .disabled((!allowsEmptySelection && selection.isEmpty) || hasShortcutConflicts)
-          .help(
-            hasShortcutConflicts
-              ? "Deselect the conflicting shortcut changes before applying."
-              : ""
-          )
+          Button(applyTitle) { store.send(.applyTapped) }
+            .disabled(!store.canApply)
+            .help(
+              hasShortcutConflicts
+                ? "Deselect the conflicting shortcut changes before applying."
+                : ""
+            )
         }
       }
     }
     .frame(width: 480, height: 560)
-    .alert("Apply these changes?", isPresented: $showsConfirmation) {
-      Button("Apply", role: .destructive) {
-        guard let excluded = pendingExcluded else { return }
-        onApply(excluded, suppressFuture)
-        pendingExcluded = nil
-        dismiss()
-      }
-      Button("Cancel", role: .cancel) { pendingExcluded = nil }
-    } message: {
-      Text("Selected changes will replace or remove saved assignments and settings. This can't be undone.")
-    }
-    .dialogSuppressionToggle("Don't ask again", isSuppressed: $suppressFuture)
+    .persistentChangeAlert(
+      $store.scope(state: \.$alert, action: \.alert),
+      suppressible: true,
+      suppress: Binding(get: { store.suppressFuture }, set: { store.send(.suppressionChanged($0)) }),
+    )
   }
 
   // MARK: Private
 
   @Environment(\.dismiss) private var dismiss
-  @State private var pendingExcluded: Set<String>?
-  @State private var showsConfirmation = false
-  @State private var suppressFuture = false
-  @State private var selected: Set<String>
 
-  @Shared(.tatamiConfig) private var config
+  private var title: LocalizedStringResource {
+    switch store.operation {
+    case .duplicate(let review):
+      switch review.source {
+      case .profile(let profile): "Duplicate “\(profile.name)”"
+      case .workspace(let workspace): "Duplicate “\(workspace.name)”"
+      }
 
-  private var allIds: Set<String> {
-    Set(groups.flatMap { $0.items.map(\.id) })
+    case .profile(_, let source, _): "Copy from “\(source.name)”"
+
+    case .workspace(_, _, let source, _): "Copy from “\(source.name)”"
+    }
   }
 
-  private var effectiveSelection: Set<String> {
-    let parentByItemID = Dictionary(
-      uniqueKeysWithValues: groups.flatMap(\.items).compactMap { item in
-        item.parentId.map { (item.id, $0) }
+  private var message: LocalizedStringResource {
+    switch store.operation {
+    case .duplicate(let review):
+      switch review.source {
+      case .profile:
+        "Choose which workspaces and content to include. The profile switch shortcut and auto-activation are left off; workspace shortcuts can be copied because the new profile is independently scoped."
+      case .workspace:
+        "Choose the apps, settings, and saved layout to include. Workspace keys and explicit shortcuts are always left blank to avoid conflicts."
       }
-    )
-    return WorkspaceSync.effectiveSelection(
-      selected: selected,
-      validIDs: allIds,
-      parentByItemID: parentByItemID,
-    )
+
+    case .profile(_, let source, _):
+      "Copy each change from “\(source.name)” into this profile's matching workspaces (by name). Uncheck anything you'd rather keep."
+
+    case .workspace(_, let profile, let source, _):
+      "Copy each change from “\(source.name)” (\(profile.name)) into this workspace. Uncheck anything you'd rather keep."
+    }
+  }
+
+  private var applyTitle: LocalizedStringResource {
+    if case .duplicate = store.operation {
+      "Duplicate"
+    } else {
+      "Copy"
+    }
   }
 
 }
@@ -415,17 +357,4 @@ private struct SyncChangeRow: View {
     }
   }
 
-}
-
-extension Set {
-  fileprivate subscript(contains element: Element) -> Bool {
-    get { contains(element) }
-    set {
-      if newValue {
-        insert(element)
-      } else {
-        remove(element)
-      }
-    }
-  }
 }

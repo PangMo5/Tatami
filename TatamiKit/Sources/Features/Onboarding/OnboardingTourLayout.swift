@@ -11,6 +11,33 @@ public enum OnboardingTourLayout {
   public static let workArea = display.insetBy(dx: CGFloat(settings.gapOuter), dy: CGFloat(settings.gapOuter))
   public static let gap = CGFloat(settings.gapInner)
 
+  /// One continuous sequence makes the distinction visible even with only
+  /// two windows. Balance keeps the rows. Reset rebuilds the default columns.
+  public static func sizingExample<Window>(
+    from columns: BSPNode<Window>,
+    at moment: OnboardingTourTimeline.Moment,
+  ) -> BSPNode<Window> {
+    let rows = columns.applying(.toggleOrientation(branchPath: []))
+    let grow = OnboardingLiveExercise.resize.layoutEdit(in: rows)
+    let resized = grow.map { rows.applying($0) } ?? rows
+    let balanced = resized.balanced()
+    switch moment.scene {
+    case .exercise(.resize):
+      return moment.showsOutcome ? resized : moment.showsInput ? rows : columns
+
+    case .exercise(.balance):
+      return moment.showsOutcome ? balanced : resized
+
+    case .exercise(.resetLayout):
+      return moment.showsOutcome
+        ? balanced.bspBalanced(in: workArea, gap: gap, splitAxis: settings.splitType.bspSplitAxis())
+        : balanced
+
+    default:
+      return columns
+    }
+  }
+
   public static func inserting<Window>(
     _ window: Window,
     near focused: Window?,

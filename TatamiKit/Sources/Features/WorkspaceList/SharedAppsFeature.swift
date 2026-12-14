@@ -29,6 +29,7 @@ public struct SharedAppsFeature {
     public var isAppPickerPresented = false
     public var availableRunningApps = [MacApp]()
     public var suppressConfirmation = false
+    @Presents public var stackGroupEditor: StackGroupEditorFeature.State?
     @Presents public var alert: AlertState<Action.Alert>?
 
     public var apps: [SharedApp] {
@@ -43,8 +44,8 @@ public struct SharedAppsFeature {
     case chooseAppFileTapped
     case appRemoveRequested(bundleIdentifier: String)
     case layoutChanged(bundleIdentifier: String, layout: LayoutMode)
-    case stackGroupSaved(StackGroup, movingFrom: [String: StackGroup.ID])
-    case stackGroupRemoved(StackGroup.ID)
+    case stackGroupTapped(StackGroup.ID?)
+    case stackGroupEditor(PresentationAction<StackGroupEditorFeature.Action>)
     case stackGroupsApplied(Set<String>)
     case layoutApplied
     case autoOpenToggled(bundleIdentifier: String, isOn: Bool)
@@ -120,19 +121,21 @@ public struct SharedAppsFeature {
         }
         return .none
 
-      case .stackGroupSaved(let group, let sourceGroups):
-        let affected = state.$config.withLock { config in
-          config.sharedStackGroups.save(
-            group,
-            movingFrom: sourceGroups,
-            availableBundleIds: Set(config.sharedApps.map(\.bundleIdentifier)),
-          )
-        }
+      case .stackGroupTapped(let groupID):
+        state.stackGroupEditor = StackGroupEditorFeature.State(
+          scope: .shared,
+          groupID: groupID,
+          config: state.$config,
+          uuid: { uuid() },
+        )
+        return .none
+
+      case .stackGroupEditor(.presented(.delegate(.committed(let affected)))):
+        state.stackGroupEditor = nil
         return affected.isEmpty ? .none : .send(.stackGroupsApplied(affected))
 
-      case .stackGroupRemoved(let id):
-        let affected = state.$config.withLock { $0.sharedStackGroups.remove(id: id) }
-        return affected.isEmpty ? .none : .send(.stackGroupsApplied(affected))
+      case .stackGroupEditor:
+        return .none
 
       case .layoutChanged(let bundleId, let layout):
         guard let app = state.apps.first(where: { $0.bundleIdentifier == bundleId }), app.layout != layout else { return .none }
@@ -180,6 +183,7 @@ public struct SharedAppsFeature {
         return .none
       }
     }
+    .ifLet(\.$stackGroupEditor, action: \.stackGroupEditor) { StackGroupEditorFeature() }
     .ifLet(\.$alert, action: \.alert)
     .persistentConfirmations(
       config: \.$config,
@@ -197,6 +201,7 @@ public struct SharedAppsFeature {
 
   // MARK: Internal
 
+  @Dependency(\.uuid) var uuid
   @Dependency(\.runningApps) var runningApps
   @Dependency(\.appChooser) var appChooser
 

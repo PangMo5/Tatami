@@ -245,60 +245,83 @@ struct BSPTreeTests {
     #expect(frames[2] == display)
   }
 
-  @Test
-  func `balanced redistributes by leaf count`() throws {
-    let display = CGRect(x: 0, y: 0, width: 1000, height: 600)
-    let tree = try #require(BSPNode.build([1, 2, 3], in: display))
-    let balanced = tree.balanced(axis: .both)
-    let frames = balanced.frames(in: display, gap: 0)
-    #expect(frames.count == 3)
+  @Test(arguments: [BSPSplitAxis.vertical, .horizontal])
+  func `three parallel tiles get three equal shares without changing their order`(axis: BSPSplitAxis) {
+    let tree = BSPNode.branch(BSPBranch(
+      split: axis,
+      ratio: 0.2,
+      left: .leaf(1),
+      right: .branch(.init(split: axis, ratio: 0.35, left: .leaf(2), right: .leaf(3))),
+    ))
+    let balanced = tree.balanced()
+    let area = CGRect(x: 0, y: 0, width: 1200, height: 900)
+    let frames = balanced.frames(in: area, gap: 0)
+    #expect(balanced.windows == [1, 2, 3])
+    #expect(balanced.balanced() == balanced)
+    for index in 1...3 {
+      let expected = axis == .vertical
+        ? CGRect(x: (index - 1) * 400, y: 0, width: 400, height: 900)
+        : CGRect(x: 0, y: (index - 1) * 300, width: 1200, height: 300)
+      #expect(frames[index] == expected)
+    }
   }
 
   @Test
-  func `balance command follows auto balance axes and rebuilds BSP when off`() {
-    let display = CGRect(x: 0, y: 0, width: 1_000, height: 600)
+  func `manual balance shares usable space equally after subtracting inner gaps`() {
+    let display = CGRect(x: 0, y: 0, width: 1_024, height: 800)
     let tree = BSPNode.branch(BSPBranch(
       split: .vertical,
-      ratio: 0.2,
-      left: .branch(BSPBranch(
-        split: .horizontal,
-        ratio: 0.3,
-        left: .leaf(1),
-        right: .leaf(2),
-      )),
-      right: .leaf(3),
+      ratio: 0.5,
+      left: .leaf(1),
+      right: .branch(.init(split: .vertical, ratio: 0.65, left: .leaf(2), right: .leaf(3))),
     ))
-    let ratio = { (tree: BSPNode<Int>, path: [BSPSide]) -> CGFloat? in
-      guard case .branch(let branch) = tree.subtree(at: path) else { return nil }
-      return branch.ratio
+    let result = tree.applying(.balance, in: display, gap: 8)
+    let frames = result.frames(in: display, gap: 8)
+    #expect(result.applying(.balance, in: display, gap: 8) == result)
+    #expect(frames[1] == CGRect(x: 0, y: 0, width: 336, height: 800))
+    #expect(frames[2] == CGRect(x: 344, y: 0, width: 336, height: 800))
+    #expect(frames[3] == CGRect(x: 688, y: 0, width: 336, height: 800))
+  }
+
+  @Test
+  func `row splits do not give their column extra width and stacks count once`() {
+    let stack = BSPLeaf(windowList: [1, 2], windowOrder: [2, 1], preferredChild: .second, automaticStackGroups: [[1, 2]])
+    func layout(_ column: CGFloat, _ row: CGFloat) -> BSPNode<Int> {
+      .branch(.init(
+        split: .vertical,
+        ratio: column,
+        preferredChild: .first,
+        left: .branch(.init(split: .horizontal, ratio: row, left: .leaf(stack), right: .leaf(3))),
+        right: .leaf(4),
+      ))
     }
+    let tree = layout(0.2, 0.7)
+    #expect(tree.balanced(axis: .none) == tree)
+    #expect(tree.balanced(axis: .horizontal) == layout(0.2, 0.5))
+    #expect(tree.balanced(axis: .vertical) == layout(0.5, 0.7))
+    #expect(tree.balanced() == layout(0.5, 0.5))
+    #expect(tree.applying(.balance) == layout(0.5, 0.5))
+    #expect(tree.balanced(excluding: [1, 2]) == layout(0.5, 0.7))
+    #expect(tree.balanced(excluding: [2]) == layout(0.5, 0.5))
+    #expect(tree.balanced(excluding: [4]) == layout(0.2, 0.5))
 
-    let rowsOnly = tree.balancedForCommand(autoBalance: .horizontal, in: display)
-    #expect(ratio(rowsOnly, []) == 0.2)
-    #expect(ratio(rowsOnly, [.left]) == 0.5)
+    let area = CGRect(x: 0, y: 0, width: 1000, height: 600)
+    let reset = tree.applying(.resetLayout, in: area, gap: 8)
+    let expected = BSPNode.branch(BSPBranch(
+      split: .vertical,
+      ratio: 0.5,
+      left: .leaf(stack),
+      right: .branch(.init(split: .horizontal, ratio: 0.5, left: .leaf(3), right: .leaf(4))),
+    ))
+    #expect(reset == expected)
+    #expect(reset.bspBalanced(in: area, gap: 8) == reset)
+  }
 
-    let columnsOnly = tree.balancedForCommand(autoBalance: .vertical, in: display)
-    #expect(ratio(columnsOnly, []) == CGFloat(2) / 3)
-    #expect(ratio(columnsOnly, [.left]) == 0.3)
-
-    let both = tree.balancedForCommand(autoBalance: .both, in: display)
-    #expect(ratio(both, []) == CGFloat(2) / 3)
-    #expect(ratio(both, [.left]) == 0.5)
-
-    let off = tree.balancedForCommand(autoBalance: .none, in: display)
-    guard
-      case .branch(let root) = off,
-      case .leaf = root.left,
-      case .branch(let remainder) = root.right
-    else {
-      Issue.record("Expected master-and-remainder BSP topology")
-      return
-    }
-    #expect(root.split == .vertical)
-    #expect(root.ratio == 0.5)
-    #expect(root.left.windows == [1])
-    #expect(remainder.split == .horizontal)
-    #expect(remainder.ratio == 0.5)
-    #expect(root.right.windows == [2, 3])
+  @Test
+  func `an excluded tile cannot skew an adjacent column or lose its saved split`() {
+    let hidden = BSPNode.branch(BSPBranch(split: .vertical, ratio: 0.75, left: .leaf(1), right: .leaf(2)))
+    let tree = BSPNode.branch(BSPBranch(split: .vertical, ratio: 0.9, left: hidden, right: .leaf(3)))
+    let expected = BSPNode.branch(BSPBranch(split: .vertical, ratio: 0.5, left: hidden, right: .leaf(3)))
+    #expect(tree.balanced(excluding: [2]) == expected)
   }
 }

@@ -297,16 +297,12 @@ struct FocusFollowsMouseTests {
     )
     let firstPID: pid_t = 41
     let secondPID: pid_t = 42
-    let firstLane = lanes.queue(for: firstPID)
     let releaseFirst = DispatchSemaphore(value: 0)
     let firstStarted = DispatchSemaphore(value: 0)
     let samePIDFinished = DispatchSemaphore(value: 0)
     let otherPIDFinished = DispatchSemaphore(value: 0)
 
-    #expect(firstLane === lanes.queue(for: firstPID))
-    #expect(firstLane !== lanes.queue(for: secondPID))
-
-    firstLane.async {
+    lanes.enqueue(for: firstPID) {
       firstStarted.signal()
       releaseFirst.wait()
     }
@@ -316,10 +312,11 @@ struct FocusFollowsMouseTests {
       return
     }
 
-    lanes.queue(for: firstPID).async {
+    lanes.enqueue(for: firstPID) {
       samePIDFinished.signal()
     }
-    lanes.queue(for: secondPID).async {
+    #expect(lanes.activePIDCount == 1)
+    lanes.enqueue(for: secondPID) {
       otherPIDFinished.signal()
     }
 
@@ -335,6 +332,21 @@ struct FocusFollowsMouseTests {
     #expect(otherPIDCompleted)
     #expect(!samePIDRanWhileBlocked)
     #expect(samePIDCompleted)
+  }
+
+  @Test
+  func `AX lanes retire after the final operation even across many app relaunches`() async {
+    let lanes = AXPIDSerialQueueRegistry(label: "dev.PangMo5.TatamiTests.ax-relaunch")
+    for pid in pid_t(1)...pid_t(100) {
+      await withCheckedContinuation { continuation in
+        lanes.enqueue(for: pid) { continuation.resume() }
+      }
+    }
+    let deadline = ContinuousClock.now + .seconds(1)
+    while lanes.activePIDCount > 0, ContinuousClock.now < deadline {
+      await Task.yield()
+    }
+    #expect(lanes.activePIDCount == 0)
   }
 
   @Test

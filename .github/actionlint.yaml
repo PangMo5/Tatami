@@ -3,3 +3,14 @@
 self-hosted-runner:
   labels:
     - xcode-27
+
+# GitHub supports FIFO publication queues. Remove this exact diagnostic when
+# actionlint understands concurrency.queue (absent in 1.7.12).
+# https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency
+paths:
+  .github/workflows/release.yml:
+    ignore:
+      - '^unexpected key "queue" for "concurrency" section\. expected one of "cancel-in-progress", "group"$'
+  .github/workflows/deploy-site.yml:
+    ignore:
+      - '^unexpected key "queue" for "concurrency" section\. expected one of "cancel-in-progress", "group"$'

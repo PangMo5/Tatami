@@ -9,7 +9,7 @@ import Foundation
 /// A single layout edit expressed against a BSP tree's *structure* — every
 /// case is a `[BSPSide]` path or a whole-tree transform, never a window id.
 /// That keeps it payload-agnostic: the same op applies to a live
-/// `BSPNode<WindowKey>` (active workspace) and a serialized `BSPNode<String>`
+/// `BSPNode<WindowKey>` (active workspace) and a serialized `BSPNode<SlotID>`
 /// (a persisted / synthesized layout template) alike, so the GUI preview can
 /// drive both through one channel. The view computes the op against a tree
 /// structurally identical to the reducer's authoritative one, so the paths
@@ -23,8 +23,10 @@ public enum LayoutEditOp: Hashable, Sendable {
   case rotate(degrees: Int)
   /// Mirror the whole tree along `axis`.
   case mirror(axis: BSPSplitAxis)
-  /// Equalize every split so child sizes match their leaf counts.
+  /// Equalize both axes while keeping the existing subdivisions.
   case balance
+  /// Rebuild the default sequence of half splits from the current tile order.
+  case resetLayout
   /// Exchange the leaves at two paths in place.
   case swap(a: [BSPSide], b: [BSPSide])
   /// Move the leaf at `source` next to the leaf at `target`, dropped into
@@ -36,7 +38,13 @@ extension BSPNode {
   /// Apply one structural edit, returning the new tree. Id-based sub-ops
   /// (`relocate`) require window ids be unique across leaves — callers with a
   /// non-unique payload (e.g. a bundle-id template) `tokenized()` first.
-  public func applying(_ op: LayoutEditOp) -> BSPNode {
+  public func applying(
+    _ op: LayoutEditOp,
+    in rect: CGRect = CGRect(x: 0, y: 0, width: 1600, height: 1000),
+    gap: CGFloat = 0,
+    splitAxis: BSPSplitAxis? = nil,
+    excluding hidden: Set<WindowID> = [],
+  ) -> BSPNode {
     switch op {
     case .setRatio(let path, let ratio):
       return updatingRatio(at: path, ratio: ratio)
@@ -47,7 +55,9 @@ extension BSPNode {
     case .mirror(let axis):
       return mirrored(axis: axis)
     case .balance:
-      return balanced(axis: .both)
+      return balanced(excluding: hidden, in: rect, gap: gap)
+    case .resetLayout:
+      return bspBalanced(in: rect, gap: gap, splitAxis: splitAxis)
     case .swap(let a, let b):
       return swappingLeaves(a, b)
     case .relocate(let source, let target, let zone):

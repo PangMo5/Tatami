@@ -5,7 +5,7 @@
 <a id="tatami"></a>
 # Tatami <img src="../../Resources/Marketing/app-icon.png" align="right" height="128" />
 
-[![最新リリース](https://img.shields.io/github/v/release/PangMo5/Tatami?sort=semver)](https://github.com/PangMo5/Tatami/releases/latest) [![ダウンロード](https://img.shields.io/github/downloads/PangMo5/Tatami/total)](https://github.com/PangMo5/Tatami/releases) ![macOS 14 以降](https://img.shields.io/badge/macOS-14%2B-blue) [![ライセンス：AGPL-3.0-only](https://img.shields.io/badge/License-AGPL%203.0--only-blue)](../../LICENSE)
+[![最新リリース](https://img.shields.io/github/v/release/PangMo5/Tatami?sort=semver)](https://github.com/PangMo5/Tatami/releases/latest) [![ダウンロード](https://img.shields.io/github/downloads/PangMo5/Tatami/total)](https://github.com/PangMo5/Tatami/releases/latest) ![macOS 14 以降](https://img.shields.io/badge/macOS-14%2B-blue) [![ライセンス：AGPL-3.0-only](https://img.shields.io/badge/License-AGPL%203.0--only-blue)](../../LICENSE)
 
 BSP タイル表示を備えた macOS 用ワークスペースマネージャです。
 
@@ -83,7 +83,7 @@ Mission Control を日々使いながら、ワークスペースやウインド�
 - **キーボード操作：** 推奨設定では、`ctrl + alt` と `h`、`j`、`k`、`l` でフォーカスを移動し、矢印キーでウインドウを入れ替え、`=` または `-` でフォーカス中のタイルを拡大・縮小します。
 - **ウインドウを選択：** 短く押すとすぐ切り替わり、修飾キーを長く押すと一覧が開きます。ポインタの画面内で動作し、共有アプリも含められます。状態を見ながらキーやマウスで選べます。
 - **ズームと分割：** 一つのウインドウを作業全体に広げたり、分割方向を切り替えたりできます。
-- **配置の変換：** 回転、反転、均等配置が使えます。
+- エディタでレイアウトを回転したり、反転したりできます。**均等化**は分割の構成を保ったまま行の高さと列の幅をそろえます。**レイアウトをリセット**は現在のタイル順で分割し直します。どちらもスタックを維持します。
 - **ドラッグ編集：** プレビューを見ながら入れ替えや挿入ができます。端を手で調整した比率も配置に反映されます。
 - **配置を記憶：** 作業の切り替え、再起動、スリープ後も、ツリーと比率を保ちます。
 - **余白の設定：** 内側と外側の余白を選べます。
@@ -156,7 +156,7 @@ Mission Control を日々使いながら、ワークスペースやウインド�
 - **TOML 設定：** `~/.config/tatami/config.toml` を直接編集できます。XDG と即時反映に対応します。
 - **フック編集：** **設定 → フック**で状態・操作フィードバックのフックを追加、編集、削除、有効・無効化できます。実行ファイル、引数、環境、作業フォルダ、時間制限も指定できます。
 - **CLI 自動化：** `tatami workspace activate <workspace>` や `tatami workspace list` などのコマンドをスクリプトで使えます。
-- **自動更新：** Sparkle で新しいリリースを受け取れます。
+- **アップデートチャンネル**では、Sparkle で安定版のみを受け取るか、ナイトリー版も受け取るかを選べます。
 
 <br clear="right">
 
@@ -191,6 +191,11 @@ brew install --cask pangmo5/tap/tatami
 ```
 
 [最新リリース](https://github.com/PangMo5/Tatami/releases/latest)から署名・公証済みの `.dmg` を入手することもできます。各リリースには、その版に対応するソースもあります。
+
+<a id="update-channels"></a>
+### アップデートチャンネル
+
+Homebrew と公式サイトのダウンロードでは安定版がインストールされます。同じ署名済みアプリで新機能を先に試すには、**設定 → 一般 → アップデート**の**アップデートチャンネル**で**ナイトリー版**を選びます。どちらのチャンネルでも新しい安定版を受け取れます。**安定版**に戻すとナイトリー版の案内が止まり、より新しい安定版が出るまで現在のバージョンを使えます。
 
 <a id="build-from-source"></a>
 ### ソースからビルド

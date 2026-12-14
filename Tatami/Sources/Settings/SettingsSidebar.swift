@@ -1,36 +1,34 @@
 // SPDX-FileCopyrightText: 2026 PangMo5 and contributors
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import ComposableArchitecture
 import SwiftUI
 import TatamiKit
 
-/// Search text belongs to the sidebar so typing does not rebuild the form.
+/// Only the sidebar observes the query so typing does not rebuild the form.
 struct SettingsSidebar: View {
 
   // MARK: Internal
 
-  typealias Pane = SettingsView.Pane
+  typealias Pane = SettingsFeature.Pane
 
-  let config: AppConfig
-  @Binding var pane: Pane?
+  @Bindable var store: StoreOf<SettingsFeature>
 
   let focusRequest: UInt64
-  let resetRequest: UInt64
-  let onSelect: (SettingsSearchItem) -> Void
 
   var body: some View {
     VStack(spacing: 0) {
       HStack(spacing: 6) {
         Image(systemName: "magnifyingglass")
           .foregroundStyle(.secondary)
-        TextField("Search Settings", text: $searchText)
+        TextField("Search Settings", text: $store.searchText)
           .textFieldStyle(.plain)
           .focused($isSearchFocused)
           .accessibilityIdentifier("settings-search")
-          .onExitCommand { searchText = "" }
-        if !searchText.isEmpty {
+          .onExitCommand { store.searchText = "" }
+        if !store.searchText.isEmpty {
           Button("Clear Search", systemImage: "xmark.circle.fill") {
-            searchText = ""
+            store.searchText = ""
             isSearchFocused = true
           }
           .labelStyle(.iconOnly)
@@ -42,8 +40,8 @@ struct SettingsSidebar: View {
       .background(.quaternary, in: .rect(cornerRadius: 8))
       .padding(10)
 
-      if searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-        List(selection: $pane) {
+      if !store.isSearching {
+        List(selection: $store.pane.sending(\.paneSelected)) {
           ForEach(Pane.allCases.filter { $0 != .hooks }, id: \.self) { pane in
             Label(pane.title, systemImage: pane.icon).tag(pane)
           }
@@ -53,7 +51,7 @@ struct SettingsSidebar: View {
         }
         .listStyle(.sidebar)
       } else {
-        let results = SettingsSearch.results(for: searchText, in: SettingsSearchCatalog.items(config: config))
+        let results = store.searchResults
         List {
           if results.isEmpty {
             Text("No settings found")
@@ -62,7 +60,7 @@ struct SettingsSidebar: View {
           }
           ForEach(results) { item in
             Button {
-              onSelect(item)
+              store.send(.searchResultSelected(item))
             } label: {
               VStack(alignment: .leading, spacing: 3) {
                 Text(item.title).lineLimit(2)
@@ -81,17 +79,15 @@ struct SettingsSidebar: View {
         }
         .listStyle(.sidebar)
         // A new query must not inherit the previous results' scroll offset.
-        .id(searchText)
+        .id(store.searchText)
       }
     }
     .navigationSplitViewColumnWidth(min: 180, ideal: 230, max: 320)
     .onChange(of: focusRequest) { isSearchFocused = true }
-    .onChange(of: resetRequest) { searchText = "" }
   }
 
   // MARK: Private
 
-  @State private var searchText = ""
   @FocusState private var isSearchFocused: Bool
 
 }

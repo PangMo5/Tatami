@@ -259,12 +259,12 @@ struct WindowEventSequenceTests {
       for: oldSession,
       to: buffer,
     )
-    buffer.yield(.windowTitleChanged(bundleId: "app.current"))
+    buffer.yield(.windowCreated(bundleId: "app.current"))
     buffer.finish()
 
     #expect(!accepted)
     #expect(await collect(sequence) == [
-      .windowTitleChanged(bundleId: "app.current")
+      .windowCreated(bundleId: "app.current")
     ])
   }
 

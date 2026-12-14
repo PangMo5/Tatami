@@ -132,26 +132,6 @@ extension WorkspaceActivationFeature {
     return replacements
   }
 
-  /// Pure target-rect variant of `computeFrames`. Visibility reconciliation
-  /// already owns an exact display/composition rect, so it must not cross the
-  /// MainActor-only NSScreen boundary merely to compare surface geometry.
-  static func replacementExpectedFrames(
-    tree: BSPNode<WindowKey>,
-    settings: AppSettings,
-    targetRect: CGRect,
-    fullscreenZoomed: Set<WindowKey>,
-    observedMinimumSizes: ObservedMinimumSizes = ObservedMinimumSizes(),
-    windowActionOrder: [WindowKey: UInt64] = [:],
-  ) -> [WindowKey: CGRect] {
-    tree.presentationFrames(
-      in: targetRect,
-      gap: CGFloat(settings.layout.gapInner),
-      fullscreenZoomed: fullscreenZoomed,
-      minimumSize: observedMinimumSizes.minimumSizeLookup(layout: settings.layout),
-      overflowPriority: { windowActionOrder[$0] ?? 0 },
-    )
-  }
-
   /// Incremental merge. Removes vanished windows (sibling promotes),
   /// inserts new windows at the insertion point. Fresh trees (no
   /// existing) build via `BSPNode.build` (which uses the shallowest-
@@ -242,116 +222,70 @@ extension WorkspaceActivationFeature {
     .send(.syncAppWindows(bundleId: bundleId))
   }
 
-  /// Capture one app's AX window set off the main actor. The reducer guarantees
-  /// one in-flight request per bundle and schedules a trailing pass when any
-  /// notification arrives during this scan.
-  func syncAppWindows(bundleId: String, state: inout State) -> Effect<Action> {
-    guard !state.isLayoutSuspended else {
-      debugLog.log("Sync", "skip \(bundleId): layout suspended")
-      return .none
-    }
-    guard !state.isTilingPaused else {
-      debugLog.log("Sync", "skip \(bundleId): tiling paused")
-      return .none
-    }
-    if MacApp.isTatami(bundleId) {
-      return .none
-    }
-    // performActivate owns the tree during its async build — let it
-    // finish, otherwise an incremental sync races it.
-    guard !state.isActivating else {
-      debugLog.log("Sync", "skip \(bundleId): activation in flight")
-      return .none
-    }
-    if state.windowSyncBundleIdsInFlight.contains(bundleId) {
-      state.dirtyWindowSyncBundleIds.insert(bundleId)
-      debugLog.log("Sync", "dirty \(bundleId): discovery already in flight")
-      return .none
-    }
-    // Bundle-only AX create/destroy notifications do not identify a window or
-    // display. Reconcile every visible owner so a shared/multi-member app split
-    // across monitors cannot leave a stale window in the background tree.
-    if
-      state.drag.windowKey?.bundleId == bundleId,
-      state.config.sharedApps.contains(where: { $0.bundleIdentifier == bundleId && $0.layout == .tiled })
-    {
-      state.pendingWindowSyncBundleIds.insert(bundleId)
-      return .none
-    }
-    let workspaceIds = state.workspacesForSync(bundleId: bundleId).filter { state.canManageWorkspace($0) }
-    guard !workspaceIds.isEmpty else {
-      debugLog.log("Sync", "skip \(bundleId): no active workspace")
-      return .none
-    }
-
-    var needsResizableDiscovery = false
-    var needsMovableCache = false
-    for workspaceId in workspaceIds {
-      guard let workspace = state.config.activeProfile?.workspaces[id: workspaceId]
-      else { continue }
-      let floating = workspace.apps.contains {
-        $0.bundleIdentifier == bundleId && $0.layout == .floating
-      } || state.config.sharedApps.contains {
-        $0.bundleIdentifier == bundleId && $0.layout == .floating
-      }
-      let unmanaged = workspace.apps.contains {
-        $0.bundleIdentifier == bundleId && $0.layout == .unmanaged
-      } || state.config.sharedApps.contains {
-        $0.bundleIdentifier == bundleId && $0.layout == .unmanaged
-      }
-      if unmanaged {
-        needsMovableCache = true
-      } else if !floating {
-        needsResizableDiscovery = true
+  /// Wake and Desktop changes are global. Share the two Space checks and
+  /// one geometry census across the affected bundles, but keep the original
+  /// per-bundle invalidation, trailing refresh and recovery ownership.
+  func syncAppWindows(_ bundleIDs: Set<String>, state: inout State) -> Effect<Action> {
+    var effects = [Effect<Action>]()
+    var plans = [SyncPlan]()
+    for id in bundleIDs.sorted() {
+      if
+        state.isRecoveringSystemLayout,
+        state.pendingSystemLayoutBundleIds.contains(id),
+        state.isTilingPaused || state.workspacesForSync(bundleId: id).allSatisfy({ !state.canManageWorkspace($0) })
+      {
+        effects.append(.send(.systemLayoutBundleReconciled(bundleId: id)))
+      } else if state.isActivating {
+        state.pendingWindowSyncBundleIds.insert(id)
+      } else if let plan = beginWindowSync(id, state: &state) {
+        plans.append(plan)
       }
     }
-
-    let needsPlacement = (state.connectedDisplays.count > 1 || state.activeWorkspacesByDisplay.count > 1)
-      && state.config.sharedApps.contains { $0.bundleIdentifier == bundleId && $0.layout == .tiled }
-    let snapshot = windowSnapshot
-    let discoverResizable = needsResizableDiscovery
-    let populateMovableCache = needsMovableCache
-    state.windowSyncBundleIdsInFlight.insert(bundleId)
-    let desktopRevision = state.desktops.revision
-    return .run(priority: .high) { [sls] send in
+    guard !plans.isEmpty else { return .merge(effects) }
+    let revision = state.desktops.revision
+    effects.append(.run(priority: .high) { [sls, snapshot = windowSnapshot, plans] send in
       let initialSpaces = await sls.desktopSpaces()
-      let resizableKeys: [WindowKey]?
-      switch (discoverResizable, populateMovableCache) {
-      case (true, true):
-        let capabilities = await snapshot.discoverCapabilitiesOffMain([bundleId])
-        resizableKeys = capabilities.resizableKeys
-
-      case (true, false):
-        resizableKeys = await snapshot.discoverKeysOffMain([bundleId], true)
-
-      case (false, true):
-        _ = await snapshot.discoverKeysOffMain([bundleId], false)
-        resizableKeys = nil
-
-      case (false, false):
-        // Floating presentation owns its own all-visible-floats discovery.
-        resizableKeys = nil
+      let requests = plans.filter { $0.movable || $0.resizable }
+      let bundleIDs = requests.map(\.bundleID)
+      let keys: [WindowKey]
+      if requests.isEmpty {
+        keys = []
+      } else if requests.allSatisfy({ !$0.movable }) {
+        keys = await snapshot.discoverKeysOffMain(bundleIDs, true)
+      } else if requests.allSatisfy({ !$0.resizable }) {
+        _ = await snapshot.discoverKeysOffMain(bundleIDs, false)
+        keys = []
+      } else {
+        keys = await snapshot.discoverCapabilitiesOffMain(bundleIDs).resizableKeys
       }
-      let geometry: WindowPlacementSnapshot? =
-        if needsPlacement {
-          await snapshot.placementSnapshotOffMain(resizableKeys ?? [])
-        } else {
-          WindowPlacementSnapshot(frames: [:], onScreenFrames: await snapshot.onScreenWindowFramesOffMain())
+      let grouped = Dictionary(grouping: keys, by: \.bundleId)
+      let geometry: WindowPlacementSnapshot?
+      if plans.contains(where: \.needsPlacement) {
+        let sharedKeys = plans.filter(\.needsPlacement).flatMap { grouped[$0.bundleID] ?? [] }
+        geometry = await snapshot.placementSnapshotOffMain(sharedKeys)
+      } else {
+        geometry = await snapshot.onScreenWindowFramesOffMain().map {
+          WindowPlacementSnapshot(frames: [:], onScreenFrames: $0)
         }
+      }
       let desktopSpaces = await sls.desktopSpaces()
-      await send(.syncAppWindowsResolved(
-        bundleId: bundleId,
-        resizableKeys: resizableKeys,
-        onScreenFrames: geometry?.onScreenFrames ?? [:],
-        placementFrames: geometry?.frames,
-        geometryAvailable: geometry != nil,
-        desktopObservation: DesktopObservation(
-          spaces: desktopSpaces,
-          revision: desktopRevision,
-          isCoherent: initialSpaces?.displays == desktopSpaces?.displays,
-        ),
-      ))
-    }
+      let observation = DesktopObservation(
+        spaces: desktopSpaces,
+        revision: revision,
+        isCoherent: initialSpaces?.displays == desktopSpaces?.displays,
+      )
+      for plan in plans {
+        await send(.syncAppWindowsResolved(
+          bundleId: plan.bundleID,
+          resizableKeys: plan.resizable ? (grouped[plan.bundleID] ?? []) : nil,
+          onScreenFrames: geometry?.onScreenFrames ?? [:],
+          placementFrames: plan.needsPlacement ? geometry?.frames : nil,
+          geometryAvailable: geometry != nil,
+          desktopObservation: observation,
+        ))
+      }
+    })
+    return .merge(effects)
   }
 
   /// Incrementally reconcile one completed worker snapshot into every visible
@@ -451,7 +385,7 @@ extension WorkspaceActivationFeature {
       }
     )
     let (_, targetRect) = tilingContext(for: workspaceId, state: state)
-    let expectedFrames = Self.replacementExpectedFrames(
+    let expectedFrames = Self.computeFrames(
       tree: tree,
       settings: state.config.settings,
       targetRect: targetRect,
@@ -631,9 +565,7 @@ extension WorkspaceActivationFeature {
       }
 
       if let snapshot = state.pendingLayoutRestorations[workspaceId] {
-        effects.append(.run { [store = layoutStore] _ in
-          await store.save(workspaceId, snapshot)
-        })
+        effects.append(persistSnapshot(snapshot, for: workspaceId))
       }
       postLayoutFocusEffects.append(postLayoutFocusEffect)
       // Pruning only runs when windows actually left the screen.
@@ -770,9 +702,7 @@ extension WorkspaceActivationFeature {
         let workspace = state.config.activeProfile?.workspaces[id: workspaceId]
       else { continue }
       if let snapshot = state.pendingLayoutRestorations[workspaceId] {
-        effects.append(.run { [store = layoutStore] _ in
-          await store.save(workspaceId, snapshot)
-        })
+        effects.append(persistSnapshot(snapshot, for: workspaceId))
       } else {
         effects.append(persist(
           state.tilingTrees[workspaceId],
@@ -790,8 +720,9 @@ extension WorkspaceActivationFeature {
   /// than focused/cursor display, keeps a background-monitor drag local.
   func retile(windowKey: WindowKey, state: inout State) -> Effect<Action> {
     guard
-      let workspaceId = state.workspaceOwning(windowKey),
-      state.tilingTrees[workspaceId] != nil
+      // Floating and unmanaged windows can belong to a workspace without
+      // owning a tile. Moving them must not force AX writes to their siblings.
+      let workspaceId = state.workspaceContaining(windowKey)
     else { return .none }
     return flushPointerDrivenLayout(workspaceId: workspaceId, state: &state)
   }
@@ -872,6 +803,96 @@ extension WorkspaceActivationFeature {
 
   // MARK: Private
 
+  private struct SyncPlan: Sendable {
+    let bundleID: String
+    let resizable: Bool
+    let movable: Bool
+    let needsPlacement: Bool
+  }
+
+  private func beginWindowSync(_ bundleId: String, state: inout State) -> SyncPlan? {
+    guard !state.isLayoutSuspended else {
+      debugLog.log("Sync", "skip \(bundleId): layout suspended")
+      return nil
+    }
+    guard !state.isTilingPaused else {
+      debugLog.log("Sync", "skip \(bundleId): tiling paused")
+      return nil
+    }
+    if MacApp.isTatami(bundleId) {
+      return nil
+    }
+    if state.windowSyncBundleIdsInFlight.contains(bundleId) {
+      state.dirtyWindowSyncBundleIds.insert(bundleId)
+      debugLog.log("Sync", "dirty \(bundleId): discovery already in flight")
+      return nil
+    }
+    // Bundle-only AX create/destroy notifications do not identify a window or
+    // display. Reconcile every visible owner so a shared/multi-member app split
+    // across monitors cannot leave a stale window in the background tree.
+    if
+      state.drag.windowKey?.bundleId == bundleId,
+      state.config.sharedApps.contains(where: { $0.bundleIdentifier == bundleId && $0.layout == .tiled })
+    {
+      state.pendingWindowSyncBundleIds.insert(bundleId)
+      return nil
+    }
+    let workspaceIds = state.workspacesForSync(bundleId: bundleId).filter { state.canManageWorkspace($0) }
+    guard !workspaceIds.isEmpty else {
+      debugLog.log("Sync", "skip \(bundleId): no active workspace")
+      return nil
+    }
+
+    var needsResizableDiscovery = false
+    var needsMovableCache = false
+    for workspaceId in workspaceIds {
+      guard let workspace = state.config.activeProfile?.workspaces[id: workspaceId]
+      else { continue }
+      let floating = workspace.apps.contains {
+        $0.bundleIdentifier == bundleId && $0.layout == .floating
+      } || state.config.sharedApps.contains {
+        $0.bundleIdentifier == bundleId && $0.layout == .floating
+      }
+      let unmanaged = workspace.apps.contains {
+        $0.bundleIdentifier == bundleId && $0.layout == .unmanaged
+      } || state.config.sharedApps.contains {
+        $0.bundleIdentifier == bundleId && $0.layout == .unmanaged
+      }
+      if unmanaged {
+        needsMovableCache = true
+      } else if !floating {
+        needsResizableDiscovery = true
+      }
+    }
+
+    let needsPlacement = (state.connectedDisplays.count > 1 || state.activeWorkspacesByDisplay.count > 1)
+      && state.config.sharedApps.contains { $0.bundleIdentifier == bundleId && $0.layout == .tiled }
+    state.windowSyncBundleIdsInFlight.insert(bundleId)
+    return SyncPlan(
+      bundleID: bundleId,
+      resizable: needsResizableDiscovery,
+      movable: needsMovableCache,
+      needsPlacement: needsPlacement,
+    )
+  }
+
+  /// A hidden window can return with unchanged membership but a different
+  /// frame. Keep the same presentation verification for both sync paths.
+  @discardableResult
+  private func armReappearingWindows(
+    in windows: Set<WindowKey>,
+    additional: Set<WindowKey> = [],
+    state: inout State,
+  ) -> Set<WindowKey> {
+    let visible = windows.intersection(state.pendingWindowServerPresentationWindows)
+    let keys = additional.union(visible)
+    guard !keys.isEmpty else { return [] }
+    state.pendingWindowServerPresentationWindows.subtract(visible)
+    state.armPresentationMonitoring(keys, preservesPointer: false)
+    debugLog.log("Sync", "reappeared: arm frame convergence \(keys.map { $0.windowID })")
+    return keys
+  }
+
   private func syncAppWindows(
     bundleId: String,
     workspaceId: Workspace.ID,
@@ -901,7 +922,8 @@ extension WorkspaceActivationFeature {
     )
     let managedInActiveProfile = state.managedBundleIds
     let existing = state.tilingTrees[workspaceId]
-    let inTree = existing?.windows.contains { $0.bundleId == bundleId } ?? false
+    let treeWindows = existing?.windows ?? []
+    let inTree = treeWindows.contains { $0.bundleId == bundleId }
 
     // Floating apps never enter the tree. Instead, refresh their mirror
     // overlays so a window opening / closing on a floating app is reflected
@@ -969,12 +991,19 @@ extension WorkspaceActivationFeature {
         protectedKeys.formUnion(state.tilingTrees[otherId]?.windows ?? [])
       }
     }
-    let existingTargetKeys = Set(existing?.windows ?? [])
-    let bounds = Dictionary(displays.all().map { ($0, displays.bounds($0)) }, uniquingKeysWith: { first, _ in first })
-    let owners = Self.windowDisplayOwners(state: state)
-    let ownershipFrames = placementFrames ?? Dictionary((discovered ?? []).compactMap { key in
-      onScreenFrames[key.windowID].map { (key, $0) }
-    }, uniquingKeysWith: { first, _ in first })
+    let existingTargetKeys = Set(treeWindows)
+    let partition = state.connectedDisplays.count > 1 || state.activeWorkspacesByDisplay.count > 1
+    let logScope = debugLog.isEnabled() && sharedTiledSet.contains(bundleId)
+    let needsOwnership = (partition && sharedTiledSet.contains(bundleId)) || logScope
+    let bounds = needsOwnership
+      ? Dictionary(displays.all().map { ($0, displays.bounds($0)) }, uniquingKeysWith: { first, _ in first })
+      : [:]
+    let owners = needsOwnership ? Self.windowDisplayOwners(state: state) : [:]
+    let ownershipFrames = needsOwnership
+      ? placementFrames ?? Dictionary(discovered.compactMap { key in
+        onScreenFrames[key.windowID].map { (key, $0) }
+      }, uniquingKeysWith: { first, _ in first })
+      : [:]
     let interactiveDiscovered = discovered.filter {
       !overlayAwareness.isBackgroundedProcess($0.pid)
     }
@@ -983,16 +1012,15 @@ extension WorkspaceActivationFeature {
       sharedTiledBundleIds: sharedTiledSet,
       existingTargetKeys: existingTargetKeys,
       protectedKeys: protectedKeys,
-      partitionSharedWindows: state.connectedDisplays.count > 1
-        || state.activeWorkspacesByDisplay.count > 1,
+      partitionSharedWindows: partition,
       targetDisplay: targetDisplay,
       displayBounds: bounds,
       existingOwners: owners,
       explicitOwners: state.sharedWindowDisplayOwners,
-      onScreenWindowIDs: Set(onScreenFrames.keys),
+      onScreenWindowIDs: needsOwnership ? Set(onScreenFrames.keys) : nil,
       windowFrame: { ownershipFrames[$0] },
     )
-    if debugLog.isEnabled(), sharedTiledSet.contains(bundleId) {
+    if logScope {
       debugLog.log("Scope", Self.windowScopeDescription(
         keys: interactiveDiscovered,
         accepted: scoped,
@@ -1029,10 +1057,6 @@ extension WorkspaceActivationFeature {
         "ws=\(workspace.name) ordered-out surfaces excluded=\(scoped.filter { state.windowServerHiddenWindows.contains($0) }.map(\.windowID))",
       )
     }
-    // The block's geometry — composition sub-rect when this is a borrowed/host
-    // block, else the workspace's full work area. New windows insert into it.
-    let (_, workArea) = tilingContext(for: workspaceId, state: state)
-    let treeWindows = existing?.windows ?? []
     // A backgrounded overlay-aware process remains live and cached, but its
     // ordinary layer-zero windows must neither receive interaction nor be
     // mistaken for destroyed membership while another process with the same
@@ -1045,17 +1069,35 @@ extension WorkspaceActivationFeature {
     let staleBundleKeys = treeWindows.filter {
       $0.bundleId == bundleId && !currentSet.contains($0)
     }
-    let freshBundleKeys = current.filter { !treeWindows.contains($0) }
-    let expectedFrames = existing.map {
-      Self.replacementExpectedFrames(
-        tree: $0,
+    let freshBundleKeys = current.filter { !existingTargetKeys.contains($0) }
+    let willRemove = !staleBundleKeys.isEmpty
+    let willInsert = eligibleToAdd && !freshBundleKeys.isEmpty
+    let grouping = state.windowGrouping(in: workspace)
+    // Observer readiness and unhide often confirm the same membership. A
+    // pending restore or group edit still needs the reconciliation below.
+    if
+      !willRemove,
+      !willInsert,
+      let existing,
+      !grouping.needsReconciliation(existing),
+      state.pendingLayoutRestorations[workspaceId] == nil,
+      state.unresolvedFullscreenZoomSlots[workspaceId]?.isEmpty != false
+    {
+      armReappearingWindows(in: existingTargetKeys, state: &state)
+      return .none
+    }
+
+    let (_, workArea) = tilingContext(for: workspaceId, state: state)
+    let expectedFrames = willRemove && !freshBundleKeys.isEmpty
+      ? Self.computeFrames(
+        tree: existing,
         settings: settings,
         targetRect: workArea,
         fullscreenZoomed: state.fullscreenZoomed[workspaceId] ?? [],
         observedMinimumSizes: state.observedMinimumSizes,
         windowActionOrder: state.windowActionOrder,
       )
-    } ?? [:]
+      : [:]
     let replacements = Self.surfaceReplacements(
       outgoing: staleBundleKeys,
       incoming: freshBundleKeys,
@@ -1063,8 +1105,6 @@ extension WorkspaceActivationFeature {
       liveFrames: onScreenFrames,
     )
     let replacedOutgoing = Set(replacements.keys)
-    let willRemove = treeWindows.contains { $0.bundleId == bundleId && !currentSet.contains($0) }
-    let willInsert = eligibleToAdd && current.contains { !treeWindows.contains($0) }
     // The focused-window read is a live AX round trip to the frontmost
     // app — the slowest call in a no-op sync (an Electron app answers AX
     // late right after being raised). Only a sync that changes the tree
@@ -1073,22 +1113,23 @@ extension WorkspaceActivationFeature {
     let focused: WindowKey? = (willRemove || willInsert)
       ? state.lastObservedFocusedWindow
       : nil
-    if let focused, existing?.windows.contains(focused) == true {
+    if let focused, existingTargetKeys.contains(focused) {
       state.insertionPoint[workspaceId] = focused
     }
     let insertionPointKey = state.insertionPoint[workspaceId]
 
-    let treeBefore = existing?.windows.map { $0.windowID } ?? []
-    debugLog.log(
-      "Sync",
-      "enter \(bundleId) ws=\(workspace.name) eligible=\(eligibleToAdd) "
-        + "(registered=\(registeredSet.contains(bundleId)) "
-        + "inTree=\(inTree) unregistered=\(isUnregisteredInActiveProfile)) "
-        + "discovered=\(current.map { $0.windowID }) treeBefore=\(treeBefore)",
-    )
+    if debugLog.isEnabled() {
+      let treeBefore = treeWindows.map { $0.windowID }
+      debugLog.log(
+        "Sync",
+        "enter \(bundleId) ws=\(workspace.name) eligible=\(eligibleToAdd) "
+          + "(registered=\(registeredSet.contains(bundleId)) "
+          + "inTree=\(inTree) unregistered=\(isUnregisteredInActiveProfile)) "
+          + "discovered=\(current.map { $0.windowID }) treeBefore=\(treeBefore)",
+      )
+    }
 
-    let grouping = state.windowGrouping(in: workspace)
-    let replacementBaseline = existing?.mapWindows { replacements[$0] ?? $0 }
+    let replacementBaseline = replacements.isEmpty ? existing : existing?.mapWindows { replacements[$0] ?? $0 }
     var tree = replacementBaseline
     if
       let insertionPoint = state.insertionPoint[workspaceId],
@@ -1218,7 +1259,7 @@ extension WorkspaceActivationFeature {
     let balanced = axis == .none || preservesTiles || restoredSavedMembership
       ? tree
       : tree?.balanced(axis: axis)
-    let oldWindows = Set(existing?.windows ?? [])
+    let oldWindows = existingTargetKeys
     let newWindows = Set(balanced?.windows ?? [])
     let addedKeys = newWindows.subtracting(oldWindows)
     let removedKeys = oldWindows.subtracting(newWindows)
@@ -1247,26 +1288,13 @@ extension WorkspaceActivationFeature {
     let reappearingKeys = addedKeys.intersection(state.windowServerHiddenWindows)
     let replacedHiddenKeys = replacedOutgoing.intersection(state.windowServerHiddenWindows)
     let replacementKeys = Set(replacedHiddenKeys.compactMap { replacements[$0] })
-    let visibleRepairKeys = newWindows.intersection(
-      state.pendingWindowServerPresentationWindows
+    state.windowServerHiddenWindows.subtract(reappearingKeys)
+    state.windowServerHiddenWindows.subtract(replacedHiddenKeys)
+    let presentationRepairKeys = armReappearingWindows(
+      in: newWindows,
+      additional: reappearingKeys.union(replacementKeys),
+      state: &state,
     )
-    let presentationRepairKeys = reappearingKeys
-      .union(replacementKeys)
-      .union(visibleRepairKeys)
-    if !presentationRepairKeys.isEmpty {
-      state.windowServerHiddenWindows.subtract(reappearingKeys)
-      state.windowServerHiddenWindows.subtract(replacedHiddenKeys)
-      state.pendingWindowServerPresentationWindows.subtract(visibleRepairKeys)
-      state.armPresentationMonitoring(
-        presentationRepairKeys,
-        preservesPointer: false,
-      )
-      debugLog.log(
-        "Sync",
-        "reappeared \(bundleId): arm frame convergence "
-          + "\(presentationRepairKeys.map { $0.windowID })",
-      )
-    }
 
     if
       state.pendingLayoutRestorations[workspaceId] == nil,
@@ -1293,22 +1321,24 @@ extension WorkspaceActivationFeature {
       }
     }
 
-    let added = newWindows.subtracting(oldWindows).map { $0.windowID }
-    let removed = removedKeys.map { $0.windowID }
-    let replacementLog = replacements.map {
-      "\($0.key.windowID)→\($0.value.windowID)"
+    if debugLog.isEnabled() {
+      let added = addedKeys.map { $0.windowID }
+      let removed = removedKeys.map { $0.windowID }
+      let replacementLog = replacements.map {
+        "\($0.key.windowID)→\($0.value.windowID)"
+      }
+      debugLog.log(
+        "Sync",
+        "result \(bundleId): added=\(added) removed=\(removed) "
+          + "replaced=\(replacementLog) "
+          + "treeAfter=\(balanced?.windows.map { $0.windowID } ?? [])",
+      )
     }
-    debugLog.log(
-      "Sync",
-      "result \(bundleId): added=\(added) removed=\(removed) "
-        + "replaced=\(replacementLog) "
-        + "treeAfter=\(balanced?.windows.map { $0.windowID } ?? [])",
-    )
 
     // Only a sync that actually removed windows can have emptied the
     // workspace — launch/no-op syncs must never bounce the user off a
     // deliberately empty one.
-    let emptySwitch = removed.isEmpty
+    let emptySwitch = removedKeys.isEmpty
       ? Effect<Action>.none
       : handleEmptied(workspaceId: workspaceId, state: state)
 
@@ -1371,7 +1401,7 @@ extension WorkspaceActivationFeature {
       || (focused == nil && state.displayShowing(workspaceId) == state.focusedDisplay)
     if
       settings.focus.refocusOnClose,
-      !removed.isEmpty,
+      !removedKeys.isEmpty,
       mayRefocus
     {
       let target = state.mruWindows[workspaceId]?.first { newWindows.contains($0) }
@@ -1398,7 +1428,7 @@ extension WorkspaceActivationFeature {
       !willRefocus,
       let focused,
       newWindows.contains(focused),
-      newWindows.subtracting(oldWindows).contains(focused) || !removed.isEmpty
+      addedKeys.contains(focused) || !removedKeys.isEmpty
     {
       postLayoutFocusEffect = settleFocusAfterLayout(
         focused,
@@ -1448,7 +1478,7 @@ extension WorkspaceActivationFeature {
       } else if let snapshot = state.pendingLayoutRestorations[workspaceId] {
         hadPendingRestoration
           ? .none
-          : .run { [store = layoutStore] _ in await store.save(workspaceId, snapshot) }
+          : persistSnapshot(snapshot, for: workspaceId)
       } else {
         persist(
           final,

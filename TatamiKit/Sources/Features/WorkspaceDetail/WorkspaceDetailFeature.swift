@@ -57,6 +57,8 @@ public struct WorkspaceDetailFeature {
 
     @Shared(.tatamiConfig) public var config
     public var workspaceId: Workspace.ID
+    // Follow external/sidebar renames until this editor actually changes a name.
+    public var nameDraft: String?
     public var isAppPickerPresented = false
     public var availableRunningApps = [MacApp]()
     public var availableDisplays = [DisplayName]()
@@ -73,7 +75,13 @@ public struct WorkspaceDetailFeature {
     public var isSuggestingIdentity = false
     public var suggestionError: LocalizedStringResource?
     public var previousSuggestedNames = [String]()
+    @Presents public var stackGroupEditor: StackGroupEditorFeature.State?
+    @Presents public var syncReview: SyncReviewFeature.State?
     @Presents public var alert: AlertState<Action.Alert>?
+
+    public var editableName: String {
+      nameDraft ?? workspace?.name ?? ""
+    }
 
     public var workspace: Workspace? {
       config.workspace(id: workspaceId)
@@ -81,6 +89,10 @@ public struct WorkspaceDetailFeature {
 
     public var apps: [AppAssignment] {
       workspace?.apps ?? []
+    }
+
+    public func keyEquivalentConflict(_ key: String) -> String? {
+      config.workspaceKeyEquivalentConflict(for: key, workspaceId: workspaceId)
     }
 
     /// Title of another action already bound to `candidate`, or nil if free
@@ -111,6 +123,18 @@ public struct WorkspaceDetailFeature {
     var suggestionAppSignature: [String]?
     var lastSuggestedName: String?
 
+    /// Commit before the sidebar replaces this child. A later blur from the
+    /// outgoing text field cannot rename the new selection.
+    @discardableResult
+    mutating func commitNameDraft() -> Bool {
+      guard let draft = nameDraft else { return false }
+      nameDraft = nil
+      let name = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !name.isEmpty, let workspace, workspace.name != name else { return false }
+      $config.withLock { $0.mutateWorkspace(workspace.id) { $0.name = name } }
+      return true
+    }
+
     // MARK: Private
 
     private func shortcutConflict(
@@ -134,14 +158,16 @@ public struct WorkspaceDetailFeature {
     case appRemoveRequested(bundleIdentifier: String)
     case autoOpenToggled(bundleIdentifier: String, isOn: Bool)
     case layoutChanged(bundleIdentifier: String, layout: LayoutMode)
-    case stackGroupSaved(StackGroup, movingFrom: [String: StackGroup.ID])
-    case stackGroupRemoved(StackGroup.ID)
+    case stackGroupTapped(StackGroup.ID?)
+    case stackGroupEditor(PresentationAction<StackGroupEditorFeature.Action>)
     case stackGroupsApplied(Set<String>)
     case layoutApplied
     case stackAllAssignedAppsChanged(Bool)
-    case nameSubmitted(String, workspaceID: Workspace.ID? = nil)
+    case nameDraftChanged(Workspace.ID, String)
+    case nameEditingEnded(Workspace.ID)
     case symbolIconChanged(String?)
     case refreshSuggestionAvailability(Locale)
+    case assignedAppsChanged
     case suggestIdentityTapped(Locale)
     case retrySuggestedIdentity(Locale)
     case suggestIdentityResponse(
@@ -164,7 +190,6 @@ public struct WorkspaceDetailFeature {
     case borrowShortcutChanged(HotKey?)
     case borrowEdgeChanged(BorrowEdge?)
     case borrowFractionChanged(Double?)
-    case refreshDisplays
     /// A shortcut recorder started (`true`) / stopped (`false`) capturing.
     case shortcutRecordingChanged(Bool)
     /// Scroll the Apps section to (and briefly highlight) this app's row.
@@ -176,6 +201,8 @@ public struct WorkspaceDetailFeature {
     /// switches to the workspace's profile first when that profile isn't the
     /// active one (activation only runs on the active profile).
     case activateTapped
+    case syncReview(PresentationAction<SyncReviewFeature.Action>)
+    case copyFromTapped(profile: Profile.ID, workspace: Workspace.ID)
     /// Pull a reviewed set of apps / settings from another profile's workspace
     /// into this one; the excluded sets carry what the user unchecked.
     case importWorkspace(
@@ -245,12 +272,6 @@ public struct WorkspaceDetailFeature {
 
       case .layout:
         // Handled by the layout reducer; AppFeature observes `.layout.delegate`.
-        return .none
-
-      case .refreshDisplays:
-        // Re-read the live display list (driven by the view's screen-change
-        // observer) so the pinned-display picker reflects plug/unplug.
-        state.availableDisplays = displays.all()
         return .none
 
       case .addAppButtonTapped:
@@ -328,27 +349,21 @@ public struct WorkspaceDetailFeature {
         }
         return .none
 
-      case .stackGroupSaved(let group, let sourceGroups):
-        let id = state.workspaceId
-        var affected = Set<String>()
-        state.$config.withLock { config in
-          config.mutateWorkspace(id) { workspace in
-            affected = workspace.stackGroups.save(
-              group,
-              movingFrom: sourceGroups,
-              availableBundleIds: Set(workspace.apps.map(\.bundleIdentifier)),
-            )
-          }
-        }
+      case .stackGroupTapped(let groupID):
+        state.stackGroupEditor = StackGroupEditorFeature.State(
+          scope: .workspace(state.workspaceId),
+          groupID: groupID,
+          config: state.$config,
+          uuid: { uuid() },
+        )
+        return .none
+
+      case .stackGroupEditor(.presented(.delegate(.committed(let affected)))):
+        state.stackGroupEditor = nil
         return affected.isEmpty ? .none : .send(.stackGroupsApplied(affected))
 
-      case .stackGroupRemoved(let groupId):
-        let id = state.workspaceId
-        var affected = Set<String>()
-        state.$config.withLock { config in
-          config.mutateWorkspace(id) { affected = $0.stackGroups.remove(id: groupId) }
-        }
-        return affected.isEmpty ? .none : .send(.stackGroupsApplied(affected))
+      case .stackGroupEditor:
+        return .none
 
       case .stackAllAssignedAppsChanged(let enabled):
         let id = state.workspaceId
@@ -394,18 +409,14 @@ public struct WorkspaceDetailFeature {
       case .alert:
         return .none
 
-      case .nameSubmitted(let name, let workspaceID):
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return .none }
-        let id = workspaceID ?? state.workspaceId
-        let cancelEffect: Effect<Action> = id == state.workspaceId
-          ? clearPendingSuggestedName(&state)
-          : .none
-        guard state.config.workspace(id: id)?.name != trimmed else { return cancelEffect }
-        state.$config.withLock { config in
-          config.mutateWorkspace(id) { $0.name = trimmed }
-        }
-        return cancelEffect
+      case .nameDraftChanged(let id, let draft):
+        guard id == state.workspaceId else { return .none }
+        state.nameDraft = draft == state.workspace?.name ? nil : draft
+        return .none
+
+      case .nameEditingEnded(let id):
+        guard id == state.workspaceId, state.commitNameDraft() else { return .none }
+        return clearPendingSuggestedName(&state)
 
       case .symbolIconChanged(let symbol):
         let id = state.workspaceId
@@ -414,6 +425,12 @@ public struct WorkspaceDetailFeature {
           config.mutateWorkspace(id) { $0.symbolIconName = symbol }
         }
         return cancelEffect
+
+      case .assignedAppsChanged:
+        guard state.pendingSuggestion != nil || state.isSuggestingIdentity || state.suggestionError != nil else { return .none }
+        guard state.suggestionAppSignature != state.apps.map(\.bundleIdentifier) else { return .none }
+        clearIdentitySuggestion(&state)
+        return .cancel(id: CancelID.identitySuggestion)
 
       case .refreshSuggestionAvailability(let locale):
         state.isIdentitySuggestionAvailable = workspaceSuggestion.isAvailable(locale)
@@ -426,10 +443,11 @@ public struct WorkspaceDetailFeature {
         return startIdentitySuggestion(state: &state, locale: locale, isRetry: true)
 
       case .suggestIdentityResponse(let requestID, let result):
-        guard
-          state.suggestionRequestID == requestID,
-          state.apps.map(\.bundleIdentifier) == state.suggestionAppSignature
-        else { return .none }
+        guard state.suggestionRequestID == requestID else { return .none }
+        guard state.apps.map(\.bundleIdentifier) == state.suggestionAppSignature else {
+          clearIdentitySuggestion(&state)
+          return .none
+        }
         state.suggestionRequestID = nil
         state.isSuggestingIdentity = false
         switch result {
@@ -453,6 +471,9 @@ public struct WorkspaceDetailFeature {
         let validName = trimmedName?.isEmpty == false ? trimmedName : nil
         let validSymbol = pending.symbolIconName
         guard validName != nil || validSymbol != nil else { return .none }
+        if validName != nil {
+          state.nameDraft = nil
+        }
         let id = state.workspaceId
         state.$config.withLock { config in
           config.mutateWorkspace(id) { workspace in
@@ -471,6 +492,7 @@ public struct WorkspaceDetailFeature {
         guard let suggestedName = state.pendingSuggestion?.name else { return .none }
         let trimmed = suggestedName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return .none }
+        state.nameDraft = nil
         let id = state.workspaceId
         state.$config.withLock { config in
           config.mutateWorkspace(id) { $0.name = trimmed }
@@ -584,6 +606,41 @@ public struct WorkspaceDetailFeature {
       case .activateTapped:
         return .none
 
+      case .copyFromTapped(let profileID, let workspaceID):
+        let baseline = state.config
+        guard
+          workspaceID != state.workspaceId,
+          let profile = baseline.profiles.first(where: { $0.id == profileID }),
+          let source = profile.workspaces[id: workspaceID]
+        else { return .none }
+        let review = SyncReviewFeature.State(
+          operation: .workspace(baseline: baseline, profile: profile, source: source, target: state.workspaceId),
+          config: state.$config,
+        )
+        if !review.groups.isEmpty {
+          state.syncReview = review
+        }
+        return .none
+
+      case .syncReview(.presented(.delegate(.apply(let suppress)))):
+        guard
+          let review = state.syncReview,
+          case .workspace(let baseline, let profile, let source, let target) = review.operation
+        else { return .none }
+        state.syncReview = nil
+        return .send(.importWorkspace(
+          targetWorkspace: target,
+          sourceProfile: profile.id,
+          sourceWorkspace: source.id,
+          baseline: baseline,
+          excludingApps: review.exclusions.apps[target] ?? [],
+          excludingFields: review.exclusions.fields[target] ?? [],
+          suppressFuture: suppress,
+        ))
+
+      case .syncReview:
+        return .none
+
       case .importWorkspace(
         let targetWorkspace,
         let sourceProfile,
@@ -630,6 +687,8 @@ public struct WorkspaceDetailFeature {
         }
       }
     }
+    .ifLet(\.$stackGroupEditor, action: \.stackGroupEditor) { StackGroupEditorFeature() }
+    .ifLet(\.$syncReview, action: \.syncReview) { SyncReviewFeature() }
     .ifLet(\.$alert, action: \.alert)
     .persistentConfirmations(
       config: \.$config,
@@ -648,6 +707,7 @@ public struct WorkspaceDetailFeature {
 
   // MARK: Internal
 
+  @Dependency(\.uuid) var uuid
   @Dependency(\.runningApps) var runningApps
   @Dependency(\.displays) var displays
   @Dependency(\.hotKeys) var hotKeys

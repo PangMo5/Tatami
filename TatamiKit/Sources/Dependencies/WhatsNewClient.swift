@@ -53,8 +53,14 @@ private final class WhatsNewController {
   // MARK: Internal
 
   func showIfNeeded(hasExistingConfig: Bool) {
-    let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-    guard !current.isEmpty else { return }
+    // A preview build may share the next stable release's marketing version.
+    // Leave the stable history intact, regardless of the selected update channel.
+    let info = Bundle.main.infoDictionary
+    guard
+      info?["TatamiBuildChannel"] as? String != UpdateChannel.nightly.rawValue,
+      let current = info?["CFBundleShortVersionString"] as? String,
+      !current.isEmpty
+    else { return }
     let lastShown = UserDefaults.standard.string(forKey: Self.lastShownKey)
     guard lastShown != current else { return }
     UserDefaults.standard.set(current, forKey: Self.lastShownKey)
@@ -124,13 +130,9 @@ private struct WhatsNewView: View {
           VStack(alignment: .leading, spacing: 4) {
             Text("What's New in Tatami \(version)")
               .font(.title.weight(.semibold))
-            Text(
-              """
-              Tatami 1.16 adds Stack Groups, an interactive Guided Setup, and minimum window size controls.
-              """
-            )
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
+            Text("Switching workspaces is faster, and tiling feels more responsive during long sessions.")
+              .font(.subheadline)
+              .foregroundStyle(.secondary)
           }
 
           // MARK: Feature highlights
@@ -139,28 +141,19 @@ private struct WhatsNewView: View {
               .font(.headline)
 
             item(
-              icon: "rectangle.stack",
-              title: "Stack Related Windows Together",
-              detail: """
-                Group companion apps or multiple windows into one shared tile with Stack Groups, and cycle through \
-                them without splitting your layout.
-                """,
-            )
-            item(
-              icon: "hand.wave",
-              title: "Redesigned Guided Setup",
-              detail: """
-                Explore Tatami with an interactive Welcome tour, build your workspaces with optional AI \
-                recommendations, and try actions in live practice.
-                """,
+              icon: "equal.circle",
+              title: "Balance or Reset Your Layout",
+              detail: "Your Balance Layout shortcut evens out rows and columns while keeping splits and stacks. Assign Reset Layout in Settings → Tiling to rebuild the arrangement.",
             )
             item(
               icon: "arrow.up.left.and.arrow.down.right",
-              title: "Respect App Minimum Sizes",
-              detail: """
-                Set custom minimum window sizes per app or turn on automatic adaptation so BSP splits and Borrow \
-                give wide apps the space they need.
-                """,
+              title: "More Reliable Window Resizing",
+              detail: "Windows return to their tiles more reliably after you zoom them in macOS or drag an outer edge. Drag a shared edge to adjust the split.",
+            )
+            item(
+              icon: "moon.stars",
+              title: "Try Nightly Builds",
+              detail: "Stable is still the default. Choose Nightly in Settings → General → Updates to try experimental builds.",
             )
           }
           .padding(.horizontal, 6)

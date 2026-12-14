@@ -57,6 +57,7 @@ public enum HotKeyAction: Sendable, Hashable {
   case toggleOrientation
   case toggleFullscreen
   case balance
+  case resetLayout
 
   /// Misc toggles
   case toggleFloating
@@ -161,6 +162,8 @@ extension HotKeyAction {
 
     case .balance: String(localized: "Balance layout")
 
+    case .resetLayout: String(localized: "Reset layout")
+
     case .toggleFloating: String(localized: "Toggle floating")
 
     case .toggleSharedFloating: String(localized: "Toggle shared floating")
@@ -219,6 +222,7 @@ extension HotKeyAction {
     case .toggleOrientation: "toggle-orientation"
     case .toggleFullscreen: "toggle-fullscreen"
     case .balance: "balance"
+    case .resetLayout: "reset-layout"
     case .toggleFloating: "toggle-floating"
     case .toggleSharedFloating: "toggle-shared-floating"
     case .toggleSpaceActivated: "toggle-space"
@@ -277,7 +281,10 @@ extension HotKeysClient: DependencyKey {
     let center = HotKeysCenter()
     return HotKeysClient(
       register: { bindings in
-        await MainActor.run { center.register(bindings) }
+        await MainActor.run {
+          guard !Task.isCancelled else { return }
+          center.register(bindings)
+        }
       },
       events: { center.events },
       setRecording: { recording in
@@ -344,11 +351,47 @@ extension DependencyValues {
   }
 }
 
+// MARK: - HotKeyRegistrations
+
+/// Track only successful registrations. Compute the first eligible owner
+/// for each physical combo in order, including hand-edited duplicates. A
+/// reordered winner or swapped key must displace the old owner before any
+/// new registration. A rejected registration remains retryable.
+struct HotKeyRegistrations {
+  private(set) var active = [HotKeyAction: HotKey]()
+
+  mutating func reconcile(
+    _ desired: [HotKeyBinding],
+    resolve: (HotKey) -> HotKey?,
+    unregister: (HotKeyAction) -> Void,
+    register: (HotKeyBinding) -> Bool,
+  ) {
+    var preferred = [HotKeyAction: HotKey]()
+    var combos = Set<HotKey>()
+    var candidates = [(HotKeyBinding, HotKey)]()
+    for binding in desired {
+      guard let combo = resolve(binding.hotKey) else { continue }
+      candidates.append((binding, combo))
+      if preferred[binding.action] == nil, combos.insert(combo).inserted {
+        preferred[binding.action] = combo
+      }
+    }
+    for (action, combo) in active where preferred[action] != combo {
+      unregister(action)
+      active[action] = nil
+    }
+    var occupied = Set(active.values)
+    for (binding, combo) in candidates where active[binding.action] == nil && !occupied.contains(combo) {
+      guard register(binding) else { continue }
+      active[binding.action] = combo
+      occupied.insert(combo)
+    }
+  }
+}
+
 // MARK: - HotKeysCenter
 
-/// Bridges Magnet's `HotKeyCenter` (a main-actor global) to the action
-/// stream: every `register` clears the previous set and (re)registers the
-/// current bindings, each firing its `HotKeyAction` into `events`. Magnet
+/// Bridges Magnet's hotkey center to Tatami's ordered action stream. Magnet
 /// is Carbon-based, so the hotkeys work without the Input Monitoring or
 /// Accessibility grant and stay live regardless of which window is key —
 /// which the previous KeyboardShortcuts-based path couldn't guarantee in
@@ -384,10 +427,7 @@ private final class HotKeysCenter: @unchecked Sendable {
     guard recording != isRecording else { return }
     isRecording = recording
     if recording {
-      for identifier in registeredIdentifiers {
-        HotKeyCenter.shared.unregisterHotKey(with: identifier)
-      }
-      registeredIdentifiers = []
+      apply([])
       debugLog.log("HotKey", "suspended for recording")
     } else {
       apply(lastBindings)
@@ -400,9 +440,7 @@ private final class HotKeysCenter: @unchecked Sendable {
   @Dependency(\.debugLog) private var debugLog
 
   private let continuation: AsyncStream<HotKeyAction>.Continuation
-  /// Magnet identifiers currently registered (so the next `register`
-  /// unregisters exactly what it put up, not the whole process's hotkeys).
-  private var registeredIdentifiers = [String]()
+  private var registrations = HotKeyRegistrations()
   /// Latest bindings, kept so recording can suspend the live hotkeys and
   /// restore exactly these when it ends — and so a config edit that lands
   /// mid-recording isn't lost (it updates this, applied on resume).
@@ -412,32 +450,35 @@ private final class HotKeysCenter: @unchecked Sendable {
 
   @MainActor
   private func apply(_ bindings: [HotKeyBinding]) {
-    for identifier in registeredIdentifiers {
-      HotKeyCenter.shared.unregisterHotKey(with: identifier)
-    }
-    var next = [String]()
-    for binding in bindings {
-      // A stored combo Magnet rejects (no valid KeyCombo) is skipped — the
-      // recorder won't produce one, but a hand-edited config might.
-      guard let keyCombo = binding.hotKey.keyCombo else {
-        debugLog.log("HotKey", "skip \(binding.action.nameKey): invalid key combo")
-        continue
-      }
-      let identifier = binding.action.nameKey
-      let action = binding.action
-      let continuation = continuation
-      let debugLog = debugLog
-      let hotKey = Magnet.HotKey(identifier: identifier, keyCombo: keyCombo) { _ in
-        // First line of every hotkey trace: separates "the key never
-        // reached Tatami" (no line) from "the action misbehaved".
-        debugLog.log("HotKey", action.nameKey)
-        continuation.yield(action)
-      }
-      HotKeyCenter.shared.register(with: hotKey)
-      next.append(identifier)
-    }
-    registeredIdentifiers = next
-    debugLog.log("HotKey", "registered \(next.count) bindings")
+    let debugLog = debugLog
+    let continuation = continuation
+    registrations.reconcile(
+      bindings,
+      resolve: { key in
+        guard let combo = key.keyCombo else {
+          debugLog.log("HotKey", "skip invalid key combo")
+          return nil
+        }
+        // Carbon owns layout-specific key codes and normalized modifiers.
+        return HotKey(carbonKeyCode: Int(combo.currentKeyCode), carbonModifiers: combo.modifiers)
+      },
+      unregister: { action in
+        HotKeyCenter.shared.unregisterHotKey(with: action.nameKey)
+      },
+      register: { binding in
+        guard let combo = binding.hotKey.keyCombo else { return false }
+        let action = binding.action
+        let hotKey = Magnet.HotKey(identifier: action.nameKey, keyCombo: combo) { _ in
+          debugLog.log("HotKey", action.nameKey)
+          continuation.yield(action)
+        }
+        let accepted = HotKeyCenter.shared.register(with: hotKey)
+        if !accepted {
+          debugLog.log("HotKey", "registration rejected: \(action.nameKey)")
+        }
+        return accepted
+      },
+    )
   }
 
 }

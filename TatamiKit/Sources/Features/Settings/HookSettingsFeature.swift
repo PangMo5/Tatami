@@ -119,10 +119,14 @@ public struct HookSettingsFeature {
         return .none
 
       case .task:
-        reconcileRows(state: &state)
         let sharedConfig = state.$config
+        reconcileRows(state: &state)
+        let initialHooks = state.rows.map(\.definition)
         return .run { send in
-          for await _ in Perceptions({ sharedConfig.wrappedValue.hooks }) {
+          var previous = initialHooks
+          for await hooks in Perceptions({ @MainActor in sharedConfig.wrappedValue.hooks }) {
+            guard previous != hooks else { continue }
+            previous = hooks
             await send(.configurationChanged)
           }
         }
@@ -403,7 +407,9 @@ public struct HookSettingsFeature {
 
   private func reconcileRows(state: inout State) {
     let hooks = state.config.hooks
+    guard !hooks.elementsEqual(state.rows, by: { $0 == $1.definition }) else { return }
     let validation = HookDefinition.validate(hooks)
+    let issues = Dictionary(grouping: validation.detailedIssues, by: \.hookIndex)
     var unusedRows = Array(state.rows.enumerated())
     var rows = [Row]()
     rows.reserveCapacity(hooks.count)
@@ -420,7 +426,7 @@ public struct HookSettingsFeature {
       rows.append(Row(
         id: rowID,
         locator: HookLocator(offset: offset, expected: definition),
-        validationIssues: validation.detailedIssues.filter { $0.hookIndex == offset },
+        validationIssues: issues[offset] ?? [],
       ))
     }
     state.rows = rows

@@ -51,12 +51,16 @@ struct AppWindowGrouping: Sendable {
     case shared(StackGroup.ID)
   }
 
+  func needsReconciliation(_ tree: BSPNode<WindowKey>) -> Bool {
+    !byBundle.isEmpty || tree.hasAutomaticStacks
+  }
+
   func group(for window: WindowKey) -> Group? {
     byBundle[window.bundleId]
   }
 
   func reconcile(_ tree: BSPNode<WindowKey>?, in area: CGRect, settings: AppSettings) -> BSPNode<WindowKey>? {
-    guard let tree, !byBundle.isEmpty || tree.hasAutomaticStacks else { return tree }
+    guard let tree, needsReconciliation(tree) else { return tree }
     return tree.reconcilingAutomaticStacks(
       in: area,
       splitAxis: settings.layout.splitType.bspSplitAxis(),
@@ -124,7 +128,7 @@ extension WorkspaceActivationFeature {
         let updated = grouping.reconcile(snapshot, in: area, settings: settings)
         if updated != snapshot {
           state.pendingLayoutRestorations[id] = updated
-          effects.append(.run { [store = layoutStore] _ in await store.save(id, updated) })
+          effects.append(persistSnapshot(updated, for: id))
         }
       }
       guard

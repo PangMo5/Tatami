@@ -862,7 +862,7 @@ struct WorkspaceReinvocationAndCycleTests {
   @Test
   func `workspace detail reducer toggles excludeFromCycle`() async {
     let ws = Workspace(name: "Admin")
-    var state = WorkspaceDetailFeature.State(workspaceId: ws.id)
+    let state = WorkspaceDetailFeature.State(workspaceId: ws.id)
     state.$config.withLock {
       $0.profiles = [Profile(name: "Default", workspaces: [ws])]
     }
@@ -881,7 +881,7 @@ struct WorkspaceReinvocationAndCycleTests {
 
   // MARK: Private
 
-  private static let display = DisplayName("Test Display")
+  nonisolated private static let display = DisplayName("Test Display")
 
   private static func makeState(
     workspaces: [Workspace],

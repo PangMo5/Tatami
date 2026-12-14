@@ -50,7 +50,7 @@ tatami window swap left|right|up|down [--json]
 tatami window toggle-fullscreen|toggle-floating|toggle-shared-floating [--json]
 tatami display focus next|previous [--json]
 
-tatami layout toggle-orientation|balance|toggle-tiling [--json]
+tatami layout toggle-orientation|balance|reset|toggle-tiling [--json]
 
 tatami app toggle-workspace|toggle-shared [--json]
 
@@ -125,8 +125,11 @@ CLI とジェスチャの切り替えは即時に行います。修飾キーを�
 |コマンド|動作|
 | --- | --- |
 |`layout toggle-orientation`|選んだ分割の向きを切り替えます。|
-|`layout balance`|現在の配置を均等にします。|
+|`layout balance`|分割方向、タイルの順序、スタックを保ち、行の高さと列の幅をそろえます。自動均等化の設定には左右されません。|
+|`layout reset`|現在のタイル順で `splitType` に従って分割し直します。スタックは維持します。|
 |`layout toggle-tiling`|Tatami のタイル表示全体を一時停止・再開します。|
+
+自動均等化をオフにして `tatami layout balance` でレイアウトを組み直していたスクリプトでは、その処理を `tatami layout reset` に変更してください。どちらのコマンドも、借りたワークスペースを含め、フォーカス中のタイルがあるワークスペースに適用されます。フォーカス中のウインドウがタイル表示の対象外の場合、配置は変わりません。
 
 <a id="focused-app"></a>
 ### フォーカス中のアプリ

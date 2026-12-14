@@ -4392,7 +4392,8 @@ struct WorkspaceActivationFeatureTests {
       $0.workspaceHUD.showAction = { request in
         hudRequests.withValue { $0.append(request) }
       }
-      $0.debugLog.log = { category, message in
+      $0.debugLog.isEnabled = { true }
+      $0.debugLog.write = { category, message in
         logs.withValue { $0.append((category, message)) }
       }
       $0.floatingOverlay.retainOnly = { _ in }
@@ -4677,7 +4678,8 @@ struct WorkspaceActivationFeatureTests {
       $0.workspaceHUD.showAction = { request in
         hudRequests.withValue { $0.append(request) }
       }
-      $0.debugLog.log = { category, message in
+      $0.debugLog.isEnabled = { true }
+      $0.debugLog.write = { category, message in
         logs.withValue { $0.append("\(category):\(message)") }
       }
       $0.focusManager.focusWindow = { _ in }
@@ -5780,12 +5782,9 @@ struct WorkspaceActivationFeatureTests {
       workArea: workArea,
       settings: AppSettings(),
     ))
-    let expected = initial.balancedForCommand(
-      autoBalance: mode,
-      in: workArea,
-      gap: 0,
-      splitAxis: nil,
-    )
+    let expected = mode == .none
+      ? initial.bspBalanced(in: workArea)
+      : initial.balanced(axis: mode)
     let state = Self.makeState(workspaces: [workspace]) {
       $0.$config.withLock {
         $0.settings.layout.autoBalance = mode
@@ -11261,8 +11260,8 @@ struct WorkspaceActivationFeatureTests {
     #expect(!store.state.isPresentationSnapshotInFlight)
   }
 
-  @Test
-  func `balance with auto balance off rebuilds canonical BSP topology`() async {
+  @Test(arguments: AutoBalanceMode.allCases)
+  func `manual balance retains subdivisions and only reset rebuilds them`(mode: AutoBalanceMode) async {
     let left = WindowKey(pid: 1, windowID: 101, bundleId: "app.left")
     let topRight = WindowKey(pid: 2, windowID: 201, bundleId: "app.top-right")
     let bottomRight = WindowKey(pid: 3, windowID: 301, bundleId: "app.bottom-right")
@@ -11270,7 +11269,7 @@ struct WorkspaceActivationFeatureTests {
     let workArea = CGRect(x: 0, y: 0, width: 1_000, height: 800)
     let state = Self.makeState(workspaces: [workspace]) {
       $0.$config.withLock {
-        $0.settings.layout.autoBalance = .none
+        $0.settings.layout.autoBalance = mode
         $0.settings.layout.gapInner = 0
         $0.settings.layout.gapOuter = 0
       }
@@ -11291,10 +11290,12 @@ struct WorkspaceActivationFeatureTests {
       )
     }
     let applications = LockIsolated<[FrameApplication]>([])
+    let saved = LockIsolated<[LayoutSnapshot]>([])
     let store = TestStore(initialState: state) {
       WorkspaceActivationFeature()
     } withDependencies: {
       $0.displays.workArea = { _ in workArea }
+      $0.layoutStore.save = { _, snapshot in saved.withValue { $0.append(snapshot) } }
       $0.windowTiler.apply = { request in
         applications.withValue { $0.append(request) }
       }
@@ -11303,6 +11304,19 @@ struct WorkspaceActivationFeatureTests {
 
     await store.send(.bspOpResolved(windowKey: left, op: .balance))
     await store.finish()
+    let original = state.tilingTrees[workspace.id]
+    let balanced = original?.balanced()
+    #expect(store.state.tilingTrees[workspace.id] == balanced)
+    #expect(applications.value.last?.windowFrames == [
+      left: CGRect(x: 0, y: 0, width: 500, height: 400),
+      topRight: CGRect(x: 0, y: 400, width: 500, height: 400),
+      bottomRight: CGRect(x: 500, y: 0, width: 500, height: 800),
+    ])
+    #expect(saved.value.first?.tree == balanced.map { LayoutSnapshot(liveTree: $0, fullscreenZoomed: []).tree })
+
+    await store.send(.bspOpResolved(windowKey: left, op: .resetLayout))
+    await store.finish()
+    #expect(saved.value.count == 2)
 
     guard
       case .branch(let root) = store.state.tilingTrees[workspace.id],
