@@ -158,9 +158,11 @@ final class OverlayAwarenessState: @unchecked Sendable {
     _ processes: [OverlayAwareProcess],
     from token: OverlayEvaluationToken,
   ) async -> Set<OverlayAwareProcess> {
-    // A focus admitted before beginEvaluation may still be inside AX IPC.
-    // Await that mutation off-main before reading evidence or hiding its app.
+    // No eligible process means beginEvaluation did not invalidate focus.
+    // Do not wait for an unrelated AX mutation in that common case.
+    guard lock.withLock({ $0.provisionalBackgrounded[token]?.isEmpty == false }) else { return [] }
     await awaitPendingWindowFocusMutations()
+    guard !Task.isCancelled else { return [] }
     let cancellation = OverlayScanCancellationFlag()
     return await withTaskCancellationHandler {
       let (configured, provisional) = lock.withLock {
@@ -434,7 +436,7 @@ final class OverlayAwarenessState: @unchecked Sendable {
     cancellation: OverlayScanCancellationFlag,
   ) async -> Set<CGWindowID>? {
     await withCheckedContinuation { continuation in
-      overlayAXQueues.queue(for: pid).async {
+      overlayAXQueues.enqueue(for: pid) {
         guard !cancellation.isCancelled else {
           continuation.resume(returning: nil)
           return

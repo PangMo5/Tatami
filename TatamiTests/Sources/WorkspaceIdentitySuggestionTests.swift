@@ -501,7 +501,9 @@ struct WorkspaceIdentitySuggestionTests {
     }
 
     // Manually submitting a name clears the remaining pending name suggestion.
-    await store.send(.nameSubmitted("Web")) {
+    await store.send(.nameDraftChanged(target.id, "Web")) { $0.nameDraft = "Web" }
+    await store.send(.nameEditingEnded(target.id)) {
+      $0.nameDraft = nil
       $0.$config.withLock { $0.mutateWorkspace(target.id) { $0.name = "Web" } }
       $0.pendingSuggestion = nil
       $0.suggestionAppSignature = nil

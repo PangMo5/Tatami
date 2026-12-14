@@ -232,10 +232,10 @@
       "video": "tiling.mp4"
     },
     {
-      "bytes": 737586,
-      "capturedSceneSHA256": "63132ad894be5491bd8fb9a3350da55065fa0cdfb33d4c41bb9f7515f61668bb",
-      "description": "Swap windows, change a split, resize it, and balance the workspace.",
-      "durationSeconds": 13.77,
+      "bytes": 867629,
+      "capturedSceneSHA256": "92f2274baf9cbaa5f57a09fdf2f07734c2ef943903fa001af243400ed19b0793",
+      "description": "Balance the current arrangement or reset the layout from the keyboard.",
+      "durationSeconds": 17.4,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 27,
@@ -250,16 +250,16 @@
           "key": "settings.shortcuts.balance"
         },
         {
-          "anchor": "settingslayout",
-          "key": "settings.layout.autoBalance"
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.resetLayout"
         }
       ],
       "scene": "layouts",
-      "sceneSHA256": "63132ad894be5491bd8fb9a3350da55065fa0cdfb33d4c41bb9f7515f61668bb",
+      "sceneSHA256": "92f2274baf9cbaa5f57a09fdf2f07734c2ef943903fa001af243400ed19b0793",
       "section": "tiling",
-      "sha256": "dd024e23b3323a5d045aabd7fb77e70d8186d78c5a6cdab03db3a2b53c49534e",
-      "sourceSHA256": "0b37c996f0899478fd7ff469c71a0fd40900bdf25c1be02f4b300d177a2319ad",
-      "tatamiVersion": "1.13.0",
+      "sha256": "aa05430329a5755bc7b8b0c7607207a2125ba74228d2d871b2f9035e38f6d52c",
+      "sourceSHA256": "b3bcc5c8a035c9a3c05687884e91eac92760f0696c5c679afc19f3358866593a",
+      "tatamiVersion": "1.16.1",
       "title": "Shape the layout from the keyboard",
       "video": "layouts.mp4"
     },
@@ -742,10 +742,10 @@
       "video": "hotplug.mp4"
     },
     {
-      "bytes": 672601,
-      "capturedSceneSHA256": "eb02a9e9e657c72bd7d69fd515c04bc19539113a24be8924d0918d97f515c78e",
+      "bytes": 723066,
+      "capturedSceneSHA256": "b976b0ab270b18d833a94ae7136eca8da11f192a3229e81ceb7c3cd540d4ec8f",
       "description": "Edit the saved layout before activating the workspace.",
-      "durationSeconds": 15.33,
+      "durationSeconds": 16,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 35,
@@ -766,17 +766,17 @@
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "fb9646e34bf4679672718e92905031b9440f2b209dfcac863c7e5aa5fda9e624",
-      "sourceSHA256": "c45dbf23e042dbe6ecc2e73de29f8d2c366be7c9cc89154106c2992872c59ad7",
-      "tatamiVersion": "1.13.0",
+      "sha256": "1b6ca0db00745a3b6874792666eda0f07b4ef98c4882a7f26b569ba83fb9af95",
+      "sourceSHA256": "6d6dcb8434f2751e7adc79a21e84dcd8ccd66970df3bce07ac9ad88a86cbbd69",
+      "tatamiVersion": "1.16.1",
       "title": "Plan the layout visually",
       "video": "layout-editor.mp4"
     },
     {
-      "bytes": 1327726,
+      "bytes": 1163622,
       "capturedSceneSHA256": "295e22f140f36081bfa06e1e8f1d774fd02e41d707ce9b8fbc4f6d707e2cf394",
       "description": "Explore the interactive Welcome preview, build workspaces from your apps, and practice live commands on your Mac.",
-      "durationSeconds": 20.1,
+      "durationSeconds": 19.6,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 45,
@@ -797,9 +797,9 @@
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "9b04aa9c2565a7d351a0de321f3b982d04311c74e674c8991860afaf52bdf530",
-      "sourceSHA256": "e721f002b0c1e64799f0b0c8bcb4d648ec325650b58f7997d7547de2220e6105",
-      "tatamiVersion": "1.15.2",
+      "sha256": "8212d3b8f3bd2706ca7060903d23494a2c36da8613ecf343b33430a0325e5a52",
+      "sourceSHA256": "2f0c83095ca2a26afbad187d7d09b1d561a725b4032c487dd118b052b0a84df3",
+      "tatamiVersion": "1.16.1",
       "title": "Learn by doing",
       "video": "guided-setup.mp4"
     },

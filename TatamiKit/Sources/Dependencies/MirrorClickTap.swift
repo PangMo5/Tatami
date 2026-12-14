@@ -41,11 +41,27 @@ struct MirrorInputAcknowledgments {
 
   // MARK: Internal
 
+  private(set) var pendingWakeTag: Int64?
+
   var hasPending: Bool {
     pending != nil
   }
 
+  static func isWake(_ event: CGEvent) -> Bool {
+    event.getIntegerValueField(.eventSourceUserData) & -0x100000000 == wakePrefix
+  }
+
+  mutating func requestWake() -> Int64 {
+    wakeSequence &+= 1
+    let tag = Self.wakePrefix | Int64(wakeSequence)
+    pendingWakeTag = tag
+    return tag
+  }
+
   mutating func posted(_ event: CGEvent) {
+    // A physical HID callback may supply the live proxy before our wake.
+    // Swallow the eventual stale wake without forwarding the packet twice.
+    pendingWakeTag = nil
     pending = Identity(event)
   }
 
@@ -56,6 +72,7 @@ struct MirrorInputAcknowledgments {
   }
 
   mutating func reset() {
+    pendingWakeTag = nil
     pending = nil
   }
 
@@ -73,6 +90,9 @@ struct MirrorInputAcknowledgments {
     let origin: Int64
   }
 
+  private static let wakePrefix: Int64 = 0x5441544200000000
+
+  private var wakeSequence: UInt32 = 0
   private var pending: Identity?
 
 }
@@ -177,6 +197,31 @@ func nativeMirrorReplayEvent(_ original: CGEvent, tag: Int64) -> CGEvent? {
   return replay
 }
 
+// MARK: - MirrorInputDeadline
+
+/// A single timer serves the whole input route. Rescheduling a dispatch
+/// source cannot retract callbacks already queued on EventTapThread, so the
+/// event thread always checks the current monotonic deadline on delivery.
+struct MirrorInputDeadline {
+  mutating func arm(_ reason: String, now: DispatchTime = .now()) -> DispatchTime {
+    let deadline = now + .seconds(2)
+    pending = (deadline, reason)
+    return deadline
+  }
+
+  mutating func disarm() {
+    pending = nil
+  }
+
+  mutating func expire(now: DispatchTime = .now()) -> String? {
+    guard let pending, now >= pending.deadline else { return nil }
+    self.pending = nil
+    return pending.reason
+  }
+
+  private var pending: (deadline: DispatchTime, reason: String)?
+}
+
 // MARK: - MirrorClickTap
 
 /// Intercepts a mirror's first mouse-down before WindowServer chooses a drag
@@ -232,19 +277,16 @@ final class MirrorClickTap: @unchecked Sendable {
 
   // MARK: Fileprivate
 
-  fileprivate static func isWake(_ event: CGEvent) -> Bool {
-    event.getIntegerValueField(.eventSourceUserData) & -0x100000000 == wakePrefix
-  }
-
-  fileprivate func permitsInput() -> Bool {
-    access.permitsInput()
+  fileprivate var permitsCallbackInput: Bool {
+    access.permitsCallbackInput
   }
 
   fileprivate func reEnable(acknowledgment: Bool = false) {
-    guard access.permitsInput() else { return }
+    access.revalidateCaptureAccess()
+    guard access.permitsCallbackInput else { return }
     if let tap = acknowledgment ? acknowledgmentTap : eventTap {
       cancelInput(reason: "The system interrupted native window input delivery.")
-      guard access.permitsInput() else { return }
+      guard access.permitsCallbackInput else { return }
       CGEvent.tapEnable(tap: tap, enable: true)
     }
   }
@@ -253,7 +295,7 @@ final class MirrorClickTap: @unchecked Sendable {
   /// not consume its own replay or treat its earlier echo as downstream delivery.
   fileprivate func acknowledge(_ event: CGEvent) {
     guard inFlight != nil, acknowledgments.accept(event) else { return }
-    deadlineGeneration &+= 1
+    disarmDeadline()
     inFlight = nil
     input.delivered(event)
     if event.type == .leftMouseDown, let windowID = MirrorInputEventOrigin.windowID(event) {
@@ -279,7 +321,7 @@ final class MirrorClickTap: @unchecked Sendable {
 
   /// The HID filter holds originals before native titlebar/resize handling.
   /// Replayed packets pass here and are acknowledged by the session observer.
-  fileprivate func handle(_ event: CGEvent) -> Bool {
+  fileprivate func handle(_ event: CGEvent, proxy: CGEventTapProxy) -> Bool {
     if MirrorInputEventOrigin.isReplay(event) {
       return true
     }
@@ -287,6 +329,10 @@ final class MirrorClickTap: @unchecked Sendable {
     if inFlight != nil || preparingID != nil || !input.isEmpty {
       if !input.append(event) {
         cancelInput(reason: "Native window input exceeded its pending event capacity.")
+      } else if let tag = acknowledgments.pendingWakeTag {
+        // This packet is retained behind the one waiting for a proxy. Use
+        // this live HID callback now, even if WindowServer coalesced the wake.
+        forwardPendingInput(using: proxy, wakeTag: tag)
       }
       return false
     }
@@ -297,7 +343,7 @@ final class MirrorClickTap: @unchecked Sendable {
         cancelInput(reason: "Native window input exceeded its pending event capacity.")
         return false
       }
-      pump()
+      pump(using: proxy)
       return false
     }
     if Self.isMouseDown(event.type), MirrorWindowRegistry.shared.mayContainMirror(at: event.location) {
@@ -318,25 +364,11 @@ final class MirrorClickTap: @unchecked Sendable {
   }
 
   fileprivate func forwardPendingInput(using proxy: CGEventTapProxy, wakeTag: Int64) {
-    guard pendingWakeTag == wakeTag, let inFlight else { return }
-    pendingWakeTag = nil
-    guard let replay = nativeMirrorReplayEvent(inFlight, tag: MirrorInputEventOrigin.tag(windowID: lease?.target.windowID)) else {
-      cancelInput(reason: "Could not copy the buffered native window input.")
-      return
-    }
-    if Self.isMouseDown(inFlight.type) {
-      debugLog.log(
-        "Mirror",
-        "native input relay number=\(inFlight.getIntegerValueField(.mouseEventNumber)) sourceState=\(inFlight.getIntegerValueField(.eventSourceStateID)) sourcePID=\(inFlight.getIntegerValueField(.eventSourceUnixProcessID))",
-      )
-    }
-    acknowledgments.posted(replay)
-    replay.tapPostEvent(proxy)
+    guard acknowledgments.pendingWakeTag == wakeTag else { return }
+    forwardInFlight(using: proxy)
   }
 
   // MARK: Private
-
-  private static let wakePrefix: Int64 = 0x5441544200000000
 
   @Dependency(\.debugLog) private var debugLog
 
@@ -358,17 +390,32 @@ final class MirrorClickTap: @unchecked Sendable {
   private var input = MirrorInputBuffer()
   private var inFlight: CGEvent?
   private var acknowledgments = MirrorInputAcknowledgments()
-  private var pendingWakeTag: Int64?
-  private var wakeSequence: UInt32 = 0
   private var preparationTask: Task<Void, Never>?
   private var preparingID: UUID?
   private var lease: (id: UUID, target: MirrorWindowRegistry.Target)?
-  private var deadlineGeneration: UInt64 = 0
+  private var deadline = MirrorInputDeadline()
+  private var deadlineTimer: any DispatchSourceTimer?
   private var deliveredCount = 0
   private var startedAt: UInt64 = 0
 
   private static func isMouseDown(_ type: CGEventType) -> Bool {
     type == .leftMouseDown || type == .rightMouseDown || type == .otherMouseDown
+  }
+
+  private func forwardInFlight(using proxy: CGEventTapProxy) {
+    guard let inFlight else { return }
+    guard let replay = nativeMirrorReplayEvent(inFlight, tag: MirrorInputEventOrigin.tag(windowID: lease?.target.windowID)) else {
+      cancelInput(reason: "Could not copy the buffered native window input.")
+      return
+    }
+    if Self.isMouseDown(inFlight.type) {
+      debugLog.log(
+        "Mirror",
+        "native input relay number=\(inFlight.getIntegerValueField(.mouseEventNumber)) sourceState=\(inFlight.getIntegerValueField(.eventSourceStateID)) sourcePID=\(inFlight.getIntegerValueField(.eventSourceUnixProcessID))",
+      )
+    }
+    acknowledgments.posted(replay)
+    replay.tapPostEvent(proxy)
   }
 
   private func install() {
@@ -428,6 +475,7 @@ final class MirrorClickTap: @unchecked Sendable {
       onFailure("Could not observe native window input delivery.")
       return
     }
+    CGEvent.tapEnable(tap: acknowledgmentTap, enable: false)
     guard
       let captureSource = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0),
       let acknowledgmentSource = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, acknowledgmentTap, 0)
@@ -464,6 +512,8 @@ final class MirrorClickTap: @unchecked Sendable {
     access.unregister(accessRegistration)
     accessRegistration = nil
     cancelInput(reason: nil)
+    deadlineTimer?.cancel()
+    deadlineTimer = nil
     let taps = [eventTap, acknowledgmentTap].compactMap { $0 }
     let sources = [runLoopSource, acknowledgmentSource].compactMap { $0 }
     eventTap = nil
@@ -492,7 +542,7 @@ final class MirrorClickTap: @unchecked Sendable {
     hitTestQueue.async { [weak self] in
       let windowID = hitTestWindow(point)
       EventTapThread.shared.perform { [weak self] in
-        guard let self, access.permitsInput(), preparingID == id else { return }
+        guard let self, access.permitsCallbackInput, preparingID == id else { return }
         preparingID = nil
         guard let windowID else {
           cancelInput(reason: "Could not identify the window receiving this click.")
@@ -534,7 +584,7 @@ final class MirrorClickTap: @unchecked Sendable {
     preparationTask = Task { [weak self] in
       let ready = await prepareNativeWindow(id, target)
       EventTapThread.shared.perform { [weak self] in
-        guard let self, access.permitsInput(), preparingID == id else { return }
+        guard let self, access.permitsCallbackInput, preparingID == id else { return }
         preparingID = nil
         preparationTask = nil
         guard ready else {
@@ -548,8 +598,8 @@ final class MirrorClickTap: @unchecked Sendable {
     }
   }
 
-  private func pump() {
-    guard access.permitsInput() else { return }
+  private func pump(using proxy: CGEventTapProxy? = nil) {
+    guard access.permitsCallbackInput else { return }
     guard preparingID == nil, inFlight == nil else { return }
     if let event = input.popFirst() {
       inFlight = event
@@ -562,11 +612,11 @@ final class MirrorClickTap: @unchecked Sendable {
       {
         resolveClickTarget()
       } else {
-        postInFlight()
+        postInFlight(using: proxy)
       }
     } else if input.pressedButtons.isEmpty {
       input.releaseKeyboardTracking()
-      deadlineGeneration &+= 1
+      disarmDeadline()
       if let lease {
         debugLog.log(
           "Mirror",
@@ -582,8 +632,15 @@ final class MirrorClickTap: @unchecked Sendable {
   /// Schedule delivery through a live HID callback. A CGEventTapProxy is not
   /// retained outside its callback; the wake packet is swallowed before it can
   /// move the pointer or reach an application.
-  private func postInFlight() {
-    guard access.permitsInput() else { return }
+  private func postInFlight(using proxy: CGEventTapProxy? = nil) {
+    guard access.permitsCallbackInput else { return }
+    armDeadline("Native window input relay was not acknowledged.")
+    if let proxy {
+      // Live drag packets already arrived at HID. Forward the retained copy
+      // here, without a second synthetic mouse move or a proxy lifetime hop.
+      forwardInFlight(using: proxy)
+      return
+    }
     guard
       let inFlight,
       let transportSource,
@@ -597,34 +654,43 @@ final class MirrorClickTap: @unchecked Sendable {
       cancelInput(reason: "Could not schedule native window input delivery.")
       return
     }
-    wakeSequence &+= 1
-    let tag = Self.wakePrefix | Int64(wakeSequence)
-    pendingWakeTag = tag
-    wake.setIntegerValueField(.eventSourceUserData, value: tag)
-    armDeadline("Native window input relay was not acknowledged.")
+    wake.flags.insert(.maskNonCoalesced)
+    wake.setIntegerValueField(.eventSourceUserData, value: acknowledgments.requestWake())
     wake.post(tap: .cghidEventTap)
   }
 
-  /// Failure deadline only: no delay is added to successful preparation/replay.
-  /// A missing event echo must never leave global input captured indefinitely.
   private func armDeadline(_ reason: String) {
-    deadlineGeneration &+= 1
-    let generation = deadlineGeneration
-    DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + 2) { [weak self] in
-      EventTapThread.shared.perform { [weak self] in
-        guard let self, deadlineGeneration == generation else { return }
-        cancelInput(reason: reason)
+    if deadlineTimer == nil {
+      let timer = DispatchSource.makeTimerSource(queue: .global(qos: .userInitiated))
+      timer.setEventHandler { [weak self] in
+        EventTapThread.shared.perform { [weak self] in
+          guard let self, let reason = deadline.expire() else { return }
+          let phase = acknowledgments.pendingWakeTag != nil
+            ? "HID wake"
+            : acknowledgments.hasPending ? "session acknowledgment" : "preparation"
+          let queued = input.count
+          let delivered = deliveredCount
+          logger.error("native input expired phase=\(phase, privacy: .public) queued=\(queued) delivered=\(delivered)")
+          cancelInput(reason: reason)
+        }
       }
+      timer.resume()
+      deadlineTimer = timer
     }
+    deadlineTimer?.schedule(deadline: deadline.arm(reason))
+  }
+
+  private func disarmDeadline() {
+    deadline.disarm()
+    deadlineTimer?.schedule(deadline: .distantFuture)
   }
 
   private func cancelInput(reason: String?) {
     let hadInput = lease != nil || inFlight != nil
-    deadlineGeneration &+= 1
+    disarmDeadline()
     preparationTask?.cancel()
     preparationTask = nil
     preparingID = nil
-    pendingWakeTag = nil
     var buttonsToRelease = input.pressedButtons
     var keysToRelease = input.pressedKeys
     if acknowledgments.hasPending, let inFlight {
@@ -638,7 +704,7 @@ final class MirrorClickTap: @unchecked Sendable {
     acknowledgments.reset()
     // Revocation removes our ability to post balancing packets too. Discard
     // retained ownership and let subsequent physical releases pass natively.
-    if !access.permitsInput() {
+    if !access.permitsCallbackInput {
       buttonsToRelease.removeAll()
       keysToRelease.removeAll()
     }
@@ -691,9 +757,9 @@ private func mirrorClickTapCallback(
 ) -> Unmanaged<CGEvent>? {
   guard let refcon else { return Unmanaged.passUnretained(event) }
   let tap = Unmanaged<MirrorClickTap>.fromOpaque(refcon).takeUnretainedValue()
-  guard tap.permitsInput() else {
+  guard tap.permitsCallbackInput else {
     // A relay wake posted just before revocation is ours, not physical input.
-    return MirrorClickTap.isWake(event) ? nil : Unmanaged.passUnretained(event)
+    return MirrorInputAcknowledgments.isWake(event) ? nil : Unmanaged.passUnretained(event)
   }
   switch type {
   case .tapDisabledByTimeout,
@@ -702,11 +768,11 @@ private func mirrorClickTapCallback(
     return Unmanaged.passUnretained(event)
 
   default:
-    if MirrorClickTap.isWake(event) {
+    if MirrorInputAcknowledgments.isWake(event) {
       tap.forwardPendingInput(using: proxy, wakeTag: event.getIntegerValueField(.eventSourceUserData))
       return nil
     }
-    return tap.handle(event) ? Unmanaged.passUnretained(event) : nil
+    return tap.handle(event, proxy: proxy) ? Unmanaged.passUnretained(event) : nil
   }
 }
 
@@ -720,7 +786,7 @@ private func mirrorInputAcknowledgmentCallback(
 ) -> Unmanaged<CGEvent>? {
   guard let refcon else { return Unmanaged.passUnretained(event) }
   let tap = Unmanaged<MirrorClickTap>.fromOpaque(refcon).takeUnretainedValue()
-  guard tap.permitsInput() else { return Unmanaged.passUnretained(event) }
+  guard tap.permitsCallbackInput else { return Unmanaged.passUnretained(event) }
   switch type {
   case .tapDisabledByTimeout,
        .tapDisabledByUserInput:

@@ -46,6 +46,11 @@ struct ProductBuilder {
       team: environment["DEVELOPMENT_TEAM"],
     )
     let version = try version
+    let channel = environment["TATAMI_BUILD_CHANNEL"] ?? "stable"
+    try require(channel == "stable" || channel == "nightly", "Invalid TATAMI_BUILD_CHANNEL")
+    if channel == "nightly" {
+      try require(release && environment["BUILD_NUMBER"] != nil, "Nightly builds require Release and BUILD_NUMBER")
+    }
     let buildNumber = environment["BUILD_NUMBER"] ?? "1"
     try require(fullMatch(#"[0-9]+(?:\.[0-9]+){0,2}"#, buildNumber), "Invalid BUILD_NUMBER")
     let metadata = try await ProductBuildMetadata.load(workspace: workspace, version: version, buildNumber: buildNumber)
@@ -162,6 +167,7 @@ struct ProductBuilder {
       "NSPrincipalClass": "NSApplication",
       "NSHighResolutionCapable": true,
       "SUFeedURL": "https://tatami.pangmo5.dev/appcast.xml",
+      "TatamiBuildChannel": channel,
       "SUEnableAutomaticChecks": true,
       "SUPublicEDKey": publicKey,
     ]) { _, new in new }

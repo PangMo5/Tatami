@@ -50,9 +50,19 @@ ctrl + alt + shift + cmd - z
 |鍵|型別|預設值|說明|
 | --- | --- | --- | --- |
 |`launchAtLogin`|bool|`false`|將 Tatami 註冊為登入項目，登入時啟動。|
-|`checkForUpdatesAutomatically`|bool|`true`|定期檢查新版本。|
+|`updateChannel`|string|`"stable"`|選擇 `"stable"` 只接收穩定版，選擇 `"nightly"` 同時接收公開預覽版。未設定或值無效時使用 `"stable"`。|
+|`checkForUpdatesAutomatically`|bool|`true`|定期檢查所選管道的更新。|
 |`checkInterval`|string|`"daily"`|背景更新檢查頻率：`hourly`、`daily` 或 `weekly`。|
 |`debugLogging`|bool|`false`|向 `~/.config/tatami/tatami.log` 附加診斷事件，首次啟用時清空原內容。|
+
+<a id="update-channels"></a>
+### 更新管道
+
+在**設定 → 一般 → 更新**中選擇**穩定版**或**每夜版**。從每夜版磁碟映像檔安裝 App 不會變更管道設定。切換回**穩定版**後，你就不會再收到每夜版更新，並會繼續使用目前的版本，直到較新的穩定版推出。
+
+發布系統每天檢查一次 `main` 分支。只有當 App 與最新穩定版及上次成功發布的每夜版都有差異時，才會發布新的每夜版。只有文件變更時不會發布。
+
+更新管道與檢查頻率可分別設定。即使關閉自動檢查，你仍可隨時選擇**檢查更新…**。
 
 <a id="settingsconfirmations"></a>
 ## `[settings.confirmations]`
@@ -129,7 +139,7 @@ overlayAwareApps = ["notion.id"]
 |`tilingPaused`|bool|`true`|已暫停／繼續並排。|
 |`fullscreen`|bool|`true`|進入或離開工作空間全螢幕放大。|
 |`borrow`|bool|`true`|顯示借用、歸還及方向選擇提示。|
-|`layout`|bool|`true`|為平均排列等沒有獨立視覺提示的指令顯示回饋。|
+|`layout`|bool|`true`|顯示平衡和重設佈局的操作回饋。|
 |`position`|string|`"top"`|簡短操作回饋的位置：`topLeading`、`top`、`topTrailing`、`leading`、`center`、`trailing`、`bottomLeading`、`bottom` 或 `bottomTrailing`。互動式 App 視窗清單獨立維持置中。|
 |`size`|string|`"default"`|簡短操作回饋的整體大小：`small`、`default` 或 `large`。互動式 App 視窗清單維持固定大小。|
 |`durationMs`|int|`900`|進入和離開動畫之間完全可見的時間，單位毫秒。帶後續提示時顯示兩倍時間。|
@@ -141,8 +151,8 @@ overlayAwareApps = ["notion.id"]
 | --- | --- | --- | --- |
 |`gapInner`|int|`8`|相鄰並排視窗之間的像素間距。|
 |`gapOuter`|int|`8`|並排區域與螢幕邊緣之間的像素間距。|
-|`autoBalance`|string|`"none"`|插入全新視窗或移除現有視窗時平均調整分割。回到已儲存位置的視窗保留還原的比例。可選 `none`、`horizontal`、`vertical`、`both`。舊 bool 仍可解析：`true` → `both`、`false` → `none`。|
-|`splitType`|string|`"auto"`|新視窗分割區域時的預設軸：`auto`（依寬高比）、`horizontal`、`vertical`。|
+|`autoBalance`|string|`"none"`|選擇加入或移除視窗時要自動平衡的方向。可選關閉（`none`）、列（`horizontal`）、欄（`vertical`）或兩個方向（`both`）。還原的視窗會保留已儲存的比例。舊值 `true` 和 `false` 分別對應 `both` 和 `none`。|
+|`splitType`|string|`"auto"`|加入視窗和重設佈局時的分割方向。`auto` 依可用空間的長寬比決定方向，`horizontal` 上下分列，`vertical` 左右分欄。|
 |`windowPlacement`|string|`"second"`|新分割中放置新視窗的一側：`first`（上、左）或 `second`（下、右）。|
 |`adaptToAppMinimumSizes`|bool|`false`|當 App 無法縮小到並排區域大小時，在目前工作階段中自動調整分割比例。偵測到的最小大小僅保留在記憶體中，不會寫入 `config.toml`。|
 |`appMinimumSizes`|table[]|`[]`|並排與借用配置所遵循的個別 App 最小視窗大小設定（`[[settings.layout.appMinimumSizes]]`）。每個項目包含 `bundleIdentifier` 以及選用的 `minWidth` 和 `minHeight`（單位為點）。|
@@ -152,6 +162,13 @@ overlayAwareApps = ["notion.id"]
 bundleIdentifier = "com.tinyspeck.slackmacgap"
 minWidth = 760
 ```
+
+<a id="balance-and-reset-layout"></a>
+### 平衡和重設佈局
+
+**平衡**會保留目前的分割結構，平均分配列高與欄寬。堆疊的視窗算作一個區塊，全螢幕放大的視窗不參與平衡。三個視窗橫向並排時，寬度相同。如果左欄有上下兩個視窗，右欄有一個視窗，兩欄各占一半寬度，左欄的兩個視窗平均分配高度。視窗間距和最小尺寸仍會生效。
+
+**重設佈局**會依目前的並排順序重新分割空間。有兩個以上的區塊時，第一個區塊占一半可用空間，接著依序將剩餘空間對半分，最後一個區塊填滿餘下的空間。每次分割的方向由 `splitType` 決定。兩個指令都會保留視窗堆疊關係，也都不受 `autoBalance` 設定影響。
 
 <a id="window-and-layout-restoration"></a>
 ### 視窗與配置回復
@@ -174,7 +191,7 @@ Tatami 依 App 和視窗順序比對配置位置，而非文件名稱。如果 A
 
 |鍵|型別|預設值|說明|
 | --- | --- | --- | --- |
-|`mouseFollowsFocus`|bool|`false`|把游標移到 Tatami 聚焦的視窗。方向焦點、App 視窗切換、工作空間變化、關閉後還原焦點、交換、分割方向與全螢幕放大的進入離開都會移動游標。置頂和維持原狀使用實際視窗邊框。透過 Dock、Spotlight 等外部啟用 App 時，跟隨系統實際置前的視窗，而非工作空間最近視窗。點按、結束拖移、拖移交換或分割、拖移彈回等由游標引起的變化不移動游標。放大縮小與平均排列也排除在外，避免按住鍵時每次都重新置中。|
+|`mouseFollowsFocus`|bool|`false`|移動焦點、切換 App、視窗或工作空間、關閉目前視窗、互換視窗位置、變更分割方向或切換全螢幕放大時，游標會移到取得焦點的視窗。置頂和維持原狀的視窗以實際位置為準。從 Dock 或 Spotlight 啟用 App 時，游標會跟隨 macOS 移到最前方的視窗。按一下、拖移（包括互換、分割和回到原位）、放大、縮小、平衡和重設佈局時，游標會留在原處。|
 |`mouseHidesOnFocus`|bool|`false`|切換工作空間時隱藏游標，直到滑鼠移動。|
 |`focusFollowsMouse`|bool|`false`|游標移動時聚焦其下方視窗。|
 |`refocusOnClose`|bool|`true`|聚焦視窗關閉且 App 已無視窗時，依最近使用順序，把焦點移到工作空間中剩下的視窗。|
@@ -248,7 +265,7 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 - **工作空間：** `nextWorkspace`、`previousWorkspace`、`recentWorkspace`、`moveAppToNextWorkspace`、`moveAppToPreviousWorkspace`、`assignAppToRecentWorkspace`、`assignAppToNextWorkspace`、`assignAppToPreviousWorkspace`
 - **焦點與顯示器：** `focusNextDisplay`、`focusPreviousDisplay`、`focusLeft`、`focusRight`、`focusUp`、`focusDown`
 - **視窗切換：** `cycleNextWindow`、`cyclePreviousWindow`
-- **排列：** `growWindow`、`shrinkWindow`、`swapLeft`、`swapRight`、`swapUp`、`swapDown`、`toggleOrientation`、`toggleFullscreen`、`balanceLayout`
+- **排列：** `growWindow`、`shrinkWindow`、`swapLeft`、`swapRight`、`swapUp`、`swapDown`、`toggleOrientation`、`toggleFullscreen`、`balanceLayout`、`resetLayout`
 - **App 與並排：** `toggleFloating`、`toggleSharedFloating`、`toggleTiling`、`toggleAppInWorkspace`、`toggleAppInSharedApps`。`floating` 保留為**置頂**的穩定設定識別碼。
 - **借用：** `borrowRecentWorkspace`、`borrowNextWorkspace`、`borrowPreviousWorkspace`、`dismissBorrow`
 - **未綁定：** `none`
@@ -327,7 +344,8 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 |`resizeGrow` / `resizeShrink`|依上層分割的左右或上下方向，擴大或縮小目前選取視窗的區域|
 |`toggleOrientation`|切換目前並排視窗的可見分割方向。全螢幕視窗保留已儲存的位置；只有一個並排視窗時不會變更。|
 |`toggleFullscreen`|把聚焦視窗放大到整個工作空間。|
-|`balance`|套用設定的 `autoBalance` 軸。關閉自動平均排列時，依目前視窗順序重建標準 BSP 拓樸與比例。|
+|`balance`|保留目前的分割結構，平均分配列高與欄寬。|
+|`resetLayout`|依目前的區塊順序，按照 `splitType` 重新分割空間。已堆疊的視窗仍會放在一起。|
 |`cycleNextWindow` / `cyclePreviousWindow`|在可見的 Tatami 工作空間內切換 App 或視窗。排除 Command-Tab 中無關的執行中 App，也能跨越 Command-backtick 的單一 App 範圍。|
 |`moveToNextWorkspace` / `moveToPreviousWorkspace`|把聚焦 App 移到前後工作空間並跟隨過去。|
 |`dismissBorrow`|歸還借用工作空間，還原主工作空間佔滿螢幕。|
@@ -343,6 +361,8 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 
 沒有 `config.toml` 的全新設定會提供可立即使用的組合。`⌃⌥` 控制視窗與並排，工作空間**切換**使用 `⌃⌥⇧`，**指派**使用 `⌥⇧⌘`，避免單字元工作空間鍵與 `⌃⌥` 焦點鍵衝突。所有設定都可重新錄製或清除。
 
+現有設定會保留平衡快速鍵，重設佈局的快速鍵則留空。若要使用建議的快速鍵，請在**設定 → 並排 → 移動與調整大小**中錄製 `⌃⌥R`，或在 `[settings.shortcuts]` 下加入 `resetLayout = "ctrl + alt - r"`。
+
 |操作|快速鍵|
 | --- | --- |
 |向左、下、上、右聚焦|`⌃⌥H` · `⌃⌥J` · `⌃⌥K` · `⌃⌥L`|
@@ -351,6 +371,7 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 |切換方向|`⌃⌥S`|
 |切換全螢幕|`⌃⌥⏎`|
 |平衡|`⌃⌥E`|
+|重設佈局|`⌃⌥R`|
 |切換到前後視窗|`⌥⇥` · `⌥⇧⇥`|
 |切換置頂狀態|`⌥⌘⏎`|
 |切換共用置頂狀態|`⌥⇧⌘⏎`|

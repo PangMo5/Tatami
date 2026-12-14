@@ -16,15 +16,6 @@ public enum AppTab: String, Equatable, Sendable {
   case about
 }
 
-// MARK: - SettingsSection
-
-/// A deep-link target inside the Settings tab (a specific pane). Set on
-/// `AppFeature.State` to route the Settings tab to a pane, then cleared once
-/// the view consumes it.
-public enum SettingsSection: String, Equatable, Sendable {
-  case workspaceKeys
-}
-
 // MARK: - AppFeature
 
 /// Top-level reducer. Composes the feature reducers that make up the
@@ -48,6 +39,7 @@ public struct AppFeature {
     // MARK: Public
 
     @Shared(.tatamiConfig) public var config
+    public var settings = SettingsFeature.State()
     public var workspaceList = WorkspaceListFeature.State()
     public var activation = WorkspaceActivationFeature.State()
     public var hotKeys = HotKeysFeature.State()
@@ -57,9 +49,7 @@ public struct AppFeature {
     /// The selected top-level tab. Driven by the TabView and set
     /// programmatically for deep-links (e.g. jump to a Settings pane).
     public var selectedTab = AppTab.workspaces
-    /// A pending Settings deep-link: the Settings view routes to this pane on
-    /// appearance, then clears it via `.settingsSectionConsumed`.
-    public var pendingSettingsSection: SettingsSection?
+    public var isEditorOpen = false
     /// Standing internal failures (config parse errors, invalid shortcuts,
     /// I/O failures) surfaced via the menu bar until resolved or dismissed.
     public var errorReports: IdentifiedArrayOf<ErrorReport> = []
@@ -74,8 +64,7 @@ public struct AppFeature {
 
     // MARK: Internal
 
-    var appliedMarkerSettings: AppSettings.Marker?
-    var appliedLayoutSettings: AppSettings.Layout?
+    var appliedSettings: AppSettings?
 
     /// `.task` is driven by the menu bar label, independently of auxiliary
     /// windows. Defend against SwiftUI recreating that label: startup must
@@ -94,15 +83,15 @@ public struct AppFeature {
   }
 
   public enum Action {
-    case task
+    case task(Send<Action>)
     case configurationLoadFailed
     /// Startup profile reconciliation completed; publish its initial hook
     /// context without widening WorkspaceActivationFeature's delegate contract.
     case startupProfileRestored
     /// The top-level tab changed (TabView selection).
     case tabSelected(AppTab)
-    /// The Settings view routed to `pendingSettingsSection`; clear it.
-    case settingsSectionConsumed
+    case editorWindowOpenChanged(Bool)
+    case settings(SettingsFeature.Action)
     case gesturePerformed(TrackpadGesture)
     /// Global settings changed on disk (e.g. via the Settings tab) —
     /// reconfigure the launch-time integrations that don't re-read
@@ -114,6 +103,8 @@ public struct AppFeature {
     case cli(CLIServerFeature.Action)
     case hooks(HooksFeature.Action)
     case onboarding(OnboardingFeature.Action)
+    case revealConfigurationTapped
+    case quitTapped
     case checkForUpdatesTapped
     /// An internal failure was reported or resolved (ErrorReportClient).
     case errorReportEvent(ErrorReportEvent)
@@ -137,6 +128,9 @@ public struct AppFeature {
   }
 
   public var body: some ReducerOf<Self> {
+    Scope(state: \.settings, action: \.settings) {
+      SettingsFeature()
+    }
     Scope(state: \.workspaceList, action: \.workspaceList) {
       WorkspaceListFeature()
     }
@@ -154,8 +148,14 @@ public struct AppFeature {
     }
     Scope(state: \.onboarding, action: \.onboarding) {
       OnboardingFeature()
+        .onChange(of: \.draft) { _, state in
+          if state.isLiveSetup {
+            state.liveDraftRevision &+= 1
+          }
+          return .none
+        }
     }
-    .onChange(of: \.onboarding.draft) { _, _ in
+    .onChange(of: \.onboarding.liveDraftRevision) { _, _ in
       Reduce { state, action in
         commitLiveOnboardingEdit(action, state: &state)
       }
@@ -165,14 +165,14 @@ public struct AppFeature {
       case .configurationLoadFailed:
         return .none
 
-      case .task:
+      case .task(let events):
         guard !state.didStartUp else { return .none }
         if state.$config.isLoading || state.$config.loadError != nil {
           let config = state.$config
           return .run { send in
             do {
               try await config.load()
-              await send(.task)
+              await send(.task(events))
             } catch {
               await send(.configurationLoadFailed)
             }
@@ -236,7 +236,6 @@ public struct AppFeature {
               )
             )
             await send(.startupProfileRestored)
-            await send(.hotKeys(.refreshBindings))
           },
           .merge(
             .run { [whatsNew] _ in await whatsNew.showIfNeeded(hasExistingConfig) },
@@ -244,85 +243,87 @@ public struct AppFeature {
               let config = await MainActor.run { sharedConfig.wrappedValue }
               await send(.onboarding(.appStarted(config: config, hasExistingConfig: hasExistingConfig)))
             },
-            .send(.hotKeys(.onAppear)),
-            .send(.cli(.start)),
-            .send(.hooks(.start)),
-            .send(.activation(.startObservingWindowEvents)),
-            .send(.activation(.startObservingAppLaunches)),
-            .send(.settingsChanged(settings)),
+            .run { @MainActor send in
+              let activation = Send<WorkspaceActivationFeature.Action> { events(.activation($0)) }
+              send(.hotKeys(.onAppear(Send { events(.hotKeys($0)) })))
+              send(.cli(.start(Send { events(.cli($0)) })))
+              send(.hooks(.start(Send { events(.hooks($0)) })))
+              send(.activation(.startObservingWindowEvents(activation)))
+              send(.activation(.startObservingAppLaunches(activation)))
+            },
             // Guided Setup owns first-run permission education. Existing users
             // keep the established launch-time warning if a grant goes missing.
             permissionPrompt,
             // Always consume swipe events; the tap itself is toggled on/off
             // in `.settingsChanged`.
-            .run { [client = gestures] send in
+            .run { [client = gestures] _ in
               for await gesture in client.events() {
-                await send(.gesturePerformed(gesture))
+                await events(.gesturePerformed(gesture))
               }
             },
             // The HUD captures navigation without becoming the active app.
             // Selection and commit still run through the activation reducer.
-            .run { [workspaceHUD] send in
+            .run { [workspaceHUD] _ in
               for await interaction in workspaceHUD.windowSwitcherEvents() {
-                await send(.activation(.windowCycleHUDInteraction(interaction)))
+                await events(.activation(.windowCycleHUDInteraction(interaction)))
               }
             },
             // Bridge the exact localized action feedback sent to the visual HUD
             // into the configured `hud` hooks. Keeping this at the client
             // boundary covers every producer, including errors and permissions.
-            .run { [workspaceHUD] send in
+            .run { [workspaceHUD] _ in
               for await presentation in workspaceHUD.actionPresentations() {
-                await send(.actionHUDPresented(presentation))
+                await events(.actionHUDPresented(presentation))
               }
             },
-            // React to live settings edits (Settings tab writes the shared
-            // config) so launch-time integrations reconfigure immediately.
-            // `Perceptions` is Perception's back-port of Swift's
-            // `Observations` async sequence (Observation requires macOS 26);
-            // observing only `.settings` re-emits just on settings changes.
-            // Shared publishes willSet before committing its value. Read on the
-            // writer's MainActor so an observation cannot consume the old value
-            // and then miss that same edit. Effect.run itself is nonisolated.
-            .run { send in
+            // Shared publishes the whole config on willSet. Read on the
+            // writer's actor and apply the first snapshot plus actual changes.
+            .run { [loginItem, debugLog] _ in
+              var previous: AppSettings?
               for await settings in Perceptions({ @MainActor in sharedConfig.wrappedValue.settings }) {
-                await send(.settingsChanged(settings))
-              }
-            },
-            // Keep the login-item registration in sync with the setting.
-            .run { [loginItem, sharedConfig] _ in
-              for await enabled in Perceptions({ @MainActor in
-                sharedConfig.wrappedValue.settings.general.launchAtLogin
-              }) {
-                loginItem.setEnabled(enabled)
-              }
-            },
-            // Mirror the debug-log toggle into the writer so flipping it
-            // in Settings opens/closes the log file immediately.
-            .run { [debugLog, sharedConfig] _ in
-              for await enabled in Perceptions({ @MainActor in
-                sharedConfig.wrappedValue.settings.general.debugLogging
-              }) {
-                debugLog.setEnabled(enabled)
-                if enabled {
-                  debugLog.log("App", "debug log enabled (settings toggle)")
+                guard previous != settings else { continue }
+                await events(.settingsChanged(settings))
+                guard !Task.isCancelled else { return }
+                if previous?.general.launchAtLogin != settings.general.launchAtLogin {
+                  loginItem.setEnabled(settings.general.launchAtLogin)
                 }
+                let logging = settings.general.debugLogging
+                if previous?.general.debugLogging != logging {
+                  debugLog.setEnabled(logging)
+                  if logging {
+                    debugLog.log("App", "debug log enabled (settings toggle)")
+                  }
+                }
+                previous = settings
               }
             },
             // Surface internal failures (config parse, invalid shortcuts,
             // I/O errors) in the UI. Replays anything reported before this
             // subscription — the initial config decode runs at the first
             // `@Shared` access, well before `.task`.
-            .run { [errorReporter] send in
+            .run { [errorReporter] _ in
               for await event in errorReporter.events() {
-                await send(.errorReportEvent(event))
+                await events(.errorReportEvent(event))
               }
             },
           ),
         )
         .cancellable(id: CancelID.startupSubscriptions, cancelInFlight: true)
 
+      case .settings(.guidedSetupTapped):
+        return .send(.onboarding(.startRequested(config: state.config)))
+
+      case .revealConfigurationTapped:
+        return .run { [appCommands] _ in await appCommands.revealConfiguration() }
+
+      case .quitTapped:
+        return .run { [appCommands] _ in await appCommands.quit() }
+
       case .checkForUpdatesTapped:
-        return .run { [updater] _ in await updater.checkForUpdates() }
+        return .run { @MainActor [appCommands, updater, config = state.$config] _ in
+          appCommands.activate()
+          updater.checkForUpdates(UpdatePreferences(config.wrappedValue.settings.general))
+        }
 
       case .actionHUDPresented(let presentation):
         if
@@ -409,10 +410,11 @@ public struct AppFeature {
         return .none
 
       case .settingsChanged(let settings):
-        let markerChanged = state.appliedMarkerSettings != settings.marker
-        state.appliedMarkerSettings = settings.marker
-        let layoutChanged = state.appliedLayoutSettings != nil && state.appliedLayoutSettings != settings.layout
-        state.appliedLayoutSettings = settings.layout
+        let previous = state.appliedSettings
+        guard previous != settings else { return .none }
+        state.appliedSettings = settings
+        let markerChanged = previous?.marker != settings.marker
+        let layoutChanged = previous != nil && previous?.layout != settings.layout
         if markerChanged {
           debugLog.log(
             "Marker",
@@ -422,29 +424,35 @@ public struct AppFeature {
         // This registry is synchronous state. Commit it in reducer order so a
         // delayed effect from an older settings snapshot cannot restore a
         // removed allowlist entry.
-        overlayAwareness.configure(settings.visibility.overlayAwareApps)
-        let ffm = FocusFollowsMouseConfig(
-          enabled: settings.focus.focusFollowsMouse,
-          disableModifier: settings.focus.focusFollowsMouseDisableHotkey,
-          ignoreFullscreen: settings.focus.focusFollowsMouseIgnoreFullscreen,
-        )
-        return .merge(
-          markerChanged ? .send(.activation(.refreshWindowMarkers)) : .none,
-          layoutChanged ? .send(.activation(.layoutSettingsChanged)) : .none,
-          .run { [client = focusFollowsMouse] _ in
-            await client.configure(ffm)
-          },
-          .run { [client = gestures] _ in
-            await client.stop()
+        if previous?.visibility.overlayAwareApps != settings.visibility.overlayAwareApps {
+          overlayAwareness.configure(settings.visibility.overlayAwareApps)
+        }
+        var effects = [Effect<Action>]()
+        if state.didStartUpdaterSchedule, previous.map({ UpdatePreferences($0.general) }) != UpdatePreferences(settings.general) {
+          effects.append(configureUpdater(state: state))
+        }
+        if markerChanged {
+          effects.append(.send(.activation(.refreshWindowMarkers)))
+        }
+        if layoutChanged {
+          effects.append(.send(.activation(.layoutSettingsChanged)))
+        }
+        let ffm = settings.focusConfiguration
+        if previous?.focusConfiguration != ffm {
+          effects.append(.run { [focusFollowsMouse] _ in await focusFollowsMouse.configure(ffm) })
+        }
+        if
+          previous?.gestures.enabled != settings.gestures.enabled || previous?.gestures.threshold != settings.gestures
+            .threshold
+        {
+          effects.append(.run { [gestures] _ in
+            await gestures.stop()
             if settings.gestures.enabled {
-              await client.start(settings.gestures.threshold)
+              await gestures.start(settings.gestures.threshold)
             }
-          },
-          // Re-register hotkey handlers so a shortcut newly recorded in
-          // the Settings tab actually fires: the config is the source of
-          // truth, and this re-derives the Magnet bindings from it.
-          .send(.hotKeys(.refreshBindings)),
-        )
+          })
+        }
+        return .merge(effects)
 
       case .gesturePerformed(let gesture):
         if
@@ -462,9 +470,11 @@ public struct AppFeature {
         let action = state.config.settings.gestures.action(for: gesture)
         guard let hotKeyAction = action.hotKeyAction else { return .none }
         if
-          isTrialWorkspaceInput(hotKeyAction),
-          state.onboarding.liveTrial?.exercise == .gesture,
-          state.onboarding.liveTrial?.before != nil
+          let trial = state.onboarding.liveTrial,
+          trial.before != nil,
+          (trial.exercise == .gesture && isTrialWorkspaceInput(hotKeyAction))
+          || ((trial.exercise == .balance || trial.exercise == .resetLayout)
+            && isTrialShortcut(hotKeyAction, exercise: trial.exercise))
         {
           state.onboarding.liveTrial?.observedInput = true
         }
@@ -570,14 +580,7 @@ public struct AppFeature {
         // Give first-run setup the window until the guide closes or is skipped.
         guard state.didStartUp, !state.didStartUpdaterSchedule else { return .none }
         state.didStartUpdaterSchedule = true
-        return .run { [updater, config = state.$config] _ in
-          for await general in Perceptions({ @MainActor in config.wrappedValue.settings.general }) {
-            await updater.configure(
-              automaticallyChecks: general.checkForUpdatesAutomatically,
-              interval: general.checkInterval.seconds,
-            )
-          }
-        }
+        return configureUpdater(state: state)
 
       case .onboarding(.beginLiveSetupButtonTapped),
            .onboarding(.accessibilityChanged),
@@ -642,7 +645,7 @@ public struct AppFeature {
         let keys = Set(request.tree.windows.filter { tiledApps.contains($0.bundleId) })
           .subtracting(state.activation.fullscreenZoomed[request.workspaceID] ?? [])
         return .run { [windowSnapshot] send in
-          let nativeFrames = await windowSnapshot.onScreenWindowFramesOffMain()
+          let nativeFrames = await windowSnapshot.onScreenWindowFramesOffMain(Array(keys))
           guard !Task.isCancelled else { return }
           let frames = Dictionary(uniqueKeysWithValues: keys.compactMap { key in
             nativeFrames[key.windowID].map { (key, $0) }
@@ -659,10 +662,6 @@ public struct AppFeature {
           sample.frames.count >= 2
         else { return .none }
         return .send(.activation(.layoutEdited(workspaceId: id, op: .toggleOrientation(branchPath: []))))
-
-      case .onboarding(.liveBalanceRestored(let id)):
-        guard canPracticeOnboardingLayout(id, state: state) else { return .none }
-        return .send(.activation(.bspBalance))
 
       case .onboarding(.liveNextWindowTapped(let id)):
         guard
@@ -695,6 +694,21 @@ public struct AppFeature {
 
       case .onboarding(.liveTrialReadRequested(let id)):
         return readOnboardingTrial(id, state: state)
+
+      case .onboarding(.liveTrialLayoutExampleTapped):
+        guard
+          canRunOnboardingCommands(state),
+          let trial = state.onboarding.liveTrial,
+          trial.before == nil,
+          let sample = trial.latest,
+          let id = sample.workspace,
+          id == state.activation.primaryActiveWorkspaceID,
+          sample.layout == state.activation.tilingTrees[id],
+          !state.activation.isActivating,
+          state.activation.activeLayoutWriteGenerations.isEmpty,
+          let example = state.onboarding.liveLayoutLesson?.preparation
+        else { return .none }
+        return .send(.activation(.layoutEdited(workspaceId: id, op: example)))
 
       case .onboarding(.liveTrialPrimaryTapped):
         return performOnboardingTrial(state: &state)
@@ -792,12 +806,10 @@ public struct AppFeature {
 
       case .onboarding(.delegate(.shortcutPreviewChanged(let draft))):
         guard !state.onboarding.isLiveSetup else { return .none }
-        return .run { [hotKeys] _ in
-          await hotKeys.register(draft.hotKeyBindings)
-        }
+        return .send(.hotKeys(.previewChanged(draft.hotKeyBindings)))
 
       case .onboarding(.delegate(.shortcutPreviewEnded)):
-        return .send(.hotKeys(.refreshBindings))
+        return .send(.hotKeys(.previewChanged(nil)))
 
       case .onboarding(.delegate(.shortcutRecordingChanged(let recording))):
         return .run { [hotKeys] _ in
@@ -916,8 +928,11 @@ public struct AppFeature {
       case .workspaceList(.delegate(.profilesChanged)):
         return .send(.hotKeys(.refreshBindings))
 
-      // A display rule auto-switched the profile: activation already retiled;
-      // run the remaining switch side effects (rebind hotkeys, persist, HUD).
+      case .activation(.displaysReconfigured(let displays)):
+        // Reuse the topology event that drives live workspace placement.
+        state.workspaceList.detail?.availableDisplays = displays
+        return .none
+
       case .activation(.delegate(.profileSwitchRequested(
         let id,
         let focus,
@@ -929,6 +944,8 @@ public struct AppFeature {
           interactionDisplay: interactionDisplay,
         ))
 
+      // A display rule auto-switched the profile: activation already retiled;
+      // run the remaining switch side effects (rebind hotkeys, persist, HUD).
       case .activation(.delegate(.profileAutoActivated(let previousID, let id))):
         guard let current = state.config.profiles.first(where: { $0.id == id }) else { return .none }
         let previous = previousID.flatMap { previousID in
@@ -1074,25 +1091,67 @@ public struct AppFeature {
       // reads from: jump to the Settings tab and route it to Workspace Keys.
       case .workspaceList(.detail(.openWorkspaceKeysTapped)):
         state.selectedTab = .settings
-        state.pendingSettingsSection = .workspaceKeys
-        return .none
+        return .send(.settings(.sectionRequested(.workspaceKeys)))
 
       case .tabSelected(let tab):
         state.selectedTab = tab
         return .none
 
-      case .settingsSectionConsumed:
-        state.pendingSettingsSection = nil
-        return .none
+      case .editorWindowOpenChanged(let open):
+        guard state.isEditorOpen != open else { return .none }
+        state.isEditorOpen = open
+        guard !open, state.workspaceList.detail != nil else { return .none }
+        return .send(.workspaceList(.detail(.layout(.editorClosed))))
 
       default:
         return .none
       }
     }
+    // Seed a new selection immediately. Once the window closes the retained
+    // editor stops following live writes, then takes one snapshot on reopen.
+    Reduce { state, action in
+      switch action {
+      case .workspaceList(.sidebarSelected):
+        break
+      case .activation,
+           .workspaceList,
+           .tabSelected,
+           .editorWindowOpenChanged:
+        guard state.isEditorOpen, state.selectedTab == .workspaces else { return .none }
+      default:
+        return .none
+      }
+      guard let current = state.workspaceList.detail?.layout else { return .none }
+      let id = current.workspaceId
+      let active = state.activation.activeWorkspacesByDisplay.values.contains(id)
+      let borrowed = !active && state.activation.displayShowing(id) != nil
+      let tree = state.activation.tilingTrees[id]
+      let zoom = state.activation.fullscreenZoomed[id] ?? []
+      let bindings = state.activation.layoutRestorationBindings[id] ?? [:]
+      if current.isActive != active {
+        state.workspaceList.detail?.layout.isActive = active
+      }
+      if current.isBorrowed != borrowed {
+        state.workspaceList.detail?.layout.isBorrowed = borrowed
+      }
+      if current.liveTree != tree {
+        state.workspaceList.detail?.layout.liveTree = tree
+      }
+      if current.liveZoomed != zoom {
+        state.workspaceList.detail?.layout.liveZoomed = zoom
+      }
+      if current.liveRestorationBindings != bindings {
+        state.workspaceList.detail?.layout.liveRestorationBindings = bindings
+      }
+
+      return .none
+    }
   }
 
   // MARK: Internal
 
+  @Dependency(\.appCommands) var appCommands
+  @Dependency(\.runningApps) var runningApps
   @Dependency(\.focusFollowsMouse) var focusFollowsMouse
   @Dependency(\.displays) var displays
   @Dependency(\.overlayAwareness) var overlayAwareness
@@ -1118,24 +1177,12 @@ public struct AppFeature {
   /// `.task` (defensive; see `didStartUp`) replaces rather than doubles it.
   private enum CancelID { case startupSubscriptions }
 
-  /// Returns true when every internal split in a 3+ tile tree shares the same
-  /// axis (for example 3 flat horizontal rows), indicating the layout has
-  /// collapsed away from canonical 2D BSP.
-  private static func isSingleAxisStrip(_ node: BSPNode<WindowKey>) -> Bool {
-    var hasVertical = false
-    var hasHorizontal = false
-    func collect(_ current: BSPNode<WindowKey>) {
-      if case .branch(let branch) = current {
-        switch branch.split {
-        case .vertical: hasVertical = true
-        case .horizontal: hasHorizontal = true
-        }
-        collect(branch.left)
-        collect(branch.right)
-      }
+  /// The app-wide settings stream observes edits and external file updates.
+  /// Read on the writer's actor to avoid replaying an obsolete channel.
+  private func configureUpdater(state: State) -> Effect<Action> {
+    .run { @MainActor [updater, config = state.$config] _ in
+      updater.configure(UpdatePreferences(config.wrappedValue.settings.general))
     }
-    collect(node)
-    return hasVertical != hasHorizontal
   }
 
   private func isTrialWorkspaceInput(_ action: HotKeyAction) -> Bool {
@@ -1161,6 +1208,7 @@ public struct AppFeature {
          (.resize, .resizeGrow),
          (.resize, .resizeShrink),
          (.balance, .balance),
+         (.resetLayout, .resetLayout),
          (.zoom, .toggleFullscreen),
          (.unzoom, .toggleFullscreen),
          (.mouseFollowsFocus, .cycleNextWindow),
@@ -1224,24 +1272,22 @@ public struct AppFeature {
       visibleWorkspaceWindows: [],
       chainMembers: Set(members),
     )
-    return .run { [windowSnapshot, mouse] send in
+    return .run { [windowSnapshot, mouse, runningApps, displays] send in
       // An unavailable census must not look like every window vanished.
       guard let windows = await windowSnapshot.onScreenWindowsInStackingOrder() else { return }
       guard !Task.isCancelled else { return }
-      let surfaces = Dictionary(uniqueKeysWithValues: windows.map { ($0.id, $0.surface) })
-      let (pointer, appIDs, appNames, workAreas) = await MainActor.run {
-        let apps = NSWorkspace.shared.runningApplications
-        let ids = Dictionary(uniqueKeysWithValues: apps.compactMap { app in
-          app.bundleIdentifier.map { (app.processIdentifier, $0) }
-        })
-        let names = Dictionary(uniqueKeysWithValues: apps.compactMap { app in
-          app.localizedName.map { (app.processIdentifier, $0) }
-        })
-        let workAreas = Dictionary(uniqueKeysWithValues: snapshot.displays.compactMap { display in
-          DisplayResolver.connectedScreen(for: display).map { _ in (display, ScreenGeometry.workArea(for: display)) }
-        })
-        return (mouse.axLocation(), ids, names, workAreas)
+      let surfaces = Dictionary(windows.map { ($0.id, $0.surface) }, uniquingKeysWith: { first, _ in first })
+      let (pointer, workAreas) = await MainActor.run {
+        var workAreas = [DisplayName: CGRect]()
+        for display in snapshot.displays where displays.connected(display) != nil {
+          workAreas[display] = displays.workArea(display)
+        }
+        return (mouse.axLocation(), workAreas)
       }
+      let owners = await runningApps.windowOwners(Set(surfaces.values.map(\.ownerPID)))
+      guard !Task.isCancelled else { return }
+      let appIDs = owners.compactMapValues(\.bundleID)
+      let appNames = owners.compactMapValues(\.name)
       var result = snapshot
       result.pointer = pointer
       result.windows = surfaces.mapValues(\.frame)
@@ -1296,6 +1342,21 @@ public struct AppFeature {
 
     let display = before.display
     let workspace = state.activation.primaryActiveWorkspaceID
+    if trial.exercise == .balance || trial.exercise == .resetLayout {
+      // The practice panel can own focus. Route the real command (including
+      // its HUD) to the exact workspace and tree the user agreed to edit.
+      guard
+        let id = before.workspace,
+        workspace == id,
+        let tree = state.activation.tilingTrees[id],
+        tree == before.layout,
+        let key = before.focused.flatMap({ tree.windows.contains($0) ? $0 : nil }) ?? tree.windows.first,
+        state.activation.workspaceOwning(key) == id
+      else { return .none }
+      state.onboarding.liveTrial?.observedInput = true
+      let operation: WorkspaceActivationFeature.BSPOp = trial.exercise == .balance ? .balance : .resetLayout
+      return .send(.activation(.bspOpResolved(windowKey: key, op: operation)))
+    }
     if
       let id = before.workspace,
       workspace == id,
@@ -1504,7 +1565,10 @@ public struct AppFeature {
       .send(.onboarding(.liveConfigurationCommitted)),
       .send(.hotKeys(.refreshBindings)),
     ]
-    if previousConfig.settings.gestures != draft.settings.gestures {
+    if
+      previousConfig.settings.gestures.enabled != draft.settings.gestures.enabled
+      || previousConfig.settings.gestures.threshold != draft.settings.gestures.threshold
+    {
       let nextGestures = draft.settings.gestures
       effects.append(.run { [gestures] _ in
         await gestures.stop()
@@ -1584,6 +1648,7 @@ public struct AppFeature {
            .drag,
            .zoom,
            .balance,
+           .resetLayout,
            .mouseFollowsFocus,
            .focusFollowsMouse,
            .alwaysOnTop,
@@ -1609,8 +1674,7 @@ public struct AppFeature {
       let zoomedWindow = snapshot.zoomed.first,
       state.activation.workspaceOwning(zoomedWindow) == workspaceID
     {
-      // Keep `didAutoPrepareLayout` false so exercises like `.balance` can
-      // still skew the split ratio once the unzoom finishes.
+      // Wait for the unzoomed layout before evaluating this exercise.
       return .send(.activation(.bspOpResolved(windowKey: zoomedWindow, op: .toggleZoomFullscreen)))
     }
 
@@ -1629,60 +1693,6 @@ public struct AppFeature {
           state.onboarding.liveTrial?.didAutoPrepareLayout = true
         }
         return .send(.activation(.bspOpResolved(windowKey: target, op: .toggleZoomFullscreen)))
-      }
-      state.onboarding.liveTrial?.didAutoPrepareLayout = true
-      return .none
-
-    case .balance:
-      guard
-        let workspaceID = snapshot.workspace,
-        let tree = snapshot.layout,
-        tree.windows.count >= 2
-      else {
-        state.onboarding.liveTrial?.didAutoPrepareLayout = true
-        return .none
-      }
-      let area = snapshot.layoutWorkArea
-        ?? snapshot.display.flatMap { d in snapshot.displayWorkAreas.first { $0.key.matches(d) }?.value }
-        ?? snapshot.displayWorkAreas.values.first
-        ?? CGRect(x: 0, y: 0, width: 1440, height: 900)
-      let layoutSettings = state.config.settings.layout
-      let balanced = tree.balancedForCommand(
-        autoBalance: layoutSettings.autoBalance,
-        in: area,
-        gap: CGFloat(layoutSettings.gapInner),
-        splitAxis: layoutSettings.splitType.bspSplitAxis(),
-      )
-      if balanced == tree {
-        let attempts = (state.onboarding.liveTrial?.autoPrepareAttempts ?? 0) + 1
-        state.onboarding.liveTrial?.autoPrepareAttempts = attempts
-        if attempts >= 3 {
-          state.onboarding.liveTrial?.didAutoPrepareLayout = true
-        }
-        return .send(.activation(.layoutEdited(workspaceId: workspaceID, op: .setRatio(path: [], ratio: 0.34))))
-      }
-      state.onboarding.liveTrial?.didAutoPrepareLayout = true
-      return .none
-
-    case .swap,
-         .resize,
-         .drag,
-         .mouseFollowsFocus,
-         .focusFollowsMouse:
-      // Keep canonical 2D BSP topology intact across tiling/focus exercises:
-      // if 3+ tiles collapsed into a single-axis strip (e.g. after flipping
-      // orientation or dragging), rebalance back to 2D BSP before starting.
-      if
-        let tree = snapshot.layout,
-        OnboardingLiveTrial.leafCount(in: tree) >= 3,
-        Self.isSingleAxisStrip(tree)
-      {
-        let attempts = (state.onboarding.liveTrial?.autoPrepareAttempts ?? 0) + 1
-        state.onboarding.liveTrial?.autoPrepareAttempts = attempts
-        if attempts >= 2 {
-          state.onboarding.liveTrial?.didAutoPrepareLayout = true
-        }
-        return .send(.activation(.bspBalance))
       }
       state.onboarding.liveTrial?.didAutoPrepareLayout = true
       return .none
@@ -2061,6 +2071,9 @@ public struct AppFeature {
 
     case .balance:
       return .send(.activation(.bspBalance))
+
+    case .resetLayout:
+      return .send(.activation(.bspResetLayout))
     }
   }
 
@@ -2119,6 +2132,7 @@ extension GestureAction {
     case .toggleOrientation: .toggleOrientation
     case .toggleFullscreen: .toggleFullscreen
     case .balanceLayout: .balance
+    case .resetLayout: .resetLayout
     case .toggleFloating: .toggleFloating
     case .toggleSharedFloating: .toggleSharedFloating
     case .toggleTiling: .toggleSpaceActivated
@@ -2138,8 +2152,19 @@ extension GestureAction {
 
 extension AppConfig {
   fileprivate func hasEnabledHook(for event: HookEvent) -> Bool {
-    HookDefinition.validate(hooks).validHooks.contains {
+    guard hooks.contains(where: { $0.enabled && $0.event == event }) else { return false }
+    return HookDefinition.validate(hooks).validHooks.contains {
       $0.enabled && $0.event == event
     }
+  }
+}
+
+extension AppSettings {
+  fileprivate var focusConfiguration: FocusFollowsMouseConfig {
+    FocusFollowsMouseConfig(
+      enabled: focus.focusFollowsMouse,
+      disableModifier: focus.focusFollowsMouseDisableHotkey,
+      ignoreFullscreen: focus.focusFollowsMouseIgnoreFullscreen,
+    )
   }
 }

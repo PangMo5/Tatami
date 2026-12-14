@@ -212,6 +212,7 @@ public enum CLIMessage {
 
     case layoutToggleOrientation = "layout.toggle-orientation"
     case layoutBalance = "layout.balance"
+    case layoutReset = "layout.reset"
     case layoutToggleTiling = "layout.toggle-tiling"
 
     case appToggleWorkspace = "app.toggle-workspace"

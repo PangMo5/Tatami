@@ -10,6 +10,19 @@ an Install / Update section when publishing). Sparkle's in-app update dialog
 accumulates every patch in a release's minor series, so each section here only
 needs its own version's changes.
 
+## 1.17.0 (2026-12-14)
+
+Smoother workspace switching and more control over window layouts.
+
+- **Switch and tile with fewer pauses.** Tatami avoids repeated window checks and tiles windows without waiting for layout saves. It releases completed tasks to limit memory buildup during long sessions.
+- **Balance or reset.** Balance Layout evens out rows and columns while preserving splits, regardless of Auto-balance. Reset Layout rebuilds splits in tile order. Both preserve stacks. Practice both in Guided Setup.
+- **Shortcuts and scripts.** Existing setups keep the Balance shortcut and leave Reset Layout unassigned. New setups recommend `⌃⌥R`. Scripts that used `tatami layout balance` to rebuild splits should use `tatami layout reset`.
+- **Resize by hand.** Release an outer edge to snap even a single window back to its tile. Moving a divider keeps the new proportions. Tiles also recover more reliably after macOS zoom.
+- **Switch on the intended display.** With separate Spaces, automatic switches follow the window you activate. Workspace shortcuts follow the pointer. Pinned workspaces keep their assigned display.
+- **Keep typing.** Fixed an issue that could drop keystrokes during Accessibility permission checks.
+- **Try Nightly previews** in **Settings → General → Updates**. Stable is the default. Switching back to Stable stops previews and keeps your build until a newer stable release arrives.
+- **Before downgrading**, back up `config.toml`. Older versions may discard `updateChannel` and `resetLayout` when saving.
+
 ## 1.16.1 (2026-12-11)
 
 Smarter minimum-size overflow priority and a multi-monitor CLI fix.

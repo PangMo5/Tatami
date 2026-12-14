@@ -15,6 +15,7 @@ struct WorkspaceSuggestionClient: Sendable {
   var suggest: @Sendable (
     _ request: WorkspaceIdentitySuggestion.Request
   ) async throws -> WorkspaceIdentitySuggestion
+  var suggestStackName: @Sendable (StackGroupNameSuggestion.Request) async -> StackGroupNameSuggestion? = { _ in nil }
 }
 
 // MARK: DependencyKey
@@ -27,11 +28,13 @@ extension WorkspaceSuggestionClient: DependencyKey {
     suggest: { request in
       try await WorkspaceIdentitySuggestion.generate(for: request)
     },
+    suggestStackName: { await StackGroupNameSuggestion.generate(for: $0) },
   )
 
   static let testValue = WorkspaceSuggestionClient(
     isAvailable: { _ in false },
     suggest: { _ in throw WorkspaceIdentitySuggestionError.unavailable },
+    suggestStackName: { _ in nil },
   )
 
   static let previewValue = WorkspaceSuggestionClient(
@@ -46,6 +49,7 @@ extension WorkspaceSuggestionClient: DependencyKey {
       }
       return suggestion
     },
+    suggestStackName: { _ in nil },
   )
 }
 

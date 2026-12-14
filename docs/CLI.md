@@ -52,7 +52,7 @@ tatami window swap left|right|up|down [--json]
 tatami window toggle-fullscreen|toggle-floating|toggle-shared-floating [--json]
 tatami display focus next|previous [--json]
 
-tatami layout toggle-orientation|balance|toggle-tiling [--json]
+tatami layout toggle-orientation|balance|reset|toggle-tiling [--json]
 
 tatami app toggle-workspace|toggle-shared [--json]
 
@@ -154,8 +154,14 @@ is specific to a real global shortcut.
 | Command | Behavior |
 | --- | --- |
 | `layout toggle-orientation` | Toggle the focused split orientation. |
-| `layout balance` | Rebalance the active layout. |
+| `layout balance` | Even out rows and columns while keeping split directions, tile order, and stacks. Works with any Auto-balance setting. |
+| `layout reset` | Rebuild the splits in the current tile order using `splitType`. Keep each stack together. |
 | `layout toggle-tiling` | Pause or resume Tatami tiling globally. |
+
+If a script used `tatami layout balance` with Auto-balance off to rebuild the
+layout, use `tatami layout reset` for that step. Both commands act on the
+workspace containing the focused tile, including a borrowed workspace. If the
+focused window is outside the tiled layout, neither command changes it.
 
 ### Focused app
 

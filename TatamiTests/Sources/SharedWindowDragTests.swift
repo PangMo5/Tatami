@@ -57,7 +57,7 @@ struct SharedWindowDragTests {
 
   @Test
   func `nonshared windows cannot transfer and local center drops still swap`() {
-    var (state, _, _) = Self.state()
+    let (state, _, _) = Self.state()
     state.$config.withLock { $0.sharedApps = [] }
     #expect(Self.decision(state, point: CGPoint(x: 1500, y: 400)) == nil)
     #expect(DropZone.quadrant(point: CGPoint(x: 50, y: 50), in: CGRect(x: 0, y: 0, width: 100, height: 100)) == .swap)
@@ -134,7 +134,7 @@ struct SharedWindowDragTests {
     var (state, _, destination) = Self.state()
     let borrowed = Workspace(name: "Borrowed")
     let borrowedKey = WindowKey(pid: 3, windowID: 30, bundleId: "app.borrowed")
-    state.$config.withLock { $0.profiles[0].workspaces.append(borrowed) }
+    _ = state.$config.withLock { $0.profiles[0].workspaces.append(borrowed) }
     state.compositionsByDisplay[Self.b] = Composition(
       host: destination.id,
       borrowed: [BorrowedSlot(workspace: borrowed.id, edge: .right, fraction: 0.4)],
@@ -250,27 +250,39 @@ struct SharedWindowDragTests {
   }
 
   @Test(arguments: [true, false])
-  func `release point commits or cancels a preview even without a final frame`(moves: Bool) throws {
+  func `release point commits or cancels a preview even without a final frame`(moves: Bool) async throws {
     var (state, source, destination) = Self.state()
     let oldPreview = try #require(Self.decision(state, point: CGPoint(x: 1500, y: 400)))
     state.drag = .transferring(oldPreview.drop)
     let released = moves ? CGPoint(x: 1500, y: 400) : CGPoint(x: 500, y: 400)
-    withDependencies {
+    let previewDismissals = LockIsolated(0)
+    let written = LockIsolated<[WindowKey: CGRect]>([:])
+    let store = TestStore(initialState: state) { WorkspaceActivationFeature() } withDependencies: {
       $0.mouse.axLocation = { moves ? CGPoint(x: 500, y: 400) : CGPoint(x: 1500, y: 400) }
       $0.displays.bounds = { Self.bounds[$0 ?? Self.a] ?? .zero }
       $0.displays.workArea = { Self.bounds[$0 ?? Self.a] ?? .zero }
-    } operation: {
-      var reducer = WorkspaceActivationFeature().body
-      _ = reducer.reduce(into: &state, action: .windowChanged(.windowDragEnded(
-        trackedWindowID: Self.moved.windowID,
-        key: nil,
-        frame: nil,
-        pointerMoved: true,
-        pointerLocation: released,
-      )))
+      $0.dragPreview.hide = { previewDismissals.withValue { $0 += 1 } }
+      $0.windowTiler.apply = { request in
+        written.withValue { $0.merge(request.windowFrames) { _, latest in latest } }
+      }
+      $0.windowSnapshot.onScreenWindowFrames = {
+        Dictionary(uniqueKeysWithValues: written.value.map { ($0.key.windowID, $0.value) })
+      }
     }
-    #expect(state.tilingTrees[source.id]?.windows.contains(Self.moved) == (moves ? nil : true))
-    #expect(state.tilingTrees[destination.id]?.windows.contains(Self.moved) == moves)
+    store.exhaustivity = .off
+    await store.send(.windowChanged(.windowDragEnded(
+      trackedWindowID: Self.moved.windowID,
+      key: nil,
+      frame: nil,
+      pointerMoved: true,
+      pointerLocation: released,
+    )))
+    await store.finish()
+    #expect(previewDismissals.value == 1)
+    #expect(store.state.tilingTrees[source.id]?.windows.contains(Self.moved) == (moves ? nil : true))
+    #expect(store.state.tilingTrees[destination.id]?.windows.contains(Self.moved) == moves)
+    let applied = try #require(written.value[Self.moved])
+    #expect(Self.bounds[moves ? Self.b : Self.a]?.contains(applied) == true)
   }
 
   @Test

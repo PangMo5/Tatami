@@ -50,7 +50,7 @@ tatami window swap left|right|up|down [--json]
 tatami window toggle-fullscreen|toggle-floating|toggle-shared-floating [--json]
 tatami display focus next|previous [--json]
 
-tatami layout toggle-orientation|balance|toggle-tiling [--json]
+tatami layout toggle-orientation|balance|reset|toggle-tiling [--json]
 
 tatami app toggle-workspace|toggle-shared [--json]
 
@@ -125,8 +125,11 @@ CLI 與手勢視窗循環立即執行。按住輔助鍵的切換工作階段僅�
 |指令|行為|
 | --- | --- |
 |`layout toggle-orientation`|切換聚焦分割的方向。|
-|`layout balance`|重新平均調整作用中排列。|
+|`layout balance`|保留分割方向、並排順序和堆疊關係，平均分配列高與欄寬。此指令不受自動平衡設定影響。|
+|`layout reset`|依目前的區塊順序，按照 `splitType` 重新分割空間。已堆疊的視窗仍會放在一起。|
 |`layout toggle-tiling`|全域暫停或恢復 Tatami 並排。|
+
+如果指令稿原本在關閉自動平衡時使用 `tatami layout balance` 重建佈局，請將這一步改為 `tatami layout reset`。這兩個指令都會套用到焦點所在的並排視窗所屬的工作空間，包含借用的工作空間。如果焦點視窗未參與並排，佈局就會維持不變。
 
 <a id="focused-app"></a>
 ### 聚焦的 App

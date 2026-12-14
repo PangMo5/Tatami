@@ -24,6 +24,23 @@ struct SettingsSearchTests {
   }
 
   @Test
+  func `tiling search distinguishes balance and reset using the configured shortcuts`() throws {
+    var config = AppConfig()
+    config.settings.shortcuts = .init(
+      balance: HotKey(parsing: "ctrl + alt - r"),
+      resetLayout: HotKey(parsing: "ctrl + alt - e"),
+    )
+    let catalog = SettingsSearchCatalog.items(config: config)
+    let balance = try #require(SettingsSearch.results(for: "Balance layout", in: catalog, localize: { $0.key }).first)
+    let reset = try #require(SettingsSearch.results(for: "Reset layout", in: catalog, localize: { $0.key }).first)
+    #expect(balance.id == "shortcuts.balance")
+    #expect(reset.id == "shortcuts.resetLayout")
+    #expect(balance.pane == "tiling" && reset.pane == "tiling")
+    #expect(balance.aliases == "ctrl + alt - r")
+    #expect(reset.aliases == "ctrl + alt - e")
+  }
+
+  @Test
   func `localized titles and English source keys both remain searchable`() {
     let localize: (LocalizedStringResource) -> String = {
       $0.key == "Inner gap" ? "창 사이 간격" : $0.key

@@ -50,9 +50,19 @@ ctrl + alt + shift + cmd - z
 |키|타입|기본값|설명|
 | --- | --- | --- | --- |
 |`launchAtLogin`|bool|`false`|로그인할 때 시작하도록 Tatami를 로그인 항목에 등록해요.|
-|`checkForUpdatesAutomatically`|bool|`true`|새 릴리스를 주기적으로 확인해요.|
+|`updateChannel`|string|`"stable"`|안정 버전만 받으려면 `"stable"`, 공개 미리보기도 받으려면 `"nightly"` 값을 사용하세요. 값이 없거나 올바르지 않으면 `"stable"` 설정을 적용해요.|
+|`checkForUpdatesAutomatically`|bool|`true`|선택한 채널에서 새 버전을 주기적으로 확인해요.|
 |`checkInterval`|string|`"daily"`|백그라운드 업데이트 확인 주기: `hourly`, `daily`, `weekly`.|
 |`debugLogging`|bool|`false`|진단 이벤트를 `~/.config/tatami/tatami.log`에 추가해요. 처음 켤 때 기존 내용은 비워요.|
+
+<a id="update-channels"></a>
+### 업데이트 채널
+
+**설정 → 일반 → 업데이트**에서 **안정 버전** 또는 **나이틀리**를 선택하세요. 나이틀리 설치 파일로 앱을 설치해도 채널 설정은 바뀌지 않아요. **안정 버전**으로 돌아가면 나이틀리 안내가 중단돼요. 지금 설치한 버전은 더 새로운 안정 버전이 나올 때까지 그대로 유지돼요.
+
+배포 시스템은 매일 `main` 브랜치를 확인해요. 최신 안정 버전과 직전 나이틀리 모두에 없는 앱 변경 사항이 있을 때만 새 나이틀리를 배포해요. 문서만 바뀐 날에는 배포하지 않아요.
+
+업데이트 채널과 확인 주기는 따로 설정해요. 자동 확인을 꺼도 언제든 **업데이트 확인…**을 눌러 새 버전을 확인할 수 있어요.
 
 <a id="settingsconfirmations"></a>
 ## `[settings.confirmations]`
@@ -129,7 +139,7 @@ overlayAwareApps = ["notion.id"]
 |`tilingPaused`|bool|`true`|타일링을 멈추거나 다시 시작할 때 보여줘요.|
 |`fullscreen`|bool|`true`|창 확대를 시작하거나 끝냈음을 알려줘요.|
 |`borrow`|bool|`true`|빌려오기·돌려보내기와 방향 선택 안내를 보여줘요.|
-|`layout`|bool|`true`|균등 배치처럼 자체 시각 효과가 없는 명령 결과를 알려줘요.|
+|`layout`|bool|`true`|배치 균등과 배치 초기화 결과를 화면에 알려줘요.|
 |`position`|string|`"top"`|짧은 화면 알림의 위치예요. `topLeading`, `top`, `topTrailing`, `leading`, `center`, `trailing`, `bottomLeading`, `bottom`, `bottomTrailing` 중에서 골라요. 앱·창 선택 목록은 별도로 가운데에 나타나요.|
 |`size`|string|`"default"`|짧은 화면 알림의 전체 크기예요. `small`, `default`, `large` 중에서 골라요. 앱·창 선택 목록은 고정 크기를 유지해요.|
 |`durationMs`|int|`900`|나타나고 사라지는 애니메이션 사이에 완전히 보이는 시간(ms)이에요. 후속 안내가 있으면 두 배 오래 보여줘요.|
@@ -141,8 +151,8 @@ overlayAwareApps = ["notion.id"]
 | --- | --- | --- | --- |
 |`gapInner`|int|`8`|이웃한 타일링 창 사이의 픽셀 간격이에요.|
 |`gapOuter`|int|`8`|타일과 화면 가장자리 사이의 픽셀 간격이에요.|
-|`autoBalance`|string|`"none"`|새 창을 추가하거나 기존 창을 제거하면 분할 비율을 고르게 맞춰요. 저장된 자리로 돌아온 창은 복원한 비율을 유지해요. `none`, `horizontal`, `vertical`, `both` 중에서 골라요. 예전 bool 값도 `true` → `both`, `false` → `none`로 읽을 수 있어요.|
-|`splitType`|string|`"auto"`|새 창이 들어올 때 기본으로 나누는 방향이에요. `auto`(화면 비율 기준), `horizontal`, `vertical`를 사용할 수 있어요.|
+|`autoBalance`|string|`"none"`|창을 추가하거나 제거할 때 자동으로 크기를 맞출 방향을 선택해요. 끄기(`none`), 행(`horizontal`), 열(`vertical`), 양쪽(`both`) 중에서 고를 수 있어요. 복원한 창은 저장된 비율을 유지해요. 이전 설정에서 `true`는 양쪽(`both`), `false`는 끄기(`none`)에 해당해요.|
+|`splitType`|string|`"auto"`|새 창을 추가하거나 배치를 초기화할 때 공간을 나누는 방향이에요. `auto`는 남은 공간의 가로세로 비율에 따라 방향을 정해요. `horizontal`은 위아래로, `vertical`은 좌우로 나눠요.|
 |`windowPlacement`|string|`"second"`|새 창을 새 분할의 어느 쪽에 놓을지 정해요. `first`은 위·왼쪽, `second`은 아래·오른쪽이에요.|
 |`adaptToAppMinimumSizes`|bool|`false`|앱이 타일 크기로 줄어들지 않으면 현재 세션 동안 분할 비율을 자동으로 조정합니다. 감지된 최소 크기는 메모리에만 유지되며 `config.toml`에 기록되지 않습니다.|
 |`appMinimumSizes`|table[]|`[]`|타일링과 빌려오기 배치에서 따르는 앱별 최소 창 크기 설정(`[[settings.layout.appMinimumSizes]]`)입니다. 각 항목은 `bundleIdentifier`와 선택적인 포인트 단위의 `minWidth`, `minHeight`을 가집니다.|
@@ -152,6 +162,13 @@ overlayAwareApps = ["notion.id"]
 bundleIdentifier = "com.tinyspeck.slackmacgap"
 minWidth = 760
 ```
+
+<a id="balance-and-reset-layout"></a>
+### 배치 균등과 배치 초기화
+
+**배치 균등**은 현재 분할 구조를 유지하면서 행 높이와 열 너비를 고르게 맞춰요. 스택은 타일 하나로 세고 전체 화면으로 확대한 창은 제외해요. 타일 세 개가 가로로 나란히 있으면 너비가 모두 같아져요. 왼쪽에 두 개가 위아래로 있고 오른쪽에 한 개가 있으면 양쪽의 너비가 같아지고 왼쪽 타일 두 개의 높이도 같아져요. 창 사이 간격과 창의 최소 크기도 반영해요.
+
+**배치 초기화**는 현재 타일 순서대로 공간을 다시 나눠요. 타일이 두 개 이상이면 첫 타일이 전체 공간의 절반을 차지해요. 그다음부터는 남은 공간을 절반씩 나누고 마지막 타일이 남은 공간을 채워요. 나누는 방향은 `splitType` 설정을 따라요. 두 명령 모두 스택을 그대로 유지하고 `autoBalance` 설정과 관계없이 동작해요.
 
 <a id="window-and-layout-restoration"></a>
 ### 창과 레이아웃 복원
@@ -174,7 +191,7 @@ Tatami는 문서 이름 대신 앱과 창 순서로 자리를 연결해요. 앱�
 
 |키|타입|기본값|설명|
 | --- | --- | --- | --- |
-|`mouseFollowsFocus`|bool|`false`|Tatami가 포커스한 창으로 커서를 옮겨요. 방향 포커스, 앱·창 전환, 작업 공간 변경, 창 닫기 뒤 포커스, 교체, 분할 방향 변경, 확대·복귀에서 새 위치로 따라가요. 항상 위·그대로 두기 창은 실제 창 영역을 사용해요. Dock이나 Spotlight에서 앱을 켰다면 최근 창이 아니라 시스템이 실제로 올린 창을 따라가요. 클릭이나 드래그 놓기, 드래그 교체·삽입·원위치 복귀처럼 포인터가 시작한 변경에서는 포인터를 그대로 둬요. 늘리기·줄이기·균등 배치에서도 움직이지 않아 키를 누르고 있을 때마다 중앙으로 돌아가지 않아요.|
+|`mouseFollowsFocus`|bool|`false`|포커스를 바꾸거나 앱·창·작업 공간을 전환할 때 포커스한 창으로 포인터를 옮겨요. 창을 닫아 포커스가 옮겨지거나 타일 위치를 맞바꿀 때, 분할 방향을 바꾸거나 전체 화면 확대를 켜고 끌 때도 따라가요. 항상 위와 그대로 두기는 실제 창 위치를 기준으로 해요. Dock이나 Spotlight에서 앱을 활성화하면 macOS가 앞으로 가져온 창을 따라가요. 클릭하거나 드래그할 때는 포인터가 그대로 있어요. 창을 늘리거나 줄일 때, 배치 균등이나 배치 초기화를 실행할 때도 마찬가지예요.|
 |`mouseHidesOnFocus`|bool|`false`|작업 공간을 바꾸면 마우스를 움직일 때까지 커서를 숨겨요.|
 |`focusFollowsMouse`|bool|`false`|커서가 움직이면 그 아래 창으로 포커스를 옮겨요.|
 |`refocusOnClose`|bool|`true`|포커스한 창을 닫아 앱에 창이 남지 않으면 같은 작업 공간에서 최근에 쓴 남은 창을 순서대로 찾아 포커스를 옮겨요.|
@@ -248,7 +265,7 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 - **작업 공간:** `nextWorkspace`, `previousWorkspace`, `recentWorkspace`, `moveAppToNextWorkspace`, `moveAppToPreviousWorkspace`, `assignAppToRecentWorkspace`, `assignAppToNextWorkspace`, `assignAppToPreviousWorkspace`
 - **포커스와 화면:** `focusNextDisplay`, `focusPreviousDisplay`, `focusLeft`, `focusRight`, `focusUp`, `focusDown`
 - **창 전환:** `cycleNextWindow`, `cyclePreviousWindow`
-- **배치:** `growWindow`, `shrinkWindow`, `swapLeft`, `swapRight`, `swapUp`, `swapDown`, `toggleOrientation`, `toggleFullscreen`, `balanceLayout`
+- **배치:** `growWindow`, `shrinkWindow`, `swapLeft`, `swapRight`, `swapUp`, `swapDown`, `toggleOrientation`, `toggleFullscreen`, `balanceLayout`, `resetLayout`
 - **앱과 타일링:** `toggleFloating`, `toggleSharedFloating`, `toggleTiling`, `toggleAppInWorkspace`, `toggleAppInSharedApps`. **항상 위**의 설정 식별자는 호환성을 위해 `floating`를 유지해요.
 - **빌려오기:** `borrowRecentWorkspace`, `borrowNextWorkspace`, `borrowPreviousWorkspace`, `dismissBorrow`
 - **연결 안 함:** `none`
@@ -327,7 +344,8 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 |`resizeGrow` / `resizeShrink`|선택한 창의 상위 분할 방향에 따라 좌우 또는 위아래로 영역을 늘이거나 줄임|
 |`toggleOrientation`|포커스한 타일 창의 보이는 분할 방향을 바꿔요. 전체 화면 창의 저장된 위치는 유지해요. 타일 창이 하나뿐이면 바뀌지 않아요.|
 |`toggleFullscreen`|포커스한 창을 작업 공간 크기로 확대해요.|
-|`balance`|설정한 `autoBalance` 축을 적용해요. 자동 균등 배치가 꺼져 있으면 현재 창 순서로 표준 BSP 구조와 비율을 다시 만들어요.|
+|`balance`|현재 분할 구조를 유지하면서 행 높이와 열 너비를 고르게 맞춰요.|
+|`resetLayout`|타일 순서를 유지하고 `splitType` 설정에 따라 공간을 다시 나눠요. 한 타일에 모아 둔 창은 계속 함께 표시해요.|
 |`cycleNextWindow` / `cyclePreviousWindow`|현재 Tatami 작업 공간 안에서 앱이나 창을 전환해요. Command-Tab처럼 관련 없는 앱을 포함하지 않고, Command-backtick처럼 한 앱에만 머물지도 않아요.|
 |`moveToNextWorkspace` / `moveToPreviousWorkspace`|포커스한 앱을 다음·이전 작업 공간으로 옮기고 따라가요.|
 |`dismissBorrow`|빌려온 작업 공간을 돌려보내고 원래 공간을 화면 전체로 복원해요.|
@@ -343,6 +361,8 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 
 `config.toml`이 없는 새 설정에는 바로 쓸 수 있는 기본 단축키를 넣어요. 창·타일 조작은 `⌃⌥`, 작업 공간 **전환**은 `⌃⌥⇧`, **배정**은 `⌥⇧⌘`을 써요. 작업 공간 키와 `⌃⌥` 포커스 키가 겹치지 않도록 나눴어요. 모두 다시 기록하거나 지울 수 있어요.
 
+기존 설정에서는 배치 균등 단축키가 유지되고 배치 초기화 단축키는 비어 있어요. 권장 단축키를 쓰려면 **설정 → 타일링 → 이동과 크기 조절**에서 `⌃⌥R`을 등록하거나 `[settings.shortcuts]` 아래에 `resetLayout = "ctrl + alt - r"`을 추가하세요.
+
 |동작|단축키|
 | --- | --- |
 |왼쪽·아래·위·오른쪽으로 포커스|`⌃⌥H` · `⌃⌥J` · `⌃⌥K` · `⌃⌥L`|
@@ -350,7 +370,8 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 |늘리기·줄이기|`⌃⌥=` · `⌃⌥-`|
 |방향 전환|`⌃⌥S`|
 |전체 화면 전환|`⌃⌥⏎`|
-|균등 배치|`⌃⌥E`|
+|배치 균등|`⌃⌥E`|
+|배치 초기화|`⌃⌥R`|
 |다음·이전 창으로 전환|`⌥⇥` · `⌥⇧⇥`|
 |항상 위 전환|`⌥⌘⏎`|
 |공용 앱 항상 위 전환|`⌥⇧⌘⏎`|

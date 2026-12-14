@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 PangMo5 and contributors
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import Darwin
 import Dependencies
 import Foundation
 import Sharing
@@ -23,6 +24,19 @@ final class AsyncConfigStore: @unchecked Sendable {
   static let shared = AsyncConfigStore(url: ConfigLocation.fileURL)
 
   let url: URL
+
+  static func watchMatches(_ path: URL, descriptor: Int32?) throws -> Bool {
+    var target = stat()
+    let result = path.path.withCString { Darwin.fstatat(AT_FDCWD, $0, &target, 0) }
+    if result != 0 {
+      guard errno == ENOENT else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+      return descriptor == nil
+    }
+    guard let descriptor else { return false }
+    var watched = stat()
+    guard fstat(descriptor, &watched) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+    return target.st_dev == watched.st_dev && target.st_ino == watched.st_ino
+  }
 
   func load(_ continuation: LoadContinuation<AppConfig>) {
     let shouldRead = intentLock.withLock {
@@ -79,6 +93,13 @@ final class AsyncConfigStore: @unchecked Sendable {
     let id = UUID()
     enqueue {
       self.subscribers[id] = subscriber
+      if self.hasLoaded {
+        // A subscription can discover a new inode before its queued directory
+        // notification. Read that replacement in the same queue turn.
+        // Also cover edits made while there were no subscriptions.
+        self.reloadFromDisk(forceRead: self.subscribers.count == 1)
+        return
+      }
       do { try self.installWatches() }
       catch { subscriber.yield(throwing: error) }
     }
@@ -203,34 +224,49 @@ final class AsyncConfigStore: @unchecked Sendable {
     catch let error as CocoaError where error.code == .fileReadNoSuchFile { return nil }
   }
 
-  private func installWatches() throws {
-    try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-    if directorySource == nil {
-      directorySource = try makeSource(url.deletingLastPathComponent(), events: [.write, .rename, .delete])
+  /// Directory events also cover layout and profile-session saves. Only
+  /// reattach when config.toml names a different object. In-place writes are
+  /// delivered by the file source regardless of size or modification date.
+  @discardableResult
+  private func installWatches() throws -> Bool {
+    let directory = url.deletingLastPathComponent()
+    if try directorySource == nil || !Self.watchMatches(directory, descriptor: directorySource?.handle) {
+      try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+      let replacement = try makeSource(directory, isFile: false)
+      directorySource?.cancel()
+      directorySource = replacement
+    }
+    guard try !Self.watchMatches(url, descriptor: fileSource?.handle) else { return false }
+    let replacement: any DispatchSourceFileSystemObject?
+    do {
+      replacement = try makeSource(url, isFile: true)
+    } catch POSIXError.ENOENT {
+      replacement = nil
     }
     fileSource?.cancel()
-    fileSource = nil
-    if FileManager.default.fileExists(atPath: url.path) {
-      fileSource = try makeSource(url, events: [.write, .rename, .delete])
-    }
+    fileSource = replacement
+    return true
   }
 
-  private func makeSource(_ path: URL, events: DispatchSource.FileSystemEvent) throws -> any DispatchSourceFileSystemObject {
+  private func makeSource(_ path: URL, isFile: Bool) throws -> any DispatchSourceFileSystemObject {
+    let events: DispatchSource.FileSystemEvent = [.write, .rename, .delete]
     let descriptor = open(path.path, O_EVTONLY)
     guard descriptor >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
     let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: descriptor, eventMask: events, queue: queue)
     let dependencies = withEscapedDependencies { $0 }
     source.setEventHandler { [weak self] in
-      dependencies.yield { self?.reloadFromDisk() }
+      dependencies.yield { self?.reloadFromDisk(forceRead: isFile) }
     }
     source.setCancelHandler { close(descriptor) }
     source.resume()
     return source
   }
 
-  private func reloadFromDisk() {
+  private func reloadFromDisk(forceRead: Bool) {
+    guard !subscribers.isEmpty else { return }
     do {
-      try installWatches()
+      let replaced = try installWatches()
+      guard forceRead || replaced else { return }
       let token = intentLock.withLock { generation }
       guard token == committedGeneration else { return }
       let data = try read()

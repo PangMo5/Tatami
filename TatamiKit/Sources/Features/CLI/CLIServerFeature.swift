@@ -95,7 +95,7 @@ public struct CLIServerFeature {
   }
 
   public enum Action {
-    case start
+    case start(Send<Action>)
     case startCompleted(Result<Void, Error>)
     case incomingRequest(CLIMessage.Request, reply: CLIReply)
     case duplicationPrepared(
@@ -220,7 +220,7 @@ public struct CLIServerFeature {
   public var body: some ReducerOf<Self> {
     Reduce { state, action in
       switch action {
-      case .start:
+      case .start(let events):
         guard !state.isRunning else { return .none }
         state.isRunning = true
         return .merge(
@@ -232,9 +232,9 @@ public struct CLIServerFeature {
               await send(.startCompleted(.failure(error)))
             }
           },
-          .run { [client = socketServer] send in
+          .run { [client = socketServer] _ in
             for await incoming in client.requests() {
-              await send(.incomingRequest(incoming.request, reply: incoming.reply))
+              await events(.incomingRequest(incoming.request, reply: incoming.reply))
             }
           },
         )
@@ -609,7 +609,7 @@ public struct CLIServerFeature {
           )
         }
         let config = state.$config
-        return .run { [layoutStore] send in
+        return .run { [rollback = layoutStore.writer(for: Set(newWorkspaceIDs))] send in
           if
             let failure = await Self.commitConfig(
               updated,
@@ -621,7 +621,7 @@ public struct CLIServerFeature {
           {
             reply.send(.failure(failure))
             if !failure.hasPrefix("Command outcome is unknown") {
-              _ = await layoutStore.removeLayouts(newWorkspaceIDs)
+              _ = await rollback.removeLayouts(newWorkspaceIDs)
             }
             return
           }
@@ -782,7 +782,12 @@ public struct CLIServerFeature {
     response: CLIMessage.Response,
     reply: CLIReply,
   ) -> Effect<Action> {
-    .run { [layoutStore, configPersistence] send in
+    let destinations = Set(layoutMapping.values)
+    let writer = layoutStore.writer(for: destinations)
+    // A timed-out copy can still finish its synchronous file replacement.
+    // Order cleanup with that request, before any later edit of those IDs.
+    let rollback = layoutStore.writer(for: destinations)
+    return .run { [configPersistence] send in
       let configRevision: Data?
       do {
         configRevision = try await configPersistence.captureRevision(baseline)
@@ -792,7 +797,7 @@ public struct CLIServerFeature {
       }
       let (events, continuation) = AsyncStream<LayoutCopyOutcome>.makeStream()
       let copyTask = Task {
-        let copied = await layoutStore.copyLayouts(layoutMapping)
+        let copied = await writer.copyLayouts(layoutMapping)
         continuation.yield(.completed(copied))
         return copied
       }
@@ -820,7 +825,7 @@ public struct CLIServerFeature {
         // If it completes later, remove its unreachable destination snapshots.
         _ = Task {
           if await copyTask.value {
-            _ = await layoutStore.removeLayouts(Array(layoutMapping.values))
+            _ = await rollback.removeLayouts(Array(layoutMapping.values))
           }
         }
         layoutCopied = false
@@ -840,8 +845,8 @@ public struct CLIServerFeature {
   }
 
   private func clearLayouts(_ workspaceIDs: [Workspace.ID]) -> Effect<Action> {
-    .run { [layoutStore] _ in
-      _ = await layoutStore.removeLayouts(workspaceIDs)
+    .run { [writer = layoutStore.writer(for: Set(workspaceIDs))] _ in
+      _ = await writer.removeLayouts(workspaceIDs)
     }
   }
 

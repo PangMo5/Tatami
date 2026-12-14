@@ -5,7 +5,7 @@
 <a id="tatami"></a>
 # Tatami <img src="../../Resources/Marketing/app-icon.png" align="right" height="128" />
 
-[![最新版本](https://img.shields.io/github/v/release/PangMo5/Tatami?sort=semver)](https://github.com/PangMo5/Tatami/releases/latest) [![下载](https://img.shields.io/github/downloads/PangMo5/Tatami/total)](https://github.com/PangMo5/Tatami/releases) ![macOS 14 或更新版本](https://img.shields.io/badge/macOS-14%2B-blue) [![许可证：AGPL-3.0-only](https://img.shields.io/badge/License-AGPL%203.0--only-blue)](../../LICENSE)
+[![最新版本](https://img.shields.io/github/v/release/PangMo5/Tatami?sort=semver)](https://github.com/PangMo5/Tatami/releases/latest) [![下载](https://img.shields.io/github/downloads/PangMo5/Tatami/total)](https://github.com/PangMo5/Tatami/releases/latest) ![macOS 14 或更新版本](https://img.shields.io/badge/macOS-14%2B-blue) [![许可证：AGPL-3.0-only](https://img.shields.io/badge/License-AGPL%203.0--only-blue)](../../LICENSE)
 
 支持 BSP 窗口平铺的 macOS 工作区管理器。
 
@@ -83,7 +83,7 @@ Tatami 把应用组织到虚拟工作区，通过快捷键或自定义触控板�
 - **键盘操作：** 使用推荐快捷键时，按住 `ctrl + alt`，配合 `h`、`j`、`k` 或 `l` 移动焦点，配合方向键交换窗口，配合 `=` 或 `-` 放大或缩小焦点窗口所在的区域。
 - **交互式窗口切换：** 轻按立即切换，按住修饰键显示紧凑的应用与窗口列表。范围限定为指针所在显示器，可包含共享应用；可查看状态并用键盘或指针选择准确目标。
 - **放大与分割：** 让一个窗口铺满工作区，或切换分割方向。
-- **布局树变换：** 旋转、镜像和均衡布局。
+- 在编辑器中旋转或镜像布局。**均衡**保留分割结构，均分行高和列宽。**重置布局**按当前平铺区域的顺序重新分割空间。两种操作都会保留堆叠的窗口。
 - **拖移编辑：** 通过实时预览交换或重新插入窗口，手动调整边缘也会同步到布局树。
 - **持久布局：** 切换工作区、重新启动和系统睡眠后，保留布局树及比例。
 - **可调间距：** 设置内部和外部间距。
@@ -156,7 +156,7 @@ Tatami 把应用组织到虚拟工作区，通过快捷键或自定义触控板�
 - **纯文本 TOML：** 编辑 `~/.config/tatami/config.toml`，支持 XDG 和实时重载。
 - **原生钩子编辑器：** 在**设置 → 钩子**中添加、编辑、删除、启用或禁用生命周期和操作反馈钩子，配置可执行文件、argv、环境变量、工作目录和超时。
 - **可脚本化 CLI：** 使用 `tatami workspace activate <workspace>`、`tatami workspace list` 等领域命令。
-- **自动更新：** 通过 Sparkle 获取新版本。
+- 在**更新渠道**中选择通过 Sparkle 只接收稳定版，或同时接收每夜版。
 
 <br clear="right">
 
@@ -191,6 +191,11 @@ brew install --cask pangmo5/tap/tatami
 ```
 
 也可从[最新版本](https://github.com/PangMo5/Tatami/releases/latest)下载已签名并公证的 `.dmg`。每个版本都链接到对应的准确源代码归档。
+
+<a id="update-channels"></a>
+### 更新渠道
+
+通过 Homebrew 或官网的下载按钮安装的都是稳定版。要在同一个已签名的应用中抢先体验新功能，请在**设置 → 通用 → 更新**的**更新渠道**中选择**每夜版**。两个渠道都会提供更新的稳定版。切换回**稳定版**后，你将停止接收每夜版更新，当前版本会保留到有更新的稳定版发布为止。
 
 <a id="build-from-source"></a>
 ### 从源代码构建

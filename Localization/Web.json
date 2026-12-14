@@ -489,12 +489,12 @@
     "zh-Hans": "拖移调整布局",
     "zh-Hant": "拖移調整排列"
   },
-  "f5484aa9135f458e": {
-    "en": "Drag a window onto another and a live preview shows the swap or insertion before you drop. Resize an edge by hand and the layout remembers the ratio.",
-    "ko": "창을 다른 창 위로 옮기면 놓기 전에 교체·삽입 위치를 보여줘요. 가장자리를 직접 조절해도 비율이 저장돼요.",
-    "ja": "別のウインドウへドラッグすると、放す前に入れ替えや挿入位置が見えます。端を手で調整しても比率を覚えます。",
-    "zh-Hans": "把窗口拖到另一个窗口上，松开前即可预览交换或插入位置。手动调整边缘时，布局也会记住比例。",
-    "zh-Hant": "把視窗拖到另一個視窗上，放開前即可預覽交換或插入位置。手動調整邊緣時，排列也會記住比例。"
+  "0e891c9144b5d204": {
+    "en": "Preview swaps and insertions as you drag. Resize a tile by hand and Tatami remembers the proportions. Balance evens out rows and columns while keeping your splits. Reset Layout rebuilds the splits in tile order.",
+    "ko": "창을 드래그하면 바뀔 위치를 미리 볼 수 있어요. 타일 크기를 직접 조절하면 Tatami가 비율을 기억해요. 분할 구조를 유지하면서 크기만 맞추려면 배치 균등을, 타일 순서대로 공간을 다시 나누려면 배치 초기화를 선택하세요.",
+    "ja": "ドラッグすると入れ替えや挿入の結果をプレビューできます。手動で調整したタイルの比率は Tatami が記憶します。分割を保ったまま行や列をそろえるには「均等化」、タイル順で分割し直すには「レイアウトをリセット」を選びます。",
+    "zh-Hans": "拖动时可预览交换或插入的位置。手动调整大小后，Tatami 会记住比例。选择“均衡”可保留分割结构，均分行高和列宽。选择“重置布局”可按当前平铺顺序重新分割空间。",
+    "zh-Hant": "拖移時可預覽互換或插入的位置。手動調整大小後，Tatami 會記住比例。選擇「平衡」可保留分割結構，平均分配列高與欄寬。選擇「重設佈局」可依目前的並排順序重新分割空間。"
   },
   "028cb0b0e39fac2a": {
     "en": "Keep important windows above the layout.",
@@ -699,12 +699,12 @@
     "zh-Hans": "开始使用 Tatami。",
     "zh-Hant": "開始使用 Tatami。"
   },
-  "1b24bbc734869d66": {
-    "en": "Free, open source, and lives in your menu bar.",
-    "ko": "무료 오픈 소스 앱이에요. 메뉴 막대에서 편하게 쓸 수 있어요.",
-    "ja": "無料のオープンソース。メニューバーから使えます。",
-    "zh-Hans": "免费开源，随时从菜单栏使用。",
-    "zh-Hant": "免費開源，隨時從選單列使用。"
+  "4ad772b135122cc0": {
+    "en": "Download the stable release or install it with Homebrew. To try Nightly previews, open Settings → General → Updates in Tatami.",
+    "ko": "안정 버전을 내려받거나 Homebrew로 설치하세요. 나이틀리를 써 보려면 Tatami의 설정 → 일반 → 업데이트에서 채널을 바꾸세요.",
+    "ja": "安定版をダウンロードするか、Homebrew でインストールできます。ナイトリー版を試すには、Tatami の「設定 → 一般 → アップデート」を開きます。",
+    "zh-Hans": "下载稳定版或通过 Homebrew 安装。要试用每夜版，请打开 Tatami 的“设置 → 通用 → 更新”。",
+    "zh-Hant": "下載穩定版或透過 Homebrew 安裝。若要試用每夜版，請開啟 Tatami 的「設定 → 一般 → 更新」。"
   },
   "bcd96ee792813746": {
     "en": "Release notes ›",
@@ -776,12 +776,19 @@
     "zh-Hans": "新功能",
     "zh-Hant": "新功能"
   },
-  "52d04d944b64da3b": {
-    "en": "Every version of Tatami, newest first. Release notes are shown in their original language.",
-    "ko": "최신 버전부터 확인할 수 있어요. 과거 릴리스 노트는 작성된 언어의 원문으로 보여줘요.",
-    "ja": "新しいバージョンから順に紹介します。過去のリリースノートは原文で表示します。",
-    "zh-Hans": "按最新版本优先排列。版本说明保留发布时的原文。",
-    "zh-Hant": "依最新版本優先排列。版本說明保留發布時的原文。"
+  "ad9874c42faa85b2": {
+    "en": "all releases on GitHub",
+    "ko": "GitHub의 전체 릴리스",
+    "ja": "GitHub の全リリース",
+    "zh-Hans": "GitHub 上的所有版本",
+    "zh-Hant": "GitHub 上的所有版本"
+  },
+  "6c7e726fa5ac07e1": {
+    "en": "Stable releases, newest first. Release notes appear in their original language. See {0} for Nightly previews.",
+    "ko": "최신 안정 버전부터 릴리스 노트 원문을 보여줘요. 나이틀리는 {0}에서 확인하세요.",
+    "ja": "安定版のリリースノートを新しい順に原文で表示します。ナイトリー版は「{0}」で確認できます。",
+    "zh-Hans": "按从新到旧的顺序显示稳定版的原始版本说明。每夜版请查看{0}。",
+    "zh-Hant": "穩定版的版本說明依新到舊排列，並保留原文。每夜版請參閱{0}。"
   },
   "95104354cf021bb8": {
     "en": "Could not load the changelog. Read the original releases on",

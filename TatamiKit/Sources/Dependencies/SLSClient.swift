@@ -12,7 +12,7 @@ import OSLog
 
 // MARK: - SLSWindowEvent
 
-public enum SLSWindowEvent: Equatable, Sendable {
+public enum SLSWindowEvent: Hashable, Sendable {
   case terminated(CGWindowID)
   case becameVisible(CGWindowID)
   case becameInvisible(CGWindowID)
@@ -89,9 +89,13 @@ struct SLSClient: Sendable {
 extension SLSClient: DependencyKey {
   static let liveValue: SLSClient = {
     let center = SLSCenter()
+    let desktopReads = QueuedSnapshotReader<Int32, DesktopSpaces?>(
+      label: "dev.PangMo5.Tatami.desktop-spaces",
+      read: { center.desktopSpaces(connectionID: $0) },
+    )
     return SLSClient(
       spacesForWindow: { center.spaces(for: $0) },
-      desktopSpaces: { await center.desktopSpaces() },
+      desktopSpaces: { await desktopReads.snapshot(for: center.connectionID) },
       windowList: { center.windowList(on: $0) },
       focusWindow: { pid, wid, ref in
         center.focusWindow(pid: pid, windowID: wid, axRef: ref)
@@ -111,6 +115,22 @@ extension SLSClient: DependencyKey {
   }()
 
   static let previewValue = testValue
+}
+
+extension SLSClient {
+
+  // MARK: Internal
+
+  /// The synchronous endpoint is also used during discovery on AX workers.
+  /// Never put the WindowServer call on the reducer or cooperative executor.
+  func spacesForWindowOffMain(_ id: CGWindowID) async -> [UInt64] {
+    await Self.focusReadQueue.run { [spacesForWindow] in spacesForWindow(id) }
+  }
+
+  // MARK: Private
+
+  private static let focusReadQueue = BlockingWorkQueue(label: "dev.PangMo5.Tatami.focused-window-space")
+
 }
 
 extension DependencyValues {
@@ -261,8 +281,7 @@ private final class SLSCenter: @unchecked Sendable {
     return (raw as? [CGWindowID]) ?? []
   }
 
-  @concurrent
-  func desktopSpaces() async -> DesktopSpaces? {
+  func desktopSpaces(connectionID: Int32) -> DesktopSpaces? {
     guard
       connectionID != 0,
       let copy = symManagedDisplaySpaces,
@@ -425,11 +444,15 @@ private func slsWindowNotifyCallback(
   let event: SLSWindowEvent
   switch type {
   case kSLSWindowTerminatedEvent:
+    WindowFrameWriteTracker.shared.windowDidTerminate(wid)
     event = .terminated(CGWindowID(wid))
+
   case kSLSWindowVisibleEvent:
     event = .becameVisible(CGWindowID(wid))
+
   case kSLSWindowInvisibleEvent:
     event = .becameInvisible(CGWindowID(wid))
+
   default:
     return
   }

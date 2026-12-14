@@ -21,8 +21,9 @@ struct MenuBarLabel: View {
     // don't render at all). Rasterize the composed row to a *template*
     // NSImage instead, which the menu bar then tints and highlights like any
     // status item — so we can show any mix of profile / workspace icons+names.
-    Image(nsImage: renderedLabel)
-      .task { store.send(.task) }
+    MenuBarTemplate(content: store.menuBarLabel, scale: scale, direction: direction)
+      .equatable()
+      .task { store.send(.task(store.externalEvents)) }
       .onChange(of: store.onboarding.presentationRequest) { _, request in
         if request > 0 {
           openWindow(id: "onboarding")
@@ -35,41 +36,60 @@ struct MenuBarLabel: View {
 
   @Environment(\.openWindow) private var openWindow
 
-  @MainActor
-  private var renderedLabel: NSImage {
-    let renderer = ImageRenderer(content: labelContent)
-    renderer.scale = NSScreen.main?.backingScaleFactor ?? 2
+  @Environment(\.displayScale) private var scale
+  @Environment(\.layoutDirection) private var direction
+
+}
+
+// MARK: - MenuBarTemplate
+
+/// Templates carry no store reference. Keep a small, bounded working set for
+/// repeated workspace switches and render again when scale or direction changes.
+private struct MenuBarTemplate: View, Equatable {
+
+  // MARK: Internal
+
+  let content: MenuBarLabelContent
+  let scale: CGFloat
+  let direction: LayoutDirection
+
+  var body: some View {
+    Image(nsImage: image)
+  }
+
+  // MARK: Private
+
+  @MainActor private static var templates = [(key: Self, image: NSImage)]()
+
+  private var image: NSImage {
+    if let cached = Self.templates.first(where: { $0.key == self }) {
+      return cached.image
+    }
+    let renderer = ImageRenderer(content: labelContent.environment(\.layoutDirection, direction))
+    renderer.scale = scale
     guard let image = renderer.nsImage else { return NSImage() }
     image.isTemplate = true
+    if Self.templates.count >= 32 {
+      Self.templates.removeFirst()
+    }
+    Self.templates.append((self, image))
     return image
   }
 
   @ContentBuilder
   private var labelContent: some View {
-    let config = store.workspaceList.config
-    let menuBar = config.settings.menuBar
-    let activeId = store.activation.primaryActiveWorkspaceID
-    let workspace = activeId.flatMap { config.activeProfile?.workspaces[id: $0] }
-    // Profile bits only make sense with more than one profile to distinguish.
-    let multiProfile = config.profiles.count > 1
-    let showProfileIcon = multiProfile && menuBar.showProfileIcon
-    let showProfileName = multiProfile && menuBar.showProfileName
-    let profileShown = showProfileIcon || showProfileName
-    let workspaceShown = menuBar.showWorkspaceIcon
-      || (menuBar.showWorkspaceName && workspace?.name != nil)
-    // Never render nothing — a blank menu bar item would be unclickable.
-    let empty = store.errorReports.isEmpty && !profileShown && !workspaceShown
-
+    let profileShown = content.profileSymbol != nil || content.profileName != nil
+    let workspaceShown = content.workspaceSymbol != nil || content.workspaceName != nil
     HStack(spacing: 4) {
       // Persistent problem indicator — clears when the failure resolves or is
       // dismissed.
-      if !store.errorReports.isEmpty {
+      if content.hasErrors {
         Image(systemName: "exclamationmark.triangle.fill")
       }
-      if showProfileIcon {
-        Image(systemName: config.activeProfile?.symbolIconName ?? "rectangle.stack")
+      if let symbol = content.profileSymbol {
+        Image(systemName: symbol)
       }
-      if showProfileName, let name = config.activeProfile?.name {
+      if let name = content.profileName {
         Text(name)
       }
       // Separate the profile group from the workspace group when both show.
@@ -79,14 +99,11 @@ struct MenuBarLabel: View {
           .opacity(0.35)
           .padding(.horizontal, 1)
       }
-      if menuBar.showWorkspaceIcon {
-        Image(systemName: workspace?.symbolIconName ?? "square.stack.3d.up.fill")
+      if let symbol = content.workspaceSymbol {
+        Image(systemName: symbol)
       }
-      if menuBar.showWorkspaceName, let name = workspace?.name {
+      if let name = content.workspaceName {
         Text(name)
-      }
-      if empty {
-        Image(systemName: "square.stack.3d.up.fill")
       }
     }
     .font(.system(size: 13))
@@ -104,8 +121,7 @@ struct MenuBarContentView: View {
   @Bindable var store: StoreOf<AppFeature>
 
   var body: some View {
-    let config = store.workspaceList.config
-    let activeId = store.activation.primaryActiveWorkspaceID
+    let items = store.menuItems
 
     if !store.errorReports.isEmpty {
       Section("Problems") {
@@ -113,7 +129,7 @@ struct MenuBarContentView: View {
           // Clicking a problem opens config.toml's folder — every report
           // domain so far is fixed by editing files that live there.
           Button {
-            NSWorkspace.shared.activateFileViewerSelecting([ConfigLocation.fileURL])
+            store.send(.revealConfigurationTapped)
           } label: {
             Label(report.message, systemImage: "exclamationmark.triangle.fill")
           }
@@ -129,9 +145,9 @@ struct MenuBarContentView: View {
       Text(store.configurationLoadError == nil ? "Loading configuration…" : "Configuration could not be loaded")
     }
     Group {
-      if let workspaces = config.activeProfile?.workspaces, !workspaces.isEmpty {
-        let regular = workspaces.filter { $0.kind != .scratchpad }
-        let scratchpads = workspaces.filter { $0.kind == .scratchpad }
+      if !items.workspaces.isEmpty || !items.scratchpads.isEmpty {
+        let regular = items.workspaces
+        let scratchpads = items.scratchpads
         // Switchable workspaces: a Toggle renders the native trailing checkmark
         // on the active one. Clicking any item — including the already-active
         // workspace — activates it (matching the toolbar Activate button).
@@ -139,7 +155,7 @@ struct MenuBarContentView: View {
           Section("Workspaces") {
             ForEach(regular) { workspace in
               Toggle(isOn: Binding(
-                get: { workspace.id == activeId },
+                get: { workspace.id == items.activeWorkspaceID },
                 set: { _ in
                   store.send(.activation(.activate(workspaceId: workspace.id, setFocus: true)))
                 },
@@ -169,11 +185,11 @@ struct MenuBarContentView: View {
       // Quick profile switcher (management — add / duplicate / rename — lives in
       // the main window). Only shown when there's more than one to pick from; the
       // active one carries the native checkmark.
-      if config.profiles.count > 1 {
+      if !items.profiles.isEmpty {
         Section("Profiles") {
-          ForEach(config.profiles) { profile in
+          ForEach(items.profiles) { profile in
             Toggle(isOn: Binding(
-              get: { profile.id == (config.activeProfileId ?? config.profiles.first?.id) },
+              get: { profile.id == items.activeProfileID },
               set: { on in
                 guard on else { return }
                 store.send(.activateProfile(profile.id, focus: nil))
@@ -197,19 +213,13 @@ struct MenuBarContentView: View {
     .keyboardShortcut(",", modifiers: .command)
 
     Button("Check for Updates…") {
-      // Sparkle only activates the app conditionally on the first check, and
-      // not at all on the "you're up to date" alert path — so from a menu bar
-      // extra the first click puts its window behind whatever is frontmost and
-      // reads as nothing happening. Claim the foreground here, inside the click
-      // event, while the system still grants activation rights.
-      NSApp.activate(ignoringOtherApps: true)
       store.send(.checkForUpdatesTapped)
     }
 
     Divider()
 
     Button("Quit") {
-      NSApp.terminate(nil)
+      store.send(.quitTapped)
     }
     .keyboardShortcut("q")
   }

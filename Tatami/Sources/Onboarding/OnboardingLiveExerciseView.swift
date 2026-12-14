@@ -170,7 +170,7 @@ struct OnboardingLiveExerciseHUD: View {
               .toggleStyle(.switch)
             }
             HStack {
-              Button("Try Again") { retry(before: before, after: after) }
+              Button("Try Again") { store.send(.liveTrialRetryButtonTapped(trial.id)) }
               Spacer()
               if isGuidedMode {
                 Button(isLastGuidedExercise ? "Finish Practice" : "Next Lesson") {
@@ -240,10 +240,10 @@ struct OnboardingLiveExerciseHUD: View {
         if let cue = trial.exercise.inputCue(in: store.state, overrideAction: activePreviewCueAction) {
           OnboardingInputDesk(cue: cue, compact: true)
         }
-        if !(isGuidedMode && (isGuidedOverviewOnly || isEnvironmentBlocked)) {
+        if !(isGuidedMode && (store.isGuidedOverviewOnly || store.isEnvironmentBlocked)) {
           OnboardingLiveExercisePreparation(store: store, trial: trial)
             .toggleStyle(.switch)
-        } else if trial.exercise == .alwaysOnTop, hasConfiguredAlwaysOnTop, !store.hasScreenRecording {
+        } else if trial.exercise == .alwaysOnTop, store.hasConfiguredAlwaysOnTop, !store.hasScreenRecording {
           HStack(spacing: 10) {
             Button("Grant Screen Recording") {
               store.send(.grantScreenRecordingButtonTapped)
@@ -264,13 +264,13 @@ struct OnboardingLiveExerciseHUD: View {
           .fixedSize(horizontal: false, vertical: true)
         }
 
-        if isGuidedMode, isGuidedOverviewOnly {
+        if isGuidedMode, store.isGuidedOverviewOnly {
           Button { store.send(.guidedPracticeNext) } label: {
             Text(isLastGuidedExercise ? "Finish Practice" : "Continue to Next Lesson")
               .frame(maxWidth: .infinity)
           }
           .buttonStyle(OnboardingPracticePrimaryButtonStyle())
-        } else if isGuidedMode, isEnvironmentBlocked {
+        } else if isGuidedMode, store.isEnvironmentBlocked {
           HStack(alignment: .top, spacing: 8) {
             Image(systemName: "info.circle.fill")
               .font(.callout)
@@ -296,6 +296,7 @@ struct OnboardingLiveExerciseHUD: View {
           }
           .buttonStyle(OnboardingPracticePrimaryButtonStyle())
         } else {
+          let canStart = store.canStartLiveTrial
           if !canStart {
             if trial.latest == nil || !trial.didAutoPrepareLayout {
               HStack(spacing: 8) {
@@ -369,7 +370,7 @@ struct OnboardingLiveExerciseHUD: View {
     }
     .task(id: trial.id) {
       showsAlternatePreview = false
-      await observe(trial.id)
+      await store.observeLiveTrial(trial.id)
     }
     .task(id: trial.completed) {
       guard trial.completed else { return }
@@ -415,80 +416,29 @@ struct OnboardingLiveExerciseHUD: View {
   @State private var showsSkipStepAlert = false
   @State private var showsEndPracticeAlert = false
 
-  private var hasExistingLiveStack: Bool {
-    trial.latest?.layout.flatMap(OnboardingLiveTrial.firstStackedLeafWindows) != nil
-  }
-
-  private var hasReadyScratchpad: Bool {
-    store.scratchpads.contains { scratchpad in
-      scratchpad.apps.contains { $0.layout == .tiled }
-    }
-  }
-
-  private var hasConfiguredAlwaysOnTop: Bool {
-    store.activeWorkspaces.contains { workspace in
-      workspace.apps.contains { $0.layout == .floating }
-    }
-  }
-
-  private var hasVisibleSharedApp: Bool {
-    !(trial.latest?.sharedWindows.isEmpty ?? true)
-  }
-
-  /// User-configured or hardware-dependent features: when not configured in the
-  /// user's workspaces (or hardware/permissions are unavailable), demonstrate
-  /// how the feature works with an animated preview and let the user continue
-  /// without mutating their configuration.
-  private var isGuidedOverviewOnly: Bool {
-    let displayCount = trial.latest?.displays.count ?? store.displays.count
-    switch trial.exercise {
-    case .stackGroups:
-      return trial.latest != nil && !hasExistingLiveStack
-    case .scratchpad:
-      return !hasReadyScratchpad
-    case .alwaysOnTop:
-      return !hasConfiguredAlwaysOnTop || !store.hasScreenRecording
-    case .sharedApps:
-      return trial.latest != nil && !hasVisibleSharedApp
-    case .workspaceChain:
-      return displayCount < 2 || validChains.isEmpty
-    case .focusDisplay:
-      return displayCount < 2
-    case .switchProfile:
-      return store.draft.profiles.count < 2
-    case .automaticProfile:
-      return true
-    case .shortcut,
-         .gesture:
-      return switchableWorkspaces.count < 2
-    default:
-      return false
-    }
-  }
-
   private var previewExplanation: LocalizedStringResource {
     let displayCount = trial.latest?.displays.count ?? store.displays.count
     switch trial.exercise {
     case .stackGroups:
-      if hasExistingLiveStack {
+      if store.hasExistingLiveStack {
         return "This workspace already uses a Stack Group. Stacked windows share one tile and flip in place with Next Window."
       }
       return "Stack Groups let related apps or multiple windows of one app share a single tile instead of splitting the screen further. You can set them up anytime in Workspace settings."
 
     case .scratchpad:
-      if !hasReadyScratchpad {
+      if !store.hasReadyScratchpad {
         return "A Scratchpad slides a reference app beside whichever workspace you are using, then tucks it away when you are done. You can add one anytime in Workspace settings."
       }
       return trial.exercise.explanation
 
     case .alwaysOnTop:
-      if !hasConfiguredAlwaysOnTop || !store.hasScreenRecording {
+      if !store.hasConfiguredAlwaysOnTop || !store.hasScreenRecording {
         return "When you set an app to Always on Top, it floats above your tiled windows without splitting the layout. You can enable it anytime in Workspace settings after granting Screen Recording."
       }
       return trial.exercise.explanation
 
     case .sharedApps:
-      if trial.latest != nil, !hasVisibleSharedApp {
+      if trial.latest != nil, !store.hasVisibleSharedApp {
         return "Shared Apps stay visible on screen while you switch between workspaces. You can assign apps as Shared anytime in Settings."
       }
       return trial.exercise.explanation
@@ -497,7 +447,7 @@ struct OnboardingLiveExerciseHUD: View {
       if displayCount < 2 {
         return "When you use multiple displays, Workspace Chains let one shortcut open linked workspaces across your screens together. You can set up chains anytime in Settings."
       }
-      if validChains.isEmpty {
+      if store.validChains.isEmpty {
         return "Workspace Chains link workspaces across displays so opening one brings the others up together. You can create chains anytime in Settings."
       }
       return trial.exercise.explanation
@@ -518,13 +468,13 @@ struct OnboardingLiveExerciseHUD: View {
       return "When you set up multiple profiles, Tatami automatically switches to the matching profile as you connect or disconnect displays."
 
     case .shortcut:
-      if switchableWorkspaces.count < 2 {
+      if store.switchableWorkspaces.count < 2 {
         return "Once you have two or more workspaces, a single shortcut switches straight to the next workspace and tiles its apps. You can add another workspace anytime."
       }
       return trial.exercise.explanation
 
     case .gesture:
-      if switchableWorkspaces.count < 2 {
+      if store.switchableWorkspaces.count < 2 {
         return "Once you have two or more workspaces, you can swipe on your trackpad to switch between them. Gestures are off by default so they do not overlap with macOS Spaces."
       }
       return trial.exercise.explanation
@@ -544,142 +494,68 @@ struct OnboardingLiveExerciseHUD: View {
     return .demonstration
   }
 
-  /// True only when external hardware (such as a second monitor or physically
-  /// connecting/disconnecting a display) prevents running this exercise live.
-  private var isEnvironmentBlocked: Bool {
-    let displayCount = trial.latest?.displays.count ?? store.displays.count
-    switch trial.exercise {
-    case .focusDisplay,
-         .workspaceChain:
-      return displayCount < 2
-    case .automaticProfile:
-      return true
-    default:
-      return false
-    }
-  }
-
-  private var canStart: Bool {
-    guard store.canRunLiveCommands, let sample = trial.latest else { return false }
-    let twoWindows = sample.tiledFrames.count >= 2
-    switch trial.exercise {
-    case .stackGroups:
-      return sample.layout.flatMap(OnboardingLiveTrial.firstStackedLeafWindows) != nil
-        || (twoWindows && sample.layout.map(OnboardingLiveTrial.leafCount) ?? 0 >= 2)
-
-    case .swap,
-         .resize:
-      return twoWindows && sample.layout.flatMap { trial.exercise.layoutEdit(in: $0) } != nil
-
-    case .drag:
-      return twoWindows
-
-    case .balance:
-      guard twoWindows, let tree = sample.layout else { return false }
-      let area = sample.layoutWorkArea
-        ?? sample.display.flatMap { d in sample.displayWorkAreas.first { $0.key.matches(d) }?.value }
-        ?? sample.displayWorkAreas.values.first
-        ?? CGRect(x: 0, y: 0, width: 1440, height: 900)
-      let layoutSettings = store.draft.settings.layout
-      let balanced = tree.balancedForCommand(
-        autoBalance: layoutSettings.autoBalance,
-        in: area,
-        gap: CGFloat(layoutSettings.gapInner),
-        splitAxis: layoutSettings.splitType.bspSplitAxis(),
-      )
-      return balanced != tree
-
-    case .zoom:
-      return sample.focused.map {
-        sample.tiledFrames[$0.windowID] != nil && !sample.zoomed.contains($0)
-      } == true
-
-    case .unzoom:
-      return !sample.zoomed.isEmpty
-
-    case .mouseFollowsFocus:
-      return twoWindows && store.draft.settings.focus.mouseFollowsFocus
-
-    case .focusFollowsMouse:
-      return store.draft.settings.focus.focusFollowsMouse
-        && OnboardingDiagramWindow.visibleWindows(frontToBack: sample.windowStack, frames: sample.tiledFrames).count >= 2
-
-    case .borrow,
-         .scratchpad:
-      return sample.borrowed == nil && sample.workspace != nil && borrowTarget(in: sample) != nil
-
-    case .returnBorrow:
-      return !sample.borrowedWindows.isEmpty
-
-    case .alwaysOnTop,
-         .keepPosition:
-      return (trial.exercise != .alwaysOnTop || store.hasScreenRecording)
-        && sample.focused.map { sample.tiledFrames[$0.windowID] != nil && ruleTarget($0, in: sample) } == true
-
-    case .sharedApps:
-      return !sample.sharedWindows.isEmpty && switchableWorkspaces.count >= 2
-
-    case .focusDisplay:
-      return sample.displays.count >= 2 && sample.activeWorkspaces.count >= 2
-
-    case .workspaceChain:
-      return sample.displays.count >= 2 && !validChains.isEmpty
-
-    case .switchProfile:
-      return store.draft.profiles.count >= 2
-
-    case .automaticProfile:
-      return store.draft.profiles.count(where: { $0.autoActivation?.hasConditions == true }) >= 2
-
-    case .shortcut:
-      return switchableWorkspaces.count >= 2 && store.state.shortcut(for: .switchToNextWorkspace) != nil
-
-    case .gesture:
-      return switchableWorkspaces.count >= 2
-        && OnboardingLiveExercise.trialGesture(in: store.draft.settings.gestures) != nil
-
-    case .commandLine,
-         .hook:
-      return sample.workspace != nil && switchableWorkspaces.count >= 2
-
-    case .feedback:
-      return switchableWorkspaces.count >= 2 && store.draft.settings.hud.enabled && store.draft.settings.hud.workspaceSwitch
-    }
-  }
-
   private var readinessHint: LocalizedStringResource {
     if trial.latest == nil {
       return "Checking your windows…"
     }
     return switch trial.exercise {
     case .stackGroups: "Open two tiled windows in the same workspace to stack them."
+
     case .zoom: "Click the window you want to zoom."
+
     case .unzoom: "Zoom a window first to practice restoring the split layout."
+
     case .mouseFollowsFocus where !store.draft.settings.focus.mouseFollowsFocus,
          .focusFollowsMouse where !store.draft.settings.focus.focusFollowsMouse:
       "Turn on the switch above to try it."
+
     case .swap,
          .resize,
          .drag,
          .mouseFollowsFocus,
          .focusFollowsMouse:
       "Open two tiled windows in the same workspace to try the layout."
-    case .balance: "Resize a tile first, then balance the layout."
+
+    case .balance,
+         .resetLayout:
+      if let sample = trial.latest, !sample.zoomed.isEmpty {
+        "Exit zoom before practicing layout changes."
+      } else if let sample = trial.latest, sample.tiledFrames.count >= 2, store.liveLayoutLesson == nil {
+        "These tiles have no room to resize. Try another workspace."
+      } else if store.liveLayoutLesson == nil {
+        "Open two tiled windows in the same workspace to try the layout."
+      } else {
+        trial.exercise == .balance
+          ? "Resize a tile first, then balance the layout."
+          : "Flip a split first, then reset the layout."
+      }
+
     case .alwaysOnTop: "Choose a tiled app and allow screen recording."
+
     case .keepPosition: "Click the window whose position you want to keep."
+
     case .borrow,
          .scratchpad: "Choose a workspace with tiled apps to borrow."
+
     case .returnBorrow: "Borrow a workspace first."
+
     case .sharedApps: "Keep a shared app open and set up two workspaces."
+
     case .focusDisplay:
       (trial.latest?.displays.count ?? 0) < 2 ? "Connect Another Display" : "Open one workspace on each display."
+
     case .workspaceChain:
       (trial.latest?.displays.count ?? 0) < 2 ? "Connect Another Display" : "Add Workspace Chain"
+
     case .switchProfile,
          .automaticProfile: "Set up another profile first."
-    case .shortcut where switchableWorkspaces.count >= 2: "Set a shortcut to try it."
-    case .gesture where switchableWorkspaces.count >= 2: "Choose a gesture to try it."
-    case .feedback where switchableWorkspaces.count >= 2: "Turn on workspace switching feedback to try it."
+
+    case .shortcut where store.switchableWorkspaces.count >= 2: "Set a shortcut to try it."
+
+    case .gesture where store.switchableWorkspaces.count >= 2: "Choose a gesture to try it."
+
+    case .feedback where store.switchableWorkspaces.count >= 2: "Turn on workspace switching feedback to try it."
+
     case .shortcut,
          .gesture,
          .commandLine,
@@ -689,14 +565,6 @@ struct OnboardingLiveExerciseHUD: View {
     }
   }
 
-  private var validChains: [WorkspaceChain] {
-    store.activeProfile?.validateWorkspaceChains().validChains ?? []
-  }
-
-  private var switchableWorkspaces: [Workspace] {
-    store.normalWorkspaces.filter { !$0.apps.isEmpty && !$0.excludeFromCycle }
-  }
-
   private func practiceCueAction(before: OnboardingExerciseSnapshot) -> HotKeyAction? {
     switch trial.exercise {
     case .stackGroups:
@@ -704,41 +572,13 @@ struct OnboardingLiveExerciseHUD: View {
 
     case .scratchpad:
       guard let target = borrowTarget(in: before) else { return nil }
-      return store.state.shortcut(for: .activateWorkspace(target.id)) != nil
-        ? .activateWorkspace(target.id)
-        : .borrowWorkspace(target.id)
+      return store.state.trialBorrowShortcut(for: target.id, exercise: trial.exercise)
 
     case .borrow:
       return borrowTarget(in: before).map { .borrowWorkspace($0.id) }
 
     default:
       return nil
-    }
-  }
-
-  private func retry(before: OnboardingExerciseSnapshot, after: OnboardingExerciseSnapshot) {
-    let createdStackGroupID = trial.createdStackGroupID
-    let stackWorkspaceID = before.workspace
-    store.send(.liveTrialOpened(trial.exercise))
-    switch trial.exercise {
-    case .stackGroups:
-      if let stackWorkspaceID, let createdStackGroupID {
-        store.send(.liveTrialStackGroupReverted(stackWorkspaceID, createdStackGroupID))
-      }
-
-    case .borrow,
-         .scratchpad:
-      if let host = after.workspace {
-        store.send(.liveReturnTapped(hostID: host))
-      }
-
-    case .returnBorrow:
-      if let borrowed = before.borrowed, let host = after.workspace {
-        store.send(.liveBorrowTapped(workspaceID: borrowed, hostID: host))
-      }
-
-    default:
-      break
     }
   }
 
@@ -951,33 +791,26 @@ struct OnboardingLiveExerciseHUD: View {
       }
       return ExercisePreview(before: before, after: after, cueAction: cueAction)
 
-    case .balance:
-      let layoutSettings = store.draft.settings.layout
-      let balanceTree: (BSPNode<WindowKey>) -> BSPNode<WindowKey> = { candidate in
-        candidate.balancedForCommand(
-          autoBalance: layoutSettings.autoBalance,
-          in: area,
-          gap: gap,
-          splitAxis: layoutSettings.splitType.bspSplitAxis(),
-        )
-      }
-      let tree: BSPNode<WindowKey>
-      if let liveTree = current.layout, balanceTree(liveTree) != liveTree {
-        tree = liveTree
-      } else if let liveTree = current.layout, liveTree.windows.count >= 2 {
-        let skewed = liveTree.applying(.setRatio(path: [], ratio: 0.34))
-        tree = balanceTree(skewed) != skewed
-          ? skewed
-          : syntheticTwoTileTree(from: current, ratio: 0.34, before: &before, after: &after)
-      } else {
-        tree = syntheticTwoTileTree(from: current, ratio: 0.34, before: &before, after: &after)
-      }
-      let nextTree = balanceTree(tree)
-      guard nextTree != tree else { return nil }
-      before.layout = tree
-      applyFrames(from: tree, in: area, gap: gap, to: &before)
-      after.layout = nextTree
-      applyFrames(from: nextTree, in: area, gap: gap, to: &after)
+    case .balance,
+         .resetLayout:
+      let workArea = current.layoutWorkArea ?? area
+      let tree: BSPNode<WindowKey> =
+        if let liveTree = current.layout, case .branch = liveTree {
+          liveTree
+        } else {
+          syntheticTwoTileTree(from: current, ratio: 0.5, before: &before, after: &after)
+        }
+      guard let lesson = trial.exercise.layoutLesson(
+        for: tree,
+        in: workArea,
+        settings: store.draft.settings.layout,
+        excluding: before.zoomed,
+        observed: tree == current.layout ? current.tiledFrames : nil,
+      ) else { return nil }
+      before.layout = lesson.before
+      after.layout = lesson.after
+      for (key, frame) in lesson.beforeFrames { before.windows[key.windowID] = frame }
+      for (key, frame) in lesson.afterFrames { after.windows[key.windowID] = frame }
       return ExercisePreview(before: before, after: after)
 
     case .drag:
@@ -1414,10 +1247,10 @@ struct OnboardingLiveExerciseHUD: View {
           before.activeTileIDs = Set(tree.windows.map(\.windowID))
         }
       }
-      let chainMembers = validChains.first?.workspaceIDs ?? switchableWorkspaces.prefix(2).map(\.id)
-      let firstWorkspace = chainMembers.first.flatMap { store.draft.workspace(id: $0) } ?? switchableWorkspaces.first
+      let chainMembers = store.validChains.first?.workspaceIDs ?? store.switchableWorkspaces.prefix(2).map(\.id)
+      let firstWorkspace = chainMembers.first.flatMap { store.draft.workspace(id: $0) } ?? store.switchableWorkspaces.first
       let secondWorkspace = chainMembers.dropFirst().first.flatMap { store.draft.workspace(id: $0) }
-        ?? switchableWorkspaces.first { $0.id != firstWorkspace?.id }
+        ?? store.switchableWorkspaces.first { $0.id != firstWorkspace?.id }
       after.activeTileIDs = []
       after.windowStack = []
       let firstIDs = injectSyntheticWorkspace(
@@ -1502,7 +1335,7 @@ struct OnboardingLiveExerciseHUD: View {
   }
 
   private func nextSwitchableWorkspace(from currentID: Workspace.ID?) -> Workspace? {
-    let list = switchableWorkspaces
+    let list = store.switchableWorkspaces
     guard let currentID, let idx = list.firstIndex(where: { $0.id == currentID }) else {
       return list.first
     }
@@ -1612,27 +1445,8 @@ struct OnboardingLiveExerciseHUD: View {
     return keys.map(\.windowID)
   }
 
-  private func ruleTarget(_ key: WindowKey, in sample: OnboardingExerciseSnapshot) -> Bool {
-    sample.workspace.flatMap { store.draft.workspace(id: $0) }?.apps
-      .contains { $0.bundleIdentifier == key.bundleId } == true
-  }
-
   private func borrowTarget(in sample: OnboardingExerciseSnapshot) -> Workspace? {
-    store.activeWorkspaces.first { workspace in
-      workspace.id != sample.workspace
-        && workspace.kind == (trial.exercise == .scratchpad ? .scratchpad : .normal)
-        && workspace.apps.contains { $0.layout == .tiled }
-        && !sample.activeWorkspaces.values.contains(workspace.id)
-    }
-  }
-
-  private func observe(_ id: UUID) async {
-    while !Task.isCancelled, store.liveTrial?.id == id, store.liveTrial?.completed != true {
-      await store.send(.liveTrialReadRequested(id)).finish()
-      do {
-        try await Task.sleep(for: .milliseconds(350))
-      } catch { return }
-    }
+    store.state.trialBorrowTargets(in: sample, for: trial.exercise).first
   }
 
 }
@@ -1772,9 +1586,17 @@ private struct OnboardingLiveExercisePreparation: View {
          .resize,
          .drag,
          .zoom,
-         .unzoom,
-         .balance:
+         .unzoom:
       workspacePicker
+
+    case .balance,
+         .resetLayout:
+      workspacePicker
+      if store.liveLayoutLesson?.preparation != nil {
+        Button(trial.exercise == .balance ? "Resize Window" : "Flip split") {
+          store.send(.liveTrialLayoutExampleTapped)
+        }
+      }
 
     case .commandLine,
          .hook:
@@ -1794,7 +1616,7 @@ private struct OnboardingLiveExercisePreparation: View {
 
   @ContentBuilder
   private var chainPicker: some View {
-    let chains = store.activeProfile?.validateWorkspaceChains().validChains ?? []
+    let chains = store.validChains
     if chains.isEmpty, let source = trial.latest?.workspace {
       Menu("Link a Workspace to \(store.state.workspaceName(source))") {
         ForEach(store.normalWorkspaces.filter { $0.id != source && !$0.apps.isEmpty }) { workspace in
@@ -1894,19 +1716,16 @@ private struct OnboardingLiveExerciseActions: View {
     case .borrow,
          .scratchpad:
       Text("Choose Where to Borrow")
-      Picker("Workspaces", selection: $selectedBorrowWorkspace) {
+      Picker("Workspaces", selection: Binding(
+        get: { store.trialBorrowTarget },
+        set: { store.send(.liveTrialBorrowSelectionChanged(trial.id, $0)) },
+      )) {
         ForEach(borrowTargets) { workspace in
           Text(workspace.name).tag(Optional(workspace.id))
         }
       }
-      .onAppear { selectedBorrowWorkspace = borrowTargets.first?.id }
-      if let workspace = selectedBorrowWorkspace {
-        let action: HotKeyAction =
-          if trial.exercise == .scratchpad, store.state.shortcut(for: .activateWorkspace(workspace)) != nil {
-            .activateWorkspace(workspace)
-          } else {
-            .borrowWorkspace(workspace)
-          }
+      if let workspace = store.trialBorrowTarget {
+        let action = store.state.trialBorrowShortcut(for: workspace, exercise: trial.exercise)
         HStack(spacing: 10) {
           HStack {
             direction(.left, workspace: workspace)
@@ -1949,16 +1768,12 @@ private struct OnboardingLiveExerciseActions: View {
       }
 
     case .commandLine:
-      if let next = store.normalWorkspaces.first(where: { $0.id != before.workspace && !$0.apps.isEmpty }) {
+      if let next = store.trialCommandTarget {
+        let copiedCommand = trial.copiedCommand
         Text("Run the command in Terminal.")
-        OnboardingAutomationTrace(command: "tatami workspace activate " + shellQuoted(next.name), target: next.name)
+        OnboardingAutomationTrace(command: OnboardingLiveTrial.activationCommandPreview(next.name), target: next.name)
         Button {
-          let executable = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/tatami").path
-          let socket = ProcessInfo.processInfo.environment["TATAMI_SOCKET_PATH"]
-          let prefix = socket.map { "TATAMI_SOCKET_PATH=\(shellQuoted($0)) " } ?? ""
-          let command = "\(prefix)\(shellQuoted(executable)) workspace activate \(next.id.uuidString)"
-          NSPasteboard.general.clearContents()
-          copiedCommand = NSPasteboard.general.setString(command, forType: .string)
+          store.send(.liveTrialCommandCopyButtonTapped(trial.id))
         } label: {
           Label(
             copiedCommand ? "Command Copied" : "Copy Workspace Command",
@@ -1973,7 +1788,7 @@ private struct OnboardingLiveExerciseActions: View {
 
     case .workspaceChain:
       Menu("Choose One Workspace") {
-        let chains = store.activeProfile?.validateWorkspaceChains().validChains ?? []
+        let chains = store.validChains
         let members = Set(chains.flatMap(\.workspaceIDs))
         ForEach(store.normalWorkspaces.filter { $0.id != before.workspace && members.contains($0.id) }) { workspace in
           Button(workspace.name) { store.send(.liveWorkspaceSelected(workspace.id)) }
@@ -2016,9 +1831,6 @@ private struct OnboardingLiveExerciseActions: View {
 
   // MARK: Private
 
-  @State private var selectedBorrowWorkspace: Workspace.ID?
-  @State private var copiedCommand = false
-
   @ContentBuilder
   private var inlineShortcut: some View {
     if let action = trial.exercise.shortcutAction {
@@ -2039,14 +1851,7 @@ private struct OnboardingLiveExerciseActions: View {
   }
 
   private var borrowTargets: [Workspace] {
-    store.activeWorkspaces.filter {
-      $0.id != before.workspace && $0.kind == (trial.exercise == .scratchpad ? .scratchpad : .normal)
-        && $0.apps.contains { $0.layout == .tiled } && !before.activeWorkspaces.values.contains($0.id)
-    }
-  }
-
-  private func shellQuoted(_ value: String) -> String {
-    "'" + value.replacing("'", with: "'\\''") + "'"
+    store.state.trialBorrowTargets(in: before, for: trial.exercise)
   }
 
   private func direction(_ edge: BorrowEdge, workspace: Workspace.ID) -> some View {
@@ -2628,7 +2433,8 @@ extension OnboardingLiveExercise {
     case .drag: "Drag a window’s title bar onto another tile’s edge (top, bottom, left, right) to place it there, or onto the center to swap positions."
     case .zoom: "Let the focused window fill the display without creating a native fullscreen Space."
     case .unzoom: "Press the same Zoom shortcut again to bring your split layout back."
-    case .balance: "Reset your windows to a balanced BSP layout with even splits."
+    case .balance: "Even out rows and columns while keeping the current arrangement."
+    case .resetLayout: "Rebuild the layout from the current tile order and keep stacks together."
     case .mouseFollowsFocus: "When you move focus in any direction (← ↑ ↓ →) or cycle windows, the pointer follows automatically."
     case .focusFollowsMouse: "Move the pointer over another window to give it keyboard focus without clicking."
     case .focusDisplay: "Move keyboard focus to the next or previous display without rearranging either workspace."
@@ -2662,6 +2468,7 @@ extension OnboardingLiveExercise {
     case .zoom,
          .unzoom: .toggleFullscreen
     case .balance: .balance
+    case .resetLayout: .resetLayout
     case .mouseFollowsFocus: .cycleNextWindow
     case .focusDisplay: .focusNextDisplay
     case .returnBorrow: .dismissBorrow
@@ -2690,7 +2497,16 @@ extension OnboardingLiveExercise {
     overrideAction: HotKeyAction? = nil,
   ) -> OnboardingInputCue? {
     if let action = overrideAction ?? shortcutAction {
-      return state.shortcut(for: action).map { .keyboard($0.symbols) } ?? .click
+      if let shortcut = state.shortcut(for: action) {
+        return .keyboard(shortcut.symbols)
+      }
+      if
+        self == .balance || self == .resetLayout,
+        let gesture = state.draft.settings.gestures.practiceGesture(for: action)
+      {
+        return .trackpad(gesture)
+      }
+      return .click
     }
     switch self {
     case .gesture: return OnboardingLiveExercise.trialGesture(in: state.draft.settings.gestures).map(OnboardingInputCue.trackpad)
@@ -2739,6 +2555,8 @@ extension OnboardingLiveExercise {
     case .unzoom: "The window is back in the split layout."
 
     case .balance: "Layout Balanced"
+
+    case .resetLayout: "Layout Reset"
 
     case .mouseFollowsFocus: "The pointer moved to the focused window."
 

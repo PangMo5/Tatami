@@ -528,6 +528,45 @@ struct ConfigDecodeTests {
 /// the parse and the resulting bindings being conflict-free.
 struct RecommendedShortcutsTests {
   @Test
+  func `layout reset is recommended only on fresh installs and never captures an existing shortcut`() throws {
+    let recommended = AppSettings.Shortcuts.recommended
+    #expect(recommended.balance?.symbols == "⌃⌥E")
+    #expect(recommended.resetLayout?.symbols == "⌃⌥R")
+
+    let legacy = try TOMLDecoder().decode(
+      AppConfig.self,
+      from: "[settings.shortcuts]\nbalance = \"ctrl + alt - r\"",
+    )
+    #expect(legacy.settings.shortcuts.balance == recommended.resetLayout)
+    #expect(legacy.settings.shortcuts.resetLayout == nil)
+    #expect(!legacy.hotKeyBindings.contains { $0.action == .resetLayout })
+    let restored = try TOMLDecoder().decode(AppConfig.self, from: TOMLEncoder().encode(legacy))
+    #expect(restored.settings.shortcuts == legacy.settings.shortcuts)
+  }
+
+  @Test
+  func `balance and reset preserve distinct shortcut and gesture bindings`() throws {
+    let toml = """
+      [settings.shortcuts]
+      balance = "ctrl + alt - r"
+      resetLayout = "ctrl + alt - e"
+
+      [settings.gestures.threeFinger]
+      up = "balanceLayout"
+      down = "resetLayout"
+      """
+    let config = try TOMLDecoder().decode(AppConfig.self, from: toml)
+    let restored = try TOMLDecoder().decode(AppConfig.self, from: TOMLEncoder().encode(config))
+    let settings = restored.settings
+    #expect(settings.shortcuts.balance?.symbols == "⌃⌥R")
+    #expect(settings.shortcuts.resetLayout?.symbols == "⌃⌥E")
+    #expect(settings.gestures.threeFinger.up == .balanceLayout)
+    #expect(settings.gestures.threeFinger.down == .resetLayout)
+    #expect(restored.hotKeyBindings.first { $0.action == .balance }?.hotKey == settings.shortcuts.balance)
+    #expect(restored.hotKeyBindings.first { $0.action == .resetLayout }?.hotKey == settings.shortcuts.resetLayout)
+  }
+
+  @Test
   func `every intended binding parses`() {
     let s = AppSettings.Shortcuts.recommended
     let bound: [HotKey?] = [
@@ -550,6 +589,7 @@ struct RecommendedShortcutsTests {
       s.toggleOrientation,
       s.toggleFullscreen,
       s.balance,
+      s.resetLayout,
       s.toggleFloating,
       s.toggleSharedFloating,
       s.toggleSpaceActivated,

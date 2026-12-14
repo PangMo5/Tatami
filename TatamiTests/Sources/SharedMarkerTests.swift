@@ -11,6 +11,23 @@ struct SharedMarkerTests {
   // MARK: Internal
 
   @Test
+  func `ordinary badges avoid native snapping and still respect covers at either level`() {
+    let frame = CGRect(x: 0, y: 0, width: 200, height: 200)
+    let corner = CGRect(x: 165, y: 165, width: 18, height: 18)
+    let native = Self.surface(10, frame)
+    let layer = MarkerWindowStack.nativeBadgeLevel(ownerLayer: 0)
+    #expect(layer == 1)
+    #expect(MarkerWindowStack.nativeBadgeLevel(ownerLayer: 3) == 3)
+    let badge = Self.surface(90, corner, layer: layer)
+    #expect(MarkerWindowStack([badge, native]).exposure(of: corner, on: 10, ignoring: [90]) == .exposed)
+    for level in [0, layer] {
+      let cover = Self.surface(20, frame, layer: level)
+      let stack = MarkerWindowStack([badge, cover, native])
+      #expect(stack.exposure(of: corner, on: 10, ignoring: [90]) == .covered(.init(pid: 20, windowID: 20, bundleId: "")))
+    }
+  }
+
+  @Test
   func `a badge above the front window cannot expose its covered owner`() {
     let firstFrame = CGRect(x: 0, y: 0, width: 240, height: 220)
     let secondFrame = firstFrame.offsetBy(dx: 300, dy: 0)

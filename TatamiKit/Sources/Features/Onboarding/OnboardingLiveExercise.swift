@@ -4,6 +4,23 @@
 import CoreGraphics
 import Foundation
 
+extension AppSettings.Gestures {
+  /// Practice only advertises a gesture when it can actually dispatch the
+  /// requested command. Use the same mapping as the live input dispatcher.
+  public func practiceGesture(for command: HotKeyAction) -> TrackpadGesture? {
+    guard enabled else { return nil }
+    for count in [3, 4] {
+      for direction in GestureDirection.allCases {
+        let gesture = TrackpadGesture(fingerCount: count, direction: direction)
+        if action(for: gesture).hotKeyAction == command {
+          return gesture
+        }
+      }
+    }
+    return nil
+  }
+}
+
 // MARK: - OnboardingLiveExercise
 
 public enum OnboardingLiveExercise: String, CaseIterable, Codable, Hashable, Identifiable, Sendable {
@@ -14,6 +31,7 @@ public enum OnboardingLiveExercise: String, CaseIterable, Codable, Hashable, Ide
   case zoom
   case unzoom
   case balance
+  case resetLayout
   case mouseFollowsFocus
   case focusFollowsMouse
   case borrow
@@ -42,6 +60,7 @@ public enum OnboardingLiveExercise: String, CaseIterable, Codable, Hashable, Ide
     .zoom,
     .unzoom,
     .balance,
+    .resetLayout,
     .mouseFollowsFocus,
     .focusFollowsMouse,
     .scratchpad,
@@ -67,6 +86,7 @@ public enum OnboardingLiveExercise: String, CaseIterable, Codable, Hashable, Ide
     case .zoom: "Zoom"
     case .unzoom: "Restore Split Layout"
     case .balance: "Balance Layout"
+    case .resetLayout: "Reset Layout"
     case .mouseFollowsFocus: "Mouse follows focus (MFF)"
     case .focusFollowsMouse: "Focus follows mouse (FFM)"
     case .borrow: "Borrow"
@@ -96,6 +116,7 @@ public enum OnboardingLiveExercise: String, CaseIterable, Codable, Hashable, Ide
          .zoom,
          .balance: "rectangle.split.2x1"
     case .unzoom: "arrow.down.right.and.arrow.up.left"
+    case .resetLayout: "arrow.counterclockwise"
     case .mouseFollowsFocus,
          .focusFollowsMouse: "cursorarrow.motionlines"
     case .borrow,
@@ -124,7 +145,8 @@ public enum OnboardingLiveExercise: String, CaseIterable, Codable, Hashable, Ide
          .drag,
          .zoom,
          .unzoom,
-         .balance:
+         .balance,
+         .resetLayout:
       "Tiling"
     case .mouseFollowsFocus,
          .focusFollowsMouse:
@@ -153,7 +175,7 @@ public enum OnboardingLiveExercise: String, CaseIterable, Codable, Hashable, Ide
 
   public static func exercises(for step: OnboardingStep) -> [Self] {
     switch step {
-    case .tiling: [.stackGroups, .swap, .resize, .drag, .zoom, .balance]
+    case .tiling: [.stackGroups, .swap, .resize, .drag, .zoom, .balance, .resetLayout]
     case .focusAndCycling: [.mouseFollowsFocus, .focusFollowsMouse]
     case .borrow: [.borrow, .scratchpad, .returnBorrow]
     case .floating: [.keepPosition, .alwaysOnTop, .sharedApps]
@@ -196,9 +218,118 @@ public enum OnboardingLiveExercise: String, CaseIterable, Codable, Hashable, Ide
     case .balance:
       return .balance
 
+    case .resetLayout:
+      return .resetLayout
+
     default:
       return nil
     }
+  }
+
+  public func layoutLesson(
+    for tree: BSPNode<WindowKey>,
+    in area: CGRect,
+    settings: AppSettings.Layout,
+    excluding zoomed: Set<WindowKey> = [],
+    observed: [CGWindowID: CGRect]? = nil,
+  ) -> OnboardingLayoutLesson<WindowKey>? {
+    let native = observed.map { frames in
+      Dictionary(uniqueKeysWithValues: tree.windows.compactMap { key in
+        frames[key.windowID].map { (key, $0) }
+      })
+    }
+    return OnboardingLayoutLesson(
+      exercise: self,
+      tree: tree,
+      area: area,
+      settings: settings,
+      bundleID: \.bundleId,
+      zoomed: zoomed,
+      observed: native,
+    )
+  }
+}
+
+// MARK: - OnboardingLayoutLesson
+
+/// Preview, readiness, and the sandbox must all agree on which edits are
+/// visible. A ratio change alone can round away or hit a window's minimum.
+public struct OnboardingLayoutLesson<Window: Hashable & Sendable>: Equatable, Sendable {
+
+  // MARK: Lifecycle
+
+  init?(
+    exercise: OnboardingLiveExercise,
+    tree: BSPNode<Window>,
+    area: CGRect,
+    settings: AppSettings.Layout,
+    bundleID: KeyPath<Window, String>,
+    zoomed: Set<Window> = [],
+    observed: [Window: CGRect]? = nil,
+  ) {
+    guard case .branch(let root) = tree, !area.isEmpty, let command = exercise.layoutEdit(in: tree) else { return nil }
+    let examples: [LayoutEditOp]
+    switch exercise {
+    case .balance:
+      // If growing one side is clamped, try the other side.
+      let ratios = root.ratio >= 0.5 ? [0.34, 0.66] : [0.66, 0.34]
+      examples = ratios.map { .setRatio(path: [], ratio: CGFloat($0)) }
+
+    case .resetLayout:
+      examples = [.toggleOrientation(branchPath: [])]
+
+    default:
+      return nil
+    }
+    let gap = CGFloat(settings.gapInner)
+    let minimums = settings.minimumSizeByBundleId()
+    func frames(_ input: BSPNode<Window>) -> [Window: CGRect] {
+      let rendered = input.presentationFrames(
+        in: area,
+        gap: gap,
+        fullscreenZoomed: zoomed,
+        minimumSize: { minimums[$0[keyPath: bundleID]] ?? .zero },
+      )
+      guard let observed else { return rendered }
+      return rendered.filter { observed[$0.key] != nil }
+    }
+    let original = frames(tree)
+    for edit in [nil] + examples.map(Optional.some) {
+      let start = edit.map { tree.applying($0) } ?? tree
+      let startFrames = edit == nil ? original : frames(start)
+      if edit != nil {
+        guard visiblyChanged(original, startFrames), visiblyChanged(observed ?? original, startFrames) else { continue }
+      }
+      let result = start.applying(command, in: area, gap: gap, splitAxis: settings.splitType.bspSplitAxis(), excluding: zoomed)
+      guard result != start else { continue }
+      let resultFrames = frames(result)
+      let actual = edit == nil ? (observed ?? original) : startFrames
+      guard visiblyChanged(startFrames, resultFrames), visiblyChanged(actual, resultFrames) else { continue }
+      before = start
+      after = result
+      beforeFrames = actual
+      afterFrames = resultFrames
+      preparation = edit
+      return
+    }
+    return nil
+  }
+
+  // MARK: Public
+
+  public let before: BSPNode<Window>
+  public let after: BSPNode<Window>
+  public let beforeFrames: [Window: CGRect]
+  public let afterFrames: [Window: CGRect]
+  public let preparation: LayoutEditOp?
+
+}
+
+private func visiblyChanged<ID>(_ before: [ID: CGRect], _ after: [ID: CGRect]) -> Bool {
+  before.contains { id, old in
+    guard let frame = after[id] else { return false }
+    return abs(old.width - frame.width) > 2 || abs(old.height - frame.height) > 2
+      || abs(old.minX - frame.minX) > 2 || abs(old.minY - frame.minY) > 2
   }
 }
 
@@ -391,6 +522,8 @@ public struct OnboardingLiveTrial: Equatable, Identifiable, Sendable {
   public var didAutoPrepareLayout = false
   public var autoPrepareAttempts = 0
   public var createdStackGroupID: UUID?
+  public var selectedBorrowWorkspace: Workspace.ID?
+  public var copiedCommand = false
 
   public var completed: Bool {
     guard let before, let after = latest else { return false }
@@ -427,15 +560,10 @@ public struct OnboardingLiveTrial: Equatable, Identifiable, Sendable {
         after.tiledFrames[id].map { abs(old.width - $0.width) > 2 || abs(old.height - $0.height) > 2 } == true
       }
 
-    case .balance:
-      return observedInput && changedSameLayout && before.layout != after.layout && before.tiledFrames.contains { id, old in
-        after.tiledFrames[id].map {
-          abs(old.width - $0.width) > 2
-            || abs(old.height - $0.height) > 2
-            || abs(old.minX - $0.minX) > 2
-            || abs(old.minY - $0.minY) > 2
-        } == true
-      }
+    case .balance,
+         .resetLayout:
+      guard let expectedLayout, after.layout == expectedLayout, before.layout != expectedLayout else { return false }
+      return observedInput && changedSameLayout && visiblyChanged(before.tiledFrames, after.tiledFrames)
 
     case .zoom:
       return observedInput && before.workspace == after.workspace
@@ -514,6 +642,10 @@ public struct OnboardingLiveTrial: Equatable, Identifiable, Sendable {
     }
   }
 
+  public static func activationCommandPreview(_ name: String) -> String {
+    "tatami workspace activate " + shellQuoted(name)
+  }
+
   /// Returns the window list of the first automatically stacked leaf (2+ windows),
   /// if any exists in `node`.
   public static func firstStackedLeafWindows(in node: BSPNode<WindowKey>) -> [WindowKey]? {
@@ -580,6 +712,12 @@ public struct OnboardingLiveTrial: Equatable, Identifiable, Sendable {
     }
     return pair
   }
+
+  // MARK: Internal
+
+  /// Captured when the user arms the lesson. An unrelated edit to the same
+  /// windows cannot complete a Balance or Reset exercise.
+  var expectedLayout: BSPNode<WindowKey>?
 
   // MARK: Private
 

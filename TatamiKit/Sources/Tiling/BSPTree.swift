@@ -361,8 +361,7 @@ extension BSPNode {
     return out
   }
 
-  /// Number of leaves (not windows). Used by `balanced(axis:)` to weigh
-  /// each subtree by structural depth.
+  /// Number of tiles in the tree. Each stack counts as one tile.
   public var leafCount: Int {
     switch self {
     case .leaf: 1
@@ -373,18 +372,24 @@ extension BSPNode {
   /// Path of left/right turns from the root to the leaf containing
   /// `window`, or `nil` if it isn't in the tree.
   public func pathTo(window: WindowID) -> [Side]? {
-    switch self {
-    case .leaf(let leaf):
-      return leaf.contains(window) ? [] : nil
-    case .branch(let b):
-      if let l = b.left.pathTo(window: window) {
-        return [.left] + l
+    var path = [Side]()
+    func visit(_ node: BSPNode) -> Bool {
+      switch node {
+      case .leaf(let leaf): return leaf.contains(window)
+      case .branch(let branch):
+        path.append(.left)
+        if visit(branch.left) {
+          return true
+        }
+        path[path.count - 1] = .right
+        if visit(branch.right) {
+          return true
+        }
+        path.removeLast()
+        return false
       }
-      if let r = b.right.pathTo(window: window) {
-        return [.right] + r
-      }
-      return nil
     }
+    return visit(self) ? path : nil
   }
 
   /// Subtree at the given path. Returns `self` if the path runs past
@@ -408,31 +413,7 @@ extension BSPNode {
     minimumSize: (WindowID) -> CGSize = { _ in .zero },
     overflowPriority: (WindowID) -> UInt64 = { _ in 0 },
   ) -> CGRect {
-    let measured = measuredMinimumSizes(
-      gap: gap,
-      minimumSize: minimumSize,
-      overflowPriority: overflowPriority,
-    )
-    var rect = workArea
-    var node = self
-    var measureNode = measured
-    for side in path {
-      guard
-        case .branch(let b) = node,
-        case .branch(_, let leftMeasure, let rightMeasure) = measureNode
-      else { return rect }
-      let (l, r) = Self.subdivideBranch(
-        b,
-        in: rect,
-        gap: gap,
-        leftMeasure: leftMeasure,
-        rightMeasure: rightMeasure,
-      )
-      rect = side == .left ? l : r
-      node = side == .left ? b.left : b.right
-      measureNode = side == .left ? leftMeasure : rightMeasure
-    }
-    return rect
+    walk(path, in: workArea, gap: gap, minimumSize: minimumSize, overflowPriority: overflowPriority) { _, _, _ in }
   }
 
   /// Minimum bounding size required by this subtree along both axes after
@@ -450,6 +431,42 @@ extension BSPNode {
   }
 
   // MARK: Private
+
+  private func walk(
+    _ path: [Side],
+    in workArea: CGRect,
+    gap: CGFloat,
+    minimumSize: (WindowID) -> CGSize,
+    overflowPriority: (WindowID) -> UInt64,
+    visitAncestor: (Int, SplitAxis, CGRect) -> Void,
+  ) -> CGRect {
+    let measured = measuredMinimumSizes(
+      gap: gap,
+      minimumSize: minimumSize,
+      overflowPriority: overflowPriority,
+    )
+    var rect = workArea
+    var node = self
+    var measureNode = measured
+    for (depth, side) in path.enumerated() {
+      guard
+        case .branch(let b) = node,
+        case .branch(_, let leftMeasure, let rightMeasure) = measureNode
+      else { return rect }
+      visitAncestor(depth, b.split, rect)
+      let (l, r) = Self.subdivideBranch(
+        b,
+        in: rect,
+        gap: gap,
+        leftMeasure: leftMeasure,
+        rightMeasure: rightMeasure,
+      )
+      rect = side == .left ? l : r
+      node = side == .left ? b.left : b.right
+      measureNode = side == .left ? leftMeasure : rightMeasure
+    }
+    return rect
+  }
 
   /// Append tree-order window ids into a shared buffer — avoids the
   /// per-branch `left.windows + right.windows` concatenation that
@@ -476,15 +493,22 @@ extension BSPNode {
     in rect: CGRect,
     defaultRatio: CGFloat = 0.5,
   ) -> BSPNode? {
-    var tree: BSPNode? = nil
-    for window in windows {
-      if let current = tree {
-        tree = current.inserting(window, in: rect, defaultRatio: defaultRatio)
-      } else {
-        tree = .leaf(window)
-      }
+    guard let first = windows.first else { return nil }
+    // Shallowest-first insertion splits branches in breadth-first order.
+    // At branch i the left leaf keeps its occupant and the right starts
+    // with windows[i]. Construct each branch once, including a partial row.
+    func buildBranch(_ index: Int, occupant: WindowID, area: CGRect) -> BSPNode {
+      guard index < windows.count else { return .leaf(occupant) }
+      let split: SplitAxis = area.width >= area.height ? .vertical : .horizontal
+      let (left, right) = split.subdivide(area, ratio: defaultRatio, gap: 0)
+      return .branch(BSPBranch(
+        split: split,
+        ratio: defaultRatio,
+        left: buildBranch(index * 2, occupant: occupant, area: left),
+        right: buildBranch(index * 2 + 1, occupant: windows[index], area: right),
+      ))
     }
-    return tree
+    return buildBranch(1, occupant: first, area: rect)
   }
 }
 
@@ -510,22 +534,7 @@ extension BSPNode {
     viewSplitType: SplitAxis? = nil,
     globalPlacement: Child = .second,
   ) -> BSPNode {
-    let info = leafInfos(currentRect: rect)
-    let target: LeafInfoT? = {
-      if
-        let anchor,
-        let hit = info.first(where: { leaf in
-          if case .leaf(let l) = self.subtree(at: leaf.path) {
-            return l.contains(anchor)
-          }
-          return false
-        })
-      {
-        return hit
-      }
-      return info.min(by: { $0.depth < $1.depth })
-    }()
-    guard let target else { return .leaf(window) }
+    let target = insertionTarget(near: anchor, in: rect)
     return replacing(path: target.path) { node in
       guard case .leaf(var leaf) = node else { return node }
       if leaf.insertDirection == .stack {
@@ -910,68 +919,38 @@ extension BSPNode {
     overflowPriority: (WindowID) -> UInt64 = { _ in 0 },
   ) -> [Side]? {
     guard let path = pathTo(window: window) else { return nil }
-    let windowRect = rect(
-      at: path,
+    let targetAxis: SplitAxis = (direction == .east || direction == .west) ? .vertical : .horizontal
+    var ancestors = [(depth: Int, rect: CGRect)]()
+    let windowRect = walk(
+      path,
       in: workArea,
       gap: gap,
       minimumSize: minimumSize,
       overflowPriority: overflowPriority,
-    )
-    let targetAxis: SplitAxis = (direction == .east || direction == .west)
-      ? .vertical
-      : .horizontal
-    // Walk from the root toward the leaf, keeping the deepest ancestor
-    // whose area extends past the window in the requested direction.
-    var bestPath: [Side]?
-    for i in (0..<path.count).reversed() {
-      let candidatePath = Array(path.prefix(i))
-      let candidateRect = rect(
-        at: candidatePath,
-        in: workArea,
-        gap: gap,
-        minimumSize: minimumSize,
-        overflowPriority: overflowPriority,
-      )
-      guard
-        case .branch(let b) = subtree(at: candidatePath),
-        b.split == targetAxis
-      else { continue }
-      let extendsPast: Bool =
-        switch direction {
-        case .north: candidateRect.minY < windowRect.minY
-        case .south: candidateRect.maxY > windowRect.maxY
-        case .west: candidateRect.minX < windowRect.minX
-        case .east: candidateRect.maxX > windowRect.maxX
-        }
-      if extendsPast {
-        bestPath = candidatePath
-        break
+    ) { depth, split, rect in
+      if split == targetAxis {
+        ancestors.append((depth, rect))
       }
     }
-    return bestPath
+    for ancestor in ancestors.reversed() {
+      let extendsPast: Bool =
+        switch direction {
+        case .north: ancestor.rect.minY < windowRect.minY
+        case .south: ancestor.rect.maxY > windowRect.maxY
+        case .west: ancestor.rect.minX < windowRect.minX
+        case .east: ancestor.rect.maxX > windowRect.maxX
+        }
+      if extendsPast {
+        return Array(path.prefix(ancestor.depth))
+      }
+    }
+    return nil
   }
 }
 
 // MARK: - Balance / rotate / mirror
 
 extension BSPNode {
-  /// Apply the explicit Balance command using the auto-balance preference.
-  /// When automatic balancing is off, rebuild the leaves into the canonical
-  /// recursive BSP topology. Enabled modes retain their leaf-weighted behavior
-  /// on the configured axes.
-  public func balancedForCommand(
-    autoBalance: AutoBalanceMode,
-    in rect: CGRect,
-    gap: CGFloat = 0,
-    splitAxis: SplitAxis? = nil,
-  ) -> BSPNode {
-    if autoBalance == .none {
-      bspBalanced(in: rect, gap: gap, splitAxis: splitAxis)
-    } else {
-      balanced(axis: autoBalance)
-    }
-  }
-
   /// Rebuild into a master-and-remainder BSP: the first leaf occupies half of
   /// the current region, then each following leaf takes half of the remaining
   /// region. Existing leaf payload and stack metadata stay intact.
@@ -1009,32 +988,72 @@ extension BSPNode {
     return build(0, in: rect)
   }
 
-  /// Equalize every split per axis so child sizes match the number of
-  /// leaves they contain. `.none` is a no-op. `.both` does both axes.
-  /// Takes the user preference (`AutoBalanceMode`) directly — a separate
-  /// axis enum here was a case-for-case copy plus a hand-written mapper.
-  public func balanced(axis: AutoBalanceMode = .both) -> BSPNode {
-    switch self {
-    case .leaf:
-      return self
-    case .branch(let b):
-      let bl = b.left.balanced(axis: axis)
-      let br = b.right.balanced(axis: axis)
-      let lc = bl.leafCount
-      let rc = br.leafCount
-      let total = lc + rc
-      let shouldBalance: Bool =
-        switch axis {
-        case .none: false
-        case .both: true
-        case .horizontal: b.split == .horizontal
-        case .vertical: b.split == .vertical
+  /// Each divider creates one more share on its own axis. Two rows in a
+  /// column still occupy just one column. A stack counts as one tile.
+  /// Temporarily hidden leaves keep their place and their private ratios.
+  public func balanced(
+    axis: AutoBalanceMode = .both,
+    excluding hidden: Set<WindowID> = [],
+    in area: CGRect? = nil,
+    gap: CGFloat = 0,
+  ) -> BSPNode {
+    guard axis != .none else { return self }
+
+    // Measure bottom-up. Keep one pair per branch in traversal order so
+    // laying out the result never has to recount a subtree or copy paths.
+    var shares = [(first: Int, second: Int)]()
+    func measure(_ node: BSPNode) -> (columns: Int, rows: Int) {
+      switch node {
+      case .leaf(let tile):
+        return !hidden.isEmpty && tile.windowList.allSatisfy(hidden.contains) ? (0, 0) : (1, 1)
+      case .branch(let branch):
+        let index = shares.count
+        shares.append((0, 0))
+        let left = measure(branch.left)
+        let right = measure(branch.right)
+        let vertical = branch.split == .vertical
+        shares[index] = vertical ? (left.columns, right.columns) : (left.rows, right.rows)
+        if left.columns == 0 {
+          return right
         }
-      let ratio = (!shouldBalance || total == 0)
-        ? b.ratio
-        : CGFloat(lc) / CGFloat(total)
-      return .branch(b.with(ratio: max(0.1, min(0.9, ratio)), left: bl, right: br))
+        if right.columns == 0 {
+          return left
+        }
+        return (
+          left.columns + right.columns - (vertical ? 0 : 1),
+          left.rows + right.rows - (vertical ? 1 : 0),
+        )
+      }
     }
+    _ = measure(self)
+
+    var index = 0
+    func apply(_ node: BSPNode, in rect: CGRect?) -> BSPNode {
+      guard case .branch(let branch) = node else { return node }
+      let (first, second) = shares[index]
+      index += 1
+      let visible = first > 0 && second > 0
+      let vertical = branch.split == .vertical
+      var ratio = branch.ratio
+      if visible, axis == .both || axis == (vertical ? .vertical : .horizontal) {
+        let count = CGFloat(first + second)
+        ratio = CGFloat(first) / count
+        // A child with N columns also needs room for N-1 inner gaps.
+        // Without this, three adjacent columns have different pixel widths.
+        if first != second, let rect {
+          let span = vertical ? rect.width : rect.height
+          let available = span - gap * (count - 1)
+          if available > 0 {
+            ratio = (ratio * available + CGFloat(first - 1) * gap) / (span - gap)
+          }
+        }
+      }
+      let children = visible ? rect.map { branch.split.subdivide($0, ratio: ratio, gap: gap) } : nil
+      let left = apply(branch.left, in: children?.0 ?? rect)
+      let right = apply(branch.right, in: children?.1 ?? rect)
+      return .branch(branch.with(ratio: ratio, left: left, right: right))
+    }
+    return apply(self, in: gap > 0 ? area : nil)
   }
 
   /// Rotate the entire tree clockwise by 90 / 180 / 270 degrees.
@@ -1369,21 +1388,14 @@ extension BSPNode {
     path: [Side],
     with transform: (BSPNode) -> BSPNode,
   ) -> BSPNode {
-    guard let next = path.first else {
-      return transform(self)
-    }
-    switch self {
-    case .leaf:
-      return transform(self)
-    case .branch(let b):
-      let rest = Array(path.dropFirst())
-      switch next {
-      case .left:
-        return .branch(b.with(left: b.left.replacing(path: rest, with: transform)))
-      case .right:
-        return .branch(b.with(right: b.right.replacing(path: rest, with: transform)))
+    func replace(_ node: BSPNode, depth: Int) -> BSPNode {
+      guard depth < path.count, case .branch(let branch) = node else { return transform(node) }
+      switch path[depth] {
+      case .left: return .branch(branch.with(left: replace(branch.left, depth: depth + 1)))
+      case .right: return .branch(branch.with(right: replace(branch.right, depth: depth + 1)))
       }
     }
+    return replace(self, depth: 0)
   }
 
   // MARK: Fileprivate
@@ -1404,14 +1416,6 @@ extension BSPNode {
       case .branch(let m, _, _): m
       }
     }
-  }
-
-  /// Path + current rect + depth for a leaf, computed during the
-  /// recursive walk that picks an insertion target.
-  fileprivate struct LeafInfoT {
-    var path: [Side]
-    var rect: CGRect
-    var depth: Int
   }
 
   fileprivate static func subdivideBranch(
@@ -1584,19 +1588,40 @@ extension BSPNode {
     return effectiveFirst / usable
   }
 
-  private func leafInfos(
-    currentRect: CGRect,
-    path: [Side] = [],
-    depth: Int = 0,
-  ) -> [LeafInfoT] {
-    switch self {
-    case .leaf:
-      return [LeafInfoT(path: path, rect: currentRect, depth: depth)]
-    case .branch(let b):
-      let (lRect, rRect) = b.split.subdivide(currentRect, ratio: b.ratio, gap: 0)
-      return b.left.leafInfos(currentRect: lRect, path: path + [.left], depth: depth + 1)
-        + b.right.leafInfos(currentRect: rRect, path: path + [.right], depth: depth + 1)
+  private func insertionTarget(near anchor: WindowID?, in area: CGRect) -> (path: [Side], rect: CGRect) {
+    var path = [Side]()
+    var best: (path: [Side], rect: CGRect)?
+    // Left-to-right traversal preserves the first shallowest leaf on a
+    // tie. Stop as soon as the explicit anchor (including a stack) wins.
+    func visit(_ node: BSPNode, _ rect: CGRect) -> Bool {
+      if anchor == nil, let best, path.count >= best.path.count {
+        return false
+      }
+      switch node {
+      case .leaf(let leaf):
+        let anchored = anchor.map(leaf.contains) ?? false
+        if anchored || path.count < (best?.path.count ?? Int.max) {
+          best = (path, rect)
+        }
+        return anchored
+
+      case .branch(let branch):
+        let (left, right) = branch.split.subdivide(rect, ratio: branch.ratio, gap: 0)
+        path.append(.left)
+        if visit(branch.left, left) {
+          return true
+        }
+        path[path.count - 1] = .right
+        if visit(branch.right, right) {
+          return true
+        }
+        path.removeLast()
+        return false
+      }
     }
+    _ = visit(self, area)
+    guard let best else { preconditionFailure("A BSP tree must have a leaf") }
+    return best
   }
 
   private func nearestAncestor(matching axis: SplitAxis, on path: [Side]) -> [Side]? {

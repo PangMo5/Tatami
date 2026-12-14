@@ -159,7 +159,7 @@
     {
       "scene": "layouts",
       "title": "Shape the layout from the keyboard",
-      "description": "Swap windows, change a split, resize it, and balance the workspace.",
+      "description": "Balance the current arrangement or reset the layout from the keyboard.",
       "section": "tiling",
       "maxSeconds": 27,
       "maxMB": 16,
@@ -173,8 +173,8 @@
           "anchor": "settingsshortcuts"
         },
         {
-          "key": "settings.layout.autoBalance",
-          "anchor": "settingslayout"
+          "key": "settings.shortcuts.resetLayout",
+          "anchor": "settingsshortcuts"
         }
       ]
     },

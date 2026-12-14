@@ -9,6 +9,51 @@ import Testing
 @MainActor
 struct AppMinimumSizesFeatureTests {
   @Test
+  func `text drafts clear invalid dimensions and respect newer edits to either axis`() async {
+    let id = "app.music"
+    let state = AppMinimumSizesFeature.State()
+    state.$config.withLock {
+      $0.settings.layout = .init(appMinimumSizes: [.init(bundleIdentifier: id, minWidth: 700, minHeight: 440)])
+    }
+    let store = TestStore(initialState: state) { AppMinimumSizesFeature() }
+    await store.send(.dimensionTextChanged(bundleIdentifier: id, dimension: .width, text: " 900 ")) {
+      $0.drafts[id] = [.width: .init(baseline: 700, text: " 900 ")]
+    }
+    await store.send(.dimensionTextChanged(bundleIdentifier: id, dimension: .height, text: "-5")) {
+      $0.drafts[id]?[.height] = .init(baseline: 440, text: "-5")
+    }
+    store.state.$config.withLock {
+      $0.settings.layout.updateAppMinimumSize(bundleIdentifier: id, minWidth: 780, minHeight: 440)
+    }
+    #expect(store.state.rows.first?.text(for: .width) == "780")
+    #expect(store.state.rows.first?.text(for: .height) == "-5")
+    await store.send(.dimensionsCommitted(bundleIdentifier: id)) {
+      $0.drafts = [:]
+      $0.$config.withLock {
+        $0.settings.layout.updateAppMinimumSize(bundleIdentifier: id, minWidth: 780, minHeight: nil)
+      }
+    }
+    #expect(store.state.rows.first?.text(for: .height) == "")
+    await store.send(.dimensionsCommitted(bundleIdentifier: id))
+  }
+
+  @Test
+  func `a manual size edit takes ownership from a pending measurement`() async {
+    let id = "app.music"
+    var state = AppMinimumSizesFeature.State()
+    state.measuringBundleId = id
+    state.$config.withLock { $0.settings.layout = .init(appMinimumSizes: [.init(bundleIdentifier: id)]) }
+    let store = TestStore(initialState: state) { AppMinimumSizesFeature() }
+    await store.send(.dimensionTextChanged(bundleIdentifier: id, dimension: .width, text: "670")) {
+      $0.drafts[id] = [.width: .init(baseline: nil, text: "670")]
+      $0.measuringBundleId = nil
+    }
+    await store.send(.currentSizeCaptured(bundleIdentifier: id, size: CGSize(width: 920, height: 400)))
+    #expect(store.state.rows.first?.text(for: .width) == "670")
+    #expect(store.state.rows.first?.minWidth == nil)
+  }
+
+  @Test
   func `picker filters, adds, updates dimensions, toggles auto adaptation, and removes apps`() async {
     let slack = MacApp(bundleIdentifier: "com.tinyspeck.slackmacgap", name: "Slack")
     let music = MacApp(bundleIdentifier: "com.apple.Music", name: "Music")
@@ -42,11 +87,11 @@ struct AppMinimumSizesFeatureTests {
       .init(app: music, minWidth: nil, minHeight: nil),
     ])
 
-    await store.send(.minimumSizeChanged(
-      bundleIdentifier: music.bundleIdentifier,
-      minWidth: 920,
-      minHeight: 600,
-    ))
+    await store.send(.dimensionTextChanged(bundleIdentifier: music.bundleIdentifier, dimension: .width, text: "920"))
+    await store.send(.dimensionTextChanged(bundleIdentifier: music.bundleIdentifier, dimension: .height, text: "600"))
+    #expect(store.state.rows[1].minWidth == nil)
+    #expect(store.state.rows[1].text(for: .width) == "920")
+    await store.send(.dimensionsCommitted(bundleIdentifier: music.bundleIdentifier))
     #expect(store.state.rows[1].minWidth == 920)
     #expect(store.state.rows[1].minHeight == 600)
 

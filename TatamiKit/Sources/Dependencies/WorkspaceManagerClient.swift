@@ -91,6 +91,11 @@ struct ActivationRequest: Sendable, Hashable {
 
   // MARK: Internal
 
+  struct WindowEvidence: Sendable {
+    var onScreen: [WindowServerWindow]
+    var existingKnownWindows: Set<WindowKey>
+  }
+
   var workspace: Workspace
   var sharedApps: [SharedApp]
   /// Display this activation targets. `nil` → all displays.
@@ -125,6 +130,28 @@ struct ActivationRequest: Sendable, Hashable {
   /// Remaining native fullscreen windows belong to unrelated apps or monitors.
   /// Process-wide hiding or app-level focus must not disturb them.
   var nativeFullscreenWindows = [DesktopSpaces.FullscreenWindow]()
+
+  /// A single-display switch only consumes window evidence when it can
+  /// reopen a running app. A Borrow also needs hidden-window identities;
+  /// derive both views from one census so they cannot disagree across reads.
+  func windowEvidence(
+    multipleDisplays: Bool,
+    read: @Sendable (CGWindowListOption) async -> [WindowServerWindow]? = windowServerWindowsIfAvailable,
+  ) async -> WindowEvidence? {
+    let checksReopen = borrowedApps.contains(where: \.autoOpen)
+      || (setFocus && (workspace.apps.contains(where: \.autoOpen) || sharedApps.contains(where: \.autoOpen)))
+    guard checksReopen || (multipleDisplays && targetDisplay != nil) else { return nil }
+    if checksReopen, !knownWindows.isEmpty {
+      guard let windows = await read([.optionAll, .excludeDesktopElements]) else { return nil }
+      let owners = Dictionary(windows.map { ($0.id, $0.surface.ownerPID) }, uniquingKeysWith: { first, _ in first })
+      return WindowEvidence(
+        onScreen: windows.filter(\.isOnScreen),
+        existingKnownWindows: knownWindows.filter { owners[$0.windowID] == $0.pid },
+      )
+    }
+    guard let windows = await read([.optionOnScreenOnly, .excludeDesktopElements]) else { return nil }
+    return WindowEvidence(onScreen: windows, existingKnownWindows: [])
+  }
 
 }
 
@@ -397,7 +424,10 @@ extension WorkspaceManagerClient: DependencyKey {
           let running = NSWorkspace.shared.runningApplications.filter {
             $0.activationPolicy == .regular && !$0.isTerminated
           }
-          let processIDs = await applicationProcessIdentifiers(running)
+          async let identities = applicationProcessIdentifiers(running)
+          let multipleDisplays = NSScreen.screens.count > 1
+          let windows = await request.windowEvidence(multipleDisplays: multipleDisplays)
+          let processIDs = await identities
           guard !Task.isCancelled else { return }
           // A target/shared/borrowed app is an ordinary visible member again.
           // Clear the background exclusion before unhide/focus can emit AX or
@@ -414,24 +444,7 @@ extension WorkspaceManagerClient: DependencyKey {
           //    on-screen-only snapshot; treating that as "windowless" replays
           //    Dock-style reopen and `unhide()` together, which can make apps
           //    such as KakaoTalk destroy/recreate an otherwise reusable window.
-          //
-          // Keep the usual activation path on the small on-screen snapshot.
-          // Only a Borrow carrying known WindowIDs pays for the all-windows
-          // lookup needed to verify hidden windows. This avoids adding the
-          // substantially larger snapshot to every ordinary workspace switch.
-          let onScreenWindows = await windowServerWindows([.optionOnScreenOnly, .excludeDesktopElements])
-          let onScreenOwnerPids = Set(
-            onScreenWindows.map { $0.surface.ownerPID }
-          )
-          let existingWindowIDs: Set<CGWindowID> =
-            if request.knownWindows.isEmpty {
-              []
-            } else {
-              Set(
-                await windowServerWindows([.optionAll, .excludeDesktopElements]).map(\.id)
-              )
-            }
-          guard !Task.isCancelled else { return }
+          let onScreenOwnerPids = Set(windows?.onScreen.map { $0.surface.ownerPID } ?? [])
           let runningByBundle = Dictionary(grouping: running) { $0.bundleIdentifier ?? "" }
           /// `summoned` marks an app the user just asked to come up: a Borrow
           /// forces auto-open on every app of the workspace it summons. Those
@@ -447,11 +460,10 @@ extension WorkspaceManagerClient: DependencyKey {
             }
             let hasHiddenKnownWindow = instances.contains { instance in
               instance.isHidden
-                && request.knownWindows.contains {
+                && windows?.existingKnownWindows.contains {
                   $0.pid == processIDs[instance]
                     && $0.bundleId == bundleId
-                    && existingWindowIDs.contains($0.windowID)
-                }
+                } == true
             }
             if
               !shouldAutoOpen(
@@ -475,6 +487,10 @@ extension WorkspaceManagerClient: DependencyKey {
                 "Manager",
                 "autoOpen \(bundleId): background activation — unhide only",
               )
+              return
+            }
+            guard instances.isEmpty || windows != nil else {
+              debugLog.log("Manager", "autoOpen \(bundleId): visibility unavailable — unhide only")
               return
             }
             guard
@@ -614,13 +630,21 @@ extension WorkspaceManagerClient: DependencyKey {
           // (Single display → `nil` → hide globally as before.) Because
           // `hide()` is app-level, a PID spanning displays is excluded from the
           // hide set and stays visible; per-window hiding is unavailable here.
-          let pidsOnTargetDisplay: Set<pid_t>? = {
-            guard
-              NSScreen.screens.count > 1,
-              let target = request.targetDisplay
-            else { return nil }
-            return Self.pidsExclusively(onDisplay: target, in: onScreenWindows)
-          }()
+          let pidsOnTargetDisplay: Set<pid_t>?
+          if NSScreen.screens.count > 1, let target = request.targetDisplay {
+            // A display may have connected during show/focus after a single-
+            // display request skipped the census. Never hide globally then.
+            let scopedWindows =
+              if !multipleDisplays, windows == nil {
+                await windowServerWindowsIfAvailable([.optionOnScreenOnly, .excludeDesktopElements])
+              } else {
+                windows?.onScreen
+              }
+            guard !Task.isCancelled else { return }
+            pidsOnTargetDisplay = scopedWindows.map { Self.pidsExclusively(onDisplay: target, in: $0) } ?? []
+          } else {
+            pidsOnTargetDisplay = nil
+          }
 
           var hiddenCount = 0
           var overlayPreserved = [String]()

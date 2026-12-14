@@ -69,18 +69,11 @@ struct SharedAppsView: View {
       StackGroupsSection(
         groups: store.config.sharedStackGroups,
         apps: store.apps.map(\.app),
-        appModes: Dictionary(
-          store.apps.map { ($0.bundleIdentifier, $0.layout) },
-          uniquingKeysWith: { first, _ in first },
-        ),
-        onSave: { group, moves in
-          store.send(.stackGroupSaved(group, movingFrom: moves))
-          return store.config.sharedStackGroups.contains {
-            $0.id == group.id && $0.name == group.name && $0.bundleIdentifiers == group.bundleIdentifiers
-          }
-        },
-        onRemove: { store.send(.stackGroupRemoved($0)) },
+        onEdit: { store.send(.stackGroupTapped($0)) },
       )
+      .sheet(item: $store.scope(state: \.$stackGroupEditor, action: \.stackGroupEditor)) {
+        StackGroupEditor(store: $0)
+      }
     }
     .formStyle(.grouped)
     .navigationTitle("Shared Apps")

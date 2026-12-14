@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 PangMo5 and contributors
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import ComposableArchitecture
 import SwiftUI
 import TatamiKit
 
@@ -10,13 +11,13 @@ struct ConfirmationSettingsSection: View {
 
   // MARK: Internal
 
-  @Binding var settings: AppSettings.Confirmations
+  @Bindable var store: StoreOf<SettingsFeature>
 
   var body: some View {
     Section {
       ForEach(ConfirmationKind.Group.allCases) { group in
         Button {
-          selectedGroup = group
+          store.confirmationGroup = group
         } label: {
           HStack(spacing: 12) {
             Image(systemName: group.settingsSymbol)
@@ -61,17 +62,15 @@ struct ConfirmationSettingsSection: View {
         .font(.caption)
         .foregroundStyle(.secondary)
     }
-    .sheet(item: $selectedGroup) { group in
-      ConfirmationCategorySheet(group: group, settings: $settings)
+    .sheet(item: $store.confirmationGroup) { group in
+      ConfirmationCategorySheet(group: group, store: store)
     }
   }
 
   // MARK: Private
 
-  @State private var selectedGroup: ConfirmationKind.Group?
-
   private func status(for group: ConfirmationKind.Group) -> LocalizedStringResource {
-    let enabled = group.actions.count { settings[$0] }
+    let enabled = group.actions.count { store.config.settings.confirmations[$0] }
     if enabled == group.actions.count {
       return "Ask for all"
     }
@@ -91,7 +90,7 @@ private struct ConfirmationCategorySheet: View {
 
   let group: ConfirmationKind.Group
 
-  @Binding var settings: AppSettings.Confirmations
+  let store: StoreOf<SettingsFeature>
 
   var body: some View {
     NavigationStack {
@@ -99,8 +98,8 @@ private struct ConfirmationCategorySheet: View {
         Section {
           ForEach(group.actions) { kind in
             Toggle(isOn: Binding(
-              get: { settings[kind] },
-              set: { settings[kind] = $0 },
+              get: { store.config.settings.confirmations[kind] },
+              set: { store.send(.confirmationChanged(kind, $0)) },
             )) {
               VStack(alignment: .leading, spacing: 5) {
                 Text(kind.settingsTitle).font(.body.weight(.medium))

@@ -32,17 +32,20 @@ public struct HooksFeature {
     case configurationChanged
     case emit(HookInvocation)
     case hookFinished(id: String, generation: UInt64, HookExecutionResult)
-    case start
+    case start(Send<Action>)
   }
 
   public var body: some ReducerOf<Self> {
     Reduce { state, action in
       switch action {
-      case .start:
+      case .start(let events):
         let sharedConfig = state.$config
-        return .run { send in
-          for await _ in Perceptions({ sharedConfig.wrappedValue.hooks }) {
-            await send(.configurationChanged)
+        return .run { _ in
+          var previous: [HookDefinition]?
+          for await hooks in Perceptions({ @MainActor in sharedConfig.wrappedValue.hooks }) {
+            guard previous != hooks else { continue }
+            previous = hooks
+            await events(.configurationChanged)
           }
         }
         .cancellable(id: CancelID.configuration, cancelInFlight: true)

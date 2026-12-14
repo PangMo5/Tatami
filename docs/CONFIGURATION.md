@@ -64,9 +64,24 @@ Modifiers: `ctrl`, `alt` (option), `shift`, `cmd`. Keys are letters, digits,
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
 | `launchAtLogin` | bool | `false` | Register Tatami as a login item so it starts at login. |
-| `checkForUpdatesAutomatically` | bool | `true` | Periodically check for new releases. |
+| `updateChannel` | string | `"stable"` | Use `"stable"` for stable releases only or `"nightly"` to include public previews. Missing or invalid values select `"stable"`. |
+| `checkForUpdatesAutomatically` | bool | `true` | Periodically check for updates on the selected channel. |
 | `checkInterval` | string | `"daily"` | Background update-check frequency: `hourly`, `daily`, or `weekly`. |
 | `debugLogging` | bool | `false` | Append diagnostic events to `~/.config/tatami/tatami.log`. Truncated when first enabled. |
+
+### Update channels
+
+Choose **Stable** or **Nightly** in **Settings → General → Updates**.
+Installing a Nightly disk image leaves your channel preference unchanged.
+Switching back to **Stable** stops preview offers and keeps your current
+build until a newer stable release is available.
+
+The release workflow checks `main` daily. It publishes a Nightly preview only
+when the app differs from both the latest stable release and the last
+successful Nightly. Documentation changes alone never trigger a preview.
+
+Your update channel and check frequency are independent. Even with automatic
+checks off, you can choose **Check for Updates…** at any time.
 
 ## `[settings.confirmations]`
 
@@ -146,7 +161,7 @@ actions show feedback.
 | `tilingPaused` | bool | `true` | Tiling paused / resumed. |
 | `fullscreen` | bool | `true` | Fullscreen zoom entered / exited. |
 | `borrow` | bool | `true` | Borrow or return a workspace, plus the direction-pick hint. |
-| `layout` | bool | `true` | Layout commands without a visual cue of their own (balance). |
+| `layout` | bool | `true` | Show feedback for Balance and Reset Layout. |
 | `position` | string | `"top"` | Screen position for compact action feedback: `topLeading`, `top`, `topTrailing`, `leading`, `center`, `trailing`, `bottomLeading`, `bottom`, or `bottomTrailing`. The interactive app/window switcher stays centered independently. |
 | `size` | string | `"default"` | Overall size of compact action feedback: `small`, `default`, or `large`. The interactive app/window switcher keeps its fixed size. |
 | `durationMs` | int | `900` | How long feedback remains fully visible between its entrance and exit animations, in milliseconds. Feedback with a follow-up hint stays twice as long. |
@@ -157,8 +172,8 @@ actions show feedback.
 | --- | --- | --- | --- |
 | `gapInner` | int | `8` | Pixels between adjacent tiled windows. |
 | `gapOuter` | int | `8` | Pixels between the tiles and the screen edge. |
-| `autoBalance` | string | `"none"` | Equalize splits when genuinely new windows are inserted or existing windows are removed. Returning saved windows keep their restored proportions. One of `none`, `horizontal`, `vertical`, `both`. (Legacy bool values still decode: `true` → `both`, `false` → `none`.) |
-| `splitType` | string | `"auto"` | Default split axis when a new window splits a tile: `auto` (aspect-based), `horizontal`, `vertical`. |
+| `autoBalance` | string | `"none"` | Choose what to balance when you add or remove a window. Leave it off (`none`) or balance rows (`horizontal`), columns (`vertical`), or both (`both`). Restored windows keep their saved proportions. Legacy `true` and `false` map to `both` and `none` respectively. |
+| `splitType` | string | `"auto"` | Split direction for new windows and Reset Layout. Choose `auto` to follow the shape of the available space, `horizontal` for rows, or `vertical` for columns. |
 | `windowPlacement` | string | `"second"` | Which child of the new split holds the inserted window: `first` (top/left) or `second` (bottom/right). |
 | `adaptToAppMinimumSizes` | bool | `false` | Automatically adjust splits during the current session when an app refuses to shrink to its tiled frame. Observed minimums stay in memory and are not written to `config.toml`. |
 | `appMinimumSizes` | table[] | `[]` | Per-app minimum window size overrides (`[[settings.layout.appMinimumSizes]]`) respected by tiling and Borrow placement. Each entry has `bundleIdentifier` plus optional `minWidth` and `minHeight` in points. |
@@ -168,6 +183,20 @@ actions show feedback.
 bundleIdentifier = "com.tinyspeck.slackmacgap"
 minWidth = 760
 ```
+
+### Balance and Reset Layout
+
+**Balance** keeps the current splits and evens out both rows and columns.
+A stack counts as one tile. Windows in fullscreen zoom are excluded.
+Three tiles side by side get equal widths. If the left column contains two
+tiles, one above the other, and the right column contains one tile, each
+column gets half the width. The two tiles on the left share the height equally.
+Gaps and minimum window sizes still apply.
+
+**Reset Layout** rebuilds the splits in tile order. With two or more tiles,
+the first takes half the available space. Tatami keeps dividing the remaining space in half until
+the last tile fills what is left. Each split follows `splitType`. Both commands
+keep each stack together and work independently of `autoBalance`.
 
 ### Window and layout restoration
 
@@ -201,7 +230,7 @@ launches its apps separately from macOS document restoration.
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
-| `mouseFollowsFocus` | bool | `false` | Move the cursor to the window Tatami focuses. Directional focus, app/window switching, workspace changes, close refocus, Swap, toggling a split's orientation, and fullscreen zoom in either direction carry it to the new position. Always on Top and Leave As Is targets use their live window frame. When the switch came from activating an app outside Tatami, such as from the Dock or Spotlight, the cursor goes to the window the system actually raised rather than the workspace's most recently used one. The pointer is left alone whenever the pointer itself caused the change: clicking a window, releasing a drag, a drag that swaps or splits, and a drag that snaps back. Grow/shrink and Balance stay out too, so holding a key down does not re-center on every repeat. |
+| `mouseFollowsFocus` | bool | `false` | Move the pointer to the focused window when you change focus, switch apps, windows or workspaces, close the focused window, swap tiles, change split direction, or enter or exit fullscreen zoom. Always on Top and Leave As Is use the live window frame. When you activate an app from the Dock or Spotlight, the pointer follows the window macOS brings forward. The pointer stays put for clicks, drag operations (including swaps, splits and snap-backs), Grow, Shrink, Balance and Reset Layout. |
 | `mouseHidesOnFocus` | bool | `false` | Hide the cursor on a workspace switch until the mouse moves. |
 | `focusFollowsMouse` | bool | `false` | Focus whatever window sits under the cursor as it moves. |
 | `refocusOnClose` | bool | `true` | When the focused window closes and focus would be stranded on a now-windowless app, move focus to the most recently used remaining window in the workspace (falling back through recency). |
@@ -280,7 +309,7 @@ Available fixed action strings:
 - **Workspaces:** `nextWorkspace`, `previousWorkspace`, `recentWorkspace`, `moveAppToNextWorkspace`, `moveAppToPreviousWorkspace`, `assignAppToRecentWorkspace`, `assignAppToNextWorkspace`, `assignAppToPreviousWorkspace`
 - **Focus and displays:** `focusNextDisplay`, `focusPreviousDisplay`, `focusLeft`, `focusRight`, `focusUp`, `focusDown`
 - **Window switching:** `cycleNextWindow`, `cyclePreviousWindow`
-- **Layout:** `growWindow`, `shrinkWindow`, `swapLeft`, `swapRight`, `swapUp`, `swapDown`, `toggleOrientation`, `toggleFullscreen`, `balanceLayout`
+- **Layout:** `growWindow`, `shrinkWindow`, `swapLeft`, `swapRight`, `swapUp`, `swapDown`, `toggleOrientation`, `toggleFullscreen`, `balanceLayout`, `resetLayout`
 - **Apps and tiling:** `toggleFloating`, `toggleSharedFloating`, `toggleTiling`, `toggleAppInWorkspace`, `toggleAppInSharedApps` (`floating` remains the stable configuration identifier for **Always on Top**)
 - **Borrow:** `borrowRecentWorkspace`, `borrowNextWorkspace`, `borrowPreviousWorkspace`, `dismissBorrow`
 - **Unbound:** `none`
@@ -380,7 +409,8 @@ restores the host to full screen.
 | `resizeGrow` / `resizeShrink` | Grow or shrink the focused tile at its parent split, following either left/right or top/bottom orientation |
 | `toggleOrientation` | Toggle the focused tile's visible split. Fullscreen windows keep their saved positions; a lone tiled window has no split to change. |
 | `toggleFullscreen` | Zoom the focused window to fill the workspace |
-| `balance` | Apply the configured `autoBalance` axes. With Auto-balance off, rebuild the canonical BSP topology and ratios from the current window order. |
+| `balance` | Even out row heights and column widths while keeping the current splits. |
+| `resetLayout` | Rebuild the splits in the current tile order using `splitType`. Keep each stack together. |
 | `cycleNextWindow` / `cyclePreviousWindow` | Switch apps or windows inside the visible Tatami workspace. Unlike Command-Tab, this excludes unrelated running apps; unlike Command-backtick, it can cross between apps. |
 | `moveToNextWorkspace` / `moveToPreviousWorkspace` | Move the focused app to the next/previous workspace and follow it there |
 | `dismissBorrow` | Return the borrowed workspace and restore the host to full screen |
@@ -399,6 +429,10 @@ workspace **switch** moves to `⌃⌥⇧` and **assign** to `⌥⇧⌘`, so a wo
 one-key equivalent never collides with a `⌃⌥` focus key. Anything here can be
 re-recorded or cleared.
 
+Existing configurations keep their Balance shortcut and leave Reset Layout
+unbound. To add the recommended shortcut, record `⌃⌥R` under **Settings → Tiling →
+Move & Resize** or add `resetLayout = "ctrl + alt - r"` under `[settings.shortcuts]`.
+
 | Action | Shortcut |
 | --- | --- |
 | Focus left / down / up / right | `⌃⌥H` · `⌃⌥J` · `⌃⌥K` · `⌃⌥L` |
@@ -407,6 +441,7 @@ re-recorded or cleared.
 | Toggle orientation | `⌃⌥S` |
 | Toggle fullscreen | `⌃⌥⏎` |
 | Balance | `⌃⌥E` |
+| Reset Layout | `⌃⌥R` |
 | Switch to next / previous window | `⌥⇥` · `⌥⇧⇥` |
 | Toggle Always on Top | `⌥⌘⏎` |
 | Toggle Shared Always on Top | `⌥⇧⌘⏎` |

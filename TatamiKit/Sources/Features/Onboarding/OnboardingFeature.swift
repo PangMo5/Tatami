@@ -92,6 +92,7 @@ public struct OnboardingLiveLayoutSample: Equatable, Sendable {
 
 public enum OnboardingPractice: String, Codable, Hashable, Sendable {
   case balance
+  case resetLayout
   case borrow
   case borrowDismiss
   case cycle
@@ -393,6 +394,7 @@ public enum OnboardingContextStyle: String, CaseIterable, Codable, Hashable, Ide
 
 public enum OnboardingDemoCommand: Hashable, Sendable {
   case balance
+  case resetLayout
   case cycle(CycleDirection)
   case focus(BSPDirection)
   case fullscreen
@@ -551,6 +553,8 @@ public struct OnboardingProgress: Codable, Equatable, Sendable {
     self.customLocalAIAgentEfforts = customLocalAIAgentEfforts
     self.guidedPracticeExerciseIndex = guidedPracticeExerciseIndex
     self.pausedGuidedPracticeExerciseIndex = pausedGuidedPracticeExerciseIndex
+    guidedLesson = guidedPracticeExerciseIndex.flatMap(Self.exercise(at:))
+    pausedLesson = pausedGuidedPracticeExerciseIndex.flatMap(Self.exercise(at:))
     self.completedLiveExercises = completedLiveExercises
     self.step = step
   }
@@ -590,6 +594,39 @@ public struct OnboardingProgress: Codable, Equatable, Sendable {
     }
     guard let demoActiveWorkspaceID, let demoFullscreenSlot else { return [:] }
     return [demoActiveWorkspaceID: [demoFullscreenSlot]]
+  }
+
+  // MARK: Internal
+
+  var restoredGuidedPracticeIndex: Int? {
+    Self.restoreIndex(guidedLesson, legacyIndex: guidedPracticeExerciseIndex)
+  }
+
+  var restoredPausedPracticeIndex: Int? {
+    Self.restoreIndex(pausedLesson, legacyIndex: pausedGuidedPracticeExerciseIndex)
+  }
+
+  // MARK: Private
+
+  /// Save lesson identity as well as the legacy indices. Inserting Reset
+  /// after Balance must not resume a previously paused lesson one step early.
+  private var guidedLesson: OnboardingLiveExercise?
+  private var pausedLesson: OnboardingLiveExercise?
+
+  private static func exercise(at index: Int) -> OnboardingLiveExercise? {
+    let sequence = OnboardingLiveExercise.guidedSequence
+    return sequence.indices.contains(index) ? sequence[index] : nil
+  }
+
+  private static func restoreIndex(_ lesson: OnboardingLiveExercise?, legacyIndex: Int?) -> Int? {
+    let sequence = OnboardingLiveExercise.guidedSequence
+    if let lesson {
+      return sequence.firstIndex(of: lesson)
+    }
+    guard let legacyIndex else { return nil }
+    let previous = sequence.filter { $0 != .resetLayout }
+    guard previous.indices.contains(legacyIndex) else { return nil }
+    return sequence.firstIndex(of: previous[legacyIndex])
   }
 
 }
@@ -715,12 +752,14 @@ public struct OnboardingFeature {
     public var draft = AppConfig()
     public var externalAIPromptCopied = false
     public var hasAccessibility = true
+    public var didRequestAccessibility = false
     public var hasScreenRecording = true
     public var isApplying = false
     public var isGeneratingRecommendation = false
     public var isPresented = false
     public var liveSetupRequested = false
     public var liveLayoutSample: OnboardingLiveLayoutSample?
+    public var practice = OnboardingPracticeSession()
     public var completedLiveExercises = Set<OnboardingLiveExercise>()
     public var mode = OnboardingMode.fresh
     public var practices = Set<OnboardingPractice>()
@@ -1108,6 +1147,10 @@ public struct OnboardingFeature {
 
     // MARK: Internal
 
+    /// AppFeature observes this revision to commit edits in the same reducer
+    /// turn without comparing the draft on unrelated window-manager events.
+    var liveDraftRevision: UInt64 = 0
+
     var confirmationDraft: AppConfig?
     var appDecisionRequestID = 0
     var isShortcutRecording = false
@@ -1167,7 +1210,6 @@ public struct OnboardingFeature {
     case liveLayoutSampleRequested(OnboardingLiveLayoutRequest)
     case liveLayoutSampleResolved(OnboardingLiveLayoutSample)
     case liveSplitTapped(Workspace.ID)
-    case liveBalanceRestored(Workspace.ID)
     case liveLayoutLessonEnded
     case liveNextWindowTapped(Workspace.ID)
     case liveWorkspaceSelected(Workspace.ID, setFocus: Bool = true)
@@ -1177,9 +1219,14 @@ public struct OnboardingFeature {
     case liveTrialOpened(OnboardingLiveExercise)
     case liveTrialClosed
     case liveTrialArmed
+    case liveTrialObservationStarted(UUID, read: @MainActor @Sendable () async -> Bool)
+    case liveTrialRetryButtonTapped(UUID)
+    case liveTrialBorrowSelectionChanged(UUID, Workspace.ID?)
+    case liveTrialCommandCopyButtonTapped(UUID)
     case liveTrialReadRequested(UUID)
     case liveTrialRead(UUID, OnboardingExerciseSnapshot)
     case liveTrialPrimaryTapped
+    case liveTrialLayoutExampleTapped
     case liveTrialBorrowTapped(Workspace.ID, BorrowEdge)
     case liveTrialProfileSelected(Profile.ID)
     case liveTrialHookFinished(UUID, Bool)
@@ -1224,6 +1271,7 @@ public struct OnboardingFeature {
     case resetButtonTapped
     case shortcutChanged(HotKeyAction, HotKey?)
     case shortcutRecordingChanged(Bool)
+    case practice(OnboardingPracticeSession.Action)
     case practiceHUDCenteredChanged(Bool)
     case skipSetupButtonTapped
     case startRequested(config: AppConfig)
@@ -1314,6 +1362,8 @@ public struct OnboardingFeature {
         state.hasAccessibility = preparation.hasAccessibility
         state.hasScreenRecording = preparation.hasScreenRecording
         state.liveSetupRequested = matchingProgress?.liveSetupRequested ?? false
+        state.practice = OnboardingPracticeSession()
+        state.didRequestAccessibility = false
         state.step = matchingProgress?.step ?? .welcome
         if state.liveSetupRequested && state.step == .environment && state.hasAccessibility {
           state.step = state.normalWorkspaces.contains { !$0.apps.isEmpty } ? .switching : .workspaces
@@ -1351,15 +1401,12 @@ public struct OnboardingFeature {
         state.customLocalAIAgentModels = matchingProgress?.customLocalAIAgentModels ?? [:]
         state.customLocalAIAgentEfforts = matchingProgress?.customLocalAIAgentEfforts ?? [:]
         state.completedLiveExercises = matchingProgress?.completedLiveExercises ?? []
-        state.pausedGuidedPracticeExerciseIndex = matchingProgress?.pausedGuidedPracticeExerciseIndex.flatMap {
-          OnboardingLiveExercise.guidedSequence.indices.contains($0) ? $0 : nil
-        }
+        state.pausedGuidedPracticeExerciseIndex = matchingProgress?.restoredPausedPracticeIndex
         state.temporaryTrialRestore = nil
         if
           state.isLiveSetup,
           state.step == .switching,
-          let savedIndex = matchingProgress?.guidedPracticeExerciseIndex,
-          OnboardingLiveExercise.guidedSequence.indices.contains(savedIndex)
+          let savedIndex = matchingProgress?.restoredGuidedPracticeIndex
         {
           state.guidedPracticeExerciseIndex = savedIndex
         } else {
@@ -1449,6 +1496,8 @@ public struct OnboardingFeature {
         restoreTemporaryTrialOverrides(state: &state)
         state.liveTrial = nil
         state.liveLayoutSample = nil
+        state.practice = OnboardingPracticeSession()
+        state.didRequestAccessibility = false
         state.isSuggestingAppDecisions = false
         state.isGeneratingRecommendation = false
         state.activeLocalAIAgent = nil
@@ -1496,6 +1545,9 @@ public struct OnboardingFeature {
         return .none
 
       case .grantAccessibilityButtonTapped:
+        if state.liveSetupRequested, state.step == .environment, !state.hasAccessibility {
+          state.didRequestAccessibility = true
+        }
         let progress = makeProgress(state)
         return .run { [accessibility, onboardingProgress] _ in
           // System Settings can terminate and reopen Tatami itself after a
@@ -1564,6 +1616,7 @@ public struct OnboardingFeature {
         if state.temporaryTrialRestore?.exercise != exercise {
           restoreTemporaryTrialOverrides(state: &state)
         }
+        state.practice = OnboardingPracticeSession()
         state.liveTrial = OnboardingLiveTrial(id: uuid(), exercise: exercise)
         prepareTemporaryTrialOverrides(for: exercise, state: &state)
         return persist(state)
@@ -1578,13 +1631,92 @@ public struct OnboardingFeature {
         }
         return persist(state)
 
+      case .liveTrialObservationStarted(let id, let read):
+        guard state.liveTrial?.id == id, state.isPresented, state.isLiveSetup else { return .none }
+        return .run { [clock] _ in
+          while !Task.isCancelled, await read() {
+            try await clock.sleep(for: .milliseconds(350))
+          }
+        }
+        .cancellable(id: CancelID.trialObservation, cancelInFlight: true)
+
+      case .liveTrialRetryButtonTapped(let id):
+        guard
+          state.canRunLiveCommands,
+          let trial = state.liveTrial,
+          trial.id == id,
+          trial.completed,
+          let before = trial.before,
+          let after = trial.latest
+        else { return .none }
+        let restart = Effect<Action>.send(.liveTrialOpened(trial.exercise))
+        switch trial.exercise {
+        case .stackGroups:
+          if let workspace = before.workspace, let group = trial.createdStackGroupID {
+            return .concatenate(restart, .send(.liveTrialStackGroupReverted(workspace, group)))
+          }
+
+        case .borrow,
+             .scratchpad:
+          if let host = after.workspace {
+            return .concatenate(restart, .send(.liveReturnTapped(hostID: host)))
+          }
+
+        case .returnBorrow:
+          if let borrowed = before.borrowed, let host = after.workspace {
+            return .concatenate(restart, .send(.liveBorrowTapped(workspaceID: borrowed, hostID: host)))
+          }
+
+        default: break
+        }
+        return restart
+
+      case .liveTrialBorrowSelectionChanged(let id, let workspace):
+        guard
+          let trial = state.liveTrial,
+          trial.id == id,
+          trial.exercise == .borrow || trial.exercise == .scratchpad,
+          let before = trial.before,
+          let workspace,
+          state.trialBorrowTargets(in: before, for: trial.exercise).contains(where: { $0.id == workspace })
+        else { return .none }
+        state.liveTrial?.selectedBorrowWorkspace = workspace
+        return .none
+
+      case .liveTrialCommandCopyButtonTapped(let id):
+        guard
+          state.isPresented,
+          let trial = state.liveTrial,
+          trial.id == id,
+          trial.exercise == .commandLine,
+          let target = state.trialCommandTarget
+        else { return .none }
+        state.liveTrial?.copiedCommand = clipboard.writeString(cliInstaller.workspaceActivationCommand(target.id))
+        return .none
+
       case .liveTrialArmed:
-        guard state.liveTrial?.before == nil, let latest = state.liveTrial?.latest else { return .none }
+        guard state.canStartLiveTrial, state.liveTrial?.before == nil, let latest = state.liveTrial?.latest else { return .none }
+        let expectedLayout = state.liveLayoutLesson?.after
+        state.liveTrial?.expectedLayout = expectedLayout
         state.liveTrial?.before = latest
         return .none
 
       case .liveTrialRead(let id, let snapshot):
         guard state.liveTrial?.id == id, state.liveTrial?.completed != true else { return .none }
+        if
+          let trial = state.liveTrial,
+          let before = trial.before,
+          let expected = trial.expectedLayout,
+          snapshot.workspace != before.workspace || snapshot.zoomed != before.zoomed
+          || (snapshot.layout != before.layout && (snapshot.layout != expected || !trial.observedInput))
+        {
+          // Another edit invalidated the armed baseline. Keep the intended
+          // command armed while its tree is ready but native frames catch up.
+          state.liveTrial?.before = nil
+          state.liveTrial?.expectedLayout = nil
+          state.liveTrial?.observedInput = false
+          state.liveTrial?.didAutoPrepareLayout = false
+        }
         state.liveTrial?.latest = snapshot
         if let trial = state.liveTrial, trial.completed {
           state.completedLiveExercises.insert(trial.exercise)
@@ -1801,9 +1933,20 @@ public struct OnboardingFeature {
 
       case .liveTrialReadRequested,
            .liveTrialPrimaryTapped,
+           .liveTrialLayoutExampleTapped,
            .liveTrialBorrowTapped,
            .liveTrialProfileSelected:
         return .none
+
+      case .practice(let action):
+        guard state.isPresented, state.isLiveSetup, state.step == .switching, state.liveTrial == nil else { return .none }
+        if case .snapshotChanged = action, !state.practice.isTrying {
+          return .none
+        }
+        var session = state.practice
+        let effect = session.handle(action, onboarding: state)
+        state.practice = session
+        return effect
 
       case .liveLayoutLessonEnded:
         state.liveLayoutSample = nil
@@ -1817,7 +1960,6 @@ public struct OnboardingFeature {
       case .liveWorkspaceSelected,
            .liveLayoutSampleRequested,
            .liveSplitTapped,
-           .liveBalanceRestored,
            .liveNextWindowTapped,
            .liveBorrowTapped,
            .liveReturnTapped:
@@ -2615,7 +2757,8 @@ public struct OnboardingFeature {
       case .demoGesturePerformed(let gesture):
         state.demoLastGesture = gesture
         state.practices.insert(.gesture)
-        switch state.draft.settings.gestures.action(for: gesture) {
+        let action = state.draft.settings.gestures.action(for: gesture)
+        switch action {
         case .nextWorkspace:
           _ = switchDemoWorkspace(offset: 1, state: &state)
           state.practices.insert(.workspaceGesture)
@@ -2643,6 +2786,12 @@ public struct OnboardingFeature {
             cycleGestureWindow(offset: -1, state: &state)
           }
           state.practices.insert(.windowGesture)
+
+        case .balanceLayout,
+             .resetLayout:
+          if let shortcut = action.hotKeyAction {
+            _ = applyDemoShortcut(shortcut, state: &state)
+          }
 
         default:
           break
@@ -2901,6 +3050,8 @@ public struct OnboardingFeature {
         state.recurringWork = ""
         state.roleDescription = ""
         state.step = .welcome
+        state.practice = OnboardingPracticeSession()
+        state.didRequestAccessibility = false
         state.practices = []
         state.demoActiveWorkspaceID = state.normalWorkspaces.first?.id
         state.demoPreviousWorkspaceID = nil
@@ -2969,6 +3120,7 @@ public struct OnboardingFeature {
 
   @Dependency(\.accessibility) var accessibility
   @Dependency(\.appChooser) var appChooser
+  @Dependency(\.cliInstaller) var cliInstaller
   @Dependency(\.clipboard) var clipboard
   @Dependency(\.continuousClock) var clock
   @Dependency(\.displays) var displayClient
@@ -2998,6 +3150,7 @@ public struct OnboardingFeature {
            .zoom,
            .unzoom,
            .balance,
+           .resetLayout,
            .mouseFollowsFocus,
            .focusFollowsMouse,
            .alwaysOnTop,
@@ -3113,6 +3266,7 @@ public struct OnboardingFeature {
     case localAIAgentDetection
     case permissionChanges
     case screenRecordingChanges
+    case trialObservation
     case saveProgress
   }
 
@@ -3555,6 +3709,7 @@ public struct OnboardingFeature {
       \.toggleOrientation,
       \.toggleFullscreen,
       \.balance,
+      \.resetLayout,
       \.toggleFloating,
       \.toggleSharedFloating,
       \.toggleSpaceActivated,
@@ -3890,6 +4045,10 @@ public struct OnboardingFeature {
   }
 
   private func selectStep(_ step: OnboardingStep, state: inout State) {
+    if step != state.step {
+      state.practice = OnboardingPracticeSession()
+      state.didRequestAccessibility = false
+    }
     state.liveLayoutSample = nil
     state.liveTrial = nil
     state.demoFocusSettingsOverride = nil
@@ -3996,6 +4155,9 @@ public struct OnboardingFeature {
 
     case .balance:
       state.draft.settings.shortcuts.balance = hotKey
+
+    case .resetLayout:
+      state.draft.settings.shortcuts.resetLayout = hotKey
 
     case .toggleFloating:
       state.draft.settings.shortcuts.toggleFloating = hotKey
@@ -4142,19 +4304,39 @@ public struct OnboardingFeature {
     let selected = demoSelection(in: block, state: state)
       .flatMap { slots.contains($0) ? $0 : nil } ?? slots[0]
     switch command {
-    case .balance:
-      setDemoTree(
-        tree.balancedForCommand(
-          autoBalance: state.draft.settings.layout.autoBalance,
-          in: Self.demoWorkArea,
-          gap: CGFloat(state.draft.settings.layout.gapInner),
-          splitAxis: state.draft.settings.layout.splitType.bspSplitAxis(),
-        ),
-        in: block,
-        state: &state,
-      )
-      state.practices.insert(.balance)
-      state.demoActionResult = String(localized: "Layout Balanced")
+    case .balance,
+         .resetLayout:
+      let area: CGRect
+      if state.demoBorrowed {
+        let regions = demoBorrowedFrames(state: state)
+        area = block == .host ? regions.host : regions.visitor
+      } else {
+        let gap = CGFloat(state.draft.settings.layout.gapOuter)
+        area = Self.demoWorkArea.insetBy(dx: gap, dy: gap)
+      }
+      guard demoFullscreenSlots(in: block, state: state).isDisjoint(with: slots) else {
+        state.demoActionResult = String(localized: "Exit zoom before practicing layout changes.")
+        return true
+      }
+      guard let lesson = OnboardingLayoutLesson(
+        exercise: command == .balance ? .balance : .resetLayout,
+        tree: tree,
+        area: area,
+        settings: state.draft.settings.layout,
+        bundleID: \.bundleId,
+      ) else {
+        state.demoActionResult = String(localized: "These tiles have no room to resize. Try another workspace.")
+        return true
+      }
+      guard lesson.preparation == nil else {
+        state.demoActionResult = command == .balance
+          ? String(localized: "Resize a tile first, then balance the layout.")
+          : String(localized: "Flip a split first, then reset the layout.")
+        return true
+      }
+      setDemoTree(lesson.after, in: block, state: &state)
+      state.practices.insert(command == .balance ? .balance : .resetLayout)
+      state.demoActionResult = command == .balance ? String(localized: "Layout Balanced") : String(localized: "Layout Reset")
 
     case .cycle(let direction):
       let candidates = cycleCandidates(
@@ -4327,6 +4509,7 @@ public struct OnboardingFeature {
     case .toggleOrientation: .orientation
     case .toggleFullscreen: .fullscreen
     case .balance: .balance
+    case .resetLayout: .resetLayout
     default: nil
     }
   }

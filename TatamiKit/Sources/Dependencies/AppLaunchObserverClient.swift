@@ -149,7 +149,13 @@ private final class AppLaunchObserverCenter: @unchecked Sendable {
         let bundleId = app.bundleIdentifier,
         !bundleId.isEmpty
       else { return }
-      self?.broadcast(.terminated(bundleId: bundleId, pid: app.processIdentifier))
+      let pid = app.processIdentifier
+      @Dependency(\.runningApps) var runningApps
+      runningApps.processTerminated(pid, bundleId)
+      if pid > 0 {
+        WindowFrameWriteTracker.shared.processDidTerminate(pid)
+      }
+      self?.broadcast(.terminated(bundleId: bundleId, pid: pid))
     }
     nc.addObserver(
       forName: NSWorkspace.didHideApplicationNotification,

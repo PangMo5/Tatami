@@ -194,9 +194,24 @@ private actor SocketServer {
       logger.error("setsockopt(SO_NOSIGPIPE) failed: \(errno)")
       return
     }
-    guard let line = readLine(fd: descriptor.rawValue), !line.isEmpty else { return }
+    // A peer that never finishes a line or reads its reply must not own
+    // a descriptor and dispatch worker forever. Use the existing unclaimed
+    // request budget. The commit lease below starts after a complete read.
+    var timeout = timeval(tv_sec: 5, tv_usec: 0)
+    guard Darwin.setsockopt(descriptor.rawValue, SOL_SOCKET, SO_SNDTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size)) == 0
+    else {
+      logger.error("setsockopt(SO_SNDTIMEO) failed: \(errno)")
+      return
+    }
+    let data: Data
+    do {
+      data = try SocketLine.read(fd: descriptor.rawValue, limit: 16_384, deadline: .now() + 5)
+    } catch {
+      logger.error("CLI request read failed: \(error.localizedDescription)")
+      return
+    }
+    guard !data.isEmpty else { return }
     guard
-      let data = line.data(using: .utf8),
       let request = try? YYJSONDecoder().decode(CLIMessage.Request.self, from: data)
     else {
       writeResponse(fd: descriptor.rawValue, response: .failure("Invalid request format"))
@@ -262,25 +277,6 @@ private actor SocketServer {
       }
     }
     writeResponse(fd: descriptor.rawValue, response: responseBox.value ?? .failure("Timeout"))
-  }
-
-  private static func readLine(fd: Int32) -> String? {
-    var buffer = [UInt8]()
-    var byte: UInt8 = 0
-    while true {
-      let n = Darwin.read(fd, &byte, 1)
-      if n <= 0 {
-        break
-      }
-      if byte == 0x0A {
-        break
-      }
-      buffer.append(byte)
-      if buffer.count > 16_384 {
-        return nil
-      }
-    }
-    return buffer.isEmpty ? nil : String(decoding: buffer, as: UTF8.self)
   }
 
   private static func writeResponse(fd: Int32, response: CLIMessage.Response) {

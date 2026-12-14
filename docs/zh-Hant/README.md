@@ -5,7 +5,7 @@
 <a id="tatami"></a>
 # Tatami <img src="../../Resources/Marketing/app-icon.png" align="right" height="128" />
 
-[![最新版本](https://img.shields.io/github/v/release/PangMo5/Tatami?sort=semver)](https://github.com/PangMo5/Tatami/releases/latest) [![下載](https://img.shields.io/github/downloads/PangMo5/Tatami/total)](https://github.com/PangMo5/Tatami/releases) ![macOS 14 或更新版本](https://img.shields.io/badge/macOS-14%2B-blue) [![授權條款：AGPL-3.0-only](https://img.shields.io/badge/License-AGPL%203.0--only-blue)](../../LICENSE)
+[![最新版本](https://img.shields.io/github/v/release/PangMo5/Tatami?sort=semver)](https://github.com/PangMo5/Tatami/releases/latest) [![下載](https://img.shields.io/github/downloads/PangMo5/Tatami/total)](https://github.com/PangMo5/Tatami/releases/latest) ![macOS 14 或更新版本](https://img.shields.io/badge/macOS-14%2B-blue) [![授權條款：AGPL-3.0-only](https://img.shields.io/badge/License-AGPL%203.0--only-blue)](../../LICENSE)
 
 支援 BSP 視窗並排的 macOS 工作空間管理工具。
 
@@ -83,7 +83,7 @@ Tatami 把 App 整理到虛擬工作空間，透過快速鍵或自訂觸控式�
 - **鍵盤操作：** 使用建議快速鍵時，按住 `ctrl + alt`，搭配 `h`、`j`、`k` 或 `l` 移動焦點，搭配方向鍵交換視窗，搭配 `=` 或 `-` 放大或縮小取得焦點的區塊。
 - **互動式視窗切換：** 輕按立即切換，按住輔助鍵顯示精簡的 App 與視窗清單。範圍限定為游標所在顯示器，可包含共用 App；可查看狀態並用鍵盤或游標選擇確切目標。
 - **放大與分割：** 讓一個視窗鋪滿工作空間，或切換分割方向。
-- **排列樹變換：** 旋轉、鏡像與平均排列。
+- 在編輯器中旋轉或鏡像翻轉佈局。**平衡**會保留分割結構，平均分配列高與欄寬。**重設佈局**會依目前的區塊順序重新分割空間。兩種操作都會保留堆疊的視窗。
 - **拖移編輯：** 透過即時預覽交換或重新插入視窗，手動調整邊緣也會同步到排列樹。
 - **保留排列：** 切換工作空間、重新啟動與系統睡眠後，保留排列樹及比例。
 - **可調間距：** 設定內部與外部間距。
@@ -156,7 +156,7 @@ Tatami 把 App 整理到虛擬工作空間，透過快速鍵或自訂觸控式�
 - **純文字 TOML：** 編輯 `~/.config/tatami/config.toml`，支援 XDG 與即時重新載入。
 - **原生掛鉤編輯器：** 在**設定 → Hook**中新增、編輯、刪除、啟用或停用生命週期與操作回饋掛鉤，設定執行檔、argv、環境變數、工作目錄與逾時。
 - **可指令稿化 CLI：** 使用 `tatami workspace activate <workspace>`、`tatami workspace list` 等領域指令。
-- **自動更新：** 透過 Sparkle 取得新版本。
+- 在**更新管道**中選擇透過 Sparkle 只接收穩定版，或同時接收每夜版。
 
 <br clear="right">
 
@@ -191,6 +191,11 @@ brew install --cask pangmo5/tap/tatami
 ```
 
 也可從[最新版本](https://github.com/PangMo5/Tatami/releases/latest)下載已簽名並公證的 `.dmg`。每個版本都連結到對應的確切原始碼封存檔。
+
+<a id="update-channels"></a>
+### 更新管道
+
+透過 Homebrew 或官網的下載按鈕安裝的都是穩定版。若想在同一個已簽署的 App 中搶先試用新功能，請到**設定 → 一般 → 更新**，在**更新管道**中選擇**每夜版**。兩個管道都會提供較新的穩定版。切換回**穩定版**後，你就不會再收到每夜版更新，並會繼續使用目前的版本，直到較新的穩定版推出。
 
 <a id="build-from-source"></a>
 ### 從原始碼建置

@@ -44,7 +44,7 @@ private struct LayoutDropOverlay: View {
 // MARK: - WorkspaceLayoutPreview
 
 /// Graphical layout preview + editor at the top of a workspace's detail. A pure
-/// renderer over `WorkspaceLayoutFeature`: it draws `store.resolved`, forwards
+/// renderer over `WorkspaceLayoutFeature`: it draws `store.preview`, forwards
 /// gestures as intent actions, and keeps only transient drag state locally.
 /// Drag a split divider to resize, drag a tile onto another to move it (5-zone
 /// drop) or onto the fullscreen band to fullscreen it, drag a fullscreen chip
@@ -63,51 +63,20 @@ struct WorkspaceLayoutPreview: View {
       // settle — one render instead of flickering through the load burst.
       if !store.previewReady {
         loadingPlaceholder
-      } else if resolved == nil {
-        emptyState
       } else {
-        toolbar
-        canvas
-        if !store.nonTiledApps.isEmpty {
-          nonTiledBand
-        }
-        footnote
+        WorkspaceLayoutContent(store: store)
       }
     }
-    .task(id: store.workspaceId) { store.send(.onAppear) }
-    .task { store.send(.startObservingAppActivity) }
-    .task(id: store.tiledBundleIds) { store.send(.loadWindowTitles(bundleIds: store.tiledBundleIds)) }
+    .task { await store.send(.onAppear).finish() }
+    .task(id: store.tiledBundleIds) {
+      await store.send(.loadWindowTitles(bundleIds: store.tiledBundleIds)).finish()
+    }
+    // Two workspaces can have identical app lists. Restart both reads and
+    // the scoped event subscription whenever the owner changes.
+    .id(store.workspaceId)
   }
 
   // MARK: Private
-
-  /// In-progress divider resize (trimmed branch path + ratio) — committed on
-  /// release. Transient, so it stays view-local.
-  @State private var pendingRatio: (trimmedPath: [BSPSide], ratio: CGFloat)?
-  @State private var tileDrag: (source: [BSPSide], location: CGPoint)?
-  @State private var chipDrag: (item: FullscreenItem, location: CGPoint)?
-
-  private let coordinateSpace = "layoutCanvas"
-  private let canvasAspect: CGFloat = 16.0 / 10.0
-  private let maxTileAreaHeight: CGFloat = 240
-  private let bandHeight: CGFloat = 56
-  private let bandGap: CGFloat = 8
-
-  private var resolved: ResolvedLayout? {
-    store.resolved
-  }
-
-  private var hidden: Set<String> {
-    store.hiddenSharedBundleIds
-  }
-
-  private var hasFullscreen: Bool {
-    resolved?.hasFullscreen ?? false
-  }
-
-  private var tileAreaTop: CGFloat {
-    hasFullscreen ? bandHeight + bandGap : 0
-  }
 
   private var loadingPlaceholder: some View {
     HStack(spacing: 8) {
@@ -118,26 +87,27 @@ struct WorkspaceLayoutPreview: View {
     .padding(.vertical, 8)
   }
 
-  private var nonTiledBand: some View {
-    VStack(alignment: .leading, spacing: 3) {
-      Label("Not tiled", systemImage: "rectangle.dashed")
-        .font(.caption2.bold())
-        .foregroundStyle(.secondary)
-      ScrollView(.horizontal, showsIndicators: false) {
-        HStack(spacing: 8) {
-          ForEach(store.nonTiledApps) { app in nonTiledChip(app) }
-        }
-        .padding(.horizontal, 2)
-      }
+}
+
+// MARK: - WorkspaceLayoutContent
+
+private struct WorkspaceLayoutContent: View {
+
+  // MARK: Internal
+
+  let store: StoreOf<WorkspaceLayoutFeature>
+
+  var body: some View {
+    if let preview = store.preview {
+      WorkspaceLayoutToolbar(store: store)
+      WorkspaceLayoutCanvas(store: store, preview: preview)
+        .equatable()
+    } else {
+      emptyState
     }
-    .padding(8)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(RoundedRectangle(cornerRadius: 8).fill(Color.secondary.opacity(0.08)))
-    .overlay(
-      RoundedRectangle(cornerRadius: 8)
-        .strokeBorder(Color.secondary.opacity(0.3), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-    )
   }
+
+  // MARK: Private
 
   private var emptyState: some View {
     HStack(spacing: 8) {
@@ -149,7 +119,18 @@ struct WorkspaceLayoutPreview: View {
     .padding(.vertical, 8)
   }
 
-  private var toolbar: some View {
+}
+
+// MARK: - WorkspaceLayoutToolbar
+
+/// Keep selection changes and control sizing independent of the BSP canvas.
+private struct WorkspaceLayoutToolbar: View {
+
+  // MARK: Internal
+
+  let store: StoreOf<WorkspaceLayoutFeature>
+
+  var body: some View {
     HStack(spacing: 4) {
       Spacer()
       toolButton("rotate.right", help: "Rotate 90°") { store.send(.rotate) }
@@ -159,7 +140,8 @@ struct WorkspaceLayoutPreview: View {
       toolButton("arrow.up.and.down.righttriangle.up.righttriangle.down", help: "Flip top ↔ bottom") {
         store.send(.mirror(axis: .horizontal))
       }
-      toolButton("square.grid.2x2", help: "Balance all splits equally") { store.send(.balance) }
+      toolButton("equal.circle", help: "Balance layout") { store.send(.balance) }
+      toolButton("arrow.counterclockwise", help: "Reset layout") { store.send(.resetLayout) }
 
       Divider().frame(height: 16)
 
@@ -187,23 +169,124 @@ struct WorkspaceLayoutPreview: View {
     }
   }
 
+  // MARK: Private
+
+  private func toolButton(
+    _ symbol: String,
+    help: LocalizedStringResource,
+    enabled: Bool = true,
+    action: @escaping () -> Void,
+  ) -> some View {
+    Button(action: action) {
+      Image(systemName: symbol).frame(width: 22, height: 22)
+    }
+    .buttonStyle(.borderless)
+    .disabled(!enabled)
+    .accessibilityLabel(Text(help))
+    .help(String(localized: help))
+  }
+
+}
+
+// MARK: - PreviewWindowLabel
+
+/// A title is the only asynchronous input needed by these text leaves.
+/// Neither saved slot projection nor live tile geometry observes the title map.
+private struct PreviewWindowLabel: View {
+  let store: StoreOf<WorkspaceLayoutFeature>
+  let label: WorkspaceLayoutFeature.Preview.Label
+
+  var body: some View {
+    Text(label.text(in: store.windowTitles))
+  }
+}
+
+// MARK: - WorkspaceLayoutCanvas
+
+private struct WorkspaceLayoutCanvas: View, Equatable {
+
+  // MARK: Internal
+
+  let store: StoreOf<WorkspaceLayoutFeature>
+  let preview: WorkspaceLayoutFeature.Preview
+
+  var body: some View {
+    // Only a change in the fullscreen band affects the form's row height.
+    // Repartitioning the same rectangle must never resize its parent.
+    Color.clear
+      .frame(height: maxTileAreaHeight + tileAreaTop)
+      .allowsHitTesting(false)
+      .overlay { canvas }
+    if !preview.nonTiled.isEmpty {
+      nonTiledBand
+    }
+    footnote
+  }
+
+  nonisolated static func ==(lhs: Self, rhs: Self) -> Bool {
+    lhs.store === rhs.store && lhs.preview == rhs.preview
+  }
+
+  // MARK: Private
+
+  /// In-progress divider resize (trimmed branch path + ratio) — committed on
+  /// release. Transient, so it stays view-local.
+  @State private var pendingRatio: (trimmedPath: [BSPSide], ratio: CGFloat)?
+  @State private var tileDrag: (source: [BSPSide], location: CGPoint)?
+  @State private var chipDrag: (item: FullscreenItem, location: CGPoint)?
+
+  private let coordinateSpace = "layoutCanvas"
+  private let canvasAspect: CGFloat = 16.0 / 10.0
+  private let maxTileAreaHeight: CGFloat = 240
+  private let bandHeight: CGFloat = 56
+  private let bandGap: CGFloat = 8
+
+  private var hasFullscreen: Bool {
+    preview.layout.hasFullscreen
+  }
+
+  private var tileAreaTop: CGFloat {
+    hasFullscreen ? bandHeight + bandGap : 0
+  }
+
+  private var nonTiledBand: some View {
+    VStack(alignment: .leading, spacing: 3) {
+      Label("Not tiled", systemImage: "rectangle.dashed")
+        .font(.caption2.bold())
+        .foregroundStyle(.secondary)
+      ScrollView(.horizontal, showsIndicators: false) {
+        HStack(spacing: 8) {
+          ForEach(preview.nonTiled) { app in nonTiledChip(app) }
+        }
+        .padding(.horizontal, 2)
+      }
+    }
+    .padding(8)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background(RoundedRectangle(cornerRadius: 8).fill(Color.secondary.opacity(0.08)))
+    .overlay(
+      RoundedRectangle(cornerRadius: 8)
+        .strokeBorder(Color.secondary.opacity(0.3), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+    )
+  }
+
   private var canvas: some View {
     GeometryReader { geo in
       let fullscreen = fullscreenList
       let bandRect = CGRect(x: 0, y: 0, width: geo.size.width, height: hasFullscreen ? bandHeight : 0)
       let tileArea = CGSize(width: geo.size.width, height: geo.size.height - tileAreaTop)
       let canvasRect = fittedCanvas(in: tileArea).offsetBy(dx: 0, dy: tileAreaTop)
-      let dock = dockRect(in: canvasRect)
-      let regions = resolved?.renderRegions(
+      let docked = preview.scratchpadEdge?.regions(in: canvasRect, fraction: preview.fraction, gap: 0)
+      let dock = docked?.borrower ?? canvasRect
+      let regions = preview.layout.renderRegions(
         in: dock,
-        hidden: hidden,
+        hidden: preview.hidden,
         pendingRatio: pendingRatio.map { ($0.trimmedPath, $0.ratio) },
-      ) ?? (tiles: [], dividers: [])
-      let labels = windowLabels(fullscreen: fullscreen, tiles: regions.tiles)
+      )
 
       ZStack(alignment: .topLeading) {
         if hasFullscreen {
-          fullscreenBand(fullscreen, labels: labels.chips, in: bandRect)
+          fullscreenBand(fullscreen, in: bandRect)
         }
 
         RoundedRectangle(cornerRadius: 8)
@@ -212,8 +295,11 @@ struct WorkspaceLayoutPreview: View {
           .position(x: canvasRect.midX, y: canvasRect.midY)
           .onTapGesture { store.send(.backgroundTapped) }
 
-        if store.workspace?.kind == .scratchpad {
-          hostLabel(canvas: canvasRect, dock: dock)
+        if let host = docked?.host {
+          Text("Host workspace")
+            .font(.caption2)
+            .foregroundStyle(.tertiary)
+            .position(x: host.midX, y: host.midY)
           RoundedRectangle(cornerRadius: 6)
             .fill(Color.accentColor.opacity(0.06))
             .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.accentColor.opacity(0.35)))
@@ -229,7 +315,7 @@ struct WorkspaceLayoutPreview: View {
         }
 
         ForEach(regions.tiles) { leaf in
-          tileView(leaf, allLeaves: regions.tiles, label: labels.tiles[leaf.path] ?? "")
+          tileView(leaf, allLeaves: regions.tiles)
         }
         ForEach(regions.dividers) { divider in
           dividerHandle(divider)
@@ -239,12 +325,13 @@ struct WorkspaceLayoutPreview: View {
             .allowsHitTesting(false)
         }
         if let drag = tileDrag, let source = regions.tiles.first(where: { $0.path == drag.source }) {
-          dragGhost(bundleId: source.representative ?? "", label: labels.tiles[drag.source] ?? "", at: drag.location)
+          let id = source.representative ?? ""
+          dragGhost(bundleId: id, label: preview.label(for: id, liveKey: source.liveKey, slot: source.slot), at: drag.location)
         }
         if let chip = chipDrag {
           dragGhost(
             bundleId: chip.item.bundleId,
-            label: labels.chips[chip.item.index] ?? "",
+            label: preview.label(for: chip.item.bundleId, liveKey: chip.item.liveKey, slot: chip.item.slot),
             at: chip.location,
           )
         }
@@ -259,20 +346,19 @@ struct WorkspaceLayoutPreview: View {
         }
       }
     }
-    .frame(height: maxTileAreaHeight + tileAreaTop)
   }
 
   private var fullscreenList: [FullscreenItem] {
-    (resolved?.fullscreenItems() ?? []).enumerated().map { idx, item in
+    preview.layout.fullscreenItems().enumerated().map { idx, item in
       FullscreenItem(index: idx, bundleId: item.bundleId, liveKey: item.liveKey, slot: item.slot)
     }
   }
 
   private var footnote: some View {
     HStack(spacing: 6) {
-      Image(systemName: (resolved?.isLive == true) ? "dot.radiowaves.left.and.right" : "clock.arrow.circlepath")
+      Image(systemName: preview.layout.isLive ? "dot.radiowaves.left.and.right" : "clock.arrow.circlepath")
         .font(.caption2)
-      if resolved?.isLive == true {
+      if preview.layout.isLive {
         Text("Live. Edits re-tile your windows now.")
           .font(.caption)
       } else {
@@ -281,14 +367,6 @@ struct WorkspaceLayoutPreview: View {
       }
     }
     .foregroundStyle(.secondary)
-  }
-
-  private var resolvedEdge: BorrowEdge {
-    store.workspace?.borrowEdge ?? store.config.settings.switching.borrowDefaultEdge ?? .right
-  }
-
-  private var resolvedFraction: CGFloat {
-    CGFloat(store.workspace?.borrowFraction ?? store.config.settings.switching.borrowFraction)
   }
 
   private func nonTiledChip(_ app: NonTiledApp) -> some View {
@@ -332,24 +410,6 @@ struct WorkspaceLayoutPreview: View {
     }
   }
 
-  private func isShared(_ bundleId: String) -> Bool {
-    store.config.sharedApps.contains { $0.bundleIdentifier == bundleId }
-  }
-
-  private func toolButton(
-    _ symbol: String,
-    help: LocalizedStringResource,
-    enabled: Bool = true,
-    action: @escaping () -> Void,
-  ) -> some View {
-    Button(action: action) {
-      Image(systemName: symbol).frame(width: 22, height: 22)
-    }
-    .buttonStyle(.borderless)
-    .disabled(!enabled)
-    .help(String(localized: help))
-  }
-
   private func updateCursor(at loc: CGPoint, regions: (tiles: [RenderLeaf], dividers: [RenderDivider])) {
     if let divider = regions.dividers.first(where: { dividerHitRect($0).contains(loc) }) {
       (divider.axis == .vertical ? NSCursor.resizeLeftRight : NSCursor.resizeUpDown).set()
@@ -372,7 +432,6 @@ struct WorkspaceLayoutPreview: View {
 
   private func fullscreenBand(
     _ items: [FullscreenItem],
-    labels: [Int: String],
     in rect: CGRect,
   ) -> some View {
     let armed = tileDrag != nil
@@ -383,7 +442,7 @@ struct WorkspaceLayoutPreview: View {
       ScrollView(.horizontal, showsIndicators: false) {
         HStack(spacing: 8) {
           ForEach(items) { item in
-            fullscreenChip(item, label: labels[item.index] ?? "")
+            fullscreenChip(item)
           }
         }
         .padding(.horizontal, 2)
@@ -402,12 +461,12 @@ struct WorkspaceLayoutPreview: View {
     .position(x: rect.midX, y: rect.midY)
   }
 
-  private func fullscreenChip(_ item: FullscreenItem, label: String) -> some View {
+  private func fullscreenChip(_ item: FullscreenItem) -> some View {
     let dragging = chipDrag?.item == item
     return HStack(spacing: 6) {
       AppIcon(bundleIdentifier: item.bundleId, iconPath: iconPath(for: item.bundleId))
         .frame(width: 18, height: 18)
-      Text(label)
+      PreviewWindowLabel(store: store, label: preview.label(for: item.bundleId, liveKey: item.liveKey, slot: item.slot))
         .font(.caption)
         .lineLimit(1)
         .truncationMode(.middle)
@@ -457,7 +516,7 @@ struct WorkspaceLayoutPreview: View {
       }
   }
 
-  private func tileView(_ leaf: RenderLeaf, allLeaves: [RenderLeaf], label: String) -> some View {
+  private func tileView(_ leaf: RenderLeaf, allLeaves: [RenderLeaf]) -> some View {
     let isDragging = tileDrag?.source == leaf.path
     let isSelected = store.selectedTile?.path == leaf.path
     return ZStack {
@@ -475,7 +534,7 @@ struct WorkspaceLayoutPreview: View {
           AppIcon(bundleIdentifier: bid, iconPath: iconPath(for: bid))
             .frame(width: min(28, leaf.rect.height * 0.4), height: min(28, leaf.rect.height * 0.4))
           if leaf.rect.height > 44, leaf.rect.width > 54 {
-            Text(label)
+            PreviewWindowLabel(store: store, label: preview.label(for: bid, liveKey: leaf.liveKey, slot: leaf.slot))
               .font(.caption2)
               .lineLimit(1)
               .truncationMode(.middle)
@@ -494,7 +553,7 @@ struct WorkspaceLayoutPreview: View {
           .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
           .padding(3)
       }
-      if let bid = leaf.representative, isShared(bid) {
+      if let bid = leaf.representative, preview.shared.contains(bid) {
         Image(systemName: "square.on.square")
           .font(.system(size: 9))
           .foregroundStyle(.white)
@@ -550,11 +609,11 @@ struct WorkspaceLayoutPreview: View {
       }
   }
 
-  private func dragGhost(bundleId: String, label: String, at point: CGPoint) -> some View {
+  private func dragGhost(bundleId: String, label: WorkspaceLayoutFeature.Preview.Label, at point: CGPoint) -> some View {
     HStack(spacing: 6) {
       AppIcon(bundleIdentifier: bundleId, iconPath: iconPath(for: bundleId))
         .frame(width: 18, height: 18)
-      Text(label)
+      PreviewWindowLabel(store: store, label: label)
         .font(.caption)
         .lineLimit(1)
     }
@@ -636,36 +695,6 @@ struct WorkspaceLayoutPreview: View {
     }
   }
 
-  private func dockRect(in canvas: CGRect) -> CGRect {
-    guard store.workspace?.kind == .scratchpad else { return canvas }
-    let f = min(0.9, max(0.1, resolvedFraction))
-    switch resolvedEdge {
-    case .right: return CGRect(x: canvas.maxX - canvas.width * f, y: canvas.minY, width: canvas.width * f, height: canvas.height)
-    case .left: return CGRect(x: canvas.minX, y: canvas.minY, width: canvas.width * f, height: canvas.height)
-    case .top: return CGRect(x: canvas.minX, y: canvas.minY, width: canvas.width, height: canvas.height * f)
-    case .bottom: return CGRect(
-        x: canvas.minX,
-        y: canvas.maxY - canvas.height * f,
-        width: canvas.width,
-        height: canvas.height * f,
-      )
-    }
-  }
-
-  private func hostLabel(canvas: CGRect, dock: CGRect) -> some View {
-    let center =
-      switch resolvedEdge {
-      case .right: CGPoint(x: (canvas.minX + dock.minX) / 2, y: canvas.midY)
-      case .left: CGPoint(x: (dock.maxX + canvas.maxX) / 2, y: canvas.midY)
-      case .top: CGPoint(x: canvas.midX, y: (dock.maxY + canvas.maxY) / 2)
-      case .bottom: CGPoint(x: canvas.midX, y: (canvas.minY + dock.minY) / 2)
-      }
-    return Text("Host workspace")
-      .font(.caption2)
-      .foregroundStyle(.tertiary)
-      .position(x: center.x, y: center.y)
-  }
-
   private func fittedCanvas(in size: CGSize) -> CGRect {
     var w = size.width
     var h = w / canvasAspect
@@ -677,47 +706,7 @@ struct WorkspaceLayoutPreview: View {
   }
 
   private func iconPath(for bundleId: String) -> String? {
-    store.workspace?.apps.first { $0.bundleIdentifier == bundleId }?.iconPath
-      ?? store.config.sharedApps.first { $0.bundleIdentifier == bundleId }?.iconPath
-  }
-
-  private func appName(for bundleId: String) -> String {
-    store.workspace?.apps.first { $0.bundleIdentifier == bundleId }?.name
-      ?? store.config.sharedApps.first { $0.bundleIdentifier == bundleId }?.name
-      ?? bundleId
-  }
-
-  /// Labels for every rendered window — fullscreen chips *and* tiles. A live
-  /// window uses its exact title; an inactive one uses the same retained slot
-  /// binding as activation, even when an earlier same-app window has closed.
-  private func windowLabels(fullscreen: [FullscreenItem], tiles: [RenderLeaf])
-    -> (chips: [Int: String], tiles: [[BSPSide]: String])
-  {
-    let bindings = store.previewWindowBindings
-    let titles = store.windowTitles
-    func label(_ bid: String, liveKey: WindowKey?, occurrence: Int?) -> String {
-      if let key = liveKey, let title = titles[key], !title.isEmpty {
-        return title
-      }
-      if
-        let occurrence,
-        let key = bindings[SlotID(bundleId: bid, occurrence: occurrence)],
-        let title = titles[key],
-        !title.isEmpty
-      {
-        return title
-      }
-      return appName(for: bid)
-    }
-    var chips = [Int: String]()
-    for item in fullscreen {
-      chips[item.index] = label(item.bundleId, liveKey: item.liveKey, occurrence: item.slot?.occurrence)
-    }
-    var tileOut = [[BSPSide]: String]()
-    for tile in tiles where tile.representative != nil {
-      tileOut[tile.path] = label(tile.representative!, liveKey: tile.liveKey, occurrence: tile.slot?.occurrence)
-    }
-    return (chips, tileOut)
+    preview.apps[bundleId]?.iconPath
   }
 
 }

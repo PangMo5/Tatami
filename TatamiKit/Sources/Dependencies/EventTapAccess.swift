@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 PangMo5 and contributors
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import AppKit
 import ApplicationServices
 import Foundation
 import OSLog
@@ -44,9 +45,8 @@ final class EventTapAccess: @unchecked Sendable {
   static let shared = EventTapAccess(
     isTrusted: { AXIsProcessTrusted() },
     canCaptureInput: {
-      // No run-loop source is installed. Invalidate immediately so the probe
-      // cannot retain input. Unlike cached permission APIs, creation checks the
-      // current server-side permission, including a deleted TCC record.
+      // Unlike cached permission APIs, creation checks the current server-side
+      // permission, including a deleted TCC record.
       guard
         let tap = CGEvent.tapCreate(
           tap: .cgSessionEventTap,
@@ -57,7 +57,13 @@ final class EventTapAccess: @unchecked Sendable {
           userInfo: nil,
         )
       else { return false }
-      CFMachPortInvalidate(tap)
+      // A new tap is active on creation. WindowServer can already be waiting
+      // for our reply when we disable it. Invalidating the port immediately
+      // drops that keystroke, even when no mirror is currently handling input.
+      CGEvent.tapEnable(tap: tap, enable: false)
+      defer { CFMachPortInvalidate(tap) }
+      guard let source = CFMachPortCreateRunLoopSource(nil, tap, 0) else { return false }
+      drainDisabledProbe(source)
       return true
     },
     startMonitoring: { check in
@@ -71,10 +77,47 @@ final class EventTapAccess: @unchecked Sendable {
     lock.withLock { revoked }
   }
 
+  /// Callbacks must never wait for TCC or WindowServer. Installation uses
+  /// `permitsInput()`; the active session's monitor owns revalidation.
+  var permitsCallbackInput: Bool {
+    !isClosed
+  }
+
+  /// Deliver any already queued packets through the pass-through callback.
+  /// Use a private mode on the probe worker, with no waiting or reentrancy
+  /// into other sources. The disabled tap cannot accept further input.
+  static func drainDisabledProbe(_ source: CFRunLoopSource) {
+    let loop = CFRunLoopGetCurrent()
+    let mode = CFRunLoopMode(rawValue: "dev.PangMo5.Tatami.input-access.drain" as CFString)
+    CFRunLoopAddSource(loop, source, mode)
+    defer { CFRunLoopRemoveSource(loop, source, mode) }
+    while CFRunLoopRunInMode(mode, 0, true) == .handledSource { }
+  }
+
+  /// A system interruption can disable several taps at once. Coalesce their
+  /// requests before entering the same serial worker as the deletion probe.
+  func revalidateCaptureAccess() {
+    let generation = lock.withLock { () -> UInt64? in
+      guard monitoring, !revoked, pendingProbeGeneration != monitorGeneration else { return nil }
+      pendingProbeGeneration = monitorGeneration
+      return monitorGeneration
+    }
+    guard let generation else { return }
+    EventTapAccessMonitor.queue.async { [weak self] in
+      guard let self else { return }
+      lock.withLock {
+        if pendingProbeGeneration == generation {
+          pendingProbeGeneration = nil
+        }
+      }
+      checkCaptureAccess(generation: generation)
+    }
+  }
+
   /// Warm the initial TCC query off-main before installing AppKit gesture taps.
   func prepare() async -> Bool {
     await withCheckedContinuation { continuation in
-      EventTapThread.shared.perform { [self] in
+      EventTapAccessMonitor.queue.async { [self] in
         continuation.resume(returning: permitsInput())
       }
     }
@@ -142,6 +185,7 @@ final class EventTapAccess: @unchecked Sendable {
   private var observers = [UUID: @Sendable () -> Void]()
   private var monitoring = false
   private var monitorGeneration: UInt64 = 0
+  private var pendingProbeGeneration: UInt64?
   private var stopMonitoring: Cancellation?
 
   private func checkCaptureAccess(generation: UInt64) {
@@ -179,22 +223,46 @@ final class EventTapAccess: @unchecked Sendable {
 
 // MARK: - EventTapAccessMonitor
 
-/// TCC record deletion sends no reliable notification and may stop event
-/// delivery before a tap callback runs. Bound detection independently of input
-/// and the main run loop; stop this work when the last tap owner unregisters.
-/// Dispatch sources support cancellation from any thread.
-private final class EventTapAccessMonitor: @unchecked Sendable {
+/// Recheck immediately on permission and session transitions. A silent TCC
+/// record deletion can stop delivery without sending any notification, so
+/// keep the existing 250 ms bound while at least one tap is installed. Each
+/// signal advances the next probe, replacing its pending timer wake.
+final class EventTapAccessMonitor: @unchecked Sendable {
 
   // MARK: Lifecycle
 
-  init(check: @escaping @Sendable () -> Void) {
+  init(
+    check: @escaping @Sendable () -> Void,
+    local: NotificationCenter = .default,
+    distributed: NotificationCenter = DistributedNotificationCenter.default(),
+    workspace: NotificationCenter = NSWorkspace.shared.notificationCenter,
+  ) {
     timer = DispatchSource.makeTimerSource(queue: Self.queue)
-    timer.schedule(deadline: .now() + .milliseconds(250), repeating: .milliseconds(250))
     timer.setEventHandler(handler: check)
+    timer.schedule(deadline: .now() + Self.interval, repeating: Self.interval)
     timer.resume()
+    for (center, name) in [
+      (local, NSApplication.didBecomeActiveNotification),
+      (distributed, Self.accessibilityChanged),
+      (workspace, NSWorkspace.didWakeNotification),
+      (workspace, NSWorkspace.sessionDidBecomeActiveNotification),
+    ] {
+      let token = center.addObserver(forName: name, object: nil, queue: nil) { [weak self] _ in
+        self?.timer.schedule(deadline: .now(), repeating: Self.interval)
+      }
+      registrations.append((center, token))
+    }
+  }
+
+  deinit {
+    cancel()
+    for (center, token) in registrations { center.removeObserver(token) }
   }
 
   // MARK: Internal
+
+  static let accessibilityChanged = Notification.Name("com.apple.accessibility.api")
+  static let queue = DispatchQueue(label: "dev.PangMo5.Tatami.input-access", qos: .utility)
 
   func cancel() {
     timer.cancel()
@@ -202,8 +270,11 @@ private final class EventTapAccessMonitor: @unchecked Sendable {
 
   // MARK: Private
 
-  private static let queue = DispatchQueue(label: "dev.PangMo5.Tatami.input-access", qos: .utility)
+  private static let interval = DispatchTimeInterval.milliseconds(250)
 
   private let timer: any DispatchSourceTimer
+  /// Tokens are installed only during initialization and removed on deinit.
+  /// All later callbacks touch only the thread-safe dispatch source.
+  private var registrations = [(NotificationCenter, any NSObjectProtocol)]()
 
 }

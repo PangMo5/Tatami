@@ -6,6 +6,7 @@ import ApplicationServices
 import Dependencies
 import DependenciesMacros
 import Foundation
+import os
 import OSLog
 
 // MARK: - FocusFollowsMouseClient
@@ -106,14 +107,14 @@ private final class LiveFocusFollowsMouseController: @unchecked Sendable {
   // MARK: Fileprivate
 
   fileprivate var config = FocusFollowsMouseConfig(enabled: false, disableModifier: .option)
-  fileprivate var lastFocusedWindowID: CGWindowID = 0
   fileprivate let debugLog: DebugLogClient
 
   /// Macros / heavy work in some apps can starve the tap; macOS responds
   /// by sending a `tapDisabledByTimeout` event and turning the tap off.
   /// Flip it back on so focus-follows-mouse keeps working.
   fileprivate func reEnableTap() {
-    guard EventTapAccess.shared.permitsInput() else { return }
+    EventTapAccess.shared.revalidateCaptureAccess()
+    guard EventTapAccess.shared.permitsCallbackInput else { return }
     if let tap = eventTap {
       debugLog.log("FocusDiag", "ffm tap disabled by system — re-enabling")
       CGEvent.tapEnable(tap: tap, enable: true)
@@ -148,7 +149,8 @@ private final class LiveFocusFollowsMouseController: @unchecked Sendable {
       lastObservedWarpGeneration = warpEvaluation.generation
       lastLoggedSuppressedWarpGeneration = nil
       pointerInputs.invalidate()
-      lastFocusedWindowID = 0
+      hoverFocus.clear()
+      ignoredWindow = nil
       focusTask?.cancel()
       focusTask = nil
       displayContext.origin = warpEvaluation.warpDestination
@@ -169,20 +171,39 @@ private final class LiveFocusFollowsMouseController: @unchecked Sendable {
 
     // Native event identity avoids another WindowServer scan while moving
     // within the already-selected normal window. Mirrors still need redirection.
-    if windowUnderPointer != 0, windowUnderPointer == lastFocusedWindowID {
+    if
+      let lastFocusedTarget = hoverFocus.target,
+      windowUnderPointer == lastFocusedTarget.windowID,
+      managedWindows.isManaged(windowUnderPointer),
+      !overlayAwareness.isBackgroundedProcess(lastFocusedTarget.pid)
+    {
       // A quick departure and return must revoke the queued departure sample.
       pointerInputs.invalidate()
       displayContext.origin = location
       return
     }
-    let sample = PointerSample(location: location, warpGeneration: warpEvaluation.generation)
+    if ignoredWindow?.stillIgnored(
+      windowUnderPointer: windowUnderPointer,
+      at: location,
+      isManaged: managedWindows.isManaged,
+      mayContainMirror: { MirrorWindowRegistry.shared.mayContainMirror(at: location) },
+    ) == true {
+      // Keep the previous managed origin for cross-display gap detection.
+      pointerInputs.invalidate()
+      return
+    }
+    let sample = PointerSample(
+      location: location,
+      warpGeneration: warpEvaluation.generation,
+      windowUnderPointer: windowUnderPointer,
+    )
     guard pointerInputs.offer(sample) else { return }
     hitTestQueue.async { [self] in
       let windows = readWindowServerWindows([.optionOnScreenOnly, .excludeDesktopElements])
       let displays = Self.currentDisplayBounds()
       EventTapThread.shared.perform { [self] in
         guard
-          EventTapAccess.shared.permitsInput(),
+          EventTapAccess.shared.permitsCallbackInput,
           let latest = pointerInputs.takeLatest(),
           config.enabled
         else { return }
@@ -202,7 +223,12 @@ private final class LiveFocusFollowsMouseController: @unchecked Sendable {
   private struct PointerSample: Sendable {
     var location: CGPoint
     var warpGeneration: UInt64
+    var windowUnderPointer: CGWindowID
   }
+
+  private let hoverFocus = HoverFocusOwnership.shared
+  private var ignoredWindow: IgnoredPointerWindow?
+  private var activationObserver: any NSObjectProtocol?
 
   private let hitTestQueue = DispatchQueue(label: "dev.PangMo5.Tatami.ffm-hit-test", qos: .userInteractive)
   private var pointerInputs = LatestFocusInputBuffer<PointerSample>()
@@ -239,7 +265,8 @@ private final class LiveFocusFollowsMouseController: @unchecked Sendable {
     pointerInputs.invalidate()
     focusTask?.cancel()
     focusTask = nil
-    lastFocusedWindowID = 0
+    hoverFocus.clear()
+    ignoredWindow = nil
     displayContext.origin = location ?? CGEvent(source: nil)?.location
   }
 
@@ -250,18 +277,22 @@ private final class LiveFocusFollowsMouseController: @unchecked Sendable {
     }
     guard ProgrammaticPointerWarpGate.shared.isCurrent(generation: sample.warpGeneration) else { return }
     let location = sample.location
-    guard let info = topmostWindow(at: location, windows: windows, displays: displays) else {
+    ignoredWindow = nil
+    guard let info = topmostWindow(
+      at: location,
+      windowUnderPointer: sample.windowUnderPointer,
+      windows: windows,
+      displays: displays,
+    ) else {
       focusTask?.cancel()
-      lastFocusedWindowID = 0
+      hoverFocus.clear()
       return
     }
     displayContext.origin = location
     // Dedup on the window, not the app — moving between two windows of
     // the same app (e.g. two Ghostty windows) must still move focus.
-    if info.windowID == lastFocusedWindowID {
-      return
-    }
-    lastFocusedWindowID = info.windowID
+    let target = MirrorWindowRegistry.Target(pid: info.pid, windowID: info.windowID)
+    guard hoverFocus.select(target) else { return }
     if debugLog.isEnabled() {
       debugLog.log(
         "FocusDiag",
@@ -284,6 +315,7 @@ private final class LiveFocusFollowsMouseController: @unchecked Sendable {
     focusTask = Task { @MainActor in
       guard
         !Task.isCancelled,
+        EventTapAccess.shared.permitsCallbackInput,
         !MirrorWindowRegistry.shared.isNativeInputActive(),
         !overlayAwareness.isBackgroundedProcess(pid),
         ProgrammaticPointerWarpGate.shared.isCurrent(
@@ -360,10 +392,30 @@ private final class LiveFocusFollowsMouseController: @unchecked Sendable {
       teardown()
       return
     }
+    // Activation by keyboard, Dock or another display can leave the pointer
+    // over the previous app. Its next move must perform a fresh hit test.
+    activationObserver = NSWorkspace.shared.notificationCenter.addObserver(
+      forName: NSWorkspace.didActivateApplicationNotification,
+      object: nil,
+      queue: nil,
+    ) { [weak self] notification in
+      let pid = (notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.processIdentifier
+      EventTapThread.shared.perform { [weak self] in
+        guard let self else { return }
+        if hoverFocus.target?.pid != pid {
+          hoverFocus.clear()
+        }
+        ignoredWindow = nil
+      }
+    }
     debugLog.log("FocusDiag", "ffm tap installed")
   }
 
   private func teardown() {
+    if let activationObserver {
+      NSWorkspace.shared.notificationCenter.removeObserver(activationObserver)
+      self.activationObserver = nil
+    }
     EventTapAccess.shared.unregister(accessRegistration)
     accessRegistration = nil
     if let tap = eventTap {
@@ -393,6 +445,7 @@ private final class LiveFocusFollowsMouseController: @unchecked Sendable {
 
   private func topmostWindow(
     at point: CGPoint,
+    windowUnderPointer: CGWindowID,
     windows: [WindowServerWindow],
     displays: [CGRect],
   ) -> (pid: pid_t, windowID: CGWindowID, bounds: CGRect)? {
@@ -437,11 +490,12 @@ private final class LiveFocusFollowsMouseController: @unchecked Sendable {
         // Only follow into a window Tatami manages. An unmanaged window on
         // top (notification banner, our own overlay) means leave focus put
         // — don't focus it, don't punch through to what's beneath it.
-        if
-          managedWindows.isManaged(windowNumber),
-          !overlayAwareness.isBackgroundedProcess(pidNumber)
-        {
-          candidate = (pidNumber, windowNumber, bounds)
+        if managedWindows.isManaged(windowNumber) {
+          if !overlayAwareness.isBackgroundedProcess(pidNumber) {
+            candidate = (pidNumber, windowNumber, bounds)
+          }
+        } else if windowNumber == windowUnderPointer, let display = displays.first(where: { $0.contains(point) }) {
+          ignoredWindow = IgnoredPointerWindow(id: windowNumber, display: display)
         }
         break
       }
@@ -458,6 +512,81 @@ private final class LiveFocusFollowsMouseController: @unchecked Sendable {
     ) ? candidate : nil
   }
 
+}
+
+// MARK: - HoverFocusOwnership
+
+/// EventTapThread selects a hover target. The app's AX thread can invalidate
+/// that exact selection when keyboard focus moves within the same process,
+/// which does not emit an application activation. AX observations never set
+/// a target or cancel pending pointer input. No lock crosses a system call.
+final class HoverFocusOwnership: Sendable {
+
+  // MARK: Internal
+
+  static let shared = HoverFocusOwnership()
+
+  var target: MirrorWindowRegistry.Target? {
+    state.withLock { $0.target }
+  }
+
+  func select(_ target: MirrorWindowRegistry.Target) -> Bool {
+    state.withLock {
+      guard $0.target != target else { return false }
+      $0.generation &+= 1
+      $0.target = target
+      return true
+    }
+  }
+
+  func clear() {
+    state.withLock { $0.target = nil }
+  }
+
+  /// Capture before the potentially blocking AX role/window lookup. A
+  /// newer pointer selection (including A → B → A) owns a new generation.
+  func observation(for pid: pid_t) -> UInt64? {
+    state.withLock { $0.target?.pid == pid ? $0.generation : nil }
+  }
+
+  func observed(windowID: CGWindowID?, generation: UInt64?) {
+    guard let generation else { return }
+    state.withLock {
+      if $0.generation == generation, $0.target?.windowID != windowID {
+        $0.target = nil
+      }
+    }
+  }
+
+  // MARK: Private
+
+  private struct State: Sendable {
+    var generation: UInt64 = 0
+    var target: MirrorWindowRegistry.Target?
+  }
+
+  private let state = OSAllocatedUnfairLock(initialState: State())
+
+}
+
+// MARK: - IgnoredPointerWindow
+
+/// Only an exact match between the event and the frontmost normal window
+/// can suppress a scan. A fullscreen gap, missing snapshot or unknown event
+/// identity never enters this cache.
+struct IgnoredPointerWindow: Sendable {
+  let id: CGWindowID
+  let display: CGRect
+
+  func stillIgnored(
+    windowUnderPointer: CGWindowID,
+    at location: CGPoint,
+    isManaged: (CGWindowID) -> Bool,
+    mayContainMirror: () -> Bool,
+  ) -> Bool {
+    id != 0 && id == windowUnderPointer && display.contains(location)
+      && !isManaged(id) && !mayContainMirror()
+  }
 }
 
 // MARK: - FocusFollowsMouseDisplayContext
@@ -516,7 +645,7 @@ private func focusFollowsMouseCallback(
   event: CGEvent,
   refcon: UnsafeMutableRawPointer?,
 ) -> Unmanaged<CGEvent>? {
-  guard EventTapAccess.shared.permitsInput() else { return Unmanaged.passUnretained(event) }
+  guard EventTapAccess.shared.permitsCallbackInput else { return Unmanaged.passUnretained(event) }
   guard let refcon else { return Unmanaged.passUnretained(event) }
   let controller = Unmanaged<LiveFocusFollowsMouseController>
     .fromOpaque(refcon).takeUnretainedValue()

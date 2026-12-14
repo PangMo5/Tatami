@@ -385,8 +385,15 @@ private func fileInode(at url: URL) throws -> UInt64 {
 
 @MainActor
 struct CLIDomainCommandTests {
-  @Test
-  func `fixed domain command dispatches through the shared hotkey action`() async throws {
+  @Test(arguments: [
+    ("window.focus.left", HotKeyAction.focusLeft),
+    ("layout.balance", .balance),
+    ("layout.reset", .resetLayout),
+  ])
+  func `fixed domain command dispatches through the shared hotkey action`(
+    command: String,
+    expected: HotKeyAction,
+  ) async throws {
     let response = LockIsolated<CLIMessage.Response?>(nil)
     let store = TestStore(initialState: CLIServerFeature.State()) {
       CLIServerFeature()
@@ -396,14 +403,15 @@ struct CLIDomainCommandTests {
     await store.send(.incomingRequest(
       .init(
         command: .dispatchDomainCommand,
-        arguments: [CLIMessage.DomainCommand.windowFocusLeft.rawValue],
+        arguments: [command],
         outputFormat: .json,
       ),
       reply: CLIReply { response.setValue($0) },
     ))
     await store.receive {
       guard
-        case .delegate(.dispatchDomainCommandRequested(.focusLeft, let complete)) = $0
+        case .delegate(.dispatchDomainCommandRequested(let action, let complete)) = $0,
+        action == expected
       else {
         return false
       }
@@ -418,7 +426,7 @@ struct CLIDomainCommandTests {
       from: Data(output.utf8),
     )
     #expect(response.value?.success == true)
-    #expect(info.command == .windowFocusLeft)
+    #expect(info.command.rawValue == command)
     #expect(info.status == .accepted)
   }
 

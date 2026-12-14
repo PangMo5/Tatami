@@ -98,12 +98,32 @@ extension WorkspaceActivationFeature {
     state.appFocusDesktopRequestID &+= 1
     request.id = state.appFocusDesktopRequestID
     request.desktopRevision = state.desktops.revision
+    request.focusAtReadStart = state.lastObservedFocusedWindow
     request.isReading = true
     state.pendingAppFocusDesktopRequest = request
-    return .run { [sls, request] send in
+    let resolveWindow = state.connectedDisplays.count > 1 && state.desktops.snapshot?.displays.first?.uuid != "Main"
+    return .run { [sls, windowSnapshot, request] send in
+      // didActivate can arrive while the active menu bar still belongs to
+      // the previous app. A hidden window already has a Space even before
+      // its surface is ordered in. Resolve only this process's focused key.
+      var window: FocusedWindowSpaces?
+      if
+        resolveWindow,
+        let app = request.frontmostApp,
+        app.pid > 0,
+        let key = await windowSnapshot.focusedWindowKeyOffMain(app)
+      {
+        guard !Task.isCancelled else { return }
+        let matches = key.pid == app.pid && key.bundleId == app.bundleId && key.windowID != 0
+        let ids = matches ? await sls.spacesForWindowOffMain(key.windowID) : []
+        window = FocusedWindowSpaces(key: key, spaces: ids)
+      }
+      // Read the menu bar and current Desktops after AX, including when
+      // an app has no focused window or the AX call timed out.
+      guard !Task.isCancelled else { return }
       let spaces = await sls.desktopSpaces()
       guard !Task.isCancelled else { return }
-      await send(.appFocusDesktopResolved(request, spaces))
+      await send(.appFocusDesktopResolved(request, spaces, window: window))
     }
     .cancellable(id: CancelID.appFocusDesktop, cancelInFlight: true)
   }
@@ -111,6 +131,7 @@ extension WorkspaceActivationFeature {
   func completeFollowingAppFocus(
     _ request: AppFocusDesktopRequest,
     spaces: DesktopSpaces?,
+    window: FocusedWindowSpaces?,
     state: inout State,
   ) -> Effect<Action> {
     guard state.pendingAppFocusDesktopRequest?.id == request.id else { return .none }
@@ -122,12 +143,43 @@ extension WorkspaceActivationFeature {
     guard request.desktopRevision == state.desktops.revision, !state.desktops.isRefreshing else {
       return resumeFollowingAppFocus(state: &state)
     }
+    // A second window of the same process can take focus without another
+    // app activation. A matching observer echo needs no additional read.
+    if
+      let focus = state.lastObservedFocusedWindow,
+      focus != request.focusAtReadStart,
+      focus != window?.key,
+      focus.pid == request.frontmostApp?.pid,
+      focus.bundleId == request.frontmostApp?.bundleId
+    {
+      return resumeFollowingAppFocus(state: &state)
+    }
     state.pendingAppFocusDesktopRequest = nil
     let update = updateDesktopSpaces(spaces, state: &state)
     guard let spaces, let workspace = state.config.activeProfile?.workspaces[id: request.workspaceID]
     else { return update }
     let origin: DisplayName?
-    if let uuid = spaces.focusedDisplayUUID, uuid != "Main" {
+    if let menuDisplay = spaces.focusedDisplayUUID, menuDisplay != "Main" {
+      let uuid: String
+      if let window, spaces.displays.count > 1 {
+        // A removed, sticky, or off-Desktop window cannot establish a
+        // unique current owner. Never move the chain to the pointer instead.
+        guard
+          spaces.displays.contains(where: { $0.uuid == menuDisplay }),
+          window.spaces.count == 1,
+          let space = window.spaces.first,
+          let owner = spaces.displays.first(where: { $0.currentSpace == space })
+        else {
+          debugLog.log("Activate", "skip followAppFocus: focused window has no unique current Space")
+          return update
+        }
+        uuid = owner.uuid
+        if uuid != menuDisplay {
+          debugLog.log("Activate", "followAppFocus window display=\(uuid) menu display=\(menuDisplay)")
+        }
+      } else {
+        uuid = menuDisplay
+      }
       let reference = DisplayName(uuid: uuid, name: "")
       guard let display = state.connectedDisplays.first(where: { $0.uuid == uuid }) ?? displays.connected(reference)
       else {

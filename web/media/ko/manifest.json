@@ -232,10 +232,10 @@
       "video": "tiling.mp4"
     },
     {
-      "bytes": 718258,
-      "capturedSceneSHA256": "fd40fdfe80134035d926bf3c75e7912370c40dd1b240b8c72b15913ad32c67df",
-      "description": "창을 바꾸고 나누는 방향과 크기를 조절한 뒤 전체 비율을 맞춰요.",
-      "durationSeconds": 13.6,
+      "bytes": 678171,
+      "capturedSceneSHA256": "04d47684c7d67758a5fe8ed618c48dfa4d20e9a014ee7cfbc83670abbaed79a7",
+      "description": "단축키로 현재 배치를 고르게 맞추거나 기본 배치로 되돌려요.",
+      "durationSeconds": 17.07,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 27,
@@ -250,16 +250,16 @@
           "key": "settings.shortcuts.balance"
         },
         {
-          "anchor": "settingslayout",
-          "key": "settings.layout.autoBalance"
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.resetLayout"
         }
       ],
       "scene": "layouts",
-      "sceneSHA256": "fd40fdfe80134035d926bf3c75e7912370c40dd1b240b8c72b15913ad32c67df",
+      "sceneSHA256": "04d47684c7d67758a5fe8ed618c48dfa4d20e9a014ee7cfbc83670abbaed79a7",
       "section": "tiling",
-      "sha256": "f30ec9b3d1be8816cbf154c4ad7284487b0e6cfc508eba9c20a032ba6c27a3d0",
-      "sourceSHA256": "bfbf730bfd241cf44f731ad74a4a93e8e2b608ccceb89018f7fc639561f7354f",
-      "tatamiVersion": "1.13.0",
+      "sha256": "6314e7a82a32e05e314839569183a8470c54ac258c43aff17a3a036ae7533457",
+      "sourceSHA256": "37dfabba4b1c5057fb0eb5bc42649b793c4d8bd316c29cbd6870e38862e3b972",
+      "tatamiVersion": "1.16.1",
       "title": "키보드로 배치 다듬기",
       "video": "layouts.mp4"
     },
@@ -742,10 +742,10 @@
       "video": "hotplug.mp4"
     },
     {
-      "bytes": 707109,
+      "bytes": 612652,
       "capturedSceneSHA256": "cf3265f2ba9e40bd71f682d08517516aac633484b0d754b37c5246e9e81eb21d",
       "description": "작업 공간을 켜기 전에 저장된 창 배치를 편집해요.",
-      "durationSeconds": 15.43,
+      "durationSeconds": 15.5,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 35,
@@ -766,17 +766,17 @@
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "5b39c4c50707480df233f4bcbbd26d2e8ee226c19c16dfdce751f9d3869e0319",
-      "sourceSHA256": "5f065922ea6f9dc61db883f8a8540c9c0e0c3c97ccdfcd0ad7fbe219095dfb75",
-      "tatamiVersion": "1.13.0",
+      "sha256": "67e6f4b0855f43bbf8ec073e3e2232715450260b22f5f352ced44887dc8680b8",
+      "sourceSHA256": "e337bcf5db41b34a229337a8f4f1de2ea8942dc1dabc1eb342dbe461231fb649",
+      "tatamiVersion": "1.16.1",
       "title": "눈으로 보며 배치 정하기",
       "video": "layout-editor.mp4"
     },
     {
-      "bytes": 1247033,
+      "bytes": 1102589,
       "capturedSceneSHA256": "ccdbdac8598251d57b9714d06106c976d9a959950804ca04e4c6f409bb342588",
       "description": "대화형 환영 미리보기로 흐름을 익히고, 내 앱으로 작업 공간을 만든 뒤 Mac에서 바로 실습해요.",
-      "durationSeconds": 20,
+      "durationSeconds": 19.47,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 45,
@@ -797,9 +797,9 @@
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "3195a78226535ca968c0f17225ff80cd05eb8597fe23be5583f041b186952333",
-      "sourceSHA256": "cd8feb5ef498d509d504f48cad878fb1c4b984cc96d1105b42f19337e8c08a1b",
-      "tatamiVersion": "1.15.2",
+      "sha256": "d4d787b8c6dd3512c9527c4e7320bf79a9f83d015f864dc55141c3747d72858a",
+      "sourceSHA256": "7e7d3223a430827d25d9822ee25107d2d8542bed8074f0915683afae22f9a535",
+      "tatamiVersion": "1.16.1",
       "title": "직접 사용하며 익히기",
       "video": "guided-setup.mp4"
     },

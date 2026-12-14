@@ -50,7 +50,7 @@ tatami window swap left|right|up|down [--json]
 tatami window toggle-fullscreen|toggle-floating|toggle-shared-floating [--json]
 tatami display focus next|previous [--json]
 
-tatami layout toggle-orientation|balance|toggle-tiling [--json]
+tatami layout toggle-orientation|balance|reset|toggle-tiling [--json]
 
 tatami app toggle-workspace|toggle-shared [--json]
 
@@ -125,8 +125,11 @@ CLI와 제스처의 창 전환은 즉시 실행돼요. 보조키를 길게 눌�
 |명령|동작|
 | --- | --- |
 |`layout toggle-orientation`|포커스한 분할의 방향을 바꿔요.|
-|`layout balance`|활성 배치를 균등하게 맞춰요.|
+|`layout balance`|분할 방향과 타일 순서, 스택을 유지하면서 행 높이와 열 너비를 고르게 맞춰요. 자동 균등 배치 설정과 관계없이 동작해요.|
+|`layout reset`|타일 순서를 유지하고 `splitType` 설정에 따라 공간을 다시 나눠요. 한 타일에 모아 둔 창은 계속 함께 표시해요.|
 |`layout toggle-tiling`|Tatami 타일링을 전체적으로 잠시 멈추거나 다시 시작해요.|
+
+자동 균등 배치를 끄고 `tatami layout balance` 명령으로 배치를 다시 만들었다면 스크립트의 해당 명령을 `tatami layout reset` 명령으로 바꿔 주세요. 두 명령 모두 포커스한 타일이 속한 작업 공간에 적용돼요. 빌려온 작업 공간도 마찬가지예요. 타일링 대상이 아닌 창에 포커스가 있으면 배치가 바뀌지 않아요.
 
 <a id="focused-app"></a>
 ### 포커스한 앱

@@ -48,7 +48,11 @@ extension WorkspaceActivationFeature {
     state: inout State,
   ) -> Effect<Action> {
     guard
-      let workspaceId = state.workspaceOwning(key) ?? state.primaryActiveWorkspaceID,
+      !state.isTilingPaused,
+      !state.isLayoutSuspended,
+      !state.isRecoveringSystemLayout,
+      let workspaceId = state.workspaceContaining(key),
+      state.canManageWorkspace(workspaceId),
       let workspace = state.config.activeProfile?
         .workspaces[id: workspaceId],
       let tree = state.tilingTrees[workspaceId]
@@ -69,18 +73,17 @@ extension WorkspaceActivationFeature {
     let (_, workArea) = tilingContext(for: workspaceId, state: state)
     let gap = CGFloat(settings.layout.gapInner)
 
-    // The window's currently-tiled frame; compared against the new AX frame
-    // to see which edge(s) the user dragged. (1.5 px tolerance also rejects
-    // the echo of our own apply.)
+    // The edges on screen belong to the visible tree. Zoomed siblings still
+    // own their saved ratios, but their hidden dividers cannot be dragged.
     guard
-      let expected = tree.frames(
+      var visible = Self.treeTrimmingZoomed(tree, zoomed: zoomed),
+      let expected = visible.frames(
         in: workArea,
         gap: gap,
         minimumSize: minimumSize,
         overflowPriority: overflowPriority,
       )[key]
     else { return .none }
-    let tolerance: CGFloat = 1.5
 
     // Each dragged edge maps to the nearest ancestor split running along it
     // (its `fence`); set that split's divider to the edge's new position. This
@@ -88,9 +91,12 @@ extension WorkspaceActivationFeature {
     // controls a single axis and can't express, say, a height change when it
     // happens to be a vertical (left/right) split.
     var newTree = tree
-    func adjust(_ direction: BSPDirection, edge: CGFloat) {
+    var needsLayout = false
+    func adjust(_ direction: BSPDirection, from previous: CGFloat, to edge: CGFloat) {
+      guard abs(edge - previous) > 1.5 else { return }
+      needsLayout = true
       guard
-        let fencePath = newTree.fence(
+        let fencePath = visible.fence(
           of: key,
           direction: direction,
           in: workArea,
@@ -98,9 +104,9 @@ extension WorkspaceActivationFeature {
           minimumSize: minimumSize,
           overflowPriority: overflowPriority,
         ),
-        case .branch(let branch) = newTree.subtree(at: fencePath)
+        case .branch(let branch) = visible.subtree(at: fencePath)
       else { return }
-      let fenceRect = newTree.rect(
+      let fenceRect = visible.rect(
         at: fencePath,
         in: workArea,
         gap: gap,
@@ -125,23 +131,29 @@ extension WorkspaceActivationFeature {
         let divider = direction == .north ? edge - gap : edge
         ratio = (divider - fenceRect.minY) / total
       }
-      newTree = newTree.updatingRatio(at: fencePath, ratio: ratio)
+      visible = visible.updatingRatio(at: fencePath, ratio: ratio)
+      if zoomed.isEmpty {
+        newTree = visible
+      } else if
+        let path = ResolvedLayout.live(tree, zoomed: zoomed)
+          .fullBranchPath(trimmedBranchPath: fencePath, hidden: [])
+      {
+        newTree = newTree.updatingRatio(at: path, ratio: ratio)
+      }
     }
 
-    if abs(newFrame.minX - expected.minX) > tolerance {
-      adjust(.west, edge: newFrame.minX)
-    }
-    if abs(newFrame.maxX - expected.maxX) > tolerance {
-      adjust(.east, edge: newFrame.maxX)
-    }
-    if abs(newFrame.minY - expected.minY) > tolerance {
-      adjust(.north, edge: newFrame.minY)
-    }
-    if abs(newFrame.maxY - expected.maxY) > tolerance {
-      adjust(.south, edge: newFrame.maxY)
-    }
+    adjust(.west, from: expected.minX, to: newFrame.minX)
+    adjust(.east, from: expected.maxX, to: newFrame.maxX)
+    adjust(.north, from: expected.minY, to: newFrame.minY)
+    adjust(.south, from: expected.maxY, to: newFrame.maxY)
 
-    guard newTree != tree else { return .none }
+    guard needsLayout else { return .none }
+    // An exterior edge has no divider, and a constrained divider can stay
+    // put. In either case the native window still left its tile. Restore it
+    // at mouse-up without invalidating bindings or saving a spurious edit.
+    guard newTree != tree else {
+      return flushPointerDrivenLayout(workspaceId: workspaceId, state: &state)
+    }
     state.pendingLayoutRestorations[workspaceId] = nil
     state.layoutRestorationBindings[workspaceId] = nil
     state.unresolvedFullscreenZoomSlots[workspaceId] = nil

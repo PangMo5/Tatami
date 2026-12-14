@@ -179,7 +179,7 @@ extension WorkspaceActivationFeature {
     }
     let sourcePersistence: Effect<Action> = remaining.map {
       persist($0, fullscreenZoomed: state.fullscreenZoomed[drop.source] ?? [], for: sourceWorkspace)
-    } ?? .run { [layoutStore] _ in await layoutStore.clear(drop.source) }
+    } ?? .run { [writer = layoutStore.writer(for: [drop.source])] _ in await writer.clear(drop.source) }
     return .merge(
       flushPointerDrivenLayout(workspaceId: drop.source, state: &state),
       flushPointerDrivenLayout(workspaceId: drop.destination, state: &state),

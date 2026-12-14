@@ -92,9 +92,24 @@ extension WorkspaceActivationFeature {
       additionalBundleIDs: additionalBundleIDs,
       wasAway: !state.desktops.isAvailable(on: target),
     )
-    // A coherent native read owns the next phase. Existing in-flight reads
-    // resume it through updateDesktopSpaces without a second polling loop.
-    let observation = state.desktops.isRefreshing ? Effect<Action>.none : observeDesktopSpaces(state: &state)
+    // The navigator reads fresh Spaces before any mutation. An established
+    // home needs no duplicate observation (or all-app sync) just to start it.
+    // Never use this path to choose a home or bypass a pending observation.
+    let observation: Effect<Action>
+    if state.desktops.isRefreshing {
+      observation = .none
+    } else if
+      state.desktops.isAvailable(on: target),
+      let row,
+      state.desktops.home(on: target) == row.currentSpace
+    {
+      // Retire pending background observations just as observeDesktopSpaces
+      // would. They cannot publish pre-preparation Spaces after this command.
+      state.desktops.revision &+= 1
+      observation = resumeManagedDesktopPreparation(state: &state)
+    } else {
+      observation = observeDesktopSpaces(state: &state)
+    }
     return .concatenate(cancellation, outgoing, superseded, observation)
   }
 
@@ -163,11 +178,15 @@ extension WorkspaceActivationFeature {
   ) -> Effect<Action> {
     guard let request = state.pendingManagedDesktopActivation, request.id == id else { return .none }
     let isCurrent = managedDesktopRequestIsCurrent(request, state: state)
+    var previous = state.desktops
+    previous.isRefreshing = false
+    let fullscreenChanged = state.desktops.snapshot?.space(on: request.display)?.fullscreenWindows
+      != spaces?.space(on: request.display)?.fullscreenWindows
     // Apply the verified snapshot while this display is still gated, so an
     // old automatic restore cannot run ahead of the explicit selection.
     let update = spaces.map { updateDesktopSpaces($0, state: &state) } ?? .none
     state.pendingManagedDesktopActivation = nil
-    let available = state.desktops.isAvailable(on: request.display)
+    let available = spaces != nil && state.desktops.isAvailable(on: request.display)
     if cancelled || error != nil || !isCurrent || !available {
       let message = error ?? (cancelled
         ? "Workspace activation was superseded by user input"
@@ -191,8 +210,29 @@ extension WorkspaceActivationFeature {
     }
     debugLog.log("Space", "prepared workspace=\(request.workspace.name) display=\(request.display.name) request=\(request.id)")
     state.pendingAppFocusDesktopRequest = nil
-    for bundle in Set(request.workspace.apps.map(\.bundleIdentifier)).union(request.additionalBundleIDs) {
-      windowSnapshot.markBundleDirty(bundle)
+    let needsDiscovery = request.wasAway || requiresReconciliation || fullscreenChanged
+    if needsDiscovery {
+      // Retire empty answers and pre-transition scans, but keep last-known
+      // nonempty identities for siblings and other displays during AX timeouts.
+      let affected = Set(request.workspace.apps.map(\.bundleIdentifier))
+        .union(state.config.sharedApps.map(\.bundleIdentifier))
+        .union(request.additionalBundleIDs)
+      for bundle in affected { windowSnapshot.markBundleDirty(bundle) }
+    }
+    // The navigator may be the first observer of a different display's
+    // return. Reconcile its resident and assigned apps, including Borrow
+    // and shared members, without waiting for a second Space notification.
+    let returned = state.visibleWorkspaceIDs.filter { id in
+      guard let display = state.displayShowing(id), !display.matches(request.display) else { return false }
+      return !previous.isAvailable(on: display) && state.desktops.isAvailable(on: display)
+    }
+    var bundles = Set<String>()
+    if !returned.isEmpty {
+      bundles.formUnion(state.config.sharedApps.map(\.bundleIdentifier))
+      for id in returned {
+        bundles.formUnion(state.tilingTrees[id]?.windows.map(\.bundleId) ?? [])
+        bundles.formUnion(state.presentedWorkspace(id)?.apps.map(\.bundleIdentifier) ?? [])
+      }
     }
     let activation = activateOnManagedDesktop(
       workspaceId: request.workspace.id,
@@ -201,7 +241,7 @@ extension WorkspaceActivationFeature {
       interactionDisplayOverride: request.interactionDisplay,
       followsCursor: request.followsCursor,
       continuesCLIActivation: request.continuesCLIActivation,
-      requiresReconciliation: request.wasAway || requiresReconciliation,
+      requiresReconciliation: needsDiscovery,
       state: &state,
     )
     let cliCompletion: Effect<Action> =
@@ -213,7 +253,12 @@ extension WorkspaceActivationFeature {
       } else {
         .none
       }
-    return .concatenate(update, activation, cliCompletion)
+    // Plan the explicit activation first. Its normal sync gate then defers
+    // this work until the new display ownership has been published.
+    return .merge(
+      .concatenate(update, activation, cliCompletion),
+      syncAppWindows(bundles, state: &state),
+    )
   }
 
   func cancelManagedDesktopPreparation(error: String? = nil, state: inout State) -> Effect<Action> {

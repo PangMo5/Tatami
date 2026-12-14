@@ -22,47 +22,71 @@ on:
       - ".github/workflows/deploy-site.yml"
       - "wrangler.jsonc"
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      from-release:
+        required: true
+        type: boolean
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: false
+      CLOUDFLARE_ACCOUNT_ID:
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
   group: build-site-${{ github.event.pull_request.number || 'main' }}
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   prepare:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || inputs.from-release
     runs-on: ubuntu-latest
     outputs:
       should-build: ${{ steps.release.outputs.should-build }}
       version: ${{ steps.release.outputs.version }}
-      release-version: ${{ steps.release.outputs.release-version }}
+      source: ${{ steps.release.outputs.source }}
+      tooling: ${{ steps.release.outputs.tooling }}
     steps:
       - uses: actions/checkout@v6
-
+        with:
+          # Resolve main inside the shared site queue, even on an older
+          # release retry. Use this exact revision for build and deployment.
+          ref: ${{ github.event_name == 'pull_request' && github.sha || 'refs/heads/main' }}
+          sparse-checkout: TatamiCLIProtocol/Sources
       - name: Resolve site version
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          EVENT_NAME: ${{ github.event_name }}
+          FROM_RELEASE: ${{ inputs.from-release }}
         run: |
           set -euo pipefail
-          APP_VERSION="$(sed -nE 's/.*public static let current = "([^"]+)"/\1/p' TatamiCLIProtocol/Sources/TatamiVersion.swift)"
-          RELEASE_VERSION="$(gh release view --repo "$REPO" --json tagName -q .tagName 2>/dev/null | sed 's/^v//' || true)"
-          echo "release-version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
-          if [ "$EVENT_NAME" = "pull_request" ]; then
-            echo "should-build=true" >> "$GITHUB_OUTPUT"
-            echo "version=$APP_VERSION" >> "$GITHUB_OUTPUT"
-            exit 0
+          version="$(sed -nE 's/.*public static let current = "([^"]+)"/\1/p' TatamiCLIProtocol/Sources/TatamiVersion.swift)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tooling="$(git rev-parse HEAD)"
+          source="$tooling"
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            tag="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
+            [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            if [[ "v$version" != "$tag" ]]; then
+              if [[ "$FROM_RELEASE" != true ]]; then
+                echo "Skipping site until v$version is published"
+                exit 0
+              fi
+              # A nightly may come from main while a stable release is being
+              # prepared. Keep the published site's version and downloads.
+              source="refs/tags/$tag"
+              version="${tag#v}"
+            fi
           fi
-          if [ -z "$RELEASE_VERSION" ] || [ "$APP_VERSION" != "$RELEASE_VERSION" ]; then
-            echo "should-build=false" >> "$GITHUB_OUTPUT"
-            echo "Skipping site: app version ${APP_VERSION:-<unknown>} is ahead of latest release ${RELEASE_VERSION:-<none>}"
-            exit 0
-          fi
-          echo "should-build=true" >> "$GITHUB_OUTPUT"
-          echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
+          {
+            echo "source=$source"
+            echo "tooling=$tooling"
+            echo "version=$version"
+            echo "should-build=true"
+          } >> "$GITHUB_OUTPUT"
 
   build:
     needs: prepare
@@ -74,26 +98,8 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v6
-
-      - name: Install HTTP client
-        run: |
-          apt-get update
-          apt-get install --yes --no-install-recommends curl
-
-      - name: Download signed release appcast
-        env:
-          REPO: ${{ github.repository }}
-          VERSION: ${{ needs.prepare.outputs.release-version }}
-        run: |
-          set -euo pipefail
-          SITE="$RUNNER_TEMP/site"
-          mkdir -p "$SITE"
-          # Every deployment must include the latest signed release feed.
-          # Fail if it is unavailable instead of publishing a stale or missing feed.
-          curl --fail --location --show-error \
-            "https://github.com/$REPO/releases/download/v$VERSION/appcast.xml" \
-            --output "$SITE/appcast.xml"
-          echo "appcast.xml: $(wc -c < "$SITE/appcast.xml") bytes"
+        with:
+          ref: ${{ needs.prepare.outputs.source }}
 
       - name: Assemble site
         env:
@@ -106,7 +112,7 @@ jobs:
           # index.html (the page also resolves this live via the API).
           echo "Latest version: $VERSION"
 
-          swift test --package-path Tools
+          swift test --package-path Tools --no-parallel
           swift run --package-path Tools tatami-tools build-site --output "$SITE" --version "$VERSION"
 
       - name: Add static asset headers
@@ -120,21 +126,29 @@ jobs:
           retention-days: 1
 
   deploy:
-    needs: build
+    needs: [prepare, build]
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    concurrency:
-      group: deploy-site
-      cancel-in-progress: false
+    runs-on: ubuntu-24.04
     environment:
       name: cloudflare
       url: https://tatami.pangmo5.dev
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.prepare.outputs.tooling }}
+          sparse-checkout: Tools/Sources/tatami-release
       - uses: actions/download-artifact@v4
         with:
           name: site
           path: dist
+      - name: Resolve the signed feeds inside the deployment lock
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          swiftc -parse-as-library Tools/Sources/tatami-release/*.swift -o "$RUNNER_TEMP/tatami-release"
+          "$RUNNER_TEMP/tatami-release" site-feed "$VERSION" dist/appcast.xml
+
       - name: Deploy static assets
         uses: cloudflare/wrangler-action@v3
         with:
@@ -142,3 +156,9 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4.131.2"
           command: deploy
+
+      - name: Verify the live Sparkle feed
+        run: |
+          curl --fail --show-error --silent --location --max-time 30 \
+            https://tatami.pangmo5.dev/appcast.xml --output "$RUNNER_TEMP/live.xml"
+          cmp dist/appcast.xml "$RUNNER_TEMP/live.xml"

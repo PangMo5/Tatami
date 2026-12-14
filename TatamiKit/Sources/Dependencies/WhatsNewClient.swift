@@ -27,12 +27,9 @@ struct WhatsNewClient: Sendable {
 // MARK: DependencyKey
 
 extension WhatsNewClient: DependencyKey {
-  static let liveValue: WhatsNewClient = {
-    let controller = WhatsNewController()
-    return WhatsNewClient { hasExistingConfig in
-      await controller.showIfNeeded(hasExistingConfig: hasExistingConfig)
-    }
-  }()
+  static let liveValue = WhatsNewClient { hasExistingConfig in
+    await WhatsNewController.shared.showIfNeeded(hasExistingConfig: hasExistingConfig)
+  }
 
   static let testValue = WhatsNewClient(showIfNeeded: { _ in })
   static let previewValue = testValue
@@ -48,13 +45,27 @@ extension DependencyValues {
 // MARK: - WhatsNewController
 
 @MainActor
-private final class WhatsNewController {
+private final class WhatsNewController: NSObject, NSWindowDelegate {
 
   // MARK: Internal
 
+  static let shared = WhatsNewController()
+
+  func windowWillClose(_ notification: Notification) {
+    // Both the red close button and Done must release the hosting view.
+    guard let closing = notification.object as? NSWindow, closing === window else { return }
+    window = nil
+  }
+
   func showIfNeeded(hasExistingConfig: Bool) {
-    let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-    guard !current.isEmpty else { return }
+    // A preview build may share the next stable release's marketing version.
+    // Leave the stable history intact, regardless of the selected update channel.
+    let info = Bundle.main.infoDictionary
+    guard
+      info?["TatamiBuildChannel"] as? String != UpdateChannel.nightly.rawValue,
+      let current = info?["CFBundleShortVersionString"] as? String,
+      !current.isEmpty
+    else { return }
     let lastShown = UserDefaults.standard.string(forKey: Self.lastShownKey)
     guard lastShown != current else { return }
     UserDefaults.standard.set(current, forKey: Self.lastShownKey)
@@ -75,17 +86,12 @@ private final class WhatsNewController {
     window.titlebarAppearsTransparent = true
     window.titleVisibility = .hidden
     window.isReleasedWhenClosed = false
+    window.delegate = self
     window.level = .floating
     window.contentView = NSHostingView(
-      rootView: WhatsNewView(
-        version: current,
-        onDone: { [weak self] in
-          self?.window?.close()
-          self?.window = nil
-        },
-      )
+      rootView: WhatsNewView(version: current, onDone: { [weak window] in window?.close() })
     )
-    window.setContentSize(NSSize(width: 540, height: 600))
+    window.setContentSize(WhatsNewView.size)
     window.center()
     self.window = window
     // LSUIElement app: bring the notes forward explicitly.
@@ -114,6 +120,8 @@ private struct WhatsNewView: View {
 
   // MARK: Internal
 
+  static let size = NSSize(width: 540, height: 380)
+
   let version: String
   let onDone: () -> Void
 
@@ -124,13 +132,9 @@ private struct WhatsNewView: View {
           VStack(alignment: .leading, spacing: 4) {
             Text("What's New in Tatami \(version)")
               .font(.title.weight(.semibold))
-            Text(
-              """
-              Tatami 1.16 adds Stack Groups, an interactive Guided Setup, and minimum window size controls.
-              """
-            )
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
+            Text("Switching workspaces is faster, and tiling feels more responsive during long sessions.")
+              .font(.subheadline)
+              .foregroundStyle(.secondary)
           }
 
           // MARK: Feature highlights
@@ -139,28 +143,19 @@ private struct WhatsNewView: View {
               .font(.headline)
 
             item(
-              icon: "rectangle.stack",
-              title: "Stack Related Windows Together",
-              detail: """
-                Group companion apps or multiple windows into one shared tile with Stack Groups, and cycle through \
-                them without splitting your layout.
-                """,
-            )
-            item(
-              icon: "hand.wave",
-              title: "Redesigned Guided Setup",
-              detail: """
-                Explore Tatami with an interactive Welcome tour, build your workspaces with optional AI \
-                recommendations, and try actions in live practice.
-                """,
+              icon: "equal.circle",
+              title: "Balance or Reset Your Layout",
+              detail: "Your Balance Layout shortcut evens out rows and columns while keeping splits and stacks. Assign Reset Layout in Settings → Tiling to rebuild the arrangement.",
             )
             item(
               icon: "arrow.up.left.and.arrow.down.right",
-              title: "Respect App Minimum Sizes",
-              detail: """
-                Set custom minimum window sizes per app or turn on automatic adaptation so BSP splits and Borrow \
-                give wide apps the space they need.
-                """,
+              title: "More Reliable Window Resizing",
+              detail: "Windows return to their tiles more reliably after you zoom them in macOS or drag an outer edge. Drag a shared edge to adjust the split.",
+            )
+            item(
+              icon: "moon.stars",
+              title: "Try Nightly Builds",
+              detail: "Stable is still the default. Choose Nightly in Settings → General → Updates to try experimental builds.",
             )
           }
           .padding(.horizontal, 6)
@@ -175,7 +170,7 @@ private struct WhatsNewView: View {
       }
     }
     .padding(22)
-    .frame(width: 540, height: 600, alignment: .topLeading)
+    .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
     .sheet(isPresented: $showChangelog) {
       ChangelogView()
     }
@@ -195,17 +190,14 @@ private struct WhatsNewView: View {
         .font(.title3)
         .foregroundStyle(.tint)
         .frame(width: 22)
+        .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 2) {
         Text(title)
           .font(.headline)
-        let localizedDetail = String(localized: detail)
-        Text(
-          (try? AttributedString(markdown: localizedDetail))
-            ?? AttributedString(localizedDetail)
-        )
-        .font(.callout)
-        .foregroundStyle(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
+        Text(detail)
+          .font(.callout)
+          .foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
       }
     }
   }

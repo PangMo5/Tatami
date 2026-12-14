@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 PangMo5 and contributors
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import ComposableArchitecture
 import SwiftUI
 import TatamiKit
 
@@ -8,14 +9,10 @@ import TatamiKit
 
 struct StackGroupsSection: View {
 
-  // MARK: Internal
-
   let groups: [StackGroup]
   let apps: [MacApp]
-  let appModes: [String: LayoutMode]
   var stackAll: Binding<Bool>?
-  let onSave: (StackGroup, [String: StackGroup.ID]) -> Bool
-  let onRemove: (StackGroup.ID) -> Void
+  let onEdit: (StackGroup.ID?) -> Void
 
   var body: some View {
     let stacksAllAssignedApps = stackAll?.wrappedValue == true
@@ -32,7 +29,7 @@ struct StackGroupsSection: View {
       }
       ForEach(groups) { group in
         Button {
-          editingGroup = group
+          onEdit(group.id)
         } label: {
           StackGroupRow(group: group, apps: apps, colorHex: colors[group.id])
             .opacity(stacksAllAssignedApps ? 0.55 : 1)
@@ -46,7 +43,7 @@ struct StackGroupsSection: View {
         Text("Stack Groups")
         Spacer()
         Button {
-          editingGroup = StackGroup(name: "", bundleIdentifiers: [])
+          onEdit(nil)
         } label: {
           Label("New Stack Group", systemImage: "plus.circle")
             .labelStyle(.iconOnly)
@@ -60,22 +57,7 @@ struct StackGroupsSection: View {
         Text("Tiled windows in each group share one tile.")
       }
     }
-    .sheet(item: $editingGroup) { group in
-      StackGroupEditor(
-        group: group,
-        apps: apps,
-        appModes: appModes,
-        otherGroups: groups.filter { $0.id != group.id },
-        isEditing: groups.contains { $0.id == group.id },
-        onSave: onSave,
-        onRemove: onRemove,
-      )
-    }
   }
-
-  // MARK: Private
-
-  @State private var editingGroup: StackGroup?
 
 }
 
@@ -138,48 +120,16 @@ private struct StackGroupRow: View {
 
 // MARK: - StackGroupEditor
 
-private struct StackGroupEditor: View {
-
-  // MARK: Lifecycle
-
-  init(
-    group: StackGroup,
-    apps: [MacApp],
-    appModes: [String: LayoutMode],
-    otherGroups: [StackGroup],
-    isEditing: Bool,
-    onSave: @escaping (StackGroup, [String: StackGroup.ID]) -> Bool,
-    onRemove: @escaping (StackGroup.ID) -> Void,
-  ) {
-    self.group = group
-    self.apps = apps
-    self.appModes = appModes
-    self.otherGroups = otherGroups
-    self.isEditing = isEditing
-    self.onSave = onSave
-    self.onRemove = onRemove
-    _name = State(initialValue: group.name)
-    _selected = State(initialValue: Set(group.bundleIdentifiers).intersection(apps.map(\.bundleIdentifier)))
-  }
+struct StackGroupEditor: View {
 
   // MARK: Internal
 
-  let group: StackGroup
-  let apps: [MacApp]
-  let appModes: [String: LayoutMode]
-  let otherGroups: [StackGroup]
-  let isEditing: Bool
-  let onSave: (StackGroup, [String: StackGroup.ID]) -> Bool
-  let onRemove: (StackGroup.ID) -> Void
+  @Bindable var store: StoreOf<StackGroupEditorFeature>
 
   var body: some View {
-    let request = namingRequest
-    let occupied = apps.compactMap { app in
-      owner(of: app).map { PendingAppMove(app: app, source: $0) }
-    }.filter { moves[$0.app.bundleIdentifier] != $0.source.id }
-    let available = apps.filter { app in
-      owner(of: app).map { moves[app.bundleIdentifier] == $0.id } ?? true
-    }
+    let available = store.available
+    let occupied = store.occupied
+    let isEditing = store.isEditing
 
     VStack(alignment: .leading, spacing: 0) {
       StackGroupEditorHeader(isEditing: isEditing)
@@ -191,12 +141,12 @@ private struct StackGroupEditor: View {
               .foregroundStyle(.secondary)
           }
           ForEach(available, id: \.bundleIdentifier) { app in
-            let isSelected = selected.contains(app.bundleIdentifier)
+            let isSelected = store.selected.contains(app.bundleIdentifier)
             Button {
-              toggle(app)
+              store.send(.appTapped(app.bundleIdentifier))
             } label: {
               HStack {
-                StackGroupAppLabel(app: app, detail: detail(for: app))
+                StackGroupAppLabel(app: app.app, detail: detail(for: app.layout))
                 Spacer()
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                   .symbolRenderingMode(.hierarchical)
@@ -212,7 +162,7 @@ private struct StackGroupEditor: View {
         } header: {
           Text("Apps")
         } footer: {
-          if selected.contains(where: { nonTiledMode(for: $0) != nil }) {
+          if store.containsNonTiledApps {
             Text("Included apps with another layout join when you set them to Tiled.")
           }
         }
@@ -222,11 +172,10 @@ private struct StackGroupEditor: View {
             DisclosureGroup {
               ForEach(occupied) { move in
                 HStack {
-                  StackGroupAppLabel(app: move.app, detail: detail(for: move.app, group: move.source.name))
+                  StackGroupAppLabel(app: move.app, detail: detail(for: move.layout, group: move.source.name))
                   Spacer()
                   Button("Move…") {
-                    pendingMove = move
-                    confirmsMove = true
+                    store.send(.moveTapped(move))
                   }
                   .accessibilityLabel(Text("Move \(move.app.name)"))
                   .accessibilityIdentifier("move-stack-group-app-\(move.app.bundleIdentifier)")
@@ -241,14 +190,14 @@ private struct StackGroupEditor: View {
 
         Section("Name") {
           HStack {
-            TextField("Name", text: $name, prompt: Text(defaultName))
+            TextField("Name", text: $store.name.sending(\.nameChanged), prompt: Text(store.defaultName))
               .labelsHidden()
               .accessibilityIdentifier("stack-group-name")
-            if isSuggestingName {
+            if store.isSuggestingName {
               ProgressView()
                 .controlSize(.small)
                 .accessibilityLabel("Suggesting a group name…")
-            } else if matchingSuggestion != nil {
+            } else if store.hasSuggestion {
               Image(systemName: "sparkles")
                 .foregroundStyle(.secondary)
                 .help("Suggested by Apple Intelligence")
@@ -262,156 +211,28 @@ private struct StackGroupEditor: View {
       Divider()
       StackGroupEditorButtons(
         isEditing: isEditing,
-        canSave: !selected.isEmpty && !isSuggestingName,
-        onRemove: { confirmsRemoval = true },
+        canSave: store.canSave,
+        onRemove: { store.send(.removeTapped) },
         onCancel: { dismiss() },
-        onSave: save,
+        onSave: { store.send(.saveTapped) },
       )
     }
     .frame(width: 460, height: 515)
-    .task(id: request) { await suggestName(for: request) }
-    .confirmationDialog("Remove Stack Group?", isPresented: $confirmsRemoval) {
-      Button("Remove", role: .destructive) {
-        onRemove(group.id)
-        dismiss()
-      }
-    }
-    .alert("Move App to This Group?", isPresented: $confirmsMove, presenting: pendingMove) { move in
-      Button("Move App") {
-        moves[move.app.bundleIdentifier] = move.source.id
-        selected.insert(move.app.bundleIdentifier)
-      }
-      Button("Cancel", role: .cancel) { }
-    } message: { move in
-      if move.source.bundleIdentifiers.allSatisfy({
-        $0 == move.app.bundleIdentifier || moves[$0] == move.source.id
-      }) {
-        Text("“\(move.app.name)” will move when you save. “\(move.source.name)” will be removed because it will be empty.")
-      } else {
-        Text("“\(move.app.name)” will move from “\(move.source.name)” when you save.")
-      }
-    }
-    .alert("Stack Groups Changed", isPresented: $saveNeedsReview) {
-      Button("OK", role: .cancel) { }
-    } message: {
-      Text("Review the apps and their groups, then save again.")
-    }
+    .onChange(of: locale, initial: true) { _, value in store.send(.localeChanged(value)) }
+    .onChange(of: store.applications) { store.send(.appsChanged) }
+    .confirmationDialog($store.scope(state: \.$removal, action: \.removal))
+    .alert($store.scope(state: \.$alert, action: \.alert))
   }
 
   // MARK: Private
 
-  private struct NameResult {
-    let request: StackGroupNameSuggestion.Request
-    let suggestion: StackGroupNameSuggestion?
-  }
-
-  private struct PendingAppMove: Identifiable {
-    let app: MacApp
-    let source: StackGroup
-
-    var id: String {
-      app.bundleIdentifier
-    }
-  }
-
   @Environment(\.dismiss) private var dismiss
   @Environment(\.locale) private var locale
-  @State private var name: String
-  @State private var selected: Set<String>
-  @State private var moves = [String: StackGroup.ID]()
-  @State private var nameResult: NameResult?
-  @State private var pendingMove: PendingAppMove?
-  @State private var confirmsMove = false
-  @State private var confirmsRemoval = false
-  @State private var saveNeedsReview = false
 
-  private var selectedApps: [MacApp] {
-    apps.filter { selected.contains($0.bundleIdentifier) }
-  }
-
-  private var customName: String {
-    name.trimmingCharacters(in: .whitespacesAndNewlines)
-  }
-
-  private var namingRequest: StackGroupNameSuggestion.Request? {
-    let apps = selectedApps
-    guard customName.isEmpty, !apps.isEmpty else { return nil }
-    return .init(apps: apps, locale: locale)
-  }
-
-  private var isSuggestingName: Bool {
-    namingRequest.map { $0 != nameResult?.request } ?? false
-  }
-
-  private var matchingSuggestion: StackGroupNameSuggestion? {
-    nameResult.flatMap { $0.request == namingRequest ? $0.suggestion : nil }
-  }
-
-  private var defaultName: String {
-    if let suggestion = matchingSuggestion {
-      return suggestion.name
-    }
-    let apps = selectedApps
-    guard let first = apps.first else { return "" }
-    if apps.count == 1 {
-      return first.name
-    }
-
-    let base = String(localized: "App Stack", locale: locale)
-    let existing = Set(otherGroups.map(\.name))
-    guard existing.contains(base) else { return base }
-    for index in 2 ... (existing.count + 1) {
-      let name = "\(base) \(index.formatted(.number.locale(locale)))"
-      if !existing.contains(name) {
-        return name
-      }
-    }
-    return base
-  }
-
-  private func suggestName(for request: StackGroupNameSuggestion.Request?) async {
-    guard let request, request != nameResult?.request else { return }
-    let result = await StackGroupNameSuggestion.generate(for: request)
-    guard !Task.isCancelled, request == namingRequest else { return }
-    nameResult = NameResult(request: request, suggestion: result)
-  }
-
-  private func nonTiledMode(for bundleId: String) -> LayoutMode? {
-    guard let mode = appModes[bundleId], mode != .tiled else { return nil }
-    return mode
-  }
-
-  private func detail(for app: MacApp, group: String? = nil) -> String? {
-    let mode = nonTiledMode(for: app.bundleIdentifier).map { String(localized: $0.displayName) }
+  private func detail(for layout: LayoutMode, group: String? = nil) -> String? {
+    let mode = layout == .tiled ? nil : String(localized: layout.displayName)
     let parts = [group, mode].compactMap { $0 }
     return parts.isEmpty ? nil : parts.joined(separator: " · ")
-  }
-
-  private func owner(of app: MacApp) -> StackGroup? {
-    otherGroups.first { $0.bundleIdentifiers.contains(app.bundleIdentifier) }
-  }
-
-  private func toggle(_ app: MacApp) {
-    let id = app.bundleIdentifier
-    if selected.contains(id) {
-      selected.remove(id)
-      moves.removeValue(forKey: id)
-    } else {
-      selected.insert(id)
-    }
-  }
-
-  private func save() {
-    let updated = StackGroup(
-      id: group.id,
-      name: customName.isEmpty ? defaultName : customName,
-      bundleIdentifiers: selected.sorted(),
-    )
-    if onSave(updated, moves) {
-      dismiss()
-    } else {
-      saveNeedsReview = true
-    }
   }
 
 }

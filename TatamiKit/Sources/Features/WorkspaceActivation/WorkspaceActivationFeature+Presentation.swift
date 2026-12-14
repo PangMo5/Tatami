@@ -6,9 +6,60 @@ import ComposableArchitecture
 import Foundation
 import OrderedCollections
 
+extension WorkspaceActivationFeature.State {
+  /// Both a single tree and a Borrow composition publish one write
+  /// generation. Only a new authoritative layout resets the repair budget.
+  mutating func beginLayoutWrite(
+    windows: @autoclosure () -> [WindowKey],
+    kind: WorkspaceActivationFeature.LayoutWriteKind,
+    monitorsPresentationChanges: Bool,
+    preservesPointer: Bool,
+    repairKeys: Set<WindowKey>,
+  ) -> (generation: UInt64, verificationKeys: Set<WindowKey>) {
+    layoutWriteGeneration &+= 1
+    let generation = layoutWriteGeneration
+    activeLayoutWriteGenerations.insert(generation)
+    if kind == .adaptedRepair {
+      autoAdaptedLayoutGenerations.insert(generation)
+    } else {
+      autoAdaptedLayoutGenerations.removeAll()
+    }
+    let armAll = monitorsPresentationChanges
+      || (kind == .authoritative && config.settings.layout.adaptToAppMinimumSizes)
+    var verificationKeys = repairKeys
+    if armAll || !presentationConvergenceWindows.isEmpty {
+      let targets = Set(windows())
+      if armAll {
+        let monitored = armPresentationMonitoring(
+          targets,
+          preservesPointer: monitorsPresentationChanges ? preservesPointer : true,
+        )
+        verificationKeys.formUnion(monitored)
+      }
+      let watched = presentationConvergenceWindows.intersection(targets)
+      if !watched.isEmpty {
+        presentationWrites[generation] = watched
+      }
+    }
+    return (generation, verificationKeys)
+  }
+}
+
 extension WorkspaceActivationFeature {
 
   // MARK: Internal
+
+  enum PresentationEvidence {
+    case notification
+    case verified
+    case verifiedAfterAdaptation
+  }
+
+  enum LayoutWriteKind {
+    case authoritative
+    case repair
+    case adaptedRepair
+  }
 
   /// The active workspace's floating apps + shared floating apps — the
   /// set whose live windows get mirror panels and marker dots.
@@ -156,33 +207,29 @@ extension WorkspaceActivationFeature {
     let settings = state.config.settings
     let observedMinimums = state.observedMinimumSizes
     let windowActionOrder = state.windowActionOrder
-    let (display, rect) = tilingContext(for: workspaceId, state: state)
+    let (_, rect) = tilingContext(for: workspaceId, state: state)
     let zoomed = state.fullscreenZoomed[workspaceId] ?? []
     return .run { [mouse] send in
-      let center = await MainActor.run { () -> CGPoint? in
-        let frames = Self.computeFrames(
-          tree: tree,
-          settings: settings,
-          targetDisplay: display,
-          fullscreenZoomed: zoomed,
-          targetRect: rect,
-          observedMinimumSizes: observedMinimums,
-          windowActionOrder: windowActionOrder,
-        )
-        guard let r = frames[key] else { return nil }
-        // For focus changes we only observe (cmd+`, menu, click), skip the warp
-        // when the cursor is already on the target tile: a click put it there,
-        // so warping to the center would yank it off. A keyboard switch leaves
-        // the cursor elsewhere, so it still follows. (axLocation shares the BSP
-        // frame's coordinate space.)
-        if skipIfCursorInside, r.contains(mouse.axLocation()) {
-          return nil
+      let frames = Self.computeFrames(
+        tree: tree,
+        settings: settings,
+        targetRect: rect,
+        fullscreenZoomed: zoomed,
+        observedMinimumSizes: observedMinimums,
+        windowActionOrder: windowActionOrder,
+      )
+      if let frame = frames[key] {
+        // A click inside a tile should not yank the pointer to its center.
+        let inside =
+          if skipIfCursorInside {
+            await MainActor.run { frame.contains(mouse.axLocation()) }
+          } else {
+            false
+          }
+        guard !Task.isCancelled else { return }
+        if !inside {
+          mouse.warp(CGPoint(x: frame.midX, y: frame.midY))
         }
-        return CGPoint(x: r.midX, y: r.midY)
-      }
-      guard !Task.isCancelled else { return }
-      if let center {
-        mouse.warp(center)
       }
       if clearsPendingCenter {
         await send(.cursorWarpFinished(workspaceId: workspaceId, target: key))
@@ -408,7 +455,7 @@ extension WorkspaceActivationFeature {
       let keys = bundleIds.isEmpty ? [] : await snapshot.discoverKeysOffMain(bundleIds, false)
       let visible: [WindowKey]
       if onlyVisibleWindows {
-        let ids = await snapshot.onScreenWindowIDsOffMain()
+        guard let ids = await snapshot.onScreenWindowIDsOffMain() else { return }
         visible = keys.filter { ids.contains($0.windowID) }
       } else {
         visible = keys

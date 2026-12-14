@@ -100,6 +100,7 @@ public enum ConfigValidator {
     "bottomTrailing",
   ]
   public static let checkIntervals: Set = ["hourly", "daily", "weekly"]
+  public static let updateChannels: Set = ["stable", "nightly"]
   /// Only `none` is lowercase. `None` fails and falls back with a banner.
   public static let ffmDisableHotkeys: Set = ["none", "Alt", "Cmd", "Ctrl", "Shift"]
   public static let hookEvents: Set = [
@@ -209,6 +210,7 @@ public enum ConfigValidator {
     "toggleOrientation",
     "toggleFullscreen",
     "balance",
+    "resetLayout",
     "toggleFloating",
     "toggleSharedFloating",
     "toggleSpaceActivated",
@@ -243,6 +245,7 @@ public enum ConfigValidator {
         "launchAtLogin",
         "checkForUpdatesAutomatically",
         "checkInterval",
+        "updateChannel",
         "debugLogging",
       ]),
       "confirmations": TableSchema(keys: [
@@ -512,6 +515,7 @@ public enum ConfigValidator {
     }
 
     checkEnum(settings["general"]?["checkInterval"], checkIntervals, "settings.general.checkInterval", into: &problems)
+    checkEnum(settings["general"]?["updateChannel"], updateChannels, "settings.general.updateChannel", into: &problems)
 
     let layout = settings["layout"]
     checkEnum(layout?["autoBalance"], autoBalanceModes, "settings.layout.autoBalance", into: &problems)

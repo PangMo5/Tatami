@@ -37,14 +37,14 @@ public struct BorrowChordClient: Sendable {
 // MARK: DependencyKey
 
 extension BorrowChordClient: DependencyKey {
-  public static var liveValue: BorrowChordClient {
+  public static let liveValue: BorrowChordClient = {
     let (stream, continuation) = AsyncStream<BorrowChordKey>.makeStream()
     let tap = BorrowChordTap { continuation.yield($0) }
     return BorrowChordClient(
       events: { stream },
       setArmed: { armed in tap.setArmed(armed) },
     )
-  }
+  }()
 
   public static var testValue: BorrowChordClient {
     BorrowChordClient()
@@ -86,7 +86,8 @@ final class BorrowChordTap: @unchecked Sendable {
   // MARK: Fileprivate
 
   fileprivate func reEnable() {
-    guard EventTapAccess.shared.permitsInput() else { return }
+    EventTapAccess.shared.revalidateCaptureAccess()
+    guard EventTapAccess.shared.permitsCallbackInput else { return }
     if let tap = eventTap {
       debugLog.log("BorrowChord", "tap disabled by system — re-enabling")
       CGEvent.tapEnable(tap: tap, enable: true)
@@ -210,7 +211,7 @@ private func borrowChordTapCallback(
   event: CGEvent,
   refcon: UnsafeMutableRawPointer?,
 ) -> Unmanaged<CGEvent>? {
-  guard EventTapAccess.shared.permitsInput() else { return Unmanaged.passUnretained(event) }
+  guard EventTapAccess.shared.permitsCallbackInput else { return Unmanaged.passUnretained(event) }
   guard let refcon else { return Unmanaged.passUnretained(event) }
   let tap = Unmanaged<BorrowChordTap>.fromOpaque(refcon).takeUnretainedValue()
   switch type {

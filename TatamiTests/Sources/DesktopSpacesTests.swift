@@ -918,6 +918,108 @@ struct DesktopWorkspaceTests {
     #expect(store.state.desktops.home(on: DesktopSpacesTests.right) == 2)
   }
 
+  @Test(arguments: [false, true])
+  func `a newly activated window anchors its chain before the menu bar display catches up`(pinned: Bool) async {
+    let (initial, target, _) = Self.followState()
+    var state = initial
+    let left = DesktopSpacesTests.left
+    let right = DesktopSpacesTests.right
+    let peer = Workspace(name: "Peer")
+    let key = WindowKey(pid: 99, windowID: 779, bundleId: "app.follow")
+    // Both Desktops are healthy. The pointer and menu bar still belong to
+    // the outgoing app, but the activated window belongs to the right Space.
+    let spaces = DesktopSpacesTests.spaces()
+    state.desktops.observe(spaces, displays: state.connectedDisplays)
+    state.$config.withLock { config in
+      config.profiles[0].workspaces[id: target.id]?.displayHint = pinned ? left : nil
+      config.profiles[0].workspaces.append(peer)
+      config.profiles[0].workspaceChains = [WorkspaceChain(workspaceIDs: [peer.id, target.id])]
+    }
+    let activations = LockIsolated<[ActivationRequest]>([])
+    let queried = LockIsolated<[CGWindowID]>([])
+    let store = TestStore(initialState: state) { WorkspaceActivationFeature() } withDependencies: {
+      $0.continuousClock = TestClock()
+      $0.floatingOverlay.retainOnly = { _ in }
+      $0.floatingOverlay.setFloating = { _ in }
+      $0.displays.all = { [left, right] }
+      $0.displays.current = { left }
+      $0.displays.primary = { left }
+      $0.windowSnapshot.frontmostApp = { FrontmostApp(pid: key.pid, bundleId: key.bundleId, name: "Follow") }
+      $0.windowSnapshot.focusedWindowKeyForAppAsync = { pid, bundle in
+        #expect(pid == key.pid)
+        #expect(bundle == key.bundleId)
+        return .value(key)
+      }
+      $0.sls.spacesForWindow = { id in
+        #expect(!Thread.isMainThread)
+        queried.withValue { $0.append(id) }
+        return [2]
+      }
+      $0.sls.desktopSpaces = { spaces }
+      $0.workspaceManager.activate = { request in activations.withValue { $0.append(request) } }
+    }
+    store.exhaustivity = .off
+    await store.send(.appActivated(bundleId: key.bundleId, pid: key.pid))
+    for id in [peer.id, target.id] {
+      await store.receive {
+        guard case .activationCompleted(let workspaceID, _, _, _) = $0 else { return false }
+        return workspaceID == id
+      }
+      await store.receive {
+        guard case .activationTailFinished = $0 else { return false }
+        return true
+      }
+    }
+    await store.finish()
+    #expect(queried.value == [key.windowID])
+    #expect(activations.value.map(\.workspace.id) == [peer.id, target.id])
+    #expect(activations.value.allSatisfy { !$0.setFocus })
+    #expect(store.state.activeWorkspace(on: pinned ? left : right) == target.id)
+    #expect(store.state.activeWorkspace(on: pinned ? right : left) == peer.id)
+  }
+
+  @Test(arguments: [
+    (Int32(100), "app.follow", [UInt64(2)], UInt64(2)),
+    (Int32(99), "app.other", [UInt64(2)], UInt64(2)),
+    (Int32(99), "app.follow", [], UInt64(2)),
+    (Int32(99), "app.follow", [UInt64(2), 4], UInt64(2)),
+    (Int32(99), "app.follow", [UInt64(4)], UInt64(2)),
+    (Int32(99), "app.follow", [UInt64(4)], UInt64(4)),
+  ])
+  func `a mismatched focus identity or an unavailable window Desktop cannot follow a valid menu bar`(
+    pid: Int32,
+    bundle: String,
+    windowSpaces: [UInt64],
+    currentSpace: UInt64,
+  ) async {
+    let (initial, target, _) = Self.followState()
+    var state = initial
+    state.$config.withLock { $0.profiles[0].workspaces[id: target.id]?.displayHint = nil }
+    state.desktops.observe(DesktopSpacesTests.spaces(), displays: state.connectedDisplays)
+    var fresh = DesktopSpacesTests.spaces()
+    fresh.displays[1].currentSpace = currentSpace
+    let key = WindowKey(pid: pid, windowID: 779, bundleId: bundle)
+    let activations = LockIsolated<[ActivationRequest]>([])
+    let store = TestStore(initialState: state) { WorkspaceActivationFeature() } withDependencies: {
+      $0.displays.current = { DesktopSpacesTests.left }
+      $0.sls.desktopSpaces = { [fresh] in fresh }
+      $0.sls.spacesForWindow = { _ in windowSpaces }
+      $0.windowSnapshot.frontmostApp = { FrontmostApp(pid: 99, bundleId: "app.follow", name: "Follow") }
+      $0.windowSnapshot.focusedWindowKeyForAppAsync = { _, _ in .value(key) }
+      $0.workspaceManager.activate = { request in activations.withValue { $0.append(request) } }
+    }
+    store.exhaustivity = .off
+    await store.send(.appActivated(bundleId: "app.follow", pid: 99))
+    await store.receive {
+      guard case .appFocusDesktopResolved = $0 else { return false }
+      return true
+    }
+    await store.finish()
+    #expect(activations.value.isEmpty)
+    #expect(store.state.activeWorkspacesByDisplay == state.activeWorkspacesByDisplay)
+    #expect(store.state.pendingAppFocusDesktopRequest == nil)
+  }
+
   @Test(arguments: [String?.some("left"), nil])
   func `cached ordinary focus cannot authorize fullscreen or unknown native origin`(origin: String?) async {
     let (state, target, current) = Self.followState(cachedFocus: "right")
@@ -990,6 +1092,63 @@ struct DesktopWorkspaceTests {
     #expect(activations.value.count == 1)
     #expect(store.state.activeWorkspace(on: DesktopSpacesTests.right) == target.id)
     #expect(store.state.pendingAppFocusDesktopRequest == nil)
+  }
+
+  @Test
+  func `a second window in the frontmost process supersedes a suspended focus read`() async {
+    let (initial, target, _) = Self.followState()
+    var state = initial
+    let a = WindowKey(pid: 99, windowID: 779, bundleId: "app.follow")
+    let b = WindowKey(pid: a.pid, windowID: 780, bundleId: a.bundleId)
+    state.lastObservedFocusedWindow = a
+    state.$config.withLock { $0.profiles[0].workspaces[id: target.id]?.displayHint = nil }
+    state.desktops.observe(DesktopSpacesTests.spaces(), displays: state.connectedDisplays)
+    let firstReadStarted = AsyncStream<Void>.makeStream()
+    let firstResult = AsyncStream<WindowKey>.makeStream()
+    let reads = LockIsolated(0)
+    let activations = LockIsolated<[ActivationRequest]>([])
+    let store = TestStore(initialState: state) { WorkspaceActivationFeature() } withDependencies: {
+      $0.continuousClock = TestClock()
+      $0.floatingOverlay.retainOnly = { _ in }
+      $0.floatingOverlay.setFloating = { _ in }
+      $0.displays.current = { DesktopSpacesTests.left }
+      $0.sls.desktopSpaces = { DesktopSpacesTests.spaces() }
+      $0.sls.spacesForWindow = { id in id == a.windowID ? [1] : [2] }
+      $0.windowSnapshot.frontmostApp = { FrontmostApp(pid: a.pid, bundleId: a.bundleId, name: "Follow") }
+      $0.windowSnapshot.focusedWindowKeyForAppAsync = { _, _ in
+        let first = reads.withValue { count in
+          count += 1
+          return count == 1
+        }
+        guard first else { return .value(b) }
+        var result = firstResult.stream.makeAsyncIterator()
+        firstReadStarted.continuation.yield()
+        return .value(await result.next())
+      }
+      $0.workspaceManager.activate = { request in activations.withValue { $0.append(request) } }
+    }
+    store.exhaustivity = .off
+    var started = firstReadStarted.stream.makeAsyncIterator()
+    await store.send(.activateFollowingAppFocus(workspaceId: target.id))
+    #expect(await started.next() != nil)
+    firstReadStarted.continuation.finish()
+    await store.send(.windowChanged(.windowFocused(bundleId: b.bundleId, pid: b.pid, key: b)))
+    #expect(store.state.lastObservedFocusedWindow == b)
+    firstResult.continuation.yield(a)
+    firstResult.continuation.finish()
+    await store.receive {
+      guard case .activationCompleted(let id, _, _, _) = $0 else { return false }
+      return id == target.id
+    }
+    await store.receive {
+      guard case .activationTailFinished = $0 else { return false }
+      return true
+    }
+    await store.finish()
+    #expect(reads.value == 2)
+    #expect(activations.value.map(\.targetDisplay) == [DesktopSpacesTests.right])
+    #expect(store.state.activeWorkspace(on: DesktopSpacesTests.right) == target.id)
+    #expect(store.state.activeWorkspace(on: DesktopSpacesTests.left) == state.activeWorkspace(on: DesktopSpacesTests.left))
   }
 
   @Test

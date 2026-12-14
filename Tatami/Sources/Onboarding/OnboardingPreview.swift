@@ -68,19 +68,22 @@ struct OnboardingWorkspaceTour: View {
 
       VStack(spacing: 8) {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
+          // The stage already announces these labels. Keep its playback
+          // controls reachable for people navigating the tour by chapter.
           Label(moment.scene.title, systemImage: moment.scene.symbol)
             .font(.callout.weight(.semibold))
             .fixedSize(horizontal: true, vertical: false)
+            .accessibilityHidden(true)
           Text(moment.scene.beat(at: moment, followsWindowGesture: windowGesture != nil))
             .font(.caption)
             .foregroundStyle(.secondary)
             .lineLimit(1)
             .truncationMode(.tail)
+            .accessibilityHidden(true)
           Spacer(minLength: 8)
           speedPicker
           chapterPicker
         }
-        .accessibilityHidden(true)
 
         HStack(spacing: 8) {
           OnboardingHUDIconButton(
@@ -261,6 +264,9 @@ struct OnboardingWorkspaceTour: View {
     func shortcut(_ action: HotKeyAction) -> OnboardingInputCue? {
       shortcutFor(action).map { .keyboard($0.symbols) }
     }
+    func layoutCue(_ action: HotKeyAction) -> OnboardingInputCue {
+      shortcut(action) ?? config.settings.gestures.practiceGesture(for: action).map(OnboardingInputCue.trackpad) ?? .click
+    }
     let gestures = config.settings.gestures
     switch moment.scene {
     case .planning,
@@ -289,9 +295,11 @@ struct OnboardingWorkspaceTour: View {
 
     case .exercise(.drag): return .drag
 
-    case .exercise(.resize): return shortcut(.resizeGrow)
+    case .exercise(.resize): return layoutCue(moment.showsSecondInput ? .resizeGrow : .toggleOrientation)
 
-    case .exercise(.balance): return shortcut(.balance)
+    case .exercise(.balance): return layoutCue(.balance)
+
+    case .exercise(.resetLayout): return layoutCue(.resetLayout)
 
     case .exercise(.zoom),
          .exercise(.unzoom): return shortcut(.toggleFullscreen)
@@ -454,9 +462,16 @@ extension OnboardingTourScene {
 
     case .exercise(.drag): after ? "Draft lands to the left" : "Drag Draft to the left of Outline"
 
-    case .exercise(.resize): after ? "Draft has more room" : "Grow Draft"
+    case .exercise(.resize):
+      if after {
+        "Draft has more room"
+      } else {
+        moment.showsSecondInput ? "Grow Draft" : "Flip the split"
+      }
 
-    case .exercise(.balance): after ? "Both tiles are equal again" : "Balance the split"
+    case .exercise(.balance): after ? "Both rows are equal again" : "Balance the split"
+
+    case .exercise(.resetLayout): after ? "Draft and Outline are side by side again" : "Reset the split"
 
     case .exercise(.zoom):
       if moment.hasReturned {

@@ -232,10 +232,10 @@
       "video": "tiling.mp4"
     },
     {
-      "bytes": 743113,
-      "capturedSceneSHA256": "ad3dcd3e7bd8864cc7215629d0c5d08384861fce7af2e51d73b618f1c8f6a4be",
-      "description": "交换窗口、改变分割方向、调整大小，再均衡整个布局。",
-      "durationSeconds": 13.67,
+      "bytes": 762950,
+      "capturedSceneSHA256": "20be9073e968951be9a40018200d8bf1e2fbbd1cac973133fdb41a5ca26a8712",
+      "description": "用快捷键均衡当前布局，或恢复默认布局。",
+      "durationSeconds": 17.13,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 27,
@@ -250,16 +250,16 @@
           "key": "settings.shortcuts.balance"
         },
         {
-          "anchor": "settingslayout",
-          "key": "settings.layout.autoBalance"
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.resetLayout"
         }
       ],
       "scene": "layouts",
-      "sceneSHA256": "ad3dcd3e7bd8864cc7215629d0c5d08384861fce7af2e51d73b618f1c8f6a4be",
+      "sceneSHA256": "20be9073e968951be9a40018200d8bf1e2fbbd1cac973133fdb41a5ca26a8712",
       "section": "tiling",
-      "sha256": "c6bf88eccccb1ace7c884ce3475122e92ea61fea46865e6658c68708243580ef",
-      "sourceSHA256": "f101c44099346c418720778af3597507dfc8b2d8b1af5b4c8bfd375239d09a5a",
-      "tatamiVersion": "1.13.0",
+      "sha256": "eede036e0ef2b8226f32c2aee0fc6d7c3988af4298d6b4932dba5e5b244b9e64",
+      "sourceSHA256": "b8150190001aae126795255c050000874540c6d12e7b9dd5763a8ba7e2c9085f",
+      "tatamiVersion": "1.16.1",
       "title": "用键盘调整布局",
       "video": "layouts.mp4"
     },
@@ -742,10 +742,10 @@
       "video": "hotplug.mp4"
     },
     {
-      "bytes": 678737,
+      "bytes": 705802,
       "capturedSceneSHA256": "c31bbedecc84da23f961dc096acfce6595a0715cd7d2a174a56855fc027c2448",
       "description": "激活工作区之前，先编辑保存的窗口布局。",
-      "durationSeconds": 15.87,
+      "durationSeconds": 15.97,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 35,
@@ -766,17 +766,17 @@
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "805eace914eded7b593dbef33758b0808a52071eea8c617481ca481d853d4826",
-      "sourceSHA256": "ee7ebfec163721c9d33c2340b6c4c990de48cc501511f47c13969fac0958781a",
-      "tatamiVersion": "1.13.0",
+      "sha256": "51b050c01e723e46001ec582860ebdf67035dff9bc0d9c5545775ebfae778e6d",
+      "sourceSHA256": "e79813754ec6581a790f7799315cd86d524107f2d72f5f514831b92d5699c2e5",
+      "tatamiVersion": "1.16.1",
       "title": "直观规划布局",
       "video": "layout-editor.mp4"
     },
     {
-      "bytes": 1304451,
+      "bytes": 1187044,
       "capturedSceneSHA256": "7b8b80de4e45735ba9ab8159477fd1a011aa421f37b370fc4757376be74dd1c4",
       "description": "先浏览交互式欢迎预览，再基于自己的应用建立工作区，并在这台 Mac 上实操命令。",
-      "durationSeconds": 19.43,
+      "durationSeconds": 19.77,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 45,
@@ -797,9 +797,9 @@
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "1135a1ae1118ff490f9155137a96f9f8200b8f9d7f384e53c2be5d9a2b05f560",
-      "sourceSHA256": "13028afb706d8272aade4222590b7e42ed2b833545d6d1be942aabd3fca44164",
-      "tatamiVersion": "1.15.2",
+      "sha256": "8d43e014637764798af37e6a28a52d1d5b0cc7accb115023753607401eb47e75",
+      "sourceSHA256": "53bd92b497e82f46c251551cab06b9956923f2dffbd2d16a03ae437d36f6394c",
+      "tatamiVersion": "1.16.1",
       "title": "边用边学",
       "video": "guided-setup.mp4"
     },

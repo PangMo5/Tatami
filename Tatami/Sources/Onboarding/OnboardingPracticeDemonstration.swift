@@ -6,15 +6,7 @@ import TatamiKit
 
 // MARK: - OnboardingPracticeTopic
 
-enum OnboardingPracticeTopic: Equatable {
-  case layout
-  case focus
-  case switchWorkspace
-  case borrow
-  case returnBorrow
-  case resumeWorkspace
-
-  // MARK: Internal
+extension OnboardingPracticeTopic {
 
   var symbol: String {
     switch self {
@@ -59,6 +51,7 @@ enum OnboardingPracticeTopic: Equatable {
     case .resumeWorkspace: "Your workspace and its layout are back."
     }
   }
+
 }
 
 // MARK: - OnboardingPracticeWorkspace

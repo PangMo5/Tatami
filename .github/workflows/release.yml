@@ -1,28 +1,66 @@
 name: Release
+run-name: ${{ github.event_name == 'push' && github.ref_name || 'Nightly' }} · ${{ github.run_number }}
 
-# Push a tag like `v0.1.0` to cut a release: builds, signs, notarizes,
-# packages a DMG, signs it for Sparkle, regenerates appcast.xml, publishes a
-# GitHub Release, updates the Homebrew cask, and deploys the website to Workers Static Assets.
+# Keep stable and nightly in this same workflow. Sparkle compares the run
+# number (CFBundleVersion) across both channels, including skipped nights.
 on:
   push:
-    tags:
-      - "v*"
+    tags: ["v*"]
+  schedule:
+    - cron: "17 19 * * *" # 04:17 in Seoul
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
-  cancel-in-progress: false
+  group: publish-tatami
+  queue: max
 
 jobs:
-  release:
-    runs-on: xcode-27
-    env:
-      DEVELOPMENT_TEAM: ${{ secrets.DEVELOPMENT_TEAM }}
-      SPARKLE_PUBLIC_ED_KEY: ${{ secrets.SPARKLE_PUBLIC_ED_KEY }}
+  plan:
+    if: >-
+      github.repository == 'PangMo5/Tatami' &&
+      ((github.event_name == 'push' && !github.event.deleted) ||
+       (github.event_name != 'push' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-24.04
+    outputs:
+      build: ${{ steps.plan.outputs.build }}
+      deploy: ${{ steps.plan.outputs.deploy }}
+      channel: ${{ steps.plan.outputs.channel }}
+      version: ${{ steps.plan.outputs.version }}
+      tag: ${{ steps.plan.outputs.tag }}
+      stable: ${{ steps.plan.outputs.stable }}
+      asset: ${{ steps.plan.outputs.asset }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            Tools/Sources/tatami-release
+            TatamiCLIProtocol/Sources
+      - name: Compare the product with published releases
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          swiftc -parse-as-library Tools/Sources/tatami-release/*.swift -o "$RUNNER_TEMP/tatami-release"
+          "$RUNNER_TEMP/tatami-release" plan
+
+  release:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
+    runs-on: xcode-27
+    permissions:
+      contents: write
+    env:
+      CHANNEL: ${{ needs.plan.outputs.channel }}
+      VERSION: ${{ needs.plan.outputs.version }}
+      TAG: ${{ needs.plan.outputs.tag }}
+      ASSET: ${{ needs.plan.outputs.asset }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Read project Xcode version
         id: xcode
@@ -39,23 +77,12 @@ jobs:
           xcrun swift --version
           xcrun --sdk macosx --show-sdk-version
 
-      - name: Resolve version
-        id: version
-        run: |
-          set -euo pipefail
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
-          APP_VERSION="$(sed -nE 's/.*public static let current = "([^"]+)"/\1/p' TatamiCLIProtocol/Sources/TatamiVersion.swift)"
-          if [ "$TAG_VERSION" != "$APP_VERSION" ]; then
-            echo "::error::Tag ($TAG_VERSION) does not match TatamiVersion.current ($APP_VERSION). Bump the product version and retag." >&2
-            exit 1
-          fi
-          echo "version=$TAG_VERSION" >> "$GITHUB_OUTPUT"
-
       - uses: jdx/mise-action@v4
 
-      - name: Build and test automation tools
+      - name: Test the app and release tooling before signing
         run: |
-          swift test --package-path Tools
+          swift test --no-parallel --disable-automatic-resolution
+          swift test --package-path Tools --no-parallel
           swift build --package-path Tools -c release
           Tools/.build/release/tatami-tools build-docs --check
 
@@ -66,6 +93,7 @@ jobs:
           KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
         run: |
           set -euo pipefail
+          umask 077
           KEYCHAIN="$RUNNER_TEMP/build.keychain-db"
           security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
           security set-keychain-settings -lut 21600 "$KEYCHAIN"
@@ -78,11 +106,15 @@ jobs:
           while IFS= read -r existing_keychain; do
             EXISTING_KEYCHAINS+=("$existing_keychain")
           done < <(security list-keychains -d user | sed -E 's/^[[:space:]]*"//; s/"[[:space:]]*$//')
+          printf '%s\n' "${EXISTING_KEYCHAINS[@]}" > "$RUNNER_TEMP/previous-keychains"
           security list-keychains -d user -s "$KEYCHAIN" "${EXISTING_KEYCHAINS[@]}"
 
       - name: Build universal app (Developer ID, Release)
         env:
           BUILD_NUMBER: ${{ github.run_number }}
+          DEVELOPMENT_TEAM: ${{ secrets.DEVELOPMENT_TEAM }}
+          SPARKLE_PUBLIC_ED_KEY: ${{ secrets.SPARKLE_PUBLIC_ED_KEY }}
+          TATAMI_BUILD_CHANNEL: ${{ needs.plan.outputs.channel }}
         run: |
           Tools/.build/release/tatami-tools bundle-product \
             --configuration release --arch arm64 --arch x86_64 \
@@ -97,13 +129,13 @@ jobs:
             --volname "Tatami" \
             --app-drop-link 420 180 \
             --window-size 600 360 \
-            "$RUNNER_TEMP/Tatami-${{ steps.version.outputs.version }}.dmg" \
+            "$RUNNER_TEMP/$ASSET" \
             "$RUNNER_TEMP/Tatami.app"
 
       - name: Sign disk image
         run: |
           set -euo pipefail
-          DMG="$RUNNER_TEMP/Tatami-${{ steps.version.outputs.version }}.dmg"
+          DMG="$RUNNER_TEMP/$ASSET"
           codesign --sign "Developer ID Application" --timestamp \
             --identifier "dev.PangMo5.Tatami.dmg" "$DMG"
           codesign --verify --strict --verbose=2 "$DMG"
@@ -115,8 +147,9 @@ jobs:
           AC_API_KEY_P8: ${{ secrets.AC_API_KEY_P8 }}
         run: |
           set -euo pipefail
+          umask 077
           echo "$AC_API_KEY_P8" > "$RUNNER_TEMP/ac_api_key.p8"
-          DMG="$RUNNER_TEMP/Tatami-${{ steps.version.outputs.version }}.dmg"
+          DMG="$RUNNER_TEMP/$ASSET"
           SUBMIT_JSON="$(xcrun notarytool submit "$DMG" \
             --key "$RUNNER_TEMP/ac_api_key.p8" \
             --key-id "$AC_API_KEY_ID" \
@@ -144,18 +177,34 @@ jobs:
           set -euo pipefail
           SPARKLE_BIN="$PWD/.build/artifacts/sparkle/Sparkle/bin"
           mkdir -p "$RUNNER_TEMP/release"
-          cp "$RUNNER_TEMP/Tatami-${{ steps.version.outputs.version }}.dmg" "$RUNNER_TEMP/release/"
+          cp "$RUNNER_TEMP/$ASSET" "$RUNNER_TEMP/release/"
+          umask 077
           echo "$SPARKLE_PRIVATE_ED_KEY" > "$RUNNER_TEMP/sparkle_ed_private.key"
-          # generate_appcast signs every archive in the folder and emits appcast.xml
-          "$SPARKLE_BIN/generate_appcast" \
-            --ed-key-file "$RUNNER_TEMP/sparkle_ed_private.key" \
-            --download-url-prefix "https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/" \
-            "$RUNNER_TEMP/release"
+          args=(--ed-key-file "$RUNNER_TEMP/sparkle_ed_private.key"
+                --download-url-prefix "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/")
+          if [[ "$CHANNEL" == nightly ]]; then
+            args+=(--channel nightly)
+          fi
+          "$SPARKLE_BIN/generate_appcast" "${args[@]}" "$RUNNER_TEMP/release"
+
+      - name: Remove temporary signing material
+        if: always()
+        run: |
+          set -euo pipefail
+          rm -f "$RUNNER_TEMP/cert.p12" "$RUNNER_TEMP/ac_api_key.p8" "$RUNNER_TEMP/sparkle_ed_private.key"
+          if [[ -f "$RUNNER_TEMP/previous-keychains" ]]; then
+            PREVIOUS=()
+            while IFS= read -r item; do PREVIOUS+=("$item"); done < "$RUNNER_TEMP/previous-keychains"
+            security list-keychains -d user -s "${PREVIOUS[@]}"
+          fi
+          if [[ -f "$RUNNER_TEMP/build.keychain-db" ]]; then
+            security delete-keychain "$RUNNER_TEMP/build.keychain-db"
+          fi
 
       - name: Embed release notes in appcast
+        if: needs.plan.outputs.channel == 'stable'
         env:
           APPCAST: ${{ runner.temp }}/release/appcast.xml
-          VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
           # The appcast is a single <item> (this release), but a user updating
@@ -169,9 +218,8 @@ jobs:
             --appcast "$APPCAST" --version "$VERSION"
 
       - name: Build release notes from CHANGELOG
+        if: needs.plan.outputs.channel == 'stable'
         env:
-          VERSION: ${{ steps.version.outputs.version }}
-          TAG: ${{ github.ref_name }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
@@ -195,47 +243,70 @@ jobs:
             echo "- Project and third-party notices: [NOTICE.md](https://github.com/${REPO}/blob/${TAG}/NOTICE.md) · [THIRD_PARTY_NOTICES.md](https://github.com/${REPO}/blob/${TAG}/THIRD_PARTY_NOTICES.md)"
           } >> "$NOTES"
 
-      - name: Publish GitHub Release
+      - name: Prepare Nightly notes
+        if: needs.plan.outputs.channel == 'nightly'
+        env:
+          STABLE: ${{ needs.plan.outputs.stable }}
         run: |
-          set -euo pipefail
-          DMG="$RUNNER_TEMP/Tatami-${{ steps.version.outputs.version }}.dmg"
-          # appcast.xml rides along as a release asset: it's the canonical
-          # Sparkle feed for this version, and the site deploy re-publishes it
-          # from here. The independent site workflow skips release-preparation
-          # commits until this asset exists, so an unpublished version cannot
-          # replace the site while it still contains the previous feed.
-          APPCAST="$RUNNER_TEMP/release/appcast.xml"
-          # Idempotent: if a re-run (recovering from a later-step failure) finds
-          # the release already published, update it instead of erroring.
-          if gh release view "${{ github.ref_name }}" >/dev/null 2>&1; then
-            gh release upload "${{ github.ref_name }}" "$DMG" "$APPCAST" --clobber
-            gh release edit "${{ github.ref_name }}" \
-              --title "${{ github.ref_name }}" \
-              --notes-file "$RUNNER_TEMP/release-notes.md"
-          else
-            gh release create "${{ github.ref_name }}" "$DMG" "$APPCAST" \
-              --title "${{ github.ref_name }}" \
-              --notes-file "$RUNNER_TEMP/release-notes.md"
-          fi
+          Tools/.build/release/tatami-release nightly-notes "$RUNNER_TEMP/release/appcast.xml" "$TAG" "$STABLE" "$GITHUB_SHA"
+          cat > "$RUNNER_TEMP/release-notes.md" <<EOF
+          Preview build $GITHUB_RUN_NUMBER from [$GITHUB_SHA](https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA).
+          [Changes since $STABLE](https://github.com/$GITHUB_REPOSITORY/compare/$STABLE...$GITHUB_SHA).
+
+          Choose **Nightly** in Settings → General → Updates to receive previews.
+          Choosing **Stable** stops previews and waits for a newer stable build.
+          [Source](https://github.com/$GITHUB_REPOSITORY/archive/refs/tags/$TAG.tar.gz) · [Notices](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/NOTICE.md)
+          EOF
+
+      - name: Publish the verified signed assets
         env:
           GH_TOKEN: ${{ github.token }}
-
-      - name: Update Homebrew cask
-        env:
-          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
         run: |
           set -euo pipefail
-          VERSION="${{ steps.version.outputs.version }}"
+          APPCAST="$RUNNER_TEMP/release/appcast.xml"
+          Tools/.build/release/tatami-release verify "$APPCAST" "$TAG" "$VERSION" "$GITHUB_RUN_NUMBER"
+          if [[ "$CHANNEL" == nightly ]]; then
+            title="Tatami Nightly $GITHUB_RUN_NUMBER ($(date -u +%F))"
+            flags=(--prerelease --latest=false --target "$GITHUB_SHA")
+          else
+            title="$TAG"
+            flags=(--verify-tag)
+          fi
+          gh release create "$TAG" "$RUNNER_TEMP/$ASSET" "$APPCAST" \
+            --title "$title" --notes-file "$RUNNER_TEMP/release-notes.md" "${flags[@]}"
+
+  homebrew:
+    needs: [plan, release]
+    if: >-
+      !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.channel == 'stable' &&
+      (needs.release.result == 'success' || needs.plan.outputs.build == 'false')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the published stable DMG
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+          ASSET: ${{ needs.plan.outputs.asset }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ASSET" --dir "$RUNNER_TEMP"
+
+      - name: Check out the stable Homebrew tap
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ github.repository_owner }}/homebrew-tap
+          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          path: tap
+
+      - name: Update Homebrew cask
+        working-directory: tap
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          set -euo pipefail
           DMG="$RUNNER_TEMP/Tatami-${VERSION}.dmg"
-          SHA="$(shasum -a 256 "$DMG" | awk '{print $1}')"
-          git clone --depth 1 \
-            "https://x-access-token:${TAP_TOKEN}@github.com/${{ github.repository_owner }}/homebrew-tap.git" \
-            "$RUNNER_TEMP/tap"
-          CASK="$RUNNER_TEMP/tap/Casks/tatami.rb"
-          sed -i.bak -E "s|^  version \".*\"|  version \"${VERSION}\"|" "$CASK"
-          sed -i.bak -E "s|^  sha256 \".*\"|  sha256 \"${SHA}\"|" "$CASK"
-          rm -f "${CASK}.bak"
-          cd "$RUNNER_TEMP/tap"
+          SHA="$(sha256sum "$DMG" | awk '{print $1}')"
+          CASK="Casks/tatami.rb"
+          sed -i -E "s|^  version \".*\"|  version \"${VERSION}\"|" "$CASK"
+          sed -i -E "s|^  sha256 \".*\"|  sha256 \"${SHA}\"|" "$CASK"
           if git diff --quiet; then
             echo "Cask already up to date."
             exit 0
@@ -245,45 +316,14 @@ jobs:
           git commit -am "tatami ${VERSION}"
           git push
 
-      - name: Assemble static site (landing page + appcast)
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/site"
-          Tools/.build/release/tatami-tools build-site --output "$RUNNER_TEMP/site" --version "$VERSION"
-          # Sparkle feed.
-          cp "$RUNNER_TEMP/release/appcast.xml" "$RUNNER_TEMP/site/appcast.xml"
-
-      - name: Add static asset headers
-        run: cp web/_headers "$RUNNER_TEMP/site/_headers"
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: site
-          path: ${{ runner.temp }}/site
-          include-hidden-files: true
-          retention-days: 1
-
   deploy-site:
-    needs: release
-    runs-on: ubuntu-latest
-    concurrency:
-      group: deploy-site
-      cancel-in-progress: false
-    environment:
-      name: cloudflare
-      url: https://tatami.pangmo5.dev
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v4
-        with:
-          name: site
-          path: dist
-      - name: Deploy static assets
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: "4.131.2"
-          command: deploy
+    needs: [plan, release]
+    if: >-
+      !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.deploy == 'true' &&
+      (needs.release.result == 'success' || needs.plan.outputs.build == 'false')
+    uses: ./.github/workflows/deploy-site.yml
+    with:
+      from-release: true
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

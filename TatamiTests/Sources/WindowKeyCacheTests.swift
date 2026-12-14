@@ -144,6 +144,28 @@ struct WindowKeyCacheTests {
   }
 
   @Test
+  func `capability replacements publish one coherent managed population`() {
+    let old = WindowKey(pid: 1, windowID: 101, bundleId: "app.replace")
+    let new = WindowKey(pid: 1, windowID: 102, bundleId: old.bundleId)
+    let managed = LockIsolated<[Set<CGWindowID>]>([])
+    let watched = LockIsolated<[Set<CGWindowID>]>([])
+    withDependencies {
+      $0.managedWindows.setManaged = { ids in managed.withValue { $0.append(ids) } }
+      $0.sls.watchWindows = { ids in watched.withValue { $0.append(Set(ids)) } }
+    } operation: {
+      let cache = WindowKeyCache()
+      for key in [old, new, new] {
+        _ = cache.storeAndResolve(
+          WindowCapabilityDiscovery(movableKeys: [key], resizableKeys: [key]),
+          bundleIds: [key.bundleId],
+        )
+      }
+    }
+    #expect(managed.value == [[old.windowID], [new.windowID]])
+    #expect(watched.value == managed.value)
+  }
+
+  @Test
   func `capability discovery populates both variants with the same invalidation epoch`() {
     withNoopPublicationDependencies {
       let cache = WindowKeyCache()
@@ -284,6 +306,32 @@ struct WindowKeyCacheTests {
 
       #expect(resolved.isEmpty)
       #expect(cache.cached(stale.bundleId, requireResizable: true) == [])
+    }
+  }
+
+  @Test
+  func `repeated window invalidation preserves the newest tombstone and exact eviction floor`() {
+    withNoopPublicationDependencies {
+      let cache = WindowKeyCache()
+      let stale = WindowKey(pid: 1, windowID: 101, bundleId: "app.a")
+      let survivor = WindowKey(pid: 1, windowID: 102, bundleId: stale.bundleId)
+      cache.invalidate(windowIDs: [stale.windowID])
+      cache.invalidate(windowIDs: [103])
+      let scanEpoch = cache.currentInvalidationEpoch
+
+      // Duplicate events force queue compaction. Only 103 should be evicted
+      // after filling the remaining slots, leaving this scan's other ids valid.
+      for _ in 0..<10_000 {
+        cache.invalidate(windowIDs: [stale.windowID])
+      }
+      cache.invalidate(windowIDs: Set(CGWindowID(1_000)...CGWindowID(5_094)))
+      let resolved = cache.storeAndResolve(
+        WindowDiscovery(keys: [stale, survivor]),
+        bundleIds: [stale.bundleId],
+        requireResizable: true,
+        ifUnchangedSince: scanEpoch,
+      )
+      #expect(resolved == [survivor])
     }
   }
 

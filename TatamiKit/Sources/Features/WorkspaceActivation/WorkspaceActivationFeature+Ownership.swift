@@ -118,7 +118,7 @@ extension WorkspaceActivationFeature {
         continue
       }
       if let saved = state.pendingLayoutRestorations[id] {
-        effects.append(.run { [layoutStore] _ in await layoutStore.save(id, saved) })
+        effects.append(persistSnapshot(saved, for: id))
       }
       if !state.isTilingPaused {
         effects.append(flushLayout(workspaceId: id, state: &state))

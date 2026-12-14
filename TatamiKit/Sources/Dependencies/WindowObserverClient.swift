@@ -21,6 +21,7 @@ struct WindowObserverClient: Sendable {
   /// stop observing entirely.
   var observe: @Sendable ([String]) async -> Void
   var events: @Sendable () -> WindowEventSequence = { .finished }
+  var previewUpdates: @Sendable (Set<String>) -> WindowPreviewUpdates? = { _ in nil }
 }
 
 // MARK: - WindowChangeEvent
@@ -62,10 +63,6 @@ public enum WindowChangeEvent: Sendable, Hashable {
     pointerMoved: Bool,
     pointerLocation: CGPoint? = nil,
   )
-  /// A window's AX title changed. Cosmetic for tiling (activation ignores it),
-  /// but lets the layout preview refresh titles live while the app stays
-  /// frontmost — no app switch, so `didActivateApplication` never fires.
-  case windowTitleChanged(bundleId: String)
 }
 
 // MARK: - WindowEventSequence
@@ -279,7 +276,6 @@ final class CoalescingWindowEventBuffer: @unchecked Sendable {
     case resized(WindowKey)
     case moved(WindowKey)
     case focus(bundleId: String, pid: pid_t, key: WindowKey?)
-    case title(String)
   }
 
   // MARK: Private
@@ -398,8 +394,6 @@ extension WindowChangeEvent {
       .moved(key)
     case .windowFocused(let bundleId, let pid, let key):
       .focus(bundleId: bundleId, pid: pid, key: key)
-    case .windowTitleChanged(let bundleId):
-      .title(bundleId)
     case .windowDragEnded,
          .windowPointerDown:
       nil
@@ -424,7 +418,8 @@ extension WindowChangeEvent {
 /// convergence membership here, allowing an observer callback to skip the
 /// timeout-prone AX frame read entirely for an unrelated programmatic change.
 ///
-/// Each write entry lives only until its first post-write geometry notification.
+/// Each write entry lives until its first post-write geometry notification
+/// or native window/process termination. A no-op write can produce no echo.
 /// In-flight/intermediate notifications and the final target echo are suppressed
 /// before pointer state is considered; a different post-write frame is routed
 /// according to the current pointer/monitoring state.
@@ -458,11 +453,37 @@ final class WindowFrameWriteTracker: @unchecked Sendable {
     }
   }
 
-  func finish(_ key: WindowKey, generation: UInt64) {
+  func finish(_ key: WindowKey, generation: UInt64, expectsEcho: Bool = true) {
     lock.withLock {
       guard var entry = entries[key], entry.generation == generation else { return }
-      entry.isWriting = false
-      entries[key] = entry
+      if expectsEcho {
+        entry.isWriting = false
+        entries[key] = entry
+      } else {
+        // A window can die after AX enumeration and before the first setter,
+        // in which case its termination notification already passed us.
+        entries[key] = nil
+      }
+    }
+  }
+
+  /// Do not expire guards on a timer or when a workspace is hidden. A delayed
+  /// write echo can still arrive while the user is dragging a live window.
+  /// Terminated identities cannot produce a valid echo, and an outstanding
+  /// finish only updates its own existing generation.
+  func windowDidTerminate(_ windowID: CGWindowID) {
+    lock.withLock {
+      if let key = entries.keys.first(where: { $0.windowID == windowID }) {
+        entries[key] = nil
+      }
+    }
+  }
+
+  func processDidTerminate(_ pid: pid_t) {
+    lock.withLock {
+      for key in entries.keys.filter({ $0.pid == pid }) {
+        entries[key] = nil
+      }
     }
   }
 
@@ -557,12 +578,17 @@ extension WindowObserverClient: DependencyKey {
         await center.observe(bundleIds: bundleIds)
       },
       events: { center.makeStream() },
+      previewUpdates: { bundleIDs in
+        @Dependency(\.appLaunch) var appLaunch
+        return center.previewUpdates(bundleIDs, appEvents: appLaunch.events())
+      },
     )
   }()
 
   static let testValue = WindowObserverClient(
     observe: { _ in },
     events: { .finished },
+    previewUpdates: { _ in nil },
   )
 
   static let previewValue = testValue
@@ -598,7 +624,7 @@ private final class WindowObserverCenter: @unchecked Sendable {
   init() {
     let fanIn = CoalescingWindowEventBuffer()
     eventSink = fanIn
-    registry = WindowObserverRegistry(eventSink: fanIn)
+    registry = WindowObserverRegistry(eventSink: fanIn, titleDemand: titleDemand)
     // Process-lifetime pump: coalesced fan-in → each subscriber's own
     // coalesced stream.
     Task { [weak self, fanIn] in
@@ -619,22 +645,15 @@ private final class WindowObserverCenter: @unchecked Sendable {
     }
   }
 
-  func observe(bundleIds: [String]) async {
-    let generation = await MainActor.run {
-      self.installDragEndMonitorIfNeeded()
-      self.runningAppsSnapshotGeneration &+= 1
-      return self.runningAppsSnapshotGeneration
+  func previewUpdates(_ bundleIDs: Set<String>, appEvents: AsyncStream<AppLaunchEvent>) -> WindowPreviewUpdates {
+    WindowPreviewUpdates(bundleIDs: bundleIDs, appEvents: appEvents, demand: titleDemand) { [registry] in
+      Task { await registry.refreshTitleDemand() }
     }
-    let snapshot = await RunningAppsSnapshot.capture(
-      generation: generation,
-      requestedBundleIds: bundleIds,
-    )
-    await registry.installOrUpdate(
-      snapshotGeneration: snapshot.generation,
-      bundleIds: bundleIds,
-      candidates: snapshot.candidates,
-      livePids: snapshot.livePids,
-    )
+  }
+
+  func observe(bundleIds: [String]) async {
+    await installDragEndMonitorIfNeeded()
+    await registry.observe(bundleIds: bundleIds)
   }
 
   // MARK: Private
@@ -645,6 +664,7 @@ private final class WindowObserverCenter: @unchecked Sendable {
   /// stealing events from one another.
   private let eventSink: CoalescingWindowEventBuffer
   private let registry: WindowObserverRegistry
+  private let titleDemand = WindowTitleDemand()
   /// WindowServer snapshots can stall briefly when the system is saturated.
   /// Keep them off AppKit's global-monitor callback while preserving exact
   /// mouse-down/up ordering on one serial lane.
@@ -657,12 +677,18 @@ private final class WindowObserverCenter: @unchecked Sendable {
   /// Global mouse monitor; captures the exact window under mouse-down and
   /// emits `.windowDragEnded` so the reducer commits at the true drag end.
   private var dragMonitor: Any?
-  /// Assigned on the main actor when the running-app snapshot is captured, not
-  /// when its async caller eventually reaches the registry actor. This lets the
-  /// registry reject an older capture that resumes out of order.
-  @MainActor private var runningAppsSnapshotGeneration: UInt64 = 0
 
   private func broadcast(_ event: WindowChangeEvent) {
+    switch event {
+    case .windowCreated(let bundleID, _),
+         .windowDestroyed(let bundleID, _),
+         .observationReady(let bundleID, _):
+      titleDemand.notify(bundleID, .membership)
+    case .windowFocused(let bundleID, _, let key):
+      titleDemand.notify(bundleID, .focus(key))
+    default:
+      break
+    }
     let live = lock.withLock { Array(subscribers.values) }
     for subscriber in live { subscriber.yield(event) }
   }
@@ -744,36 +770,49 @@ struct WindowObservedAppHandle: Sendable {
   var install: @Sendable () async -> Int?
   var tearDown: @Sendable () async -> Void
   var stopThread: @Sendable () -> Void
+  var setTitleObservation: @Sendable (Bool) -> Void = { _ in }
 }
 
 // MARK: - RunningAppsSnapshot
 
-private struct RunningAppsSnapshot: Sendable {
-  var generation: UInt64
+struct RunningAppsSnapshot: Sendable {
+
+  // MARK: Internal
+
   var candidates: [RunningAppSnapshot]
   var livePids: Set<pid_t>
 
   static func capture(
-    generation: UInt64,
-    requestedBundleIds: [String],
+    requested: Set<String>,
+    tracked: Set<String>,
   ) async -> RunningAppsSnapshot {
-    let requested = Set(requestedBundleIds)
-    let running = NSWorkspace.shared.runningApplications.filter { !$0.isTerminated }
-    let processIDs = await applicationProcessIdentifiers(running)
-    return RunningAppsSnapshot(
-      generation: generation,
-      candidates: running.compactMap { app in
-        guard
-          app.activationPolicy == .regular,
-          let pid = processIDs[app],
-          let bundleId = app.bundleIdentifier,
-          requested.contains(bundleId)
-        else { return nil }
-        return RunningAppSnapshot(pid: pid, bundleId: bundleId)
-      },
-      livePids: Set(processIDs.values),
-    )
+    // Dynamic NSRunningApplication properties query LaunchServices. Filter by
+    // static bundle identity first and avoid resolving unrelated background
+    // processes on every workspace switch. An already-observed app can change
+    // its activation policy without exiting.
+    let apps = await worker.run {
+      NSWorkspace.shared.runningApplications.compactMap { app -> (NSRunningApplication, String, pid_t, Bool)? in
+        guard let id = app.bundleIdentifier, tracked.contains(id), !app.isTerminated else { return nil }
+        return (app, id, app.processIdentifier, requested.contains(id) && app.activationPolicy == .regular)
+      }
+    }
+    let unresolved = apps.compactMap { app, _, pid, _ in pid <= 0 ? app : nil }
+    let recovered = unresolved.isEmpty ? [:] : await applicationProcessIdentifiers(unresolved)
+    var snapshot = RunningAppsSnapshot(candidates: [], livePids: [])
+    for (app, id, reported, shouldInstall) in apps {
+      guard let pid = reported > 0 ? reported : recovered[app] else { continue }
+      snapshot.livePids.insert(pid)
+      if shouldInstall {
+        snapshot.candidates.append(RunningAppSnapshot(pid: pid, bundleId: id))
+      }
+    }
+    return snapshot
   }
+
+  // MARK: Private
+
+  private static let worker = BlockingWorkQueue(label: "dev.PangMo5.Tatami.observer-apps")
+
 }
 
 // MARK: - WindowObserverRegistry
@@ -787,6 +826,7 @@ actor WindowObserverRegistry {
 
   init(
     eventSink: CoalescingWindowEventBuffer,
+    titleDemand: WindowTitleDemand = WindowTitleDemand(),
     makeObservedApp: (@Sendable (
       _ pid: pid_t,
       _ bundleId: String,
@@ -794,11 +834,13 @@ actor WindowObserverRegistry {
     ) -> WindowObservedAppHandle)? = nil,
   ) {
     self.eventSink = eventSink
+    self.titleDemand = titleDemand
     self.makeObservedApp = makeObservedApp ?? { pid, bundleId, eventSink in
       let app = ObservedApp(
         pid: pid,
         bundleId: bundleId,
         eventSink: eventSink,
+        titleDemand: titleDemand,
       )
       return WindowObservedAppHandle(
         pid: pid,
@@ -806,11 +848,44 @@ actor WindowObserverRegistry {
         install: { await app.install() },
         tearDown: { await app.tearDown() },
         stopThread: { app.stopThread() },
+        setTitleObservation: { app.setTitleObservation($0) },
       )
     }
   }
 
   // MARK: Internal
+
+  func refreshTitleDemand() {
+    let next = titleDemand.requested
+    let changed = requestedTitles.symmetricDifference(next)
+    requestedTitles = next
+    for app in observed.values where changed.contains(app.bundleId) {
+      app.setTitleObservation(next.contains(app.bundleId))
+    }
+  }
+
+  /// Newer liveness snapshots must cover earlier requests even if those
+  /// requests have not reached the installation loop yet. Reserve interest
+  /// before the first suspension and release it only after publication.
+  func observe(
+    bundleIds: [String],
+    capture: @Sendable (Set<String>, Set<String>) async -> RunningAppsSnapshot = RunningAppsSnapshot.capture,
+  ) async {
+    snapshotGeneration &+= 1
+    let generation = snapshotGeneration
+    let requested = Set(bundleIds)
+    pendingInterests[generation] = requested
+    defer { pendingInterests[generation] = nil }
+    var tracked = Set(observed.values.map(\.bundleId))
+    for interest in pendingInterests.values { tracked.formUnion(interest) }
+    let snapshot = await capture(requested, tracked)
+    await installOrUpdate(
+      snapshotGeneration: generation,
+      bundleIds: bundleIds,
+      candidates: snapshot.candidates,
+      livePids: snapshot.livePids,
+    )
+  }
 
   func installOrUpdate(
     snapshotGeneration: UInt64,
@@ -838,9 +913,11 @@ actor WindowObserverRegistry {
     // any window-created event in flight).
     if advancesLiveness {
       let deadPids = observed.keys.filter { !latestLivePids.contains($0) }
-      for pid in deadPids {
-        guard let obs = observed.removeValue(forKey: pid) else { continue }
-        debugLog.log("Observer", "teardown pid=\(pid) bundle=\(obs.bundleId): pid dead")
+      // Claim the whole batch before suspending. A newer snapshot may
+      // install a replacement while another observer is shutting down.
+      let retired = deadPids.compactMap { observed.removeValue(forKey: $0) }
+      for obs in retired {
+        debugLog.log("Observer", "teardown pid=\(obs.pid) bundle=\(obs.bundleId): pid dead")
         await obs.tearDown()
       }
     }
@@ -848,9 +925,9 @@ actor WindowObserverRegistry {
     // Add observers for any new (pid, bundleId) pair we haven't seen
     // yet. Apps with multiple processes (e.g. helper instances) each
     // get their own AXObserver.
+    let byBundle = Dictionary(grouping: candidates, by: \.bundleId)
     for bundleId in bundleIds {
-      let apps = candidates.filter { $0.bundleId == bundleId }
-      if apps.isEmpty {
+      guard let apps = byBundle[bundleId] else {
         debugLog.log("Observer", "skip \(bundleId): no running .regular app")
         continue
       }
@@ -874,7 +951,10 @@ actor WindowObserverRegistry {
         }
         installing.insert(app.pid)
         let obs = makeObservedApp(app.pid, bundleId, eventSink)
-        let initialWindowCount = await obs.install()
+        // Other requests now share this installation by skipping this pid.
+        // Its lifetime belongs to the registry, not the first caller's task.
+        // A cancelled workspace switch must not cancel AX thread startup.
+        let initialWindowCount = await Task { await obs.install() }.value
         installing.remove(app.pid)
 
         // `await obs.install()` is an actor reentrancy point. A newer running-app
@@ -898,6 +978,9 @@ actor WindowObserverRegistry {
 
         if let initialWindowCount {
           observed[app.pid] = obs
+          if requestedTitles.contains(bundleId) {
+            obs.setTitleObservation(true)
+          }
           debugLog.log(
             "Observer",
             "installed pid=\(app.pid) bundle=\(bundleId) initialWindows=\(initialWindowCount)",
@@ -927,6 +1010,10 @@ actor WindowObserverRegistry {
     _ bundleId: String,
     _ eventSink: CoalescingWindowEventBuffer,
   ) -> WindowObservedAppHandle
+  private let titleDemand: WindowTitleDemand
+  private var requestedTitles = Set<String>()
+  private var snapshotGeneration: UInt64 = 0
+  private var pendingInterests = [UInt64: Set<String>]()
   private var observed = [pid_t: WindowObservedAppHandle]()
   private var installing = Set<pid_t>()
   /// Latest process-liveness snapshot accepted by this actor. Installation
@@ -934,6 +1021,67 @@ actor WindowObserverRegistry {
   /// authoritative set before publishing the observer.
   private var latestLivePidsGeneration: UInt64 = 0
   private var latestLivePids = Set<pid_t>()
+
+}
+
+// MARK: - AXNotificationSubscriptions
+
+/// One observer owns these registrations on its AX run loop. A window-created
+/// event or a partial cold-launch failure should only register missing pairs.
+/// Replace membership on a successful enumeration and forget destroyed elements
+/// immediately. AX element equality distinguishes a replacement window.
+struct AXNotificationSubscriptions<Element: Hashable> {
+
+  // MARK: Lifecycle
+
+  init(_ names: [String]) {
+    self.names = names
+  }
+
+  // MARK: Internal
+
+  mutating func refresh(
+    _ elements: [Element],
+    retryUnsupported: Bool = true,
+    register: (Element, String) -> AXError,
+  ) -> Bool {
+    var ready = true
+    var current = [Element: Set<String>]()
+    current.reserveCapacity(elements.count)
+    for element in elements {
+      var namesForElement = registered[element] ?? []
+      for name in names where !namesForElement.contains(name) {
+        switch register(element, name) {
+        case .success,
+             .notificationAlreadyRegistered:
+          namesForElement.insert(name)
+        case .notificationUnsupported where !retryUnsupported:
+          // Some AX windows (e.g. Finder's desktop) never implement these
+          // notifications. Leave the pair unregistered so the next real
+          // membership change probes it again, without driving a retry loop.
+          continue
+        default:
+          ready = false
+        }
+      }
+      current[element] = namesForElement
+    }
+    registered = current
+    return ready
+  }
+
+  mutating func remove(_ element: Element) {
+    registered[element] = nil
+  }
+
+  mutating func removeAll() {
+    registered.removeAll()
+  }
+
+  // MARK: Private
+
+  private let names: [String]
+  private var registered = [Element: Set<String>]()
 
 }
 
@@ -955,10 +1103,12 @@ private final class ObservedApp: @unchecked Sendable {
     pid: pid_t,
     bundleId: String,
     eventSink: CoalescingWindowEventBuffer,
+    titleDemand: WindowTitleDemand,
   ) {
     self.pid = pid
     self.bundleId = bundleId
     self.eventSink = eventSink
+    self.titleDemand = titleDemand
     thread = AXObserverThread(pid: pid)
   }
 
@@ -967,6 +1117,7 @@ private final class ObservedApp: @unchecked Sendable {
   let pid: pid_t
   let bundleId: String
   let eventSink: CoalescingWindowEventBuffer
+  let titleDemand: WindowTitleDemand
 
   // MARK: Fileprivate
 
@@ -994,38 +1145,18 @@ private final class ObservedApp: @unchecked Sendable {
     try? await thread.perform { [self] in installOnThread() }
   }
 
-  /// Register every app-level notification we care about. Returns true
-  /// when every call succeeded; sets `needsAXRetry` otherwise so the
-  /// caller can schedule a retry.
-  @discardableResult
-  fileprivate func registerNotifications(info: UnsafeMutableRawPointer) -> Bool {
-    guard let observer, let appElement else { return false }
-    @Dependency(\.debugLog) var debugLog
-    let appNotifications: [(CFString, String)] = [
-      (kAXWindowCreatedNotification as CFString, "kAXWindowCreated"),
-      (kAXFocusedWindowChangedNotification as CFString, "kAXFocusedWindowChanged"),
-      (kAXMainWindowChangedNotification as CFString, "kAXMainWindowChanged"),
-      (kAXWindowMiniaturizedNotification as CFString, "kAXWindowMiniaturized"),
-      (kAXWindowDeminiaturizedNotification as CFString, "kAXWindowDeminiaturized"),
-      (kAXTitleChangedNotification as CFString, "kAXTitleChanged"),
-    ]
-    var allOK = true
-    for (name, label) in appNotifications {
-      let r = AXObserverAddNotification(observer, appElement, name, info)
-      // `notificationAlreadyRegistered` is fine — that just means a
-      // previous attempt already got this one through.
-      if r != .success, r != .notificationAlreadyRegistered {
-        allOK = false
-        if r == .cannotComplete {
-          needsAXRetry = true
-        }
-        debugLog.log(
-          "Observer",
-          "addNotification \(label) FAILED pid=\(pid) bundle=\(bundleId) err=\(r.rawValue)",
-        )
+  fileprivate func setTitleObservation(_ enabled: Bool) {
+    thread.enqueue { [weak self] in
+      guard let self, observer != nil else { return }
+      wantsTitles = enabled
+      if !updateTitleObservation(), retryTask == nil {
+        scheduleAXRetry(attemptsRemaining: 10)
       }
     }
-    return allOK
+  }
+
+  fileprivate func windowDidClose(_ element: AXUIElement) {
+    windowSubscriptions.remove(element)
   }
 
   /// Delayed retry of the AX notification setup. Matches the upstream
@@ -1048,6 +1179,8 @@ private final class ObservedApp: @unchecked Sendable {
   }
 
   fileprivate func tearDown() async {
+    // Once removed from the registry, teardown owns the final reference to
+    // the unretained AX callback context, even if its caller was cancelled.
     _ = try? await thread.perform { [self] in tearDownOnThread() }
     thread.stop()
   }
@@ -1092,7 +1225,9 @@ private final class ObservedApp: @unchecked Sendable {
       lastSubscribedWindowCount = 0
       let isAnsweredEmpty =
         windowsError == .noValue || windowsError == .attributeUnsupported
-      if !isAnsweredEmpty {
+      if isAnsweredEmpty {
+        windowSubscriptions.removeAll()
+      } else {
         needsAXRetry = true
       }
       return isAnsweredEmpty
@@ -1102,36 +1237,32 @@ private final class ObservedApp: @unchecked Sendable {
       "Observer",
       "refreshSubs pid=\(pid) bundle=\(bundleId) windows=\(windows.count)",
     )
-    let info = Unmanaged.passUnretained(self).toOpaque()
-    let windowNotifications: [(CFString, String)] = [
-      (kAXUIElementDestroyedNotification as CFString, "kAXUIElementDestroyed"),
-      (kAXWindowResizedNotification as CFString, "kAXWindowResized"),
-      (kAXWindowMovedNotification as CFString, "kAXWindowMoved"),
-    ]
-    var allOK = true
-    for window in windows {
-      for (name, label) in windowNotifications {
-        let r = AXObserverAddNotification(observer, window, name, info)
-        // Same policy as the app-level registrations: a freshly-launched
-        // Electron app can answer CannotComplete (-25204) here too, and
-        // macOS never re-attempts on its own — without the flag the
-        // window's destroy/resize/move events were permanently missing.
-        if r != .success, r != .notificationAlreadyRegistered {
-          allOK = false
-          needsAXRetry = true
-          debugLog.log(
-            "Observer",
-            "addNotification \(label) FAILED pid=\(pid) bundle=\(bundleId) err=\(r.rawValue)",
-          )
-        }
-      }
+    let ready = windowSubscriptions.refresh(windows, retryUnsupported: false) { element, name in
+      register(observer, element: element, name: name)
     }
-    return allOK
+    if !ready {
+      needsAXRetry = true
+    }
+    return ready
   }
 
   // MARK: Private
 
+  private var appSubscriptions = AXNotificationSubscriptions<AXUIElement>([
+    AXNotificationName.windowCreated,
+    AXNotificationName.focusedWindowChanged,
+    AXNotificationName.mainWindowChanged,
+    AXNotificationName.windowMiniaturized,
+    AXNotificationName.windowDeminiaturized,
+  ])
+  private var windowSubscriptions = AXNotificationSubscriptions<AXUIElement>([
+    AXNotificationName.elementDestroyed,
+    AXNotificationName.windowResized,
+    AXNotificationName.windowMoved,
+  ])
   private let thread: AXObserverThread
+  private var wantsTitles = false
+  private var observingTitles = false
   private var observer: AXObserver?
   private var appElement: AXUIElement?
   /// A burst of native-tab AX create notifications needs one latest-window
@@ -1141,6 +1272,49 @@ private final class ObservedApp: @unchecked Sendable {
   /// Invalidates a retry that already woke but has not reached the AX thread
   /// yet. Cancellation alone cannot retract a queued CFRunLoop block.
   private var retryGeneration: UInt64 = 0
+
+  private func register(
+    _ observer: AXObserver,
+    element: AXUIElement,
+    name: String,
+  ) -> AXError {
+    let info = Unmanaged.passUnretained(self).toOpaque()
+    let result = AXObserverAddNotification(observer, element, name as CFString, info)
+    if result != .success, result != .notificationAlreadyRegistered {
+      @Dependency(\.debugLog) var debugLog
+      debugLog.log(
+        "Observer",
+        "addNotification \(name) FAILED pid=\(pid) bundle=\(bundleId) err=\(result.rawValue)",
+      )
+    }
+    return result
+  }
+
+  /// Keep title notification ownership independent of the required AX
+  /// subscriptions. Re-read the title once after arming to close the gap
+  /// between the first preview snapshot and native registration.
+  private func updateTitleObservation() -> Bool {
+    guard wantsTitles != observingTitles, let observer, let appElement else { return true }
+    if wantsTitles {
+      let result = register(observer, element: appElement, name: AXNotificationName.titleChanged)
+      if result == .success || result == .notificationAlreadyRegistered {
+        observingTitles = true
+        titleDemand.notify(bundleId, .membership)
+      }
+      return result != .cannotComplete
+    }
+    let result = AXObserverRemoveNotification(observer, appElement, AXNotificationName.titleChanged as CFString)
+    guard result != .cannotComplete else { return false }
+    observingTitles = false
+    return true
+  }
+
+  private func registerAppNotifications() -> Bool {
+    guard let observer, let appElement else { return false }
+    return appSubscriptions.refresh([appElement]) { element, name in
+      register(observer, element: element, name: name)
+    }
+  }
 
   private func installOnThread() -> Int? {
     @Dependency(\.debugLog) var debugLog
@@ -1157,9 +1331,8 @@ private final class ObservedApp: @unchecked Sendable {
     self.observer = observer
     self.appElement = appElement
 
-    let info = Unmanaged.passUnretained(self).toOpaque()
     needsAXRetry = false
-    let appNotificationsReady = registerNotifications(info: info)
+    let appNotificationsReady = registerAppNotifications()
 
     // Existing windows: subscribe to destruction + resize + move.
     let windowNotificationsReady = refreshWindowSubscriptions()
@@ -1184,15 +1357,15 @@ private final class ObservedApp: @unchecked Sendable {
   private func performAXRetry(generation: UInt64, attemptsRemaining: Int) {
     guard generation == retryGeneration else { return }
     @Dependency(\.debugLog) var debugLog
-    let id = Unmanaged.passUnretained(self).toOpaque()
     debugLog.log(
       "Observer",
       "ax retry pid=\(pid) bundle=\(bundleId) remaining=\(attemptsRemaining)",
     )
     needsAXRetry = false
-    let appNotificationsReady = registerNotifications(info: id)
+    let appNotificationsReady = registerAppNotifications()
     let windowNotificationsReady = refreshWindowSubscriptions()
-    let ok = appNotificationsReady && windowNotificationsReady
+    let titleReady = updateTitleObservation()
+    let ok = appNotificationsReady && windowNotificationsReady && titleReady
     needsAXRetry = !ok
     if ok {
       // AX is ready: kAXWindowCreated is now armed, so a window that appears
@@ -1228,6 +1401,8 @@ private final class ObservedApp: @unchecked Sendable {
     if let observer {
       thread.removeSource(AXObserverGetRunLoopSource(observer))
     }
+    appSubscriptions.removeAll()
+    windowSubscriptions.removeAll()
     observer = nil
     appElement = nil
   }
@@ -1260,6 +1435,7 @@ private func axObserverCallback(
     app.refreshAfterWindowCreated()
 
   case AXNotificationName.elementDestroyed:
+    app.windowDidClose(element)
     debugLog.log(
       "AX",
       "windowDestroyed pid=\(app.pid) bundle=\(app.bundleId)",
@@ -1286,6 +1462,7 @@ private func axObserverCallback(
     // Menus can resolve to their owning window's ID, so check the AX role
     // before bridging the element to a WindowKey. Keep unresolved elements
     // eligible for the existing nil-key reconciliation path.
+    let hoverGeneration = HoverFocusOwnership.shared.observation(for: app.pid)
     var rawRole: CFTypeRef?
     AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &rawRole)
     if
@@ -1295,6 +1472,7 @@ private func axObserverCallback(
       break
     }
     let key = WindowKey(axWindow: element, pid: app.pid, bundleId: app.bundleId)
+    HoverFocusOwnership.shared.observed(windowID: key?.windowID, generation: hoverGeneration)
     debugLog.log(
       "AX",
       "windowFocused pid=\(app.pid) bundle=\(app.bundleId) key=\(key?.windowID.description ?? "nil")",
@@ -1315,9 +1493,7 @@ private func axObserverCallback(
     app.eventSink.yield(.windowCreated(bundleId: app.bundleId, pid: app.pid))
 
   case AXNotificationName.titleChanged:
-    // Cosmetic for tiling; forwarded so the layout preview can refresh
-    // titles live. The activation reducer ignores it.
-    app.eventSink.yield(.windowTitleChanged(bundleId: app.bundleId))
+    app.titleDemand.notify(app.bundleId, .title(WindowKey(axWindow: element, pid: app.pid, bundleId: app.bundleId)))
 
   default:
     break
@@ -1516,8 +1692,8 @@ final class WindowPointerDragTracker: @unchecked Sendable {
   }
 
   func isDragging(_ candidate: CGWindowID) -> Bool {
-    CGEventSource.buttonState(.combinedSessionState, button: .left)
-      && lock.withLock { activeSession?.windowID == candidate }
+    lock.withLock { activeSession?.windowID == candidate }
+      && CGEventSource.buttonState(.combinedSessionState, button: .left)
   }
 
   // MARK: Private
@@ -1640,7 +1816,6 @@ private final class AXObserverThread: @unchecked Sendable {
     if lifecycleLock.withLock({ lifecycle == .starting }) {
       for await _ in readiness { break }
     }
-    try Task.checkCancellation()
     return try await withCheckedThrowingContinuation { continuation in
       let accepted = scheduleIfRunning {
         continuation.resume(returning: work())

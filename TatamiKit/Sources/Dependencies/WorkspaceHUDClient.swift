@@ -1555,7 +1555,8 @@ private final class WindowSwitcherInputTap: @unchecked Sendable {
   // MARK: Fileprivate
 
   fileprivate func reEnable() {
-    guard EventTapAccess.shared.permitsInput() else { return }
+    EventTapAccess.shared.revalidateCaptureAccess()
+    guard EventTapAccess.shared.permitsCallbackInput else { return }
     if let eventTap {
       CGEvent.tapEnable(tap: eventTap, enable: true)
     }
@@ -1660,7 +1661,7 @@ private func windowSwitcherInputTapCallback(
   event: CGEvent,
   refcon: UnsafeMutableRawPointer?,
 ) -> Unmanaged<CGEvent>? {
-  guard EventTapAccess.shared.permitsInput() else { return Unmanaged.passUnretained(event) }
+  guard EventTapAccess.shared.permitsCallbackInput else { return Unmanaged.passUnretained(event) }
   guard let refcon else { return Unmanaged.passUnretained(event) }
   let tap = Unmanaged<WindowSwitcherInputTap>.fromOpaque(refcon).takeUnretainedValue()
   switch type {
@@ -1906,8 +1907,8 @@ private struct WorkspaceHUDView: View {
         .actionScale,
     )
     .accessibilityElement(children: .contain)
-    .transaction(value: transition) { transaction in
-      transaction.addAnimationCompletion(criteria: .removed) {
+    .transaction(value: transition) { [weak presentation] transaction in
+      transaction.addAnimationCompletion(criteria: .removed) { [weak presentation] in
         Task { @MainActor [weak presentation] in
           presentation?.animationDidComplete(transition)
         }
@@ -2179,8 +2180,8 @@ private struct WindowSwitcherHUDView: View {
     .modifier(
       WindowSwitcherPresentationModifier(phase: transition.phase)
     )
-    .transaction(value: transition) { transaction in
-      transaction.addAnimationCompletion(criteria: .removed) {
+    .transaction(value: transition) { [weak presentation] transaction in
+      transaction.addAnimationCompletion(criteria: .removed) { [weak presentation] in
         Task { @MainActor [weak presentation] in
           presentation?.animationDidComplete(transition)
         }

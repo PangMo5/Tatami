@@ -788,7 +788,7 @@ struct HooksFeatureTests {
         resolved.withValue { $0.append(domain) }
       }
       $0.debugLog.isEnabled = { true }
-      $0.debugLog.log = { _, message in logs.withValue { $0.append(message) } }
+      $0.debugLog.write = { _, message in logs.withValue { $0.append(message) } }
     }
 
     await store.send(.hookFinished(

@@ -30,7 +30,7 @@ public struct SelectedTile: Equatable {
 
 /// A workspace member that isn't tiled — floating (mirrored above the tiles) or
 /// ignored (left alone). Shown in a band, not the BSP canvas.
-public struct NonTiledApp: Identifiable, Equatable {
+public struct NonTiledApp: Identifiable, Equatable, Sendable {
   public var bundleId: String
   public var name: String
   public var iconPath: String?
@@ -57,6 +57,42 @@ public struct WorkspaceLayoutFeature {
   public init() { }
 
   // MARK: Public
+
+  /// One immutable render input per state update. Divider and chip drags
+  /// reuse the same resolved tree, slot bindings and app metadata.
+  public struct Preview: Equatable, Sendable {
+
+    // MARK: Public
+
+    public struct Label: Equatable, Sendable {
+      public func text(in titles: [WindowKey: String]) -> String {
+        guard let key, let title = titles[key], !title.isEmpty else { return fallback }
+        return title
+      }
+
+      let key: WindowKey?
+      let fallback: String
+    }
+
+    public let layout: ResolvedLayout
+    public let hidden: Set<String>
+    public let nonTiled: [NonTiledApp]
+    public let shared: Set<String>
+    public let apps: [String: MacApp]
+    public let scratchpadEdge: BorrowEdge?
+    public let fraction: CGFloat
+
+    /// The geometry owns identity, while the individual text view observes
+    /// changing titles. Labels cannot invalidate the encompassing Form.
+    public func label(for bundleID: String, liveKey: WindowKey?, slot: SlotID?) -> Label {
+      Label(key: liveKey ?? slot.flatMap { bindings[$0] }, fallback: apps[bundleID]?.name ?? bundleID)
+    }
+
+    // MARK: Internal
+
+    let bindings: [SlotID: WindowKey]
+
+  }
 
   @ObservableState
   public struct State: Equatable {
@@ -91,12 +127,13 @@ public struct WorkspaceLayoutFeature {
     public var windowInfoLoadedFor: Workspace.ID?
     public var windowInfoRequestGeneration: UInt64 = 0
 
-    /// The active workspace's live state, mirrored in from the view (the
-    /// activation store lives in a sibling subtree).
+    /// AppFeature synchronizes the selected workspace with the activation subtree.
     public var liveTree: BSPNode<WindowKey>?
     public var liveZoomed = Set<WindowKey>()
     public var liveRestorationBindings = [SlotID: WindowKey]()
     public var isActive = false
+    /// A borrowed block is live but can still be activated as its own workspace.
+    public var isBorrowed = false
 
     /// Tapped tile (drives toolbar orientation/fullscreen). Transient drag is
     /// view-local; this survives renders and is cleared by structural edits.
@@ -168,33 +205,60 @@ public struct WorkspaceLayoutFeature {
     /// else the saved/synthesized template. The view renders it; the reducer
     /// maps edit paths against it.
     public var resolved: ResolvedLayout? {
+      resolution?.layout
+    }
+
+    public var preview: Preview? {
+      guard let workspace, let (layout, bindings) = resolution else { return nil }
+      let sharedApps = config.sharedApps
+      let switching = config.settings.switching
+      var apps = Dictionary(sharedApps.map { ($0.bundleIdentifier, $0.app) }, uniquingKeysWith: { first, _ in first })
+      let shared = Set(apps.keys)
+      for assignment in workspace.apps.reversed() {
+        var app = assignment.app
+        app.iconPath = app.iconPath ?? apps[app.bundleIdentifier]?.iconPath
+        apps[app.bundleIdentifier] = app
+      }
+      return Preview(
+        layout: layout,
+        hidden: layout.isLive ? [] : hiddenSharedBundleIds,
+        nonTiled: nonTiledApps,
+        shared: shared,
+        apps: apps,
+        scratchpadEdge: workspace.kind == .scratchpad ? workspace.borrowEdge ?? switching.borrowDefaultEdge ?? .right : nil,
+        fraction: min(0.9, max(0.1, CGFloat(workspace.borrowFraction ?? switching.borrowFraction))),
+        bindings: bindings,
+      )
+    }
+
+    // MARK: Private
+
+    /// Only an active tree is authoritative. It already contains precise
+    /// window identities and must not observe template membership, discovery
+    /// or restoration state. The inactive path shares its slot map with labels.
+    private var resolution: (layout: ResolvedLayout, bindings: [SlotID: WindowKey])? {
       guard let workspace else { return nil }
-      return ResolvedLayout.resolve(
+      if isActive || isBorrowed, let liveTree, !liveTree.windows.isEmpty {
+        return (.live(liveTree, zoomed: liveZoomed), [:])
+      }
+      let bindings = previewWindowBindings
+      guard let template = ResolvedLayout.resolveTemplate(
         workspace: workspace,
         sharedApps: config.sharedApps,
         presentBundleIds: presentBundleIds,
-        isActive: isActive,
-        liveTree: liveTree,
-        liveZoomed: liveZoomed,
         snapshot: layoutSnapshot,
         autoBalance: config.settings.layout.autoBalance,
-        availableSlots: Set(previewWindowBindings.keys),
+        availableSlots: Set(bindings.keys),
         emptyBundleIds: emptyBundleIds,
-      )
+      ) else { return nil }
+      return (template, bindings)
     }
 
   }
 
   public enum Action {
     case onAppear
-    case startObservingAppActivity
-    case activationObserved(
-      liveTree: BSPNode<WindowKey>?,
-      liveZoomed: Set<WindowKey>,
-      isActive: Bool,
-      restorationBindings: [SlotID: WindowKey] = [:],
-    )
-
+    case editorClosed
     // Selection
     case tileTapped(path: [BSPSide], bundleId: String, liveKey: WindowKey?, occurrence: Int?)
     case backgroundTapped
@@ -210,13 +274,14 @@ public struct WorkspaceLayoutFeature {
     case rotate
     case mirror(axis: BSPSplitAxis)
     case balance
+    case resetLayout
     case toggleOrientation
     /// `occurrence` targets a specific same-app window when inactive (the slot's
     /// windowID rank); nil/ignored when live (the exact `liveKey` is used).
     case toggleFullscreen(bundleId: String, liveKey: WindowKey?, occurrence: Int?, zoomIn: Bool)
 
     // Effect results
-    case layoutSnapshotLoaded(LayoutSnapshot?)
+    case layoutSnapshotLoaded(workspaceID: Workspace.ID, previous: LayoutSnapshot?, snapshot: LayoutSnapshot?)
     case loadWindowTitles(bundleIds: [String])
     case windowInfoLoaded(
       workspaceId: Workspace.ID,
@@ -226,7 +291,6 @@ public struct WorkspaceLayoutFeature {
       keys: Set<WindowKey> = [],
       empty: Set<String> = [],
     )
-    case appActivityTick
 
     case delegate(Delegate)
 
@@ -249,47 +313,29 @@ public struct WorkspaceLayoutFeature {
   public var body: some ReducerOf<Self> {
     Reduce { state, action in
       switch action {
+      case .editorClosed:
+        state.windowInfoRequestGeneration &+= 1
+        state.windowInfoLoadedFor = nil
+        state.snapshotLoadedFor = nil
+        return .merge(.cancel(id: CancelID.layoutLoad), .cancel(id: CancelID.windowInfoLoad))
+
       case .onAppear:
         let id = state.workspaceId
+        let previous = state.layoutSnapshot
         return .run { [layoutStore] send in
-          await send(.layoutSnapshotLoaded(layoutStore.load(id)))
+          let snapshot = await layoutStore.load(id)
+          guard !Task.isCancelled else { return }
+          await send(.layoutSnapshotLoaded(workspaceID: id, previous: previous, snapshot: snapshot))
         }
+        .cancellable(id: CancelID.layoutLoad, cancelInFlight: true)
 
-      case .startObservingAppActivity:
-        // Two subscriptions, both reused multicast streams (not polling):
-        //  1. NSWorkspace app events — launch/activate/unhide/terminate/space
-        //     change may alter a title or which shared apps are present.
-        //  2. AX title changes — catches in-app renames (terminal cwd, browser
-        //     tab) while the app stays frontmost, which (1) can't see. Only
-        //     fires for observed apps (the active workspace + tracked).
-        return .merge(
-          .run { [appLaunch] send in
-            for await _ in appLaunch.events() { await send(.appActivityTick) }
-          }
-          .cancellable(id: CancelID.appActivity, cancelInFlight: true),
-          .run { [windowObserver] send in
-            for await event in windowObserver.events() {
-              if case .windowTitleChanged = event {
-                await send(.appActivityTick)
-              }
-            }
-          }
-          .cancellable(id: CancelID.windowTitles, cancelInFlight: true),
-        )
-
-      case .appActivityTick:
-        return .send(.loadWindowTitles(bundleIds: state.tiledBundleIds))
-
-      case .activationObserved(let liveTree, let liveZoomed, let isActive, let restorationBindings):
-        state.liveTree = liveTree
-        state.liveZoomed = liveZoomed
-        state.liveRestorationBindings = restorationBindings
-        state.isActive = isActive
-        return .none
-
-      case .layoutSnapshotLoaded(let snapshot):
-        state.layoutSnapshot = snapshot
-        state.snapshotLoadedFor = state.workspaceId
+      case .layoutSnapshotLoaded(let id, let previous, let snapshot):
+        guard state.workspaceId == id else { return .none }
+        // A local edit made while the read was suspended is newer.
+        if state.layoutSnapshot == previous {
+          state.layoutSnapshot = snapshot
+        }
+        state.snapshotLoadedFor = id
         return .none
 
       case .loadWindowTitles(let bundleIds):
@@ -304,27 +350,31 @@ public struct WorkspaceLayoutFeature {
           state.windowInfoLoadedFor = workspaceId
           return .cancel(id: CancelID.windowInfoLoad)
         }
-        // Discover live windows by bundle id — works even when this workspace
-        // isn't active. The discovered set doubles as shared-app presence.
-        return .run { [windowSnapshot] send in
-          let capabilities = await windowSnapshot.discoverCapabilitiesOffMain(bundleIds)
-          let classifiedBundles = Set(capabilities.resizableKeys.map(\.bundleId))
-          // A cold hidden window can temporarily report AXDialog. Its
-          // enumerated identity can bound old saved occurrences, but it does
-          // not enter the runtime's eligible tiling/focus cache.
-          let keys = capabilities.resizableKeys + capabilities.unclassifiedKeys.filter {
-            !classifiedBundles.contains($0.bundleId)
+        // Subscribe before the first read. A single effect owns initial and
+        // incremental results, so a late snapshot cannot overwrite a newer
+        // title, or outlive this particular preview. Results only mutate state.
+        return .run { [windowObserver, windowSnapshot] send in
+          let requested = Set(bundleIds)
+          let updates = windowObserver.previewUpdates(requested)
+          var info = PreviewWindowInfo()
+          var changes = WindowPreviewUpdates.Changes(membership: requested)
+          while !Task.isCancelled {
+            let previous = info
+            await info.refresh(changes, orderedBundles: bundleIds, snapshot: windowSnapshot)
+            guard !Task.isCancelled else { return }
+            if !previous.loaded || previous != info {
+              await send(.windowInfoLoaded(
+                workspaceId: workspaceId,
+                generation: generation,
+                titles: info.titles,
+                present: Set(info.keys.map(\.bundleId)),
+                keys: info.keys,
+                empty: info.empty,
+              ))
+            }
+            guard let next = await updates?.next() else { return }
+            changes = next
           }
-          let titles = await windowSnapshot.windowTitlesOffMain(keys)
-          let present = Set(keys.map(\.bundleId))
-          await send(.windowInfoLoaded(
-            workspaceId: workspaceId,
-            generation: generation,
-            titles: titles,
-            present: present,
-            keys: Set(keys),
-            empty: capabilities.emptyBundleIds,
-          ))
         }
         .cancellable(id: CancelID.windowInfoLoad, cancelInFlight: true)
 
@@ -333,11 +383,23 @@ public struct WorkspaceLayoutFeature {
           workspaceId == state.workspaceId,
           generation == state.windowInfoRequestGeneration
         else { return .none }
-        state.windowTitles = titles
-        state.windowKeys = keys.union(titles.keys)
-        state.emptyBundleIds = empty.subtracting(state.windowKeys.map(\.bundleId))
-        state.presentBundleIds = present
-        state.windowInfoLoadedFor = workspaceId
+        let known = keys.union(titles.keys)
+        let absent = empty.subtracting(known.map(\.bundleId))
+        if state.windowTitles != titles {
+          state.windowTitles = titles
+        }
+        if state.windowKeys != known {
+          state.windowKeys = known
+        }
+        if state.emptyBundleIds != absent {
+          state.emptyBundleIds = absent
+        }
+        if state.presentBundleIds != present {
+          state.presentBundleIds = present
+        }
+        if state.windowInfoLoadedFor != workspaceId {
+          state.windowInfoLoadedFor = workspaceId
+        }
         return .none
 
       case .tileTapped(let path, let bundleId, let liveKey, let occurrence):
@@ -383,6 +445,10 @@ public struct WorkspaceLayoutFeature {
         state.selectedTile = nil
         return route(.balance, state: &state)
 
+      case .resetLayout:
+        state.selectedTile = nil
+        return route(.resetLayout, state: &state)
+
       case .toggleOrientation:
         guard
           let sel = state.selectedTile,
@@ -413,13 +479,13 @@ public struct WorkspaceLayoutFeature {
   // MARK: Internal
 
   @Dependency(\.layoutStore) var layoutStore
+  @Dependency(\.displays) var displays
   @Dependency(\.windowSnapshot) var windowSnapshot
-  @Dependency(\.appLaunch) var appLaunch
   @Dependency(\.windowObserver) var windowObserver
 
   // MARK: Private
 
-  private enum CancelID { case appActivity, windowInfoLoad, windowTitles }
+  private enum CancelID { case layoutLoad, windowInfoLoad }
 
   /// Apply a structural op: active → delegate to activation; inactive → edit the
   /// snapshot, persist, and invalidate the stale resident tree.
@@ -442,7 +508,34 @@ public struct WorkspaceLayoutFeature {
     // `SlotID` leaves are unique, so the op applies directly — a same-app swap
     // now produces a distinct tree (and persists) instead of collapsing to a
     // no-op the way a bundle-id template did.
-    let newTemplate = template.applying(op)
+    let newTemplate: BSPNode<SlotID>
+    switch op {
+    case .balance,
+         .resetLayout:
+      let hidden = state.hiddenSharedBundleIds
+      let excluded = Set(state.layoutSnapshot?.fullscreenZoomedSlots ?? [])
+        .union(template.windows.filter { hidden.contains($0.bundleId) })
+      let settings = state.config.settings
+      let display = workspace.displayHint ?? displays.current()
+      let outer = CGFloat(settings.layout.gapOuter)
+      let gap = CGFloat(settings.layout.gapInner)
+      var area = displays.workArea(display).insetBy(dx: outer, dy: outer)
+      if workspace.kind == .scratchpad {
+        let edge = workspace.borrowEdge ?? settings.switching.borrowDefaultEdge ?? .right
+        let fraction = CGFloat(workspace.borrowFraction ?? settings.switching.borrowFraction)
+        area = edge.regions(in: area, fraction: fraction, gap: gap).borrower
+      }
+      newTemplate = template.applying(
+        op,
+        in: area,
+        gap: gap,
+        splitAxis: settings.layout.splitType.bspSplitAxis(),
+        excluding: excluded,
+      )
+
+    default:
+      newTemplate = template.applying(op)
+    }
     guard newTemplate != template else { return .none }
     let snapshot = LayoutSnapshot(
       tree: newTemplate,
@@ -450,7 +543,7 @@ public struct WorkspaceLayoutFeature {
     )
     state.layoutSnapshot = snapshot
     return .merge(
-      .run { [layoutStore] _ in await layoutStore.save(id, snapshot) },
+      .run { [writer = layoutStore.writer(for: [id])] _ in await writer.save(id, snapshot) },
       .send(.delegate(.residentLayoutInvalidated(workspaceId: id))),
     )
   }
@@ -484,9 +577,59 @@ public struct WorkspaceLayoutFeature {
     let snapshot = LayoutSnapshot(tree: template, fullscreenZoomedSlots: sortedZoom)
     state.layoutSnapshot = snapshot
     return .merge(
-      .run { [layoutStore] _ in await layoutStore.save(id, snapshot) },
+      .run { [writer = layoutStore.writer(for: [id])] _ in await writer.save(id, snapshot) },
       .send(.delegate(.residentLayoutInvalidated(workspaceId: id))),
     )
   }
 
+}
+
+// MARK: - PreviewWindowInfo
+
+/// Preview-local AX evidence, never shared across workspaces or sessions.
+private struct PreviewWindowInfo: Equatable {
+  var loaded = false
+  var keys = Set<WindowKey>()
+  var titles = [WindowKey: String]()
+  var empty = Set<String>()
+
+  mutating func refresh(
+    _ changes: WindowPreviewUpdates.Changes,
+    orderedBundles: [String],
+    snapshot: WindowSnapshotClient,
+  ) async {
+    var discover = changes.membership
+    for (bundleID, key) in changes.identities where !keys.contains(key) {
+      discover.insert(bundleID)
+    }
+    // Focus on a known window is not a title invalidation. Unknown AX
+    // identity (including a replaced tab) must re-establish membership first.
+    var affected = changes.titles.subtracting(discover)
+    if !discover.isEmpty {
+      let result = await snapshot.discoverCapabilitiesOffMain(orderedBundles.filter(discover.contains))
+      guard !Task.isCancelled else { return }
+      let classified = Set(result.resizableKeys.map(\.bundleId))
+      let observed = classified
+        .union(result.movableKeys.map(\.bundleId))
+        .union(result.unclassifiedKeys.map(\.bundleId))
+        .union(result.emptyBundleIds)
+      // A failed scan with no evidence cannot retire the previous keys or
+      // their titles. Explicit emptiness remains authoritative.
+      let confirmed = discover.intersection(observed)
+      affected.formUnion(confirmed)
+      keys = keys.filter { !confirmed.contains($0.bundleId) }
+      keys.formUnion(result.resizableKeys.filter { confirmed.contains($0.bundleId) })
+      // A temporarily unclassified surface bounds saved occurrences without
+      // entering the runtime's tiling or focus cache.
+      keys.formUnion(result.unclassifiedKeys.filter { confirmed.contains($0.bundleId) && !classified.contains($0.bundleId) })
+      empty.subtract(discover)
+      empty.formUnion(result.emptyBundleIds.intersection(discover))
+    }
+    loaded = true
+    guard !affected.isEmpty else { return }
+    let targets = keys.filter { affected.contains($0.bundleId) }.sorted { $0.windowID < $1.windowID }
+    let refreshed = targets.isEmpty ? [:] : await snapshot.windowTitlesOffMain(targets)
+    titles = titles.filter { !affected.contains($0.key.bundleId) }
+    titles.merge(refreshed, uniquingKeysWith: { _, new in new })
+  }
 }

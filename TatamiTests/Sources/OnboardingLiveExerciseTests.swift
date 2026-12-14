@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 PangMo5 and contributors
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import ComposableArchitecture
 import CoreGraphics
 import Dependencies
 import Foundation
@@ -75,6 +76,27 @@ struct OnboardingLiveExerciseTests {
   }
 
   @Test
+  func `Welcome balances the resized rows in place then rebuilds the default columns`() throws {
+    let timeline = OnboardingTourTimeline()
+    let original = BSPNode<String>.branch(.init(split: .vertical, ratio: 0.5, left: .leaf("draft"), right: .leaf("outline")))
+    func tree(_ exercise: OnboardingLiveExercise, after: Bool) throws -> BSPNode<String> {
+      let entry = try #require(timeline.entries.first { $0.scene == .exercise(exercise) })
+      let position = entry.start + (after ? entry.scene.actionTime : 0)
+      return OnboardingTourLayout.sizingExample(from: original, at: timeline.moment(at: position))
+    }
+    let grown = try tree(.resize, after: true)
+    let beforeBalance = try tree(.balance, after: false)
+    let balanced = try tree(.balance, after: true)
+    let beforeReset = try tree(.resetLayout, after: false)
+    let reset = try tree(.resetLayout, after: true)
+    #expect(grown == beforeBalance)
+    #expect(balanced == original.applying(.toggleOrientation(branchPath: [])))
+    #expect(balanced != grown)
+    #expect(balanced == beforeReset)
+    #expect(reset == original)
+  }
+
+  @Test
   func `guided input uses the same workspace and window bindings as settings`() {
     let gestures = AppSettings.Gestures.recommended
     #expect(gestures.binding(for: .nextWorkspace) == TrackpadGesture(fingerCount: 4, direction: .left))
@@ -84,6 +106,12 @@ struct OnboardingLiveExerciseTests {
     #expect(custom.binding(for: .cycleNextWindow) == nil)
     custom.fourFinger.down = .cycleNextWindow
     #expect(custom.binding(for: .cycleNextWindow) == TrackpadGesture(fingerCount: 4, direction: .down))
+    custom.threeFinger.up = .balanceLayout
+    custom.fourFinger.down = .resetLayout
+    #expect(custom.practiceGesture(for: .resetLayout) == nil)
+    custom.enabled = true
+    #expect(custom.practiceGesture(for: .balance) == TrackpadGesture(fingerCount: 3, direction: .up))
+    #expect(custom.practiceGesture(for: .resetLayout) == TrackpadGesture(fingerCount: 4, direction: .down))
 
     let config = AppConfig(settings: AppSettings(shortcuts: .recommended))
     #expect(config.hotKeyBindings.first { $0.action == .switchToRecentWorkspace }?.hotKey.symbols == "⌃⌥⇧\\")
@@ -145,7 +173,7 @@ struct OnboardingLiveExerciseTests {
 
   @MainActor
   @Test
-  func `feedback live trial accepts workspace switching shortcuts`() {
+  func `feedback live trial accepts workspace switching shortcuts`() async {
     let first = Workspace(name: "Write", apps: [AppAssignment(MacApp(bundleIdentifier: "a", name: "A"))])
     let second = Workspace(name: "Plan", apps: [AppAssignment(MacApp(bundleIdentifier: "b", name: "B"))])
     let profile = Profile(name: "Default", workspaces: [first, second])
@@ -167,26 +195,29 @@ struct OnboardingLiveExerciseTests {
     trial.before = before
     state.onboarding.liveTrial = trial
 
-    withDependencies {
+    let store = TestStore(initialState: state) { AppFeature() } withDependencies: {
       $0.displays.current = { nil }
-    } operation: {
-      _ = AppFeature().body.reduce(into: &state, action: .hotKeys(.actionTriggered(.switchToNextWorkspace)))
-      #expect(state.onboarding.liveTrial?.pending == true)
-
-      _ = AppFeature().body.reduce(
-        into: &state,
-        action: .actionHUDPresented(ActionHUDPresentation(
-          title: second.name,
-          symbolIconName: "square.stack.3d.up",
-          subtitle: nil,
-          durationMs: 1200,
-          position: state.config.settings.hud.position,
-          size: state.config.settings.hud.size,
-          display: nil,
-        )),
-      )
-      #expect(state.onboarding.liveTrial?.observedInput == true)
+      $0.displays.all = { [] }
+      $0.continuousClock = TestClock()
+      $0.floatingOverlay.retainOnly = { _ in }
+      $0.floatingOverlay.setFloating = { _ in }
     }
+    store.exhaustivity = .off
+    await store.send(.hotKeys(.actionTriggered(.switchToNextWorkspace)))
+    #expect(store.state.onboarding.liveTrial?.pending == true)
+    #expect(store.state.onboarding.liveTrial?.observedInput == false)
+    await store.receive(\.activation.activateNext)
+    await store.send(.actionHUDPresented(ActionHUDPresentation(
+      title: second.name,
+      symbolIconName: "square.stack.3d.up",
+      subtitle: nil,
+      durationMs: 1200,
+      position: state.config.settings.hud.position,
+      size: state.config.settings.hud.size,
+      display: nil,
+    )))
+    #expect(store.state.onboarding.liveTrial?.observedInput == true)
+    await store.finish()
   }
 
   @Test
@@ -247,6 +278,141 @@ struct OnboardingLiveExerciseTests {
     resized.windows[first.windowID]?.size.width = 120
     trial.latest = resized
     #expect(trial.completed)
+  }
+
+  @Test
+  func `a satisfied layout trial only offers preparation and waits for an explicit edit`() throws {
+    let first = WindowKey(pid: 10, windowID: 1, bundleId: "first")
+    let second = WindowKey(pid: 20, windowID: 2, bundleId: "second")
+    let sample = snapshot(first: first, second: second)
+    let tree = try #require(sample.layout)
+    let area = CGRect(x: 0, y: 0, width: 1000, height: 700)
+    let settings = AppSettings.Layout(autoBalance: .none)
+    for exercise in [OnboardingLiveExercise.balance, .resetLayout] {
+      let lesson = try #require(exercise.layoutLesson(for: tree, in: area, settings: settings))
+      let edit = try #require(lesson.preparation)
+      #expect(lesson.before == tree.applying(edit))
+      #expect(lesson.after == tree)
+      let prepared = try #require(exercise.layoutLesson(for: lesson.before, in: area, settings: settings))
+      #expect(prepared.preparation == nil)
+      #expect(prepared.after == tree)
+    }
+  }
+
+  @MainActor
+  @Test
+  func `rounding metadata and minimum sizes cannot arm an invisible layout change`() throws {
+    let first = WindowKey(pid: 10, windowID: 1, bundleId: "first")
+    let second = WindowKey(pid: 20, windowID: 2, bundleId: "second")
+    let area = CGRect(x: 0, y: 0, width: 1000, height: 700)
+    func columns(_ ratio: CGFloat) -> BSPNode<WindowKey> {
+      .branch(.init(split: .vertical, ratio: ratio, preferredChild: .second, left: .leaf(first), right: .leaf(second)))
+    }
+    let settings = AppSettings.Layout(gapInner: 0)
+    for exercise in [OnboardingLiveExercise.balance, .resetLayout] {
+      for ratio: CGFloat in [0.498, 0.499, 0.5] {
+        let lesson = try #require(exercise.layoutLesson(for: columns(ratio), in: area, settings: settings))
+        #expect(lesson.preparation != nil)
+        #expect(lesson.beforeFrames != lesson.afterFrames)
+      }
+      let visible = try #require(exercise.layoutLesson(for: columns(0.497), in: area, settings: settings))
+      #expect(visible.preparation == nil)
+    }
+    // The first resize direction is clamped. The opposite direction works.
+    var limits = AppSettings.Layout(gapInner: 0, appMinimumSizes: [.init(bundleIdentifier: first.bundleId, minWidth: 520)])
+    let lesson = try #require(OnboardingLiveExercise.balance.layoutLesson(for: columns(0.5), in: area, settings: limits))
+    #expect(lesson.beforeFrames[first]?.width == 660)
+    #expect(lesson.afterFrames[first]?.width == 520)
+    limits = AppSettings.Layout(gapInner: 0, appMinimumSizes: [
+      .init(bundleIdentifier: first.bundleId, minWidth: 520),
+      .init(bundleIdentifier: second.bundleId, minWidth: 480),
+    ])
+    #expect(OnboardingLiveExercise.balance.layoutLesson(for: columns(0.7), in: area, settings: limits) == nil)
+  }
+
+  @MainActor
+  @Test(arguments: [OnboardingLiveExercise.balance, .resetLayout])
+  func `an armed layout waits for native frames but an unrelated tree returns to preparation`(
+    exercise: OnboardingLiveExercise
+  ) async throws {
+    let first = WindowKey(pid: 10, windowID: 1, bundleId: "first")
+    let second = WindowKey(pid: 20, windowID: 2, bundleId: "second")
+    var sample = snapshot(first: first, second: second)
+    sample.layoutWorkArea = CGRect(x: 0, y: 0, width: 200, height: 100)
+    sample.layout = sample.layout?.applying(.setRatio(path: [], ratio: 0.7))
+    sample.windows[first.windowID]?.size.width = 140
+    sample.windows[second.windowID] = CGRect(x: 140, y: 0, width: 60, height: 100)
+    let tree = try #require(sample.layout)
+    var state = OnboardingFeature.State()
+    state.isPresented = true
+    state.liveSetupRequested = true
+    state.hasAccessibility = true
+    state.step = .tiling
+    state.draft.settings.layout = .init(gapInner: 0)
+    state.baseline = state.draft
+    let id = UUID()
+    var trial = OnboardingLiveTrial(id: id, exercise: exercise)
+    trial.latest = sample
+    trial.before = sample
+    trial.observedInput = true
+    trial.expectedLayout = tree.balanced()
+    state.liveTrial = trial
+    let store = TestStore(initialState: state) { OnboardingFeature() }
+    store.exhaustivity = .off
+    sample.layout = trial.expectedLayout
+    await store.send(.liveTrialRead(id, sample))
+    #expect(store.state.liveTrial?.expectedLayout == trial.expectedLayout)
+    #expect(store.state.liveTrial?.before == trial.before)
+    #expect(store.state.liveTrial?.completed == false)
+    sample.layout = tree.applying(.setRatio(path: [], ratio: 0.6))
+    await store.send(.liveTrialRead(id, sample))
+    #expect(store.state.liveTrial?.before == nil)
+    #expect(store.state.liveTrial?.expectedLayout == nil)
+    #expect(store.state.liveTrial?.observedInput == false)
+    #expect(store.state.canStartLiveTrial)
+  }
+
+  @MainActor
+  @Test(arguments: [OnboardingLiveExercise.balance, .resetLayout])
+  func `layout trials require their own result and a real frame change even without a shortcut`(
+    exercise: OnboardingLiveExercise
+  ) async throws {
+    let first = WindowKey(pid: 10, windowID: 1, bundleId: "first")
+    let second = WindowKey(pid: 20, windowID: 2, bundleId: "second")
+    let area = CGRect(x: 0, y: 0, width: 1000, height: 700)
+    let rows = BSPNode<WindowKey>.branch(.init(split: .horizontal, ratio: 0.7, left: .leaf(first), right: .leaf(second)))
+    var sample = snapshot(first: first, second: second)
+    sample.layoutWorkArea = area
+    sample.layout = rows
+    sample.windows = Dictionary(uniqueKeysWithValues: rows.frames(in: area, gap: 0).map { ($0.key.windowID, $0.value) })
+    var state = OnboardingFeature.State()
+    state.isPresented = true
+    state.liveSetupRequested = true
+    state.hasAccessibility = true
+    state.step = .tiling
+    state.draft.settings.shortcuts = .init()
+    state.draft.settings.layout = .init(gapInner: 0, autoBalance: .vertical, splitType: .vertical)
+    state.baseline = state.draft
+    state.liveTrial = OnboardingLiveTrial(id: UUID(), exercise: exercise)
+    state.liveTrial?.latest = sample
+    #expect(state.canStartLiveTrial)
+    state.liveTrial?.latest?.zoomed.insert(second)
+    #expect(!state.canStartLiveTrial)
+    state.liveTrial?.latest = sample
+    let store = TestStore(initialState: state) { OnboardingFeature() }
+    store.exhaustivity = .off
+    await store.send(.liveTrialArmed)
+    var trial = try #require(store.state.liveTrial)
+    let expected = exercise == .balance ? rows.balanced() : rows.bspBalanced(in: area, splitAxis: .vertical)
+    #expect(trial.expectedLayout == expected)
+    trial.observedInput = true
+    trial.latest?.layout = expected
+    #expect(!trial.completed)
+    trial.latest?
+      .windows = Dictionary(uniqueKeysWithValues: expected.frames(in: area, gap: 0).map { ($0.key.windowID, $0.value) })
+    #expect(trial.completed)
+    trial.latest?.layout = rows.applying(.setRatio(path: [], ratio: 0.3))
+    #expect(!trial.completed)
   }
 
   @Test
@@ -381,7 +547,7 @@ struct OnboardingLiveExerciseTests {
 
   @MainActor
   @Test
-  func `unzoom shortcut and existing stack group flip complete their live trials`() throws {
+  func `unzoom shortcut and existing stack group flip complete their live trials`() async throws {
     let first = WindowKey(pid: 1, windowID: 10, bundleId: "com.example.left")
     let second = WindowKey(pid: 2, windowID: 20, bundleId: "com.example.right")
 
@@ -405,18 +571,22 @@ struct OnboardingLiveExerciseTests {
     appState.onboarding.baseline = config
     appState.onboarding.liveTrial = unzoomTrial
 
-    withDependencies {
+    let store = TestStore(initialState: appState) { AppFeature() } withDependencies: {
       $0.displays.current = { nil }
-    } operation: {
-      _ = AppFeature().body.reduce(into: &appState, action: .hotKeys(.actionTriggered(.toggleFullscreen)))
+      $0.onboardingProgress.save = { _ in }
     }
-    #expect(appState.onboarding.liveTrial?.observedInput == true)
+    store.exhaustivity = .off
+    await store.send(.hotKeys(.actionTriggered(.toggleFullscreen)))
+    #expect(store.state.onboarding.liveTrial?.observedInput == true)
+    await store.receive(\.activation.bspToggleZoomFullscreen)
 
     var unzoomAfter = unzoomBefore
     unzoomAfter.zoomed = []
     unzoomAfter.windows[first.windowID] = CGRect(x: 0, y: 0, width: 100, height: 100)
-    appState.onboarding.liveTrial?.latest = unzoomAfter
-    #expect(appState.onboarding.liveTrial?.completed == true)
+    await store.send(.onboarding(.liveTrialRead(unzoomTrial.id, unzoomAfter)))
+    await store.finish()
+    #expect(store.state.onboarding.liveTrial?.completed == true)
+    #expect(store.state.onboarding.completedLiveExercises.contains(.unzoom))
 
     // 2. Existing Stack Group completes when cycling focus within OR out of the stacked tile.
     let third = WindowKey(pid: 3, windowID: 30, bundleId: "com.example.other")

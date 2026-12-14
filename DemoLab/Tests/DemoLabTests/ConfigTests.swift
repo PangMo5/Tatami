@@ -40,6 +40,16 @@ struct ConfigTemplateTests {
     #expect(report.problems.isEmpty, "problems: \(report.problems)")
   }
 
+  @Test(arguments: ["stable", "nightly", "unknown"])
+  func `accepts only supported update channels`(channel: String) throws {
+    let config = try renderedConfig().replacing(
+      "[settings.general]",
+      with: "[settings.general]\nupdateChannel = \"\(channel)\"",
+    )
+    let report = ConfigValidator.report(config)
+    #expect(report.problems.isEmpty == (channel != "unknown"))
+  }
+
   /// The single most load-bearing setting in the whole lab: without it a
   /// scripted Borrow arms a keyboard-only picker and then silently cancels.
   @Test
@@ -313,6 +323,7 @@ struct ConfigValidatorTests {
       ("focusLeft = \"ctrl + alt - h\"", "focusLeft = \"ctrl-alt-h\""),
       ("focusDown = \"ctrl + alt - j\"", "focusDown = \"fn + ctrl + alt - j\""),
       ("balance = \"ctrl + alt - e\"", "balance = \"ctrl+alt+e\""),
+      ("resetLayout = \"ctrl + alt - r\"", "resetLayout = \"ctrl+alt+r\""),
     ]
   )
   func `accepts every shortcut spelling Tatami's parser accepts`(original: String, rewritten: String) throws {

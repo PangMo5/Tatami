@@ -4,6 +4,7 @@
 import Dependencies
 import DependenciesMacros
 import Foundation
+import os
 import OSLog
 import YYJSON
 
@@ -25,6 +26,14 @@ struct LayoutStoreClient: Sendable {
   var copyLayouts: @Sendable ([UUID: UUID]) async -> Bool = { _ in false }
   /// Remove multiple snapshots with one atomic map write.
   var removeLayouts: @Sendable ([UUID]) async -> Bool = { _ in false }
+
+  /// Capture ordering before a reducer returns an effect. A test client with
+  /// individual closure overrides has no backing file or revision registry.
+  var reserveWrite: (@Sendable (Set<UUID>) -> LayoutStoreClient)?
+
+  func writer(for destinations: Set<UUID>) -> LayoutStoreClient {
+    reserveWrite?(destinations) ?? self
+  }
 }
 
 // MARK: - LayoutSnapshot
@@ -216,16 +225,7 @@ private struct ResilientSnapshotMap: Decodable {
 // MARK: - LayoutStoreClient + DependencyKey
 
 extension LayoutStoreClient: DependencyKey {
-  static let liveValue: LayoutStoreClient = {
-    let store = LayoutStore()
-    return LayoutStoreClient(
-      save: { id, snapshot in await store.save(workspaceId: id, snapshot: snapshot) },
-      load: { id in await store.load(workspaceId: id) },
-      clear: { id in await store.clear(workspaceId: id) },
-      copyLayouts: { mapping in await store.copyLayouts(mapping) },
-      removeLayouts: { ids in await store.removeLayouts(ids) },
-    )
-  }()
+  static let liveValue = live(store: LayoutStore())
 
   static let testValue = LayoutStoreClient(
     save: { _, _ in },
@@ -233,8 +233,20 @@ extension LayoutStoreClient: DependencyKey {
     clear: { _ in },
     copyLayouts: { _ in true },
     removeLayouts: { _ in true },
+    reserveWrite: nil,
   )
   static let previewValue = testValue
+
+  static func live(store: LayoutStore, revision: LayoutRevision? = nil) -> LayoutStoreClient {
+    LayoutStoreClient(
+      save: { id, snapshot in await store.save(workspaceId: id, snapshot: snapshot, revision: revision) },
+      load: { id in await store.load(workspaceId: id) },
+      clear: { id in await store.clear(workspaceId: id, revision: revision) },
+      copyLayouts: { mapping in await store.copyLayouts(mapping, revision: revision) },
+      removeLayouts: { ids in await store.removeLayouts(ids, revision: revision) },
+      reserveWrite: { ids in live(store: store, revision: store.revisions.reserve(ids)) },
+    )
+  }
 }
 
 extension DependencyValues {
@@ -242,6 +254,93 @@ extension DependencyValues {
     get { self[LayoutStoreClient.self] }
     set { self[LayoutStoreClient.self] = newValue }
   }
+}
+
+// MARK: - LayoutRevisions
+
+/// An effect may begin after a newer one has already committed. Keep an
+/// ordering fence only while there are outstanding intents for that ID.
+/// Reservation and retirement never wait for the serial file executor.
+final class LayoutRevisions: Sendable {
+
+  // MARK: Internal
+
+  var activeWorkspaceCount: Int {
+    state.withLock { $0.entries.count }
+  }
+
+  func reserve(_ ids: Set<UUID>) -> LayoutRevision {
+    state.withLock { state in
+      state.sequence += 1
+      for id in ids { state.entries[id, default: Entry()].outstanding += 1 }
+      return LayoutRevision(owner: self, ids: ids, sequence: state.sequence)
+    }
+  }
+
+  /// Admit the whole transaction or none. The serial store calls this at
+  /// the last synchronous boundary before reading or modifying its map.
+  /// A failed write leaves the durable cache untouched but cannot authorize
+  /// an older delayed edit to replace the last good snapshot.
+  func admit(_ revision: LayoutRevision?, for ids: Set<UUID>) -> Bool {
+    let revision = revision ?? reserve(ids)
+    precondition(revision.owner === self && revision.ids == ids)
+    // The revision's final release takes the same admission lock.
+    defer { withExtendedLifetime(revision) { } }
+    return state.withLock { state in
+      guard ids.allSatisfy({ state.entries[$0, default: Entry()].accepted < revision.sequence }) else { return false }
+      for id in ids { state.entries[id, default: Entry()].accepted = revision.sequence }
+      return true
+    }
+  }
+
+  // MARK: Fileprivate
+
+  fileprivate func release(_ ids: Set<UUID>) {
+    state.withLock { state in
+      for id in ids {
+        guard var entry = state.entries[id] else { continue }
+        entry.outstanding -= 1
+        state.entries[id] = entry.outstanding == 0 ? nil : entry
+      }
+    }
+  }
+
+  // MARK: Private
+
+  private struct Entry {
+    var outstanding = 0
+    var accepted: UInt64 = 0
+  }
+
+  private struct State {
+    var sequence: UInt64 = 0
+    var entries = [UUID: Entry]()
+  }
+
+  private let state = OSAllocatedUnfairLock(initialState: State())
+
+}
+
+// MARK: - LayoutRevision
+
+final class LayoutRevision: Sendable {
+
+  // MARK: Lifecycle
+
+  fileprivate init(owner: LayoutRevisions, ids: Set<UUID>, sequence: UInt64) {
+    self.owner = owner
+    self.ids = ids
+    self.sequence = sequence
+  }
+
+  deinit { owner.release(ids) }
+
+  // MARK: Fileprivate
+
+  fileprivate let owner: LayoutRevisions
+  fileprivate let ids: Set<UUID>
+  fileprivate let sequence: UInt64
+
 }
 
 // MARK: - LayoutStore
@@ -261,11 +360,14 @@ actor LayoutStore {
 
   // MARK: Internal
 
+  nonisolated let revisions = LayoutRevisions()
+
   nonisolated var unownedExecutor: UnownedSerialExecutor {
     executor.asUnownedSerialExecutor()
   }
 
-  func save(workspaceId: UUID, snapshot: LayoutSnapshot) {
+  func save(workspaceId: UUID, snapshot: LayoutSnapshot, revision: LayoutRevision? = nil) {
+    guard !Task.isCancelled, revisions.admit(revision, for: [workspaceId]) else { return }
     guard var map = loadedMap() else { return }
     guard map[workspaceId.uuidString] != snapshot else { return }
     map[workspaceId.uuidString] = snapshot
@@ -277,11 +379,12 @@ actor LayoutStore {
     loadedMap()?[workspaceId.uuidString]
   }
 
-  func clear(workspaceId: UUID) {
-    _ = removeLayouts([workspaceId])
+  func clear(workspaceId: UUID, revision: LayoutRevision? = nil) {
+    _ = removeLayouts([workspaceId], revision: revision)
   }
 
-  func removeLayouts(_ workspaceIDs: [UUID]) -> Bool {
+  func removeLayouts(_ workspaceIDs: [UUID], revision: LayoutRevision? = nil) -> Bool {
+    guard revisions.admit(revision, for: Set(workspaceIDs)) else { return false }
     guard var map = loadedMap() else { return false }
     var changed = false
     for id in workspaceIDs {
@@ -293,7 +396,8 @@ actor LayoutStore {
     return true
   }
 
-  func copyLayouts(_ mapping: [UUID: UUID]) -> Bool {
+  func copyLayouts(_ mapping: [UUID: UUID], revision: LayoutRevision? = nil) -> Bool {
+    guard !Task.isCancelled, revisions.admit(revision, for: Set(mapping.values)) else { return false }
     guard let current = loadedMap() else { return false }
     var updated = current
     for (source, destination) in mapping {

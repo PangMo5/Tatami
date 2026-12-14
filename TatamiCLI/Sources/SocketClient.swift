@@ -13,12 +13,14 @@ enum SocketClient {
     case socket(Int32)
     case connect(Int32)
     case emptyResponse
+    case pathTooLong
 
     var description: String {
       switch self {
       case .socket(let code): "socket() failed (errno=\(code))"
       case .connect(let code):
         "Could not connect to Tatami at \(CLIMessage.socketPath) (errno=\(code)). Is the app running?"
+      case .pathTooLong: "Tatami socket path is too long."
       case .emptyResponse: "Empty response from Tatami app."
       }
     }
@@ -32,6 +34,7 @@ enum SocketClient {
     var addr = sockaddr_un()
     addr.sun_family = sa_family_t(AF_UNIX)
     let pathBytes = Array(CLIMessage.socketPath.utf8)
+    guard pathBytes.count < MemoryLayout.size(ofValue: addr.sun_path) else { throw Error.pathTooLong }
     withUnsafeMutablePointer(to: &addr.sun_path) { pathPtr in
       pathPtr.withMemoryRebound(to: CChar.self, capacity: pathBytes.count + 1) { dst in
         for (i, byte) in pathBytes.enumerated() { dst[i] = CChar(bitPattern: byte) }
@@ -67,23 +70,8 @@ enum SocketClient {
       }
     }
 
-    var responseBytes = [UInt8]()
-    var byte: UInt8 = 0
-    while true {
-      let n = Darwin.read(fd, &byte, 1)
-      if n <= 0 {
-        break
-      }
-      if byte == 0x0A {
-        break
-      }
-      responseBytes.append(byte)
-      if responseBytes.count > 65_536 {
-        break
-      }
-    }
-
+    let responseBytes = try SocketLine.read(fd: fd, limit: 65_536)
     guard !responseBytes.isEmpty else { throw Error.emptyResponse }
-    return try YYJSONDecoder().decode(CLIMessage.Response.self, from: Data(responseBytes))
+    return try YYJSONDecoder().decode(CLIMessage.Response.self, from: responseBytes)
   }
 }

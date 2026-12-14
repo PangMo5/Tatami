@@ -2,103 +2,30 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import ComposableArchitecture
-import Sharing
 import SwiftUI
 import TatamiKit
 
-/// Edits global `AppSettings` (declarative `@Shared` config bindings) and
-/// drives the system-touching bits — CLI install, Accessibility, updates —
-/// through `SettingsFeature`.
-///
+// MARK: - SettingsView
+
 /// System-Settings-style layout: a sidebar of panes on the left, one
 /// grouped form per pane on the right.
 struct SettingsView: View {
 
   // MARK: Internal
 
-  enum Pane: String, CaseIterable, Identifiable {
-    case general
-    case tiling
-    case workspaces
-    case workspaceKeys
-    case focusMouse
-    case gestures
-    case appearance
-    case hooks
+  @Bindable var store: StoreOf<SettingsFeature>
 
-    // MARK: Internal
-
-    var id: String {
-      rawValue
-    }
-
-    var title: LocalizedStringResource {
-      switch self {
-      case .general: "General"
-      case .tiling: "Tiling"
-      case .workspaces: "Workspaces"
-      case .workspaceKeys: "Workspace Keys"
-      case .focusMouse: "Focus & Mouse"
-      case .gestures: "Gestures"
-      case .hooks: "Hooks"
-      case .appearance: "Appearance"
-      }
-    }
-
-    var icon: String {
-      switch self {
-      case .general: "gearshape"
-      case .tiling: "rectangle.split.2x2"
-      case .workspaces: "square.stack.3d.up"
-      case .workspaceKeys: "keyboard"
-      case .focusMouse: "cursorarrow.motionlines"
-      case .gestures: "hand.draw"
-      case .hooks: "bolt.circle"
-      case .appearance: "paintbrush"
-      }
-    }
+  var config: AppConfig {
+    store.config
   }
-
-  /// A deep-link from elsewhere in the app (e.g. a workspace's derived
-  /// shortcut) requesting a specific pane. Routed into `pane`, then cleared
-  /// via `onSectionConsumed`.
-  var pendingSection: SettingsSection? = nil
-  var onSectionConsumed: () -> Void = { }
-  var onStartOnboarding: () -> Void = { }
-
-  @Shared(.tatamiConfig) var config
-
-  /// Not `private`: the pane bodies live in SettingsView+Panes.swift, a
-  /// cross-file extension of this view.
-  @State var store = Store(initialState: SettingsFeature.State()) {
-    SettingsFeature()
-  }
-
-  @State var isCLIReferencePresented = false
 
   var body: some View {
     NavigationSplitView {
-      SettingsSidebar(
-        config: config,
-        pane: Binding(get: { pane }, set: { value in
-          guard pane != value else { return }
-          pane = value
-          selectedSearchItem = nil
-          searchNavigator.cancel()
-        }),
-        focusRequest: searchFocusRequest,
-        resetRequest: searchResetRequest,
-      ) { item in
-        guard let destination = Pane(rawValue: item.pane) else { return }
-        pane = destination
-        selectedSearchItem = item.id
-        searchNavigationID &+= 1
-        searchNavigator.select(item.id, request: searchNavigationID, reduceMotion: reduceMotion)
-      }
+      SettingsSidebar(store: store, focusRequest: searchFocusRequest)
     } detail: {
       Group {
         Form {
-          switch pane ?? .general {
+          switch store.pane ?? .general {
           case .general: generalPane
 
           case .tiling: tilingPane
@@ -121,8 +48,8 @@ struct SettingsView: View {
           }
         }
         .formStyle(.grouped)
-        .navigationTitle((pane ?? .general).title)
-        .environment(\.settingsSearchSelection, selectedSearchItem)
+        .navigationTitle((store.pane ?? .general).title)
+        .environment(\.settingsSearchSelection, store.searchSelection?.id)
         .environment(\.settingsSearchNavigator, searchNavigator)
       }
     }
@@ -158,7 +85,7 @@ struct SettingsView: View {
         set: { store.send(.confirmationSuppressionChanged($0)) },
       ),
     )
-    .sheet(isPresented: $isCLIReferencePresented) {
+    .sheet(isPresented: $store.isCLIReferencePresented) {
       CLIReferenceView()
     }
     .sheet(
@@ -212,52 +139,70 @@ struct SettingsView: View {
     // All side effects (status reads, permission/CLI/update streams, the AX
     // change subscription) live in the reducer — the view just starts it.
     .task { await store.send(.task).finish() }
-    // Consume a deep-link into a specific pane (e.g. from a workspace's
-    // derived shortcut). `initial` covers the tab already being open.
-    .onChange(of: pendingSection, initial: true) { _, section in
-      guard let section, let target = Pane(rawValue: section.rawValue) else { return }
-      searchResetRequest &+= 1
-      selectedSearchItem = nil
-      searchNavigator.cancel()
-      pane = target
-      onSectionConsumed()
+    .onChange(of: store.searchSelection) { _, selection in
+      guard let selection else {
+        searchNavigator.cancel()
+        return
+      }
+      searchNavigator.select(selection.id, request: selection.request, reduceMotion: reduceMotion)
     }
   }
 
-  /// SwiftUI `Color` binding backed by a hex-string field in settings.
   func borderColorBinding(
-    _ keyPath: WritableKeyPath<AppSettings, String>
+    _ keyPath: WritableKeyPath<AppSettings, String> & Sendable
   ) -> Binding<Color> {
-    Binding(
-      get: { Color(hex: config.settings[keyPath: keyPath]) ?? .blue },
-      set: { newColor in
-        guard let hex = newColor.toHex() else { return }
-        $config.withLock { $0.settings[keyPath: keyPath] = hex }
+    let hex = setting(keyPath)
+    return Binding(
+      get: { Color(hex: hex.wrappedValue) ?? .blue },
+      set: { color in
+        if let value = color.toHex() {
+          hex.wrappedValue = value
+        }
       },
     )
   }
 
-  /// Two-way binding for a single `AppSettings` field, persisted through
-  /// the shared config's lock.
-  func setting<Value>(
-    _ keyPath: WritableKeyPath<AppSettings, Value>
+  func setting<Value: Equatable & Sendable>(
+    _ keyPath: WritableKeyPath<AppSettings, Value> & Sendable
   ) -> Binding<Value> {
     Binding(
-      get: { config.settings[keyPath: keyPath] },
-      set: { newValue in
-        $config.withLock { $0.settings[keyPath: keyPath] = newValue }
-      },
+      get: { store.config.settings[keyPath: keyPath] },
+      set: { store.send(.set(\.[setting: keyPath], $0)) },
     )
   }
 
   // MARK: Private
 
-  @State private var pane: Pane? = .general
-  @State private var selectedSearchItem: String?
-  @State private var searchNavigationID: UInt64 = 0
   @State private var searchFocusRequest: UInt64 = 0
-  @State private var searchResetRequest: UInt64 = 0
   @State private var searchNavigator = SettingsSearchNavigator()
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+}
+
+extension SettingsFeature.Pane {
+  var title: LocalizedStringResource {
+    switch self {
+    case .general: "General"
+    case .tiling: "Tiling"
+    case .workspaces: "Workspaces"
+    case .workspaceKeys: "Workspace Keys"
+    case .focusMouse: "Focus & Mouse"
+    case .gestures: "Gestures"
+    case .hooks: "Hooks"
+    case .appearance: "Appearance"
+    }
+  }
+
+  var icon: String {
+    switch self {
+    case .general: "gearshape"
+    case .tiling: "rectangle.split.2x2"
+    case .workspaces: "square.stack.3d.up"
+    case .workspaceKeys: "keyboard"
+    case .focusMouse: "cursorarrow.motionlines"
+    case .gestures: "hand.draw"
+    case .hooks: "bolt.circle"
+    case .appearance: "paintbrush"
+    }
+  }
 }

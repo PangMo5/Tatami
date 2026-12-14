@@ -33,7 +33,16 @@ struct AboutView: View {
       }
 
       Section("About") {
-        LabeledContent("Version", value: Self.appVersion)
+        LabeledContent("Version") {
+          HStack {
+            Text(verbatim: Self.appVersion)
+            if Self.isNightlyBuild {
+              Text(UpdateChannel.nightly.displayName)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+            }
+          }
+        }
         LabeledContent("Created by") {
           Link("PangMo5", destination: URL(string: "https://github.com/PangMo5")!)
         }
@@ -98,6 +107,10 @@ struct AboutView: View {
     ("swift-argument-parser", "https://github.com/apple/swift-argument-parser"),
     ("Sparkle", "https://github.com/sparkle-project/Sparkle"),
   ]
+
+  /// Show the installed artifact even when the user has changed the channel for future updates.
+  private static let isNightlyBuild = Bundle.main.object(forInfoDictionaryKey: "TatamiBuildChannel") as? String
+    == UpdateChannel.nightly.rawValue
 
   /// Marketing version + build number from the app bundle, e.g. "0.1.0 (42)".
   private static let appVersion: String = {

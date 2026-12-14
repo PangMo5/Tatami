@@ -50,9 +50,19 @@ ctrl + alt + shift + cmd - z
 |キー|型|デフォルト|説明|
 | --- | --- | --- | --- |
 |`launchAtLogin`|bool|`false`|ログイン時に起動するよう、Tatami をログイン項目に登録します。|
-|`checkForUpdatesAutomatically`|bool|`true`|新しいリリースを定期的に確認します。|
+|`updateChannel`|string|`"stable"`|安定版のみを受け取るには `"stable"`、公開プレビューも受け取るには `"nightly"` を指定します。値が未指定または無効な場合は `"stable"` になります。|
+|`checkForUpdatesAutomatically`|bool|`true`|選択したチャンネルで定期的にアップデートを確認します。|
 |`checkInterval`|string|`"daily"`|バックグラウンドの更新確認頻度：`hourly`、`daily`、`weekly`。|
 |`debugLogging`|bool|`false`|診断イベントを `~/.config/tatami/tatami.log` に追記します。初めて有効にすると既存内容を空にします。|
+
+<a id="update-channels"></a>
+### アップデートチャンネル
+
+**設定 → 一般 → アップデート**で**安定版**または**ナイトリー版**を選びます。ナイトリー版のディスクイメージからインストールしてもチャンネルの設定は変わりません。**安定版**に戻すとナイトリー版の案内が止まり、より新しい安定版が出るまで現在のバージョンが維持されます。
+
+リリース用のワークフローが毎日 1 回、`main` ブランチの変更を確認します。アプリの内容が最新の安定版とも前回公開したナイトリー版とも異なる場合のみ、新しいナイトリー版を公開します。ドキュメントだけの変更では公開しません。
+
+アップデートチャンネルと確認頻度は別々に設定できます。自動確認をオフにしても、いつでも**アップデートを確認…**を選べます。
 
 <a id="settingsconfirmations"></a>
 ## `[settings.confirmations]`
@@ -129,7 +139,7 @@ overlayAwareApps = ["notion.id"]
 |`tilingPaused`|bool|`true`|タイル表示を一時停止／再開しました。|
 |`fullscreen`|bool|`true`|ワークスペースズームの開始・終了を示します。|
 |`borrow`|bool|`true`|借りる・返す操作と方向選択のヒントを表示します。|
-|`layout`|bool|`true`|均等配置など、独自の視覚変化を示さない操作の結果を表示します。|
+|`layout`|bool|`true`|均等化とレイアウトのリセットの結果を表示します。|
 |`position`|string|`"top"`|短いフィードバックの位置です。`topLeading`、`top`、`topTrailing`、`leading`、`center`、`trailing`、`bottomLeading`、`bottom`、`bottomTrailing` から選びます。対話式の一覧は独立して中央に表示します。|
 |`size`|string|`"default"`|短いフィードバックの大きさです。`small`、`default`、`large` から選び、対話式一覧は固定サイズを保ちます。|
 |`durationMs`|int|`900`|出入りのアニメーションの間、完全に表示する時間（ms）です。次の操作のヒントがある場合は 2 倍になります。|
@@ -141,8 +151,8 @@ overlayAwareApps = ["notion.id"]
 | --- | --- | --- | --- |
 |`gapInner`|int|`8`|隣接するタイル間のピクセル間隔です。|
 |`gapOuter`|int|`8`|タイルと画面の端のピクセル間隔です。|
-|`autoBalance`|string|`"none"`|新しいウインドウの追加や既存ウインドウの削除時に分割を均等にします。保存済みの位置に戻るウインドウは復元した比率を維持します。`none`、`horizontal`、`vertical`、`both` から選べます。従来の bool も `true` → `both`、`false` → `none` として読めます。|
-|`splitType`|string|`"auto"`|新しいウインドウで分割するときの既定方向です。`auto`（縦横比で判断）、`horizontal`、`vertical` を使えます。|
+|`autoBalance`|string|`"none"`|ウインドウの追加・削除時に自動でそろえる方向を、オフ（`none`）、行（`horizontal`）、列（`vertical`）、両方（`both`）から選びます。復元したウインドウは保存時の比率を保ちます。従来の `true` は `both`、`false` は `none` として読み込みます。|
+|`splitType`|string|`"auto"`|新しいウインドウの追加時とレイアウトのリセット時の分割方向です。`auto` は空き領域の縦横比に従い、`horizontal` は上下、`vertical` は左右に分割します。|
 |`windowPlacement`|string|`"second"`|新しい分割のどちらへ入れるかを選びます。`first` は上・左、`second` は下・右です。|
 |`adaptToAppMinimumSizes`|bool|`false`|アプリがタイル枠のサイズまで縮まらない場合、このセッション中は分割比率を自動で調整します。検出された最小サイズはメモリ内にのみ保持され、`config.toml` には書き込まれません。|
 |`appMinimumSizes`|table[]|`[]`|タイル表示と借りる配置で考慮されるアプリごとの最小ウインドウサイズ指定（`[[settings.layout.appMinimumSizes]]`）です。各項目には `bundleIdentifier` と、任意のポイント単位の `minWidth`・`minHeight` を指定します。|
@@ -152,6 +162,13 @@ overlayAwareApps = ["notion.id"]
 bundleIdentifier = "com.tinyspeck.slackmacgap"
 minWidth = 760
 ```
+
+<a id="balance-and-reset-layout"></a>
+### 均等化とレイアウトのリセット
+
+**均等化**は現在の分割を保ったまま、行の高さと列の幅をそろえます。スタックは 1 つのタイルとして数え、全画面ズーム中のウインドウは除外します。タイルが横に 3 つ並んでいれば、すべて同じ幅になります。左列に上下 2 つ、右列に 1 つある場合は、左右の列に幅を半分ずつ割り当て、左列の 2 つを同じ高さにします。間隔とウインドウの最小サイズも考慮します。
+
+**レイアウトをリセット**はタイルの順序を保って領域を分割し直します。タイルが 2 つ以上ある場合、最初のタイルに領域の半分を割り当て、残りの領域を順に半分に分けます。最後のタイルが残りの領域を埋めます。分割方向は `splitType` に従います。どちらのコマンドもスタックを維持し、`autoBalance` の設定には左右されません。
 
 <a id="window-and-layout-restoration"></a>
 ### ウインドウとレイアウトの復元
@@ -174,7 +191,7 @@ Tatami は書類名ではなく、アプリとウインドウの順序で配置�
 
 |キー|型|デフォルト|説明|
 | --- | --- | --- | --- |
-|`mouseFollowsFocus`|bool|`false`|Tatami が選んだウインドウへカーソルを移します。方向操作、アプリ・ウインドウ切り替え、ワークスペース変更、閉じた後、入れ替え、分割方向、ズームの往復に追従します。手前・そのままでは実際の枠を使います。Dock や Spotlight からの起動では、最近のウインドウでなくシステムが実際に上げたものへ移ります。クリック、ドラッグ完了、入れ替え・分割・戻しなどポインタ自身が原因の変更では動かしません。拡大・縮小・均等配置でも動かさず、キーの連続入力で毎回中央へ戻ることを防ぎます。|
+|`mouseFollowsFocus`|bool|`false`|フォーカスの移動、アプリ・ウインドウ・ワークスペースの切り替え、フォーカス中のウインドウを閉じたとき、タイルの入れ替え、分割方向の変更、全画面ズームの切り替えに合わせてポインタを移動します。「常に手前」と「そのまま」では実際のウインドウの位置を使います。Dock や Spotlight からアプリを選ぶと、macOS が手前に表示したウインドウに移ります。クリック、ドラッグ（入れ替え、分割、元の位置への復帰を含む）、拡大・縮小、均等化、レイアウトのリセットではポインタを移動しません。|
 |`mouseHidesOnFocus`|bool|`false`|ワークスペースの切り替え後、マウスを動かすまでカーソルを隠します。|
 |`focusFollowsMouse`|bool|`false`|カーソルの移動に合わせ、その下のウインドウを選びます。|
 |`refocusOnClose`|bool|`true`|選んだウインドウを閉じてそのアプリに窓がなくなったら、同じワークスペースの残りから使用履歴順にフォーカスを移します。|
@@ -248,7 +265,7 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 - **ワークスペース：** `nextWorkspace`、`previousWorkspace`、`recentWorkspace`、`moveAppToNextWorkspace`、`moveAppToPreviousWorkspace`、`assignAppToRecentWorkspace`、`assignAppToNextWorkspace`、`assignAppToPreviousWorkspace`
 - **フォーカスと画面：** `focusNextDisplay`、`focusPreviousDisplay`、`focusLeft`、`focusRight`、`focusUp`、`focusDown`
 - **ウインドウ切り替え：** `cycleNextWindow`、`cyclePreviousWindow`
-- **配置：** `growWindow`、`shrinkWindow`、`swapLeft`、`swapRight`、`swapUp`、`swapDown`、`toggleOrientation`、`toggleFullscreen`、`balanceLayout`
+- **配置：** `growWindow`、`shrinkWindow`、`swapLeft`、`swapRight`、`swapUp`、`swapDown`、`toggleOrientation`、`toggleFullscreen`、`balanceLayout`、`resetLayout`
 - **アプリとタイル表示：** `toggleFloating`、`toggleSharedFloating`、`toggleTiling`、`toggleAppInWorkspace`、`toggleAppInSharedApps`。**常に手前**の設定識別子は `floating` を保ちます。
 - **借りる：** `borrowRecentWorkspace`、`borrowNextWorkspace`、`borrowPreviousWorkspace`、`dismissBorrow`
 - **未割り当て：** `none`
@@ -327,7 +344,8 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 |`resizeGrow` / `resizeShrink`|選択中のウインドウを含む分割の向きに合わせ、左右または上下に領域を拡大・縮小|
 |`toggleOrientation`|フォーカス中のタイルの表示されている分割方向を切り替えます。全画面ウインドウの保存済み位置は維持します。タイルが1つだけの場合は変更しません。|
 |`toggleFullscreen`|選んだ窓をワークスペース全体に広げます。|
-|`balance`|設定した `autoBalance` の軸を適用します。自動均等化がオフなら、現在の順番から標準 BSP 構造と比率を再構築します。|
+|`balance`|現在の分割を保ち、行の高さと列の幅をそろえます。|
+|`resetLayout`|現在のタイル順で `splitType` に従って分割し直します。スタックは維持します。|
 |`cycleNextWindow` / `cyclePreviousWindow`|今のワークスペース内でアプリや窓を切り替えます。Command-Tab のように無関係なアプリは含まず、Command-backtick のように一つのアプリにも限定されません。|
 |`moveToNextWorkspace` / `moveToPreviousWorkspace`|アプリを次・前のワークスペースへ移して、そこへ切り替えます。|
 |`dismissBorrow`|借りたワークスペースを返し、元のワークスペースを画面全体に戻します。|
@@ -343,6 +361,8 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 
 `config.toml` がない新規設定にはすぐ使えるキーを入れます。窓・タイルは `⌃⌥`、ワークスペースの**切り替え**は `⌃⌥⇧`、**割り当て**は `⌥⇧⌘` です。ワークスペースキーと `⌃⌥` のフォーカスキーが衝突しないよう分けており、すべて変更・削除できます。
 
+既存の設定では均等化のショートカットが維持され、レイアウトのリセットにはキーが割り当てられません。推奨キーを使うには、**設定 → タイル表示 → 移動とサイズ変更**で `⌃⌥R` を登録するか、`[settings.shortcuts]` に `resetLayout = "ctrl + alt - r"` を追加してください。
+
 |操作|ショートカット|
 | --- | --- |
 |左・下・上・右へフォーカス|`⌃⌥H` · `⌃⌥J` · `⌃⌥K` · `⌃⌥L`|
@@ -351,6 +371,7 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 |方向を切り替え|`⌃⌥S`|
 |フルスクリーンを切り替え|`⌃⌥⏎`|
 |均等化|`⌃⌥E`|
+|レイアウトをリセット|`⌃⌥R`|
 |次・前のウインドウへ切り替え|`⌥⇥` · `⌥⇧⇥`|
 |「常に手前」を切り替え|`⌥⌘⏎`|
 |共有アプリの「常に手前」を切り替え|`⌥⇧⌘⏎`|

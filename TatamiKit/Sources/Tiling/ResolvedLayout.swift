@@ -16,7 +16,7 @@ import Foundation
 ///
 /// Payload-agnostic and SwiftUI-free so both the reducer (which owns the tree
 /// resolution + trimmed→full mapping) and the view (which renders) share it.
-public enum ResolvedLayout: Equatable {
+public enum ResolvedLayout: Equatable, Sendable {
   case live(BSPNode<WindowKey>, zoomed: Set<WindowKey>)
   /// `SlotID` template (persisted snapshot, else synthesized). `zoomedSlots`
   /// identifies the fullscreen-zoomed windows by slot, so which window of an app
@@ -39,42 +39,6 @@ public enum ResolvedLayout: Equatable {
     case .template(let t, let z): let w = Set(t.windows)
       return z.contains { w.contains($0) }
     }
-  }
-
-  public static func resolve(
-    workspace: Workspace,
-    sharedApps: [SharedApp],
-    presentBundleIds: Set<String>,
-    isActive: Bool,
-    liveTree: BSPNode<WindowKey>?,
-    liveZoomed: Set<WindowKey>,
-    snapshot: LayoutSnapshot?,
-    autoBalance: AutoBalanceMode,
-    availableSlots: Set<SlotID> = [],
-    emptyBundleIds: Set<String> = [],
-  ) -> ResolvedLayout? {
-    // Only the *currently active* workspace has an authoritative live tree.
-    // A workspace that was active earlier keeps a stale tree in `tilingTrees`,
-    // but editing it would route to the wrong (active) workspace — so treat
-    // any non-active workspace as a saved template.
-    if isActive, let liveTree, !liveTree.windows.isEmpty {
-      return .live(liveTree, zoomed: liveZoomed)
-    }
-    guard var template = previewLayoutTemplate(
-      snapshot: snapshot?.tree,
-      workspace: workspace,
-      sharedApps: sharedApps,
-      presentBundleIds: presentBundleIds,
-      availableSlots: availableSlots,
-      emptyBundleIds: emptyBundleIds,
-    ), !template.windows.isEmpty else { return nil }
-    // Activation preserves restored ratios. Balance only a fresh layout or
-    // genuinely new slots, rather than changing the inactive preview on entry.
-    let insertedSlots = !Set(template.windows).isSubset(of: Set(snapshot?.tree.windows ?? []))
-    if autoBalance != .none, insertedSlots {
-      template = template.balanced(axis: autoBalance)
-    }
-    return .template(template, zoomedSlots: snapshot?.fullscreenZoomedSlots ?? [])
   }
 
   /// Tiles + dividers for the *non-zoomed* windows, laid out in `rect` after
@@ -187,6 +151,34 @@ public enum ResolvedLayout: Equatable {
       else { return nil }
       return Self.commonPrefix(lp, rp)
     }
+  }
+
+  // MARK: Internal
+
+  static func resolveTemplate(
+    workspace: Workspace,
+    sharedApps: [SharedApp],
+    presentBundleIds: Set<String>,
+    snapshot: LayoutSnapshot?,
+    autoBalance: AutoBalanceMode,
+    availableSlots: Set<SlotID> = [],
+    emptyBundleIds: Set<String> = [],
+  ) -> ResolvedLayout? {
+    guard var template = previewLayoutTemplate(
+      snapshot: snapshot?.tree,
+      workspace: workspace,
+      sharedApps: sharedApps,
+      presentBundleIds: presentBundleIds,
+      availableSlots: availableSlots,
+      emptyBundleIds: emptyBundleIds,
+    ), !template.windows.isEmpty else { return nil }
+    // Activation preserves restored ratios. Balance only a fresh layout or
+    // genuinely new slots, rather than changing the inactive preview on entry.
+    let insertedSlots = !Set(template.windows).isSubset(of: Set(snapshot?.tree.windows ?? []))
+    if autoBalance != .none, insertedSlots {
+      template = template.balanced(axis: autoBalance)
+    }
+    return .template(template, zoomedSlots: snapshot?.fullscreenZoomedSlots ?? [])
   }
 
   // MARK: Private

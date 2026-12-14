@@ -69,22 +69,11 @@ private struct OnboardingLivePracticeHUD: View {
   let onLayoutChanged: (PracticePanelLayout) -> Void
 
   var body: some View {
-    let workspaces = store.normalWorkspaces.filter { !$0.apps.isEmpty }
-    let host = workspaces.first { $0.id == activation.primaryActiveWorkspaceID }
-    let display = host.flatMap { host in
-      activation.activeWorkspacesByDisplay.first { $0.value == host.id }?.key
-    }
-    let layoutRequest = layoutRequest(for: host?.id)
-    let layoutSample = store.liveLayoutSample.flatMap { $0.request == layoutRequest ? $0 : nil }
-    let snapshot = PracticeSnapshot(
-      host: host?.id,
-      layout: layoutSample,
-      focused: activation.lastObservedFocusedWindow,
-      borrowedWorkspace: display.flatMap { activation.compositionsByDisplay[$0]?.borrowed.first?.workspace },
-      isSettling: activation.isActivating || !activation.activeLayoutWriteGenerations.isEmpty
-        || host.map { !activation.layoutWorkspaceIDs.contains($0.id) } == true
-        || display.map { activation.borrowHydrationsByDisplay[$0] != nil } == true,
-    )
+    let snapshot = store.state.practiceSnapshot(activation: activation.state)
+    let workspaces = store.practiceWorkspaces
+    let host = workspaces.first { $0.id == snapshot.host }
+    let display = snapshot.display
+    let layoutRequest = snapshot.layoutRequest
 
     VStack(alignment: .leading, spacing: presentation == .demonstration ? 19 : 14) {
       header
@@ -104,9 +93,9 @@ private struct OnboardingLivePracticeHUD: View {
           }
           .buttonStyle(.borderless)
 
-          if canReturnToPreviousLesson {
+          if store.practice.canGoBack {
             Button {
-              goToPreviousLesson(host: host, borrowedWorkspace: snapshot.borrowedWorkspace)
+              store.send(.practice(.previousButtonTapped(snapshot)))
             } label: {
               Label("Previous Lesson", systemImage: "arrow.uturn.backward")
             }
@@ -133,7 +122,7 @@ private struct OnboardingLivePracticeHUD: View {
     .alert("Skip This Step?", isPresented: $showsSkipStepAlert) {
       Button("Keep Practicing", role: .cancel) { }
       Button("Skip Step") {
-        skipCurrentLesson(workspaces: workspaces, host: host, borrowedWorkspace: snapshot.borrowedWorkspace)
+        store.send(.practice(.skipButtonTapped(snapshot)))
       }
     } message: {
       Text("Move on to the next lesson without trying this step.")
@@ -152,6 +141,7 @@ private struct OnboardingLivePracticeHUD: View {
       }
     }
     .task(id: completion?.lesson) {
+      showsResult = false
       guard completion != nil else { return }
       do {
         try await Task.sleep(for: PracticePanelPresentation.resultRevealDelay)
@@ -159,7 +149,7 @@ private struct OnboardingLivePracticeHUD: View {
       } catch { return }
     }
     .onChange(of: snapshot, initial: true) { _, current in
-      advance(using: current)
+      store.send(.practice(.snapshotChanged(current)))
     }
     .onGeometryChange(for: PracticePanelLayout.self) { [presentation] geometry in
       PracticePanelLayout(presentation: presentation, size: geometry.size)
@@ -176,27 +166,29 @@ private struct OnboardingLivePracticeHUD: View {
 
   // MARK: Private
 
-  @State private var lesson = PracticeLesson.arranging(from: nil)
-  @State private var lessonHistory = [PracticeLesson]()
-  @State private var tryingTopic: OnboardingPracticeTopic?
-  @State private var completion: PracticeCompletion?
   @State private var showsResult = false
   @State private var showsSkipStepAlert = false
   @State private var showsEndPracticeAlert = false
-  @State private var attemptStart: PracticeSnapshot?
-  @State private var originalWorkspace: Workspace.ID?
   @State private var displayWidth: CGFloat?
   @State private var replayCount = 0
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-  private var canReturnToPreviousLesson: Bool {
-    !lessonHistory.isEmpty
+  private var lesson: PracticeLesson {
+    store.practice.lesson
+  }
+
+  private var completion: PracticeCompletion? {
+    store.practice.completion
+  }
+
+  private var originalWorkspace: Workspace.ID? {
+    store.practice.originalWorkspace
   }
 
   private var header: some View {
     let replay: (() -> Void)? =
       if isTrying {
-        { showPreviewAgain() }
+        { store.send(.practice(.previewButtonTapped)) }
       } else if presentation == .demonstration, !reduceMotion {
         { replayCount += 1 }
       } else {
@@ -248,82 +240,7 @@ private struct OnboardingLivePracticeHUD: View {
   }
 
   private var isTrying: Bool {
-    guard let current = lesson.topic else { return false }
-    return tryingTopic == current
-  }
-
-  private func skipCurrentLesson(
-    workspaces: [Workspace],
-    host: Workspace?,
-    borrowedWorkspace: Workspace.ID?,
-  ) {
-    tryingTopic = nil
-    clearResult()
-    switch lesson {
-    case .arranging:
-      store.send(.liveLayoutLessonEnded)
-      if let host, let tree = activation.tilingTrees[host.id], tree.windows.count >= 2 {
-        transition(to: .focusing(host: host.id, windows: Set(tree.windows), from: activation.lastObservedFocusedWindow))
-      } else {
-        transition(to: .switching(from: host?.id))
-      }
-
-    case .focusing:
-      transition(to: .switching(from: host?.id))
-
-    case .switching:
-      if let host {
-        transition(to: .borrowing(previous: host.id))
-      } else {
-        store.send(.guidedPracticeStarted)
-      }
-
-    case .borrowing:
-      if let host, borrowedWorkspace != nil {
-        transition(to: .returning(host: host.id))
-      } else if let originalWorkspace, originalWorkspace != host?.id {
-        transition(to: .resuming(workspace: originalWorkspace))
-      } else {
-        store.send(.guidedPracticeStarted)
-      }
-
-    case .returning(let hostID):
-      if borrowedWorkspace != nil {
-        store.send(.liveReturnTapped(hostID: hostID))
-      }
-      if
-        let originalWorkspace,
-        originalWorkspace != host?.id,
-        workspaces.contains(where: { $0.id == originalWorkspace })
-      {
-        transition(to: .resuming(workspace: originalWorkspace))
-      } else {
-        store.send(.guidedPracticeStarted)
-      }
-
-    case .resuming,
-         .complete:
-      store.send(.guidedPracticeStarted)
-    }
-  }
-
-  private func transition(to next: PracticeLesson, recordHistory: Bool = true) {
-    if recordHistory, lesson.topic != next.topic {
-      lessonHistory.append(lesson)
-    }
-    lesson = next
-  }
-
-  private func goToPreviousLesson(host: Workspace?, borrowedWorkspace: Workspace.ID?) {
-    guard let previous = lessonHistory.popLast() else { return }
-    tryingTopic = nil
-    clearResult()
-    if previous.topic == .borrow, borrowedWorkspace != nil, let hostID = host?.id {
-      store.send(.liveReturnTapped(hostID: hostID))
-    } else if lesson.topic == .layout {
-      store.send(.liveLayoutLessonEnded)
-    }
-    lesson = previous
+    store.practice.isTrying
   }
 
   @ContentBuilder
@@ -339,20 +256,16 @@ private struct OnboardingLivePracticeHUD: View {
         OnboardingPracticeResult(completion: completion)
         if showsResult {
           HStack {
-            Button("Try Again") { retry(completion) }
+            Button("Try Again") { store.send(.practice(.retryButtonTapped)) }
             Spacer()
             if lesson == .complete {
               Button("Next Lesson") {
-                clearResult()
-                store.send(.guidedPracticeStarted)
+                store.send(.practice(.continueButtonTapped))
               }
               .buttonStyle(OnboardingPracticePrimaryButtonStyle())
             } else {
               Button("Next Preview") {
-                if completion.lesson.topic == .layout, let hostID = host?.id {
-                  store.send(.liveBalanceRestored(hostID))
-                }
-                clearResult()
+                store.send(.practice(.continueButtonTapped))
               }
               .buttonStyle(OnboardingPracticePrimaryButtonStyle())
             }
@@ -362,8 +275,8 @@ private struct OnboardingLivePracticeHUD: View {
       }
       .transition(.offset(y: 5).combined(with: .opacity))
     } else if let topic = lesson.topic, !isTrying {
-      demonstration(topic: topic, host: host, workspaces: workspaces, display: display, canTry: canTry(snapshot)) {
-        startTrying(topic, snapshot: snapshot)
+      demonstration(topic: topic, host: host, workspaces: workspaces, display: display, canTry: store.practice.canTry(snapshot)) {
+        store.send(.practice(.tryButtonTapped(snapshot)))
       }
       .id(topic)
     } else if
@@ -467,81 +380,6 @@ private struct OnboardingLivePracticeHUD: View {
     )
   }
 
-  private func startTrying(_ topic: OnboardingPracticeTopic, snapshot: PracticeSnapshot) {
-    attemptStart = snapshot
-    switch lesson {
-    case .arranging:
-      lesson = .arranging(from: nil)
-
-    case .focusing(let host, let windows, _):
-      let focused = snapshot.focused.flatMap { windows.contains($0) ? $0 : nil }
-      lesson = .focusing(host: host, windows: windows, from: focused)
-
-    case .switching:
-      lesson = .switching(from: snapshot.host)
-
-    default:
-      break
-    }
-    tryingTopic = topic
-    advance(using: snapshot)
-  }
-
-  private func showPreviewAgain() {
-    tryingTopic = nil
-    clearResult()
-    if lesson.topic == .layout {
-      store.send(.liveLayoutLessonEnded)
-    }
-  }
-
-  private func layoutRequest(for hostID: Workspace.ID?) -> OnboardingLiveLayoutRequest? {
-    guard
-      case .arranging = lesson,
-      store.canRunLiveCommands,
-      !activation.isActivating,
-      activation.activeLayoutWriteGenerations.isEmpty,
-      let hostID,
-      activation.layoutWorkspaceIDs.contains(hostID),
-      let tree = activation.tilingTrees[hostID],
-      case .branch = tree
-    else { return nil }
-    return OnboardingLiveLayoutRequest(workspaceID: hostID, tree: tree)
-  }
-
-  private func canTry(_ snapshot: PracticeSnapshot) -> Bool {
-    guard !snapshot.isSettling else { return false }
-    return switch lesson {
-    case .arranging: layoutRequest(for: snapshot.host) == nil || snapshot.layout != nil
-    case .borrowing: snapshot.borrowedWorkspace == nil
-    case .returning: snapshot.borrowedWorkspace != nil
-    case .resuming(let workspace): snapshot.host != workspace
-    default: true
-    }
-  }
-
-  private func clearResult() {
-    completion = nil
-    showsResult = false
-  }
-
-  private func retry(_ result: PracticeCompletion) {
-    lesson = result.lesson
-    clearResult()
-    if let preparation = result.repeatPreparation {
-      store.send(preparation)
-    }
-  }
-
-  private func recordSuccess(
-    detail: String?,
-    addition: String? = nil,
-    repeatPreparation: OnboardingFeature.Action? = nil,
-  ) {
-    completion = PracticeCompletion(lesson: lesson, detail: detail, addition: addition, repeatPreparation: repeatPreparation)
-    tryingTopic = nil
-  }
-
   private func lessonContent(
     workspaces: [Workspace],
     host: Workspace?,
@@ -590,15 +428,10 @@ private struct OnboardingLivePracticeHUD: View {
             Button("Edit Workspaces") { store.send(.stepSelected(.workspaces)) }
             if
               let host,
-              store.activeWorkspaces.contains(where: {
-                $0.id != host.id
-                  && $0.apps.contains(where: { $0.layout == .tiled })
-                  && activation.state.displayShowing($0.id) == nil
-              })
+              borrowTarget(host: host) != nil
             {
               Button("Skip to Borrow") {
-                transition(to: .borrowing(previous: host.id))
-                completion = nil
+                store.send(.practice(.skipToBorrowTapped(host.id)))
               }
               .buttonStyle(.borderless)
             }
@@ -628,8 +461,7 @@ private struct OnboardingLivePracticeHUD: View {
           Button("Edit Workspaces") { store.send(.stepSelected(.workspaces)) }
           if let originalWorkspace, originalWorkspace != host?.id {
             Button("Resume Your Work") {
-              transition(to: .resuming(workspace: originalWorkspace))
-              completion = nil
+              store.send(.practice(.resumeButtonTapped))
             }
             .buttonStyle(.borderless)
           }
@@ -659,13 +491,7 @@ private struct OnboardingLivePracticeHUD: View {
   }
 
   private func borrowTarget(host: Workspace?) -> Workspace? {
-    guard let host, case .borrowing(let previous) = lesson else { return nil }
-    let candidates = store.activeWorkspaces.filter { workspace in
-      workspace.id != host.id
-        && workspace.apps.contains(where: { $0.layout == .tiled })
-        && activation.state.displayShowing(workspace.id) == nil
-    }
-    return candidates.first { $0.id == previous } ?? candidates.first
+    store.state.practiceBorrowTarget(host: host?.id, activation: activation.state)
   }
 
   private func openWorkspace(_ workspace: Workspace) -> some View {
@@ -714,159 +540,12 @@ private struct OnboardingLivePracticeHUD: View {
     return action.flatMap { store.state.shortcut(for: $0) }.map { .keyboard($0.symbols) } ?? .click
   }
 
-  private func advance(using snapshot: PracticeSnapshot) {
-    guard isTrying, completion == nil, !snapshot.isSettling, let host = snapshot.host else { return }
-    switch lesson {
-    case .arranging(let before):
-      guard let current = snapshot.layout, current.frames.count >= 2 else { return }
-      if
-        let before,
-        case .branch(let previous) = before.request.tree,
-        case .branch(let updated) = current.request.tree,
-        previous.split != updated.split,
-        current.showsChangedFrames(from: before)
-      {
-        let windows = Set(current.frames.keys)
-        let focused = snapshot.focused.flatMap { windows.contains($0) ? $0 : nil }
-        let orientation: LocalizedStringResource = updated.split == .vertical ? "Side by Side" : "One Above the Other"
-        recordSuccess(detail: String(localized: orientation))
-        transition(to: .focusing(host: host, windows: windows, from: focused))
-        store.send(.liveLayoutLessonEnded)
-      } else if
-        before?.request.workspaceID != current.request.workspaceID
-        || before?.frames.keys != current.frames.keys
-      {
-        lesson = .arranging(from: current)
-      }
-
-    case .focusing(let original, let windows, let before):
-      guard host == original else {
-        completion = nil
-        transition(to: .switching(from: host))
-        return
-      }
-      guard let focused = snapshot.focused, windows.contains(focused), focused != before else { return }
-      if before == nil {
-        lesson = .focusing(host: host, windows: windows, from: focused)
-      } else {
-        recordSuccess(detail: store.allKnownApps.first { $0.bundleIdentifier == focused.bundleId }?.name)
-        transition(to: .switching(from: host))
-      }
-
-    case .switching(from: nil):
-      lesson = .switching(from: host)
-
-    case .switching(from: let previous?):
-      guard host != previous else { return }
-      originalWorkspace = originalWorkspace ?? previous
-      recordSuccess(detail: store.state.workspaceName(host))
-      transition(to: snapshot.borrowedWorkspace != nil ? .returning(host: host) : .borrowing(previous: previous))
-
-    case .borrowing:
-      if let borrowed = snapshot.borrowedWorkspace {
-        recordSuccess(
-          detail: store.state.workspaceName(host),
-          addition: store.state.workspaceName(borrowed),
-          repeatPreparation: .liveReturnTapped(hostID: host),
-        )
-        transition(to: .returning(host: host))
-      }
-
-    case .returning(let borrowedInto):
-      if host != borrowedInto {
-        completion = nil
-        transition(to: snapshot.borrowedWorkspace != nil ? .returning(host: host) : .borrowing(previous: borrowedInto))
-      } else if snapshot.borrowedWorkspace == nil {
-        recordSuccess(
-          detail: store.state.workspaceName(host),
-          repeatPreparation: attemptStart?.borrowedWorkspace.map { .liveBorrowTapped(workspaceID: $0, hostID: host) },
-        )
-        if
-          let originalWorkspace,
-          originalWorkspace != host,
-          store.normalWorkspaces.contains(where: { $0.id == originalWorkspace && !$0.apps.isEmpty })
-        {
-          transition(to: .resuming(workspace: originalWorkspace))
-        } else {
-          transition(to: .complete)
-        }
-      }
-
-    case .resuming(let workspace):
-      if host == workspace {
-        recordSuccess(
-          detail: store.state.workspaceName(workspace),
-          repeatPreparation: attemptStart?.host.map { .liveWorkspaceSelected($0) },
-        )
-        transition(to: .complete)
-      }
-
-    case .complete:
-      break
-    }
-  }
-
 }
 
-// MARK: - PracticeSnapshot
-
-private struct PracticeSnapshot: Equatable {
-  let host: Workspace.ID?
-  let layout: OnboardingLiveLayoutSample?
-  let focused: WindowKey?
-  let borrowedWorkspace: Workspace.ID?
-  let isSettling: Bool
-}
-
-// MARK: - PracticeLesson
-
-private enum PracticeLesson: Equatable {
-  case arranging(from: OnboardingLiveLayoutSample?)
-  case focusing(host: Workspace.ID, windows: Set<WindowKey>, from: WindowKey?)
-  case switching(from: Workspace.ID?)
-  case borrowing(previous: Workspace.ID)
-  case returning(host: Workspace.ID)
-  case resuming(workspace: Workspace.ID)
-  case complete
-
-  // MARK: Internal
-
-  var coreStepNumber: Int? {
-    switch self {
-    case .arranging: 1
-    case .focusing: 2
-    case .switching: 3
-    case .borrowing: 4
-    case .returning: 5
-    case .resuming: 6
-    case .complete: nil
-    }
-  }
-
-  var topic: OnboardingPracticeTopic? {
-    switch self {
-    case .arranging: .layout
-    case .focusing: .focus
-    case .switching: .switchWorkspace
-    case .borrowing: .borrow
-    case .returning: .returnBorrow
-    case .resuming: .resumeWorkspace
-    case .complete: nil
-    }
-  }
-
+extension PracticeLesson {
   var title: LocalizedStringResource {
     topic?.title ?? "Practice Complete"
   }
-}
-
-// MARK: - PracticeCompletion
-
-private struct PracticeCompletion {
-  let lesson: PracticeLesson
-  let detail: String?
-  let addition: String?
-  let repeatPreparation: OnboardingFeature.Action?
 }
 
 // MARK: - OnboardingPracticeResult

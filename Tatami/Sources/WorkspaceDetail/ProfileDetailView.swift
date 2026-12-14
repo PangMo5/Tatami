@@ -5,14 +5,8 @@ import ComposableArchitecture
 import SwiftUI
 import TatamiKit
 
-// MARK: - CountMode
-
-private enum CountMode: Hashable { case any, exactly, atLeast, atMost }
-
-// MARK: - DisplayReq
-
-/// Per-monitor requirement in the auto-activation editor.
-private enum DisplayReq: Hashable { case any, required, excluded }
+private typealias CountMode = ProfileActivationEdit.CountMode
+private typealias DisplayReq = ProfileActivationEdit.DisplayRequirement
 
 // MARK: - ProfileDetailView
 
@@ -80,10 +74,7 @@ struct ProfileDetailView: View {
         }
 
         autoActivationSection(profile)
-        ProfileWorkspaceChainsSection(
-          store: store,
-          editor: $workspaceChainEditor,
-        )
+        ProfileWorkspaceChainsSection(store: store)
         syncSection
       }
       .formStyle(.grouped)
@@ -108,25 +99,11 @@ struct ProfileDetailView: View {
       // pane view is reused, just re-scoped to a fresh state). Mirrors
       // WorkspaceDetailView.
       .task(id: store.profileId) { store.send(.onAppear) }
-      .sheet(item: $workspaceChainEditor) { presentation in
-        WorkspaceChainEditorView(
-          store: store,
-          chain: presentation.chain,
-          original: presentation.original,
-        )
+      .sheet(item: $store.scope(state: \.$chainEditor, action: \.chainEditor)) {
+        WorkspaceChainEditorView(store: $0)
       }
-      .sheet(item: $syncReview) { review in
-        SyncPreviewSheet(
-          title: "Copy from “\(review.source.name)”",
-          message: "Copy each change from “\(review.source.name)” into this profile's matching workspaces (by name). Uncheck anything you'd rather keep.",
-          applyTitle: "Copy",
-          groups: profileSyncGroups(review),
-          confirmationKind: .copyProfile,
-          validateSelection: { excluded in
-            profileSyncConflicts(review, excluding: excluded)
-          },
-          onApply: { excluded, suppressed in applyProfileSync(review, excluding: excluded, suppressFuture: suppressed) },
-        )
+      .sheet(item: $store.scope(state: \.$syncReview, action: \.syncReview)) { review in
+        SyncPreviewSheet(store: review)
       }
       .persistentChangeAlert(
         $store.scope(state: \.alert, action: \.alert),
@@ -147,19 +124,7 @@ struct ProfileDetailView: View {
 
   // MARK: Private
 
-  private struct ProfileSyncReview: Identifiable {
-    let baseline: AppConfig
-    let source: Profile
-    let targetProfileId: Profile.ID
-
-    var id: String {
-      "\(targetProfileId.uuidString):\(source.id.uuidString)"
-    }
-  }
-
   @State private var symbolPickerPresented = false
-  @State private var syncReview: ProfileSyncReview?
-  @State private var workspaceChainEditor: WorkspaceChainEditorPresentation?
 
   /// Profiles keep independent workspaces, so assignments and settings can
   /// drift. This previews another profile's apps and workspace settings for
@@ -197,105 +162,10 @@ struct ProfileDetailView: View {
       }
       Spacer()
       Button("Copy from…") {
-        let baseline = store.config
-        guard let snapshot = baseline.profiles.first(where: { $0.id == source.id })
-        else { return }
-        syncReview = ProfileSyncReview(
-          baseline: baseline,
-          source: snapshot,
-          targetProfileId: store.profileId,
-        )
+        store.send(.copyFromTapped(source.id))
       }
       .disabled(diverged.isEmpty)
     }
-  }
-
-  /// One group per this-profile workspace that has changes vs the same-named
-  /// source workspace; items are namespaced by workspace id so `onApply` can
-  /// map excluded ids back per workspace.
-  private func profileSyncGroups(_ review: ProfileSyncReview) -> [SyncChangeGroup] {
-    guard let target = review.baseline.profiles.first(where: { $0.id == review.targetProfileId })
-    else { return [] }
-    var groups = [SyncChangeGroup]()
-    for ws in target.workspaces {
-      guard let match = review.source.workspaces.first(where: { $0.name == ws.name }) else { continue }
-      let appChanges = WorkspaceSync.appChanges(from: match.apps, to: ws.apps)
-      let fieldChanges = WorkspaceSync.fieldChanges(from: match, to: ws)
-      guard !appChanges.isEmpty || !fieldChanges.isEmpty else { continue }
-      let prefix = "\(ws.id.uuidString):"
-      let items = appChanges.map { SyncChangeItem($0, prefix: prefix) }
-        + fieldChanges.map { SyncChangeItem($0, prefix: prefix) }
-      groups.append(SyncChangeGroup(
-        id: ws.id.uuidString,
-        title: ws.name,
-        symbol: ws.symbolIconName ?? "square.stack.3d.up",
-        items: items,
-      ))
-    }
-    return groups
-  }
-
-  private func applyProfileSync(
-    _ review: ProfileSyncReview,
-    excluding excluded: Set<String>,
-    suppressFuture: Bool,
-  ) {
-    let exclusions = profileSyncExclusions(excluded)
-    store.send(.applyProfileSync(
-      target: review.targetProfileId,
-      source: review.source.id,
-      baseline: review.baseline,
-      excludedApps: exclusions.apps,
-      excludedFields: exclusions.fields,
-      suppressFuture: suppressFuture,
-    ))
-  }
-
-  /// Validate exactly the options currently effective in the sheet by applying
-  /// them to a temporary config. Grouping by the chooser's namespaced field id
-  /// lets a conflict involving two selected workspaces highlight both rows.
-  private func profileSyncConflicts(
-    _ review: ProfileSyncReview,
-    excluding excluded: Set<String>,
-  ) -> [String: [WorkspaceShortcutConflict]] {
-    let exclusions = profileSyncExclusions(excluded)
-    guard
-      let projection = review.baseline.profileSyncProjection(
-        into: review.targetProfileId,
-        from: review.source.id,
-        excludedAppsByWorkspace: exclusions.apps,
-        excludedFieldsByWorkspace: exclusions.fields,
-      )
-    else { return [:] }
-    return Dictionary(grouping: projection.conflicts) { conflict in
-      let prefix = "\(conflict.selection.workspaceId.uuidString):"
-      return SyncChangeItem.fieldId(prefix, conflict.selection.field.rawValue)
-    }
-  }
-
-  private func profileSyncExclusions(
-    _ excluded: Set<String>
-  ) -> (apps: [Workspace.ID: Set<String>], fields: [Workspace.ID: Set<String>]) {
-    var excApps = [Workspace.ID: Set<String>]()
-    var excFields = [Workspace.ID: Set<String>]()
-    for id in excluded {
-      // "<wsUUID>:app:<bundleId>" or "<wsUUID>:field:<fieldId>"
-      let parts = id.split(separator: ":", maxSplits: 2, omittingEmptySubsequences: false)
-      guard parts.count == 3, let wsId = UUID(uuidString: String(parts[0])) else { continue }
-      let key = String(parts[2])
-      if parts[1] == "app" {
-        excApps[wsId, default: []].insert(key)
-      } else if parts[1] == "field" {
-        excFields[wsId, default: []].insert(key)
-      }
-    }
-    return (excApps, excFields)
-  }
-
-  /// Persist the edited rule. While auto-activation is on, an all-Any rule is a
-  /// deliberate catch-all (kept non-nil); the section's toggle owns `nil` (off).
-  private func emit(_ rule: ProfileActivation) {
-    store.send(.autoActivationChanged(rule))
   }
 
   @ContentBuilder
@@ -305,8 +175,7 @@ struct ProfileDetailView: View {
     Section {
       Toggle("Auto-activate this profile", isOn: Binding(
         get: { enabled },
-        // On → keep/seed a rule (empty = catch-all); off → nil (manual only).
-        set: { on in store.send(.autoActivationChanged(on ? cur : nil)) },
+        set: { store.send(.autoActivationEdited(.enabled($0))) },
       ))
 
       if enabled {
@@ -320,25 +189,8 @@ struct ProfileDetailView: View {
         }
 
         Picker("Monitor count", selection: Binding<CountMode>(
-          get: {
-            switch cur.displayCount {
-            case .none: .any
-            case .exactly: .exactly
-            case .atLeast: .atLeast
-            case .atMost: .atMost
-            }
-          },
-          set: { mode in
-            let n = cur.displayCount.map(count) ?? max(1, store.availableDisplays.count)
-            var next = cur
-            switch mode {
-            case .any: next.displayCount = nil
-            case .exactly: next.displayCount = .exactly(n)
-            case .atLeast: next.displayCount = .atLeast(n)
-            case .atMost: next.displayCount = .atMost(n)
-            }
-            emit(next)
-          },
+          get: { cur.countMode },
+          set: { store.send(.autoActivationEdited(.countMode($0))) },
         )) {
           Text("Any").tag(CountMode.any)
           Text("Exactly").tag(CountMode.exactly)
@@ -347,20 +199,12 @@ struct ProfileDetailView: View {
         }
         if let dc = cur.displayCount {
           Stepper(
-            count(dc) == 1
-              ? "\(count(dc)) monitor"
-              : "\(count(dc)) monitors",
+            dc.value == 1
+              ? "\(dc.value) monitor"
+              : "\(dc.value) monitors",
             value: Binding<Int>(
-              get: { count(dc) },
-              set: { n in
-                var next = cur
-                switch dc {
-                case .exactly: next.displayCount = .exactly(n)
-                case .atLeast: next.displayCount = .atLeast(n)
-                case .atMost: next.displayCount = .atMost(n)
-                }
-                emit(next)
-              },
+              get: { dc.value },
+              set: { store.send(.autoActivationEdited(.count($0))) },
             ),
             in: 1 ... 8,
           )
@@ -375,28 +219,8 @@ struct ProfileDetailView: View {
         } else {
           ForEach(store.availableDisplays, id: \.self) { display in
             Picker(display.name, selection: Binding<DisplayReq>(
-              get: {
-                if cur.whenDisconnected.contains(where: { $0.matches(display) }) {
-                  return .excluded
-                }
-                if cur.whenConnected?.displays.contains(where: { $0.matches(display) }) ?? false {
-                  return .required
-                }
-                return .any
-              },
-              set: { req in
-                var required = (cur.whenConnected?.displays ?? []).filter { !$0.matches(display) }
-                var excluded = cur.whenDisconnected.filter { !$0.matches(display) }
-                switch req {
-                case .any: break
-                case .required: required.append(display)
-                case .excluded: excluded.append(display)
-                }
-                var next = cur
-                next.whenConnected = required.isEmpty ? nil : .contains(required)
-                next.whenDisconnected = excluded
-                emit(next)
-              },
+              get: { cur.requirement(for: display) },
+              set: { store.send(.autoActivationEdited(.requirement(display, $0))) },
             )) {
               Text("Any").tag(DisplayReq.any)
               Text("Required").tag(DisplayReq.required)
@@ -418,12 +242,6 @@ struct ProfileDetailView: View {
       )
       .font(.caption).foregroundStyle(.secondary)
     }
-  }
-
-  private func count(_ rule: CountRule) -> Int {
-    switch rule { case .exactly(let n),
-         .atLeast(let n),
-         .atMost(let n): n }
   }
 
   /// Inline warning (equal-specificity conflict) + info (intended shadowing)
