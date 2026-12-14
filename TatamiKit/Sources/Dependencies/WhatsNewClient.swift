@@ -27,12 +27,9 @@ struct WhatsNewClient: Sendable {
 // MARK: DependencyKey
 
 extension WhatsNewClient: DependencyKey {
-  static let liveValue: WhatsNewClient = {
-    let controller = WhatsNewController()
-    return WhatsNewClient { hasExistingConfig in
-      await controller.showIfNeeded(hasExistingConfig: hasExistingConfig)
-    }
-  }()
+  static let liveValue = WhatsNewClient { hasExistingConfig in
+    await WhatsNewController.shared.showIfNeeded(hasExistingConfig: hasExistingConfig)
+  }
 
   static let testValue = WhatsNewClient(showIfNeeded: { _ in })
   static let previewValue = testValue
@@ -48,9 +45,17 @@ extension DependencyValues {
 // MARK: - WhatsNewController
 
 @MainActor
-private final class WhatsNewController {
+private final class WhatsNewController: NSObject, NSWindowDelegate {
 
   // MARK: Internal
+
+  static let shared = WhatsNewController()
+
+  func windowWillClose(_ notification: Notification) {
+    // Both the red close button and Done must release the hosting view.
+    guard let closing = notification.object as? NSWindow, closing === window else { return }
+    window = nil
+  }
 
   func showIfNeeded(hasExistingConfig: Bool) {
     // A preview build may share the next stable release's marketing version.
@@ -81,17 +86,12 @@ private final class WhatsNewController {
     window.titlebarAppearsTransparent = true
     window.titleVisibility = .hidden
     window.isReleasedWhenClosed = false
+    window.delegate = self
     window.level = .floating
     window.contentView = NSHostingView(
-      rootView: WhatsNewView(
-        version: current,
-        onDone: { [weak self] in
-          self?.window?.close()
-          self?.window = nil
-        },
-      )
+      rootView: WhatsNewView(version: current, onDone: { [weak window] in window?.close() })
     )
-    window.setContentSize(NSSize(width: 540, height: 600))
+    window.setContentSize(WhatsNewView.size)
     window.center()
     self.window = window
     // LSUIElement app: bring the notes forward explicitly.
@@ -119,6 +119,8 @@ private final class WhatsNewController {
 private struct WhatsNewView: View {
 
   // MARK: Internal
+
+  static let size = NSSize(width: 540, height: 380)
 
   let version: String
   let onDone: () -> Void
@@ -168,7 +170,7 @@ private struct WhatsNewView: View {
       }
     }
     .padding(22)
-    .frame(width: 540, height: 600, alignment: .topLeading)
+    .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
     .sheet(isPresented: $showChangelog) {
       ChangelogView()
     }
@@ -188,17 +190,14 @@ private struct WhatsNewView: View {
         .font(.title3)
         .foregroundStyle(.tint)
         .frame(width: 22)
+        .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 2) {
         Text(title)
           .font(.headline)
-        let localizedDetail = String(localized: detail)
-        Text(
-          (try? AttributedString(markdown: localizedDetail))
-            ?? AttributedString(localizedDetail)
-        )
-        .font(.callout)
-        .foregroundStyle(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
+        Text(detail)
+          .font(.callout)
+          .foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
       }
     }
   }
