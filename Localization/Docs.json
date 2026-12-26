@@ -1,4 +1,11 @@
 {
+  "2f055f017ee52ebf": {
+    "en": "Fixed an issue that could leave Tatami running and unresponsive after you chose **Quit** from the menu bar.",
+    "ko": "메뉴 막대에서 **종료**를 선택하면 Tatami가 종료되지 않은 채 멈추는 문제를 고쳤어요.",
+    "ja": "メニューバーで「**終了**」を選んでも Tatami が終了せず、応答しなくなることがある問題を修正しました。",
+    "zh-Hans": "修复了在菜单栏中选择“**退出**”后，Tatami 有时仍在运行且无响应的问题。",
+    "zh-Hant": "修正了從選單列選擇「**結束**」後，Tatami 有時仍在執行且沒有回應的問題。"
+  },
   "80710b56fc425338": {
     "en": "Smoother workspace switching and more control over window layouts.",
     "ko": "작업 공간 전환이 더 매끄러워지고 창 배치를 원하는 대로 조절하기 쉬워졌어요.",

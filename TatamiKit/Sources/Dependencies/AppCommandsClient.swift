@@ -27,7 +27,14 @@ extension AppCommandsClient: DependencyKey {
         isDirectory: false,
       )])
     },
-    quit: { NSApp.terminate(nil) },
+    quit: {
+      // Let the menu effect leave the main queue before AppKit enters its
+      // termination loop. The delegate needs that queue to finish saving
+      // and reply to .terminateLater.
+      RunLoop.main.perform(inModes: [.default]) {
+        MainActor.assumeIsolated { NSApp.terminate(nil) }
+      }
+    },
   )
 
   static let testValue = AppCommandsClient()
