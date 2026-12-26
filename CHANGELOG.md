@@ -10,6 +10,10 @@ an Install / Update section when publishing). Sparkle's in-app update dialog
 accumulates every patch in a release's minor series, so each section here only
 needs its own version's changes.
 
+## 1.17.1 (2026-12-26)
+
+Fixed an issue that could leave Tatami running and unresponsive after you chose **Quit** from the menu bar.
+
 ## 1.17.0 (2026-12-14)
 
 Smoother workspace switching and more control over window layouts.
