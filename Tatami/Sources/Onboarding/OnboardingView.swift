@@ -129,7 +129,7 @@ struct OnboardingView: View {
         if store.step == .workspaces, !store.liveSetupRequested {
           OnboardingWindowAccessSummary()
         }
-        OnboardingFooter(store: store)
+        OnboardingFooter(beginPractice: { afterSheet(.beginPractice) }, store: store)
       }
     }
     .frame(minWidth: 880, minHeight: 620)
@@ -155,38 +155,71 @@ struct OnboardingView: View {
       store.send(.displayTopologyChanged)
     }
     .onDisappear {
-      dismissalIsPending = false
+      pendingSheetAction = nil
       store.send(.viewDisappeared)
     }
+    .onChange(of: store.presentationRequest) { _, _ in pendingSheetAction = nil }
     .onChange(of: store.dismissalRequest) { previousRequest, request in
       guard request > previousRequest else { return }
-      // The alert sends its action before AppKit detaches the sheet. A window
-      // cannot close in that interval; wait for the owning window's sheet end.
-      dismissalIsPending = true
-      let window = NSApp.windows.first { $0.identifier?.rawValue == "onboarding" }
-      if window?.attachedSheet == nil {
-        dismissOnboardingWindow()
-      }
+      afterSheet(.dismiss)
     }
     .onReceive(NotificationCenter.default.publisher(for: NSWindow.didEndSheetNotification)) { notification in
       guard
-        dismissalIsPending,
+        let pending = pendingSheetAction,
         let window = notification.object as? NSWindow,
-        window.identifier?.rawValue == "onboarding"
+        pending.owner == ObjectIdentifier(window)
       else { return }
-      dismissOnboardingWindow()
+      pendingSheetAction = nil
+      guard pending.presentation == store.presentationRequest else { return }
+      perform(pending.action)
     }
   }
 
   // MARK: Private
 
+  private enum SheetAction {
+    case beginPractice
+    case dismiss
+  }
+
+  private struct PendingSheetAction {
+    let owner: ObjectIdentifier
+    let presentation: Int
+    let action: SheetAction
+  }
+
   @Environment(\.dismissWindow) private var dismissWindow
-  @State private var dismissalIsPending = false
+  @State private var pendingSheetAction: PendingSheetAction?
   @State private var showsOptionalPreview = false
 
-  private func dismissOnboardingWindow() {
-    dismissalIsPending = false
-    dismissWindow(id: "onboarding")
+  /// SwiftUI invokes the alert button while AppKit still owns the sheet.
+  /// Keep the reviewed page on screen until its window can yield to the HUD.
+  private func afterSheet(_ action: SheetAction) {
+    if
+      let window = NSApp.windows.first(where: { $0.identifier?.rawValue == "onboarding" }),
+      window.attachedSheet != nil
+    {
+      pendingSheetAction = .init(owner: ObjectIdentifier(window), presentation: store.presentationRequest, action: action)
+    } else {
+      perform(action)
+    }
+  }
+
+  private func perform(_ action: SheetAction) {
+    switch action {
+    case .beginPractice:
+      guard
+        store.isPresented,
+        store.step == .workspaces,
+        !store.isLiveSetup,
+        store.canApply,
+        store.normalWorkspaces.contains(where: { !$0.apps.isEmpty })
+      else { return }
+      store.send(.beginLiveSetupButtonTapped)
+
+    case .dismiss:
+      dismissWindow(id: "onboarding")
+    }
   }
 
 }
@@ -324,6 +357,8 @@ private struct OnboardingFooter: View {
 
   // MARK: Internal
 
+  let beginPractice: () -> Void
+
   let store: StoreOf<OnboardingFeature>
 
   var body: some View {
@@ -361,7 +396,7 @@ private struct OnboardingFooter: View {
         .buttonStyle(.borderedProminent)
         .disabled(!store.canApply || !store.normalWorkspaces.contains { !$0.apps.isEmpty })
         .alert("Practice with your open windows?", isPresented: $showsLivePracticeConsent) {
-          Button("Continue with My Windows") { store.send(.beginLiveSetupButtonTapped) }
+          Button("Continue with My Windows", action: beginPractice)
           Button("Cancel", role: .cancel) { }
         } message: {
           Text(
@@ -938,7 +973,7 @@ private struct OnboardingWorkspaceDraftCard: View {
           workspaces: store.activeWorkspaces,
           destination: { _ in .workspace(workspace.id) },
           onDestinationChanged: { app, destination in
-            store.send(.appDestinationChanged(app.bundleIdentifier, destination))
+            store.send(.appDestinationChanged(app.bundleIdentifier, destination, from: workspace.id))
           },
         )
       }
@@ -1391,7 +1426,12 @@ private struct OnboardingAIRecommendationSection: View {
       )
       .textFieldStyle(.roundedBorder)
 
-      if !store.availableLocalAIAgentStatuses.isEmpty {
+      if store.availableLocalAIAgentStatuses.isEmpty, !store.hasCheckedLocalAgents {
+        HStack {
+          ProgressView().controlSize(.small)
+          Text("Looking for Codex, Claude Code, and Antigravity…").font(.callout)
+        }
+      } else if !store.availableLocalAIAgentStatuses.isEmpty {
         OnboardingLocalAIAgentCard(
           allStatuses: store.localAIAgentStatuses,
           availableStatuses: store.availableLocalAIAgentStatuses,
@@ -1400,7 +1440,7 @@ private struct OnboardingAIRecommendationSection: View {
           customEfforts: store.customLocalAIAgentEfforts,
           activeAgent: store.activeLocalAIAgent,
           isGenerating: store.isGeneratingRecommendation,
-          canRequest: store.canRequestAIRecommendation,
+          canRequest: store.canRequestAIRecommendation && store.hasCheckedLocalAgents,
           onSelectAgent: { store.send(.localAIAgentRecommendationButtonTapped($0)) },
           onCancel: { store.send(.aiRecommendationCancelButtonTapped) },
           onPathChanged: { store.send(.localAIAgentPathChanged($0, $1)) },
@@ -1478,7 +1518,7 @@ private struct OnboardingAIRecommendationSection: View {
           )
           .padding(.top, 8)
         }
-      } else {
+      } else if store.hasCheckedLocalAgents {
         DisclosureGroup("Set Custom AI CLI Paths") {
           OnboardingLocalAIAgentPathsEditor(
             statuses: store.localAIAgentStatuses,
@@ -1739,6 +1779,12 @@ private struct OnboardingLocalAIAgentCard: View {
         }
       }
 
+    case .customProvider(let provider):
+      Text("Provider · \(provider)")
+        .font(.caption2)
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+
     case .signedOut:
       HStack(spacing: 4) {
         Circle()
@@ -1750,9 +1796,49 @@ private struct OnboardingLocalAIAgentCard: View {
       }
 
     case .unknown:
-      Text("Ready")
+      Text("CLI detected")
         .font(.caption2)
         .foregroundStyle(.secondary)
+    }
+  }
+
+}
+
+// MARK: - OnboardingAgentPathField
+
+/// Keep editing local. Probing every partial path can remove the editor
+/// itself while the user is still typing the path to their only CLI.
+private struct OnboardingAgentPathField: View {
+
+  // MARK: Internal
+
+  let placeholder: String
+  let path: String
+  let onCommit: (String) -> Void
+
+  var body: some View {
+    TextField(placeholder, text: Binding(get: { draft ?? path }, set: { draft = $0 }))
+      .textFieldStyle(.roundedBorder)
+      .font(.caption.monospaced())
+      .focused($focused)
+      .onSubmit(commit)
+      .onChange(of: focused) { _, isFocused in
+        if !isFocused {
+          commit()
+        }
+      }
+  }
+
+  // MARK: Private
+
+  @State private var draft: String?
+  @FocusState private var focused: Bool
+
+  private func commit() {
+    guard let draft else { return }
+    self.draft = nil
+    if draft != path {
+      onCommit(draft)
     }
   }
 
@@ -1775,10 +1861,6 @@ private struct OnboardingLocalAIAgentPathsEditor: View {
     VStack(alignment: .leading, spacing: 10) {
       ForEach(statuses) { status in
         let agent = status.agent
-        let pathBinding = Binding(
-          get: { customPaths[agent] ?? "" },
-          set: { onPathChanged(agent, $0) },
-        )
         let modelBinding = Binding<String>(
           get: { customModels[agent] ?? "" },
           set: { onModelChanged(agent, $0.isEmpty ? nil : $0) },
@@ -1792,12 +1874,11 @@ private struct OnboardingLocalAIAgentPathsEditor: View {
             Text(verbatim: agent.displayName)
               .font(.caption.weight(.semibold))
               .frame(width: 82, alignment: .leading)
-            TextField(
-              status.detectedPath ?? String(localized: "Not found in PATH"),
-              text: pathBinding,
+            OnboardingAgentPathField(
+              placeholder: status.detectedPath ?? String(localized: "Not found in PATH"),
+              path: customPaths[agent] ?? "",
+              onCommit: { onPathChanged(agent, $0) },
             )
-            .textFieldStyle(.roundedBorder)
-            .font(.caption.monospaced())
             Button("Choose…") {
               onChooseBinary(agent)
             }

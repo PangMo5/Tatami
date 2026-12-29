@@ -1507,7 +1507,7 @@ public struct AppFeature {
          .liveTrialStackGroupReverted:
       target = nil
 
-    case .appDestinationChanged(_, .workspace(let id)),
+    case .appDestinationChanged(_, .workspace(let id), _),
          .chosenAppResponse(_, workspaceID: .some(let id)),
          .liveTrialWorkspacePlaced(let id, _):
       target = id
