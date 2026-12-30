@@ -53,10 +53,32 @@ struct MarkerTarget: Equatable, Sendable {
   var badges = [WindowMarker]()
 }
 
+// MARK: - SharedMarkerSwitch
+
+/// A foreground switch can place new windows above a stationary shared app.
+/// Only the badges on that display lose their proof of visibility.
+struct SharedMarkerSwitch: Sendable {
+  let display: CGRect
+  let unmanagedApps: Set<String>
+
+  func affects(_ key: WindowKey, corner: CGRect) -> Bool {
+    unmanagedApps.contains(key.bundleId) && display.contains(CGPoint(x: corner.midX, y: corner.midY))
+  }
+
+  func expectsCover(of key: WindowKey, corner: CGRect, tiles: [WindowKey: CGRect]) -> Bool {
+    affects(key, corner: corner) && tiles.contains { tile, frame in
+      tile != key && !frame.intersection(corner).isEmpty
+    }
+  }
+}
+
 // MARK: - MarkerClient
 
 @DependencyClient
 struct MarkerClient: Sendable {
+  /// Supply the tiles actually submitted, or an empty set on cancellation.
+  typealias FinishSwitch = @Sendable ([WindowKey: CGRect]) -> Void
+
   /// Replace the set of marked windows. Pass `[:]` to clear all.
   var setTargets: @Sendable (
     _ targets: [WindowKey: MarkerTarget],
@@ -66,6 +88,8 @@ struct MarkerClient: Sendable {
   ) async -> Void
   /// Focus can change window order. Recheck which badge corners are exposed.
   var focusChanged: @Sendable () async -> Void
+  var beginWorkspaceSwitch: @Sendable (_ display: DisplayName?, _ unmanagedApps: Set<String>) async -> FinishSwitch? =
+    { _, _ in nil }
   var windowPresentationChanged: @Sendable (_ windowID: CGWindowID?) async -> Void = { _ in }
 }
 
@@ -133,6 +157,15 @@ extension MarkerClient: DependencyKey {
           )
         }
       },
+      beginWorkspaceSwitch: { display, apps in
+        await MainActor.run {
+          guard !Task.isCancelled else { return nil }
+          return controller.beginWorkspaceSwitch(
+            SharedMarkerSwitch(display: ScreenGeometry.bounds(for: display), unmanagedApps: apps),
+            geometry: geometry,
+          )
+        }
+      },
       windowPresentationChanged: { windowID in
         await MainActor.run { controller.windowPresentationChanged(windowID: windowID, geometry: geometry) }
       },
@@ -144,6 +177,7 @@ extension MarkerClient: DependencyKey {
   static let testValue = MarkerClient(
     setTargets: { _, _, _, _ in },
     focusChanged: { },
+    beginWorkspaceSwitch: { _, _ in nil },
     windowPresentationChanged: { _ in },
   )
   static let previewValue = testValue
@@ -221,6 +255,21 @@ struct MarkerWindowStack: Sendable {
     return .covered(WindowKey(pid: cover.surface.ownerPID, windowID: cover.id, bundleId: ""))
   }
 
+  /// An incoming window can start small, then cover a badge as it tiles.
+  /// Observe the frontmost ordinary window before that first resize. This
+  /// adds at most one candidate to the actual blockers for the whole stack.
+  func upcomingCover(above owner: CGWindowID, ignoring markers: Set<CGWindowID>) -> WindowKey? {
+    guard
+      let rank = order[owner],
+      windows[rank].surface.layer == NSWindow.Level.normal.rawValue,
+      let front = windows[..<rank].first(where: {
+        $0.surface.layer == NSWindow.Level.normal.rawValue && $0.alpha > 0
+          && !$0.surface.frame.isEmpty && !markers.contains($0.id)
+      })
+    else { return nil }
+    return WindowKey(pid: front.surface.ownerPID, windowID: front.id, bundleId: "")
+  }
+
   // MARK: Private
 
   private let windows: [WindowServerWindow]
@@ -275,6 +324,8 @@ private final class MarkerGeometryCancellationFlag: @unchecked Sendable {
 struct MarkerPresentationWatch {
 
   // MARK: Internal
+
+  static let frameInterval: TimeInterval = 1.0 / 30
 
   mutating func start(
     _ keys: Set<WindowKey>,
@@ -387,7 +438,7 @@ private final class MarkerGeometryWorker: @unchecked Sendable {
   }
 
   /// Covering windows can move without a focus or pointer event, and can belong
-  /// to apps outside the workspace observer. Watch only actual blockers.
+  /// to apps outside the workspace observer. Also track the incoming front window.
   func updateCoveringWindows(_ keys: Set<WindowKey>, generation: UInt64) {
     enqueue { [self] in
       guard generation == targetGeneration, keys != coveringKeys, !targetKeys.isEmpty else { return }
@@ -728,7 +779,7 @@ private final class MarkerGeometryWorker: @unchecked Sendable {
   private func observePresentation() {
     guard presentationObserver == nil else { return }
     // Focus and AX geometry may lead the compositor during native transitions.
-    let timer = Timer(timeInterval: 1.0 / 30, repeats: true) { [weak self] _ in
+    let timer = Timer(timeInterval: MarkerPresentationWatch.frameInterval, repeats: true) { [weak self] _ in
       self?.reconcilePresentation()
     }
     presentationObserver = timer
@@ -889,6 +940,9 @@ private final class MarkerController {
     }
     focusRefreshGeneration &+= 1
     targetRefreshGeneration &+= 1
+    // An observer update enqueued for the previous generation may have
+    // been discarded. Publish the new set once per accepted generation.
+    coveringWindows = nil
     configuration = next
     self.hideOnHover = hideOnHover
     if self.corner != corner {
@@ -986,6 +1040,32 @@ private final class MarkerController {
     windowPresentationChanged(windowID: target.windowID, geometry: geometry)
   }
 
+  /// The badge floats one level above normal windows. Withdraw it before
+  /// focus changes, then require a post-switch stack before showing it again.
+  func beginWorkspaceSwitch(_ change: SharedMarkerSwitch, geometry: MarkerGeometryWorker) -> MarkerClient.FinishSwitch? {
+    guard !panels.isEmpty, !change.display.isEmpty else { return nil }
+    let id = UUID()
+    switches[id] = change
+    for (key, panel) in panels where panel.parent == nil {
+      guard let frame = lastFrame[key], change.affects(key, corner: AXWindowGeometry.flipToCG(frame)) else { continue }
+      exposedKeys.remove(key)
+      hideImmediately(panel)
+    }
+    return { [weak self] tiles in
+      Task { @MainActor in
+        guard let self else { return }
+        let generation = self.targetRefreshGeneration
+        let snapshot = await self.postSwitchSnapshot(change, tiles: tiles, geometry: geometry, generation: generation)
+        self.switches[id] = nil
+        if let snapshot, generation == self.targetRefreshGeneration, snapshot.sequence >= self.appliedSnapshotSequence {
+          self.applySnapshot(snapshot)
+        } else {
+          self.windowPresentationChanged(windowID: nil, geometry: geometry)
+        }
+      }
+    }
+  }
+
   func windowPresentationChanged(windowID: CGWindowID?, geometry: MarkerGeometryWorker) {
     if let windowID, MirrorWindowRegistry.shared.markerWindowIDs().contains(windowID) {
       return
@@ -1030,6 +1110,7 @@ private final class MarkerController {
     var hideOnHover: Bool
   }
 
+  private var switches = [UUID: SharedMarkerSwitch]()
   private var panels = [WindowKey: NSPanel]()
   private var styles = [WindowKey: Style]()
   private var lastFrame = [WindowKey: NSRect]()
@@ -1041,7 +1122,8 @@ private final class MarkerController {
   private var stack = MarkerWindowStack([])
   private var appliedSnapshotSequence: UInt64 = 0
   private var exposedKeys = Set<WindowKey>()
-  private var coveringWindows = Set<WindowKey>()
+  private var hoveredKeys = Set<WindowKey>()
+  private var coveringWindows: Set<WindowKey>?
   /// Global mouse-moved monitor, installed only while a dot can be visible,
   /// so the hover-fade reacts without a polling timer. Hover needs the
   /// cursor position — a mouse event — which SwiftUI `.onHover` can't give
@@ -1065,6 +1147,38 @@ private final class MarkerController {
   /// changes but before the worker updates its AX subscriptions. Only skip an
   /// identical request once that generation has actually completed.
   private var appliedTargetRefreshGeneration: UInt64?
+
+  /// A successful AX write can precede both the raise and the resize in
+  /// WindowServer. Only wait for corners the submitted layout would cover.
+  /// The ordinary placement bound also covers apps that refuse the write.
+  private func postSwitchSnapshot(
+    _ change: SharedMarkerSwitch,
+    tiles: [WindowKey: CGRect],
+    geometry: MarkerGeometryWorker,
+    generation: UInt64,
+  ) async -> MarkerNativeSnapshot? {
+    var corners = [WindowKey: CGRect]()
+    for (key, panel) in panels where panel.parent == nil {
+      guard let frame = lastFrame[key] else { continue }
+      let corner = AXWindowGeometry.flipToCG(frame).insetBy(dx: glowPadding, dy: glowPadding)
+      if change.expectsCover(of: key, corner: corner, tiles: tiles) {
+        corners[key] = corner
+      }
+    }
+    let markerIDs = MirrorWindowRegistry.shared.markerWindowIDs()
+    let keys = Set(panels.keys)
+    var watch = MarkerPresentationWatch()
+    watch.start(Set(corners.keys))
+    while !Task.isCancelled, generation == targetRefreshGeneration {
+      guard let snapshot = await geometry.snapshotOrder(keys) else { return nil }
+      let exposed = corners.filter { key, corner in
+        snapshot.stack.exposure(of: corner, on: key.windowID, ignoring: markerIDs) == .exposed
+      }
+      guard watch.shouldWait(for: Set(exposed.keys)) else { return snapshot }
+      try? await Task.sleep(for: .seconds(MarkerPresentationWatch.frameInterval))
+    }
+    return nil
+  }
 
   private func applySnapshot(_ snapshot: MarkerNativeSnapshot) {
     guard snapshot.sequence >= appliedSnapshotSequence else { return }
@@ -1114,7 +1228,8 @@ private final class MarkerController {
     let cocoa = AXWindowGeometry.flipToCocoa(markerRect)
     let content = markerRect.insetBy(dx: glowPadding, dy: glowPadding)
     let exposure = stack.exposure(of: content, on: sourceID, ignoring: markerIDs)
-    if exposure == .exposed {
+    let switching = mirror == nil && switches.values.contains { $0.affects(key, corner: content) }
+    if exposure == .exposed, !switching {
       exposedKeys.insert(key)
     } else {
       exposedKeys.remove(key)
@@ -1140,19 +1255,21 @@ private final class MarkerController {
       }
     }
     updateAlpha(for: key, cursor: cursor)
-    if case .covered(let cover) = exposure {
+    switch exposure {
+    case .covered(let cover):
       return cover
+    case .exposed where mirror == nil:
+      return stack.upcomingCover(above: sourceID, ignoring: markerIDs)
+    case .exposed,
+         .unavailable:
+      return nil
     }
-    return nil
   }
 
   private func hideImmediately(_ panel: NSPanel) {
-    guard panel.alphaValue != 0 else { return }
-    NSAnimationContext.runAnimationGroup { context in
-      context.duration = 0
-      panel.animator().alphaValue = 0
+    if panel.alphaValue != 0 {
+      panel.alphaValue = 0
     }
-    panel.alphaValue = 0
   }
 
   /// Visibility only, from the *cached* dot rect — no AX round trip. Used by
@@ -1163,15 +1280,22 @@ private final class MarkerController {
       hideImmediately(panel)
       return
     }
-    // Hover fade: only react when the cursor sits over the dot's visible
-    // circle, not the surrounding glow padding.
+    // A queued hover fade can finish after the owner is covered. Give it
+    // only the content view. Window visibility belongs to the stack snapshot.
+    guard let content = panel.contentView else { return }
     let hovering = hideOnHover && cocoa.insetBy(dx: glowPadding, dy: glowPadding).contains(cursor)
     let target: CGFloat = hovering ? 0 : 1
-    if abs(panel.alphaValue - target) > 0.01 {
+    // Compare the requested state, since a running fade can still report
+    // its start value when the pointer immediately reverses direction.
+    let changed = hovering ? hoveredKeys.insert(key).inserted : hoveredKeys.remove(key) != nil
+    if changed {
       NSAnimationContext.runAnimationGroup { ctx in
         ctx.duration = 0.15
-        panel.animator().alphaValue = target
+        content.animator().alphaValue = target
       }
+    }
+    if panel.alphaValue != 1 {
+      panel.alphaValue = 1
     }
   }
 
@@ -1181,6 +1305,7 @@ private final class MarkerController {
       panel.orderOut(nil)
     }
     nativeSurfaces[key] = nil
+    hoveredKeys.remove(key)
     exposedKeys.remove(key)
     styles.removeValue(forKey: key)
     lastFrame.removeValue(forKey: key)

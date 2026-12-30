@@ -5246,16 +5246,15 @@ public struct WorkspaceActivationFeature {
         return requestPresentationVerification(monitored, state: &state)
 
       case .layoutWriteFinished(let generation, let verificationKeys):
-        state.activeLayoutWriteGenerations.remove(generation)
+        let finished = state.activeLayoutWriteGenerations.remove(generation) != nil
         state.presentationWrites[generation] = nil
         state.dirtyPresentationSnapshotWindows.formUnion(verificationKeys)
-        guard
-          state.activeLayoutWriteGenerations.isEmpty,
-          !state.dirtyPresentationSnapshotWindows.isEmpty
-        else { return .none }
+        guard state.activeLayoutWriteGenerations.isEmpty else { return .none }
+        let exposure = finished ? refreshMarkerExposure() : .none
+        guard !state.dirtyPresentationSnapshotWindows.isEmpty else { return exposure }
         let pending = state.dirtyPresentationSnapshotWindows
         state.dirtyPresentationSnapshotWindows.removeAll()
-        return requestPresentationVerification(pending, state: &state)
+        return .merge(exposure, requestPresentationVerification(pending, state: &state))
 
       case .presentationObservationReady(let bundleIds):
         let keys = state.presentationConvergenceWindows.filter {
@@ -5418,9 +5417,9 @@ public struct WorkspaceActivationFeature {
           desktopUpdate,
           persistWorkspaceSession,
           .run { [observer = windowObserver] _ in await observer.observe(observeIds) },
-          // The unpaused path already pushed markers from the activation
-          // effect's own floating discovery; only the paused path (which
-          // skips that block) still needs a refresh here.
+          // Focus can arrive before the incoming window expands over a
+          // stationary shared app. Its marker targets can remain identical.
+          refreshMarkerExposure(),
           state.isTilingPaused ? refreshMarkers(state: state) : .none,
           // Reconcile only notifications that actually arrived while the
           // activation gate was closed. The observer is armed at activation
@@ -5644,6 +5643,7 @@ public struct WorkspaceActivationFeature {
     display: DisplayName?,
     fullscreenZoomed: Set<WindowKey>,
     forceAllFrames: Bool = false,
+    isFirstTile: Bool = false,
     followUp: PostLayoutFocus? = nil,
     monitorsPresentationChanges: Bool = false,
     presentationRepairKeys: Set<WindowKey> = [],
@@ -5661,7 +5661,8 @@ public struct WorkspaceActivationFeature {
     )
     let observedMinimums = state.observedMinimumSizes
     let windowActionOrder = state.windowActionOrder
-    let writer = Effect<Action>.run { [tiler = windowTiler, displays] send in
+    let newTileMarkerApps = isFirstTile ? state.unmanagedMarkerApps : []
+    let writer = Effect<Action>.run { [tiler = windowTiler, displays, marker] send in
       let workArea = await MainActor.run {
         displays.workArea(display).insetBy(
           dx: CGFloat(settings.layout.gapOuter),
@@ -5678,6 +5679,11 @@ public struct WorkspaceActivationFeature {
         windowActionOrder: windowActionOrder,
       )
       guard !Task.isCancelled, !frames.isEmpty else { return }
+      // Auto-open can deliver its first window through a later sync after
+      // activation has already completed with an empty layout.
+      let finishSwitch = newTileMarkerApps.isEmpty ? nil : await marker.beginWorkspaceSwitch(display, newTileMarkerApps)
+      defer { finishSwitch?(Task.isCancelled ? [:] : frames) }
+      guard !Task.isCancelled else { return }
       await tiler.apply(
         FrameApplication(windowFrames: frames, forceAllFrames: forceAllFrames)
       )
@@ -5717,6 +5723,7 @@ public struct WorkspaceActivationFeature {
     workspaceId: Workspace.ID,
     state: inout State,
     forceAllFrames: Bool = false,
+    isFirstTile: Bool = false,
     followUp: PostLayoutFocus? = nil,
     monitorsPresentationChanges: Bool = false,
     presentationRepairKeys: Set<WindowKey> = [],
@@ -5760,6 +5767,7 @@ public struct WorkspaceActivationFeature {
       display: display,
       fullscreenZoomed: zoomed,
       forceAllFrames: forceAllFrames,
+      isFirstTile: isFirstTile,
       followUp: followUp,
       monitorsPresentationChanges: monitorsPresentationChanges,
       presentationRepairKeys: presentationRepairKeys,
