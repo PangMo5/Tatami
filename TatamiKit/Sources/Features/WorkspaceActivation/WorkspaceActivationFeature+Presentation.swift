@@ -7,6 +7,11 @@ import Foundation
 import OrderedCollections
 
 extension WorkspaceActivationFeature.State {
+  var unmanagedMarkerApps: Set<String> {
+    guard config.settings.marker.sharedEnabled else { return [] }
+    return Set(config.sharedApps.lazy.filter { $0.layout == .unmanaged }.map(\.bundleIdentifier))
+  }
+
   /// Both a single tree and a Borrow composition publish one write
   /// generation. Only a new authoritative layout resets the repair budget.
   mutating func beginLayoutWrite(
@@ -392,6 +397,12 @@ extension WorkspaceActivationFeature {
         )
       )
     }
+  }
+
+  /// Geometry and ordering can change without changing any badge or its owner.
+  /// The marker controller coalesces these checks and skips them when idle.
+  func refreshMarkerExposure() -> Effect<Action> {
+    .run { [marker] _ in await marker.windowPresentationChanged(nil) }
   }
 
   /// Push marker targets from the warm floating-window cache. Floating-window

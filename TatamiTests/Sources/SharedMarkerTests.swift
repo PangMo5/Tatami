@@ -11,6 +11,65 @@ struct SharedMarkerTests {
   // MARK: Internal
 
   @Test
+  func `a foreground switch only withdraws unmanaged badges on the affected display`() {
+    let change = SharedMarkerSwitch(
+      display: CGRect(x: -1920, y: 0, width: 1920, height: 1200),
+      unmanagedApps: ["shared"],
+    )
+    let shared = WindowKey(pid: 10, windowID: 100, bundleId: "shared")
+    let tiled = WindowKey(pid: 20, windowID: 200, bundleId: "editor")
+    let corner = CGRect(x: -220, y: 620, width: 20, height: 20)
+    #expect(change.affects(shared, corner: corner))
+    #expect(change.expectsCover(of: shared, corner: corner, tiles: [tiled: change.display]))
+    #expect(!change.expectsCover(of: shared, corner: corner, tiles: [:]))
+    #expect(!change.expectsCover(of: shared, corner: corner, tiles: [shared: corner]))
+    #expect(!change.expectsCover(of: shared, corner: corner, tiles: [tiled: corner.offsetBy(dx: 20, dy: 0)]))
+    #expect(!change.affects(tiled, corner: corner))
+    #expect(!change.affects(shared, corner: corner.offsetBy(dx: 1920, dy: 0)))
+    #expect(!change.affects(shared, corner: corner.offsetBy(dx: 0, dy: -1200)))
+  }
+
+  @Test
+  func `a new foreground window is observed before tiling covers the shared marker`() {
+    let owner = Self.surface(10, CGRect(x: 1274, y: 417, width: 400, height: 338))
+    let badge = Self.surface(90, CGRect(x: 1642, y: 723, width: 24, height: 24), layer: 1)
+    let corner = badge.surface.frame.insetBy(dx: 2, dy: 2)
+    let initial = Self.surface(20, CGRect(x: 80, y: 90, width: 860, height: 548))
+    let incoming = WindowKey(pid: 20, windowID: 20, bundleId: "")
+    let before = MarkerWindowStack([badge, initial, owner])
+    #expect(before.exposure(of: corner, on: 10, ignoring: [90]) == .exposed)
+    #expect(before.upcomingCover(above: 10, ignoring: [90]) == incoming)
+    let tiled = Self.surface(20, CGRect(x: 12, y: 42, width: 1896, height: 1146))
+    let after = MarkerWindowStack([badge, tiled, owner])
+    #expect(after.exposure(of: corner, on: 10, ignoring: [90]) == .covered(incoming))
+    let returned = MarkerWindowStack([badge, owner, tiled])
+    #expect(returned.exposure(of: corner, on: 10, ignoring: [90]) == .exposed)
+    #expect(returned.upcomingCover(above: 10, ignoring: [90]) == nil)
+  }
+
+  @Test
+  func `only a real foreground window above a native owner can become its next blocker`() {
+    let bounds = CGRect(x: 0, y: 0, width: 200, height: 200)
+    let front = Self.surface(1, bounds)
+    let native = Self.surface(2, bounds)
+    let floating = Self.surface(3, bounds, layer: 3)
+    let stack = MarkerWindowStack([
+      Self.surface(7, bounds, layer: 1),
+      Self.surface(8, .zero),
+      Self.surface(9, bounds, alpha: 0),
+      Self.surface(11, bounds),
+      front,
+      Self.surface(12, bounds),
+      native,
+      floating,
+    ])
+    #expect(stack.upcomingCover(above: 2, ignoring: [11]) == WindowKey(pid: 1, windowID: 1, bundleId: ""))
+    #expect(stack.upcomingCover(above: 3, ignoring: [11]) == nil)
+    #expect(stack.upcomingCover(above: 1, ignoring: [11]) == nil)
+    #expect(stack.upcomingCover(above: 100, ignoring: [11]) == nil)
+  }
+
+  @Test
   func `ordinary badges avoid native snapping and still respect covers at either level`() {
     let frame = CGRect(x: 0, y: 0, width: 200, height: 200)
     let corner = CGRect(x: 165, y: 165, width: 18, height: 18)

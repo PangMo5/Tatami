@@ -3288,6 +3288,9 @@ extension WorkspaceActivationFeature {
       retainedBundleIds: retainedApps(onOtherDisplaysThan: targetDisplay, state: state),
       nativeFullscreenWindows: state.desktops.snapshot?.displays.flatMap(\.fullscreenWindows) ?? [],
     )
+    let unmanagedMarkerApps = setFocus && !workspace.apps.isEmpty && outgoingWorkspaceId != workspace.id
+      ? state.unmanagedMarkerApps
+      : []
     let warpMouse = (setFocus || followsCursor)
       && state.config.settings.focus.mouseFollowsFocus
     // When focus arrived on its own, the window the system actually raised is
@@ -3382,6 +3385,11 @@ extension WorkspaceActivationFeature {
         )
     ))
     let sessionTree = state.tilingTrees[workspace.id]
+    // Launch requests can finish before a single window exists. In that
+    // case the first real tile write owns the visibility change.
+    let awaitsFirstTile = !isPaused && sessionTree == nil && workspace.apps.allSatisfy {
+      $0.autoOpen && $0.layout == .tiled
+    }
     let pendingRestoration = state.pendingLayoutRestorations[workspace.id]
     let previousBindings = state.layoutRestorationBindings[workspace.id]
     let unresolvedSlots = state.unresolvedFullscreenZoomSlots[workspace.id] ?? []
@@ -3574,6 +3582,7 @@ extension WorkspaceActivationFeature {
             auxiliaryHUDRequests,
             protectedWindowKeys,
             screenRecordingWarningHUDRequest,
+            marker,
           ] send in
             async let outgoingFocus: WindowKey? = {
               guard let outgoingFrontmostApp else { return nil as WindowKey? }
@@ -3631,6 +3640,13 @@ extension WorkspaceActivationFeature {
             // window in the same process. Merely starting this child task first
             // does not order its AX read ahead of `mgr.activate`.
             let outgoingFocusedWindow = await outgoingFocus
+            guard !Task.isCancelled else { return }
+            // The incoming app may cover an unmanaged shared window before
+            // either focus notifications or its first AX resize reaches us.
+            var finishSwitch = unmanagedMarkerApps.isEmpty || awaitsFirstTile
+              ? nil
+              : await marker.beginWorkspaceSwitch(targetDisplay, unmanagedMarkerApps)
+            defer { finishSwitch?([:]) }
             guard !Task.isCancelled else { return }
             await mgr.activate(request)
             guard !Task.isCancelled else { return }
@@ -3803,6 +3819,10 @@ extension WorkspaceActivationFeature {
               }
               guard !Task.isCancelled else { return }
               if !frames.isEmpty {
+                if awaitsFirstTile, !unmanagedMarkerApps.isEmpty {
+                  finishSwitch = await marker.beginWorkspaceSwitch(targetDisplay, unmanagedMarkerApps)
+                  guard !Task.isCancelled else { return }
+                }
                 await tiler.apply(FrameApplication(windowFrames: frames))
               }
               mark("apply")
@@ -3824,6 +3844,8 @@ extension WorkspaceActivationFeature {
               // switch. Publish it now; floating overlays, markers, focus
               // validation, and pointer warp are cancellable best-effort
               // post-layout work and must not hold the activation gate.
+              finishSwitch?(frames)
+              finishSwitch = nil
               coreCompletionSent = true
               await send(.activationCompleted(
                 workspaceId: workspaceId,
