@@ -22,6 +22,14 @@
       "workspace" : "Design"
     },
     {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
       "kind" : "prepareSettings"
     },
     {
@@ -38,15 +46,15 @@
   "steps" : [
     {
       "kind" : "chapter",
-      "text" : "複製工作空間設定"
+      "text" : "複製設定"
     },
     {
       "kind" : "caption",
-      "text" : "選擇要從中複製設定的工作空間。"
+      "text" : "只想沿用另一個工作空間的部分設定？"
     },
     {
       "kind" : "beat",
-      "ms" : 1400
+      "ms" : 320
     },
     {
       "app" : "Tatami",
@@ -69,7 +77,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "複製至目前工作空間前，先檢查變更內容。"
+      "text" : "檢查差異，選取要複製的項目。"
     },
     {
       "kind" : "beat",
@@ -88,7 +96,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "覆寫現有工作區設定前先確認。"
+      "text" : "確認哪些設定會被覆寫。"
     },
     {
       "kind" : "beat",
@@ -114,7 +122,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "選取的 App 與設定已複製至目前的工作空間。"
+      "text" : "在預覽中查看變更後的佈局。"
     },
     {
       "app" : "Tatami",
@@ -127,7 +135,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "設定相同的工作區顯示「沒有差異」，無法選取。"
+      "text" : "設定相同的工作空間會在選單中變暗。"
     },
     {
       "app" : "Tatami",
@@ -154,6 +162,6 @@
       "kind" : "key"
     }
   ],
-  "summary" : "檢查另一個工作空間的 App 與設定，再套用選取的變更。",
-  "title" : "在工作空間之間複製設定"
+  "summary" : "比較兩個工作空間，只複製需要的設定。",
+  "title" : "只複製選取的設定"
 }

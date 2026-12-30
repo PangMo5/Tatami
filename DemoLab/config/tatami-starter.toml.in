@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: 2026 PangMo5 and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Two named tasks with no apps yet. Assignments must come from Guided Setup.
+
+[settings.general]
+launchAtLogin = false
+checkForUpdatesAutomatically = false
+debugLogging = @DEBUG_LOGGING@
+
+[settings.visibility]
+overlayAwareApps = ["dev.PangMo5.DemoLab.Overlay"]
+
+[settings.focus]
+mouseFollowsFocus = @MOUSE_FOLLOWS_FOCUS@
+focusFollowsMouse = @FOCUS_FOLLOWS_MOUSE@
+
+[settings.switching]
+borrowDefaultEdge = "@BORROW_EDGE@"
+
+[settings.shortcuts]
+keyEquivalentModifiers = ["ctrl", "alt", "shift"]
+assignModifiers = ["alt", "shift", "cmd"]
+borrowModifiers = ["ctrl", "alt", "cmd"]
+
+[[hooks]]
+id = "demolab-launch"
+event = "tatamiLaunched"
+enabled = true
+command = ["@HOOK@", "event-log", "@EVENT_LOG@"]
+
+[[hooks]]
+id = "demolab-workspace"
+event = "workspaceActivated"
+enabled = true
+command = ["@HOOK@", "event-log", "@EVENT_LOG@"]
+
+[[profiles]]
+id = "d0000000-0000-4000-8000-000000000001"
+name = "Laptop"
+
+[[profiles.workspaces]]
+id = "11111111-0000-4000-8000-000000000001"
+name = "Write"
+keyEquivalent = "1"
+symbolIconName = "doc.text"
+
+[[profiles.workspaces]]
+id = "11111111-0000-4000-8000-000000000002"
+name = "Review"
+keyEquivalent = "2"
+symbolIconName = "checkmark.circle"

@@ -4,16 +4,19 @@
 
 # Configuration
 
-Tatami reads its configuration from:
+Tatami stores settings here by default.
 
 ```
 ~/.config/tatami/config.toml
 ```
 
-The path is XDG-aware. If `$XDG_CONFIG_HOME` is set, the file lives at
-`$XDG_CONFIG_HOME/tatami/config.toml`. The file is created on first launch and
-written back whenever you change something in the app. Hand edits are picked up
-live, so you can keep it in your dotfiles and edit it in your editor.
+If you set `$XDG_CONFIG_HOME`, Tatami uses `$XDG_CONFIG_HOME/tatami/config.toml`. It creates the file on first launch. Changes in Settings update this file, and Tatami picks up supported edits you make in a text editor while it’s running.
+
+Open **Settings → General → Run Guided Setup** and choose **Build Workspaces**. Review your current setup or expand **Get AI Workspace Suggestions**. To start by hand, expand **Set Up Manually Instead**. Once apps are assigned, use **Customize Workspaces** to make changes.
+
+Select the apps and tags that fit your work. You can ask an installed CLI, copy the prompt into a conversation, or use Apple Intelligence on a supported Mac. Review the proposed groups before using them. Live practice requires your consent and Accessibility access. While you practice, edits are saved immediately.
+
+Tatami does not capture window titles or screenshots for the prompt. A CLI may send the prompt to its provider. To check the text first, copy it and read it before pasting it into a chat.
 
 External writers must either participate in `NSFileCoordinator` or write a
 temporary file and atomically replace `config.toml`. Tatami detects and rejects
@@ -25,17 +28,10 @@ rename cannot redirect future writes on an already-open descriptor to the new
 file. Editors that save through a temporary file and atomic replace satisfy the
 supported contract.
 
-Prefer a guided start? Tatami's first launch opens **Guided Setup**, which
-introduces core workflows in an interactive Welcome preview, builds a workspace
-draft from open apps, connected displays, or optional AI planning, and offers
-guided live practice on your Mac. It writes this file only when you confirm live
-practice or choose **Apply Setup**. Run it again from **Settings → General →
-Run Guided Setup**.
-
-The file has four top-level parts:
+The file has four top-level sections.
 
 - **`[settings.*]`:** Global preferences described below
-- **`[[sharedApps]]`:** Apps that are part of every workspace, either tiled or kept on top
+- `[[sharedApps]]` includes apps available in every workspace. Each can be Tiled, Always on Top, or Leave As Is.
 - **`[[profiles]]`:** Workspaces and their app assignments
 - **`[[hooks]]`:** Programs triggered by Tatami lifecycle and action-feedback events
 
@@ -326,17 +322,17 @@ count, and the other directions and finger count remain unbound.
 
 ## `[settings.marker]`
 
-Corner markers identify zoomed, always-on-top, borrowed, and Shared App windows. The Shared App badge appears beside any status dot.
+The markers in a window’s corner show its current states. The two-person badge identifies a Shared App. If another window covers that corner, the markers disappear until the corner is visible again.
 
 On upgrade, saved legacy default marker colors automatically switch to Catppuccin Mocha. Other saved colors stay as they are.
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
-| `fullscreenEnabled` | bool | `true` | Dot on a workspace-zoomed window when its marked corner is visible. |
+| `fullscreenEnabled` | bool | `true` | Show a dot on windows zoomed to fill their workspace. |
 | `fullscreenColorHex` | string | `"#89B4FA"` | Fullscreen dot color (`#RRGGBB`). |
 | `stackEnabled` | bool | `true` | Show a badge on windows that share a tile in a stack group. |
 | `stackColorHex` | string | `"#A6E3A1"` | All-app stack color (`#RRGGBB`). |
-| `floatingEnabled` | bool | `true` | Dot on always-on-top windows, always visible so their state is clear at a glance. |
+| `floatingEnabled` | bool | `true` | Show a dot on windows set to Always on Top. |
 | `floatingColorHex` | string | `"#FAB387"` | Always-on-top dot color (`#RRGGBB`). |
 | `borrowEnabled` | bool | `true` | Badge each borrowed window with its workspace icon while the borrow is on screen. |
 | `borrowColorHex` | string | `"#CBA6F7"` | Borrow badge color (`#RRGGBB`). |
@@ -344,7 +340,7 @@ On upgrade, saved legacy default marker colors automatically switch to Catppucci
 | `sharedColorHex` | string | `"#94E2D5"` | Shared App badge color (`#RRGGBB`). |
 | `size` | double | `14` | Dot diameter in points. The borrow badge is drawn larger so its glyph stays legible. |
 | `corner` | string | `"bottomTrailing"` | Window corner the dot anchors to: `topLeading`, `topTrailing`, `bottomLeading`, `bottomTrailing`. |
-| `hideOnHover` | bool | `true` | Fade the dot while the cursor is over it. |
+| `hideOnHover` | bool | `true` | Fade the markers while the pointer is over them. |
 
 ## `[settings.shortcuts]`
 
@@ -356,23 +352,18 @@ You can freely re-record or clear every shortcut. The exceptions are the three
 
 ### Workspace keys (switch / assign / borrow)
 
-Instead of binding three separate shortcuts per workspace, give each workspace a
-single one-character **key equivalent** (`keyEquivalent` on the workspace) and
-hold it with one of three global modifier combos to choose the action:
+Choose one key per workspace with `keyEquivalent`. Pair it with different modifiers to switch, assign an app, or borrow the workspace. [Watch the same key do all three](https://tatami.pangmo5.dev/#demo-workspace-keys).
 
 | Key | Type | Default | Action |
 | --- | --- | --- | --- |
-| `keyEquivalentModifiers` | string[] | `["ctrl", "alt"]` | + a workspace's key → **switch** to it |
-| `assignModifiers` | string[] | `["ctrl", "alt", "shift"]` | + a workspace's key → **assign** the focused app to it and switch there |
-| `borrowModifiers` | string[] | `["ctrl", "alt", "cmd"]` | + a workspace's key → **borrow** it into the current screen |
+| `keyEquivalentModifiers` | string[] | `["ctrl", "alt"]` | Switch to this workspace. |
+| `assignModifiers` | string[] | `["ctrl", "alt", "shift"]` | Add the focused app to this workspace and switch here. Keep existing assignments. |
+| `borrowModifiers` | string[] | `["ctrl", "alt", "cmd"]` | Bring this workspace alongside the current one. |
 
 Modifier tokens are `ctrl`, `alt`, `shift`, `cmd`. An empty array disables that
 action's key-equivalent combo (so a bare key can't hijack typing).
 
-The **Default** column above is the fallback used when the key is missing from
-an *existing* config. A fresh install instead seeds the recommended combos
-`keyEquivalentModifiers = ["ctrl", "alt", "shift"]` and
-`assignModifiers = ["alt", "shift", "cmd"]` (see [Recommended defaults](#recommended-defaults)).
+If an existing TOML file omits a modifier list, Tatami uses the value in the **Default** column. A new setup uses `keyEquivalentModifiers = ["ctrl", "alt", "shift"]` and `assignModifiers = ["alt", "shift", "cmd"]`. See [recommended shortcuts](#recommended-defaults).
 
 The same three modifiers also drive the **recent / next / previous** navigation
 targets, each with its own key:
@@ -383,8 +374,7 @@ targets, each with its own key:
 | `nextWorkspaceKey` | string? | Key for the next workspace. |
 | `previousWorkspaceKey` | string? | Key for the previous workspace. |
 
-Any action above can be given an **explicit override** shortcut, which wins over
-the modifier + key combo:
+To change one binding, record a shortcut for that action. It takes precedence over the workspace key and its modifiers.
 
 - Per workspace: `activateShortcut`, `assignAppShortcut`, `borrowShortcut` (see workspaces below).
 - **Per navigation target:** `switchTo{Recent,Next,Previous}Workspace`, `assign{Recent,Next,Previous}Workspace`, and `borrow{Recent,Next,Previous}Workspace`. All use skhd strings.
@@ -395,10 +385,7 @@ remain global and are checked against every profile. Copy and Duplicate also
 validate the selected shortcut changes before saving them into the target
 profile.
 
-Borrowing waits for a direction key (h/j/k/l or arrows) to place the workspace,
-unless a default edge is set (`settings.switching.borrowDefaultEdge` or the
-workspace's `borrowEdge`). `dismissBorrow` returns a borrowed workspace and
-restores the host to full screen.
+If you set `settings.switching.borrowDefaultEdge` or the workspace’s `borrowEdge`, Borrow opens on that edge. Otherwise release the modifiers and press an arrow key or H, J, K, or L. Those letters can also be workspace keys. Tatami only interprets them as directions while waiting for placement. Use `dismissBorrow` to return the borrowed workspace.
 
 ### Action shortcuts
 
@@ -417,17 +404,13 @@ restores the host to full screen.
 | `focusNextDisplay` / `focusPreviousDisplay` | Focus the active workspace on the next/previous display (loops around) |
 | `toggleFloating` | Keep the focused app on top in the active workspace, adding it there if needed. Use the action again to return it to Tiled. |
 | `toggleSharedFloating` | Keep the focused app on top everywhere, adding it to Shared Apps if needed. Turning it off changes it to shared *Tiled*. Use `toggleAppInSharedApps` to remove membership. |
-| `toggleFocusedAppInActiveWorkspace` | Add the focused window's app to the active workspace (or remove it if already a member) |
+| `toggleFocusedAppInActiveWorkspace` | Remove this app from the current workspace if it is assigned here. Otherwise, move it here from its other workspaces in this profile. |
 | `toggleAppInSharedApps` | Add the focused app to Shared Apps (tiled into every workspace), or remove it if already shared |
-| `toggleSpaceActivated` | Pause/resume tiling |
+| `toggleSpaceActivated` | Pause or resume automatic tiling on every display. Workspace switching still works. |
 
 ### Recommended defaults
 
-A brand-new config (no `config.toml` yet) is seeded with a usable starter
-scheme so actions work out of the box. `⌃⌥` drives the window/tile operations.
-workspace **switch** moves to `⌃⌥⇧` and **assign** to `⌥⇧⌘`, so a workspace's
-one-key equivalent never collides with a `⌃⌥` focus key. Anything here can be
-re-recorded or cleared.
+These are the recommended bindings for a new configuration. Use `⌃⌥` for window operations, `⌃⌥⇧` to switch workspaces, `⌥⇧⌘` to assign an app, and `⌃⌥⌘` to borrow. Record a different shortcut or clear it in Settings.
 
 Existing configurations keep their Balance shortcut and leave Reset Layout
 unbound. To add the recommended shortcut, record `⌃⌥R` under **Settings → Tiling →
@@ -626,20 +609,15 @@ and clears its standing Problem.
 
 ## `[[profiles]]` and workspaces
 
-A profile is a named bundle of workspaces. You can define several and switch
-between them (a switch re-tiles every display for the new profile), and a
-profile can **auto-activate** based on which monitors are connected. Which
-profile is currently active, the workspace history for each display, and the
-global workspace recency order are session state stored in
-`profile-session.json` next to `config.toml`, never written into `config.toml`
-itself. On launch, Tatami restores the last manual profile unconditionally. A
-profile with display conditions is restored only while those conditions still
-match; otherwise the normal auto-activation resolver chooses the best match.
+A profile groups workspaces under one name. Switching profiles rearranges the windows on each display. You can also switch profiles automatically when you connect or disconnect a monitor.
 
-Profiles keep independent workspaces, so their apps and settings can drift
-apart. The app can reconcile them without hand-editing: **Copy from…** in a
-profile's or workspace's detail shows a reviewable diff of the apps and
-settings that differ and copies only the changes you keep checked.
+Tatami saves the active profile, the workspace history for each display, and the order in which you used workspaces across displays in `profile-session.json`. This file sits beside `config.toml`, so switching workspaces leaves `config.toml` unchanged.
+
+Tatami starts with the last profile you used if it has no display rules or its rules still match. Otherwise, it picks the best match for your connected displays. If no rules match, it opens the first profile in the list.
+
+To copy settings between profiles, open the destination profile. Choose **Copy from…** next to the source profile. Tatami compares workspaces with the same name. Review the differences and select only the changes you want.
+
+To copy into one workspace, open its details and choose **Copy from another workspace…**. The preview includes the display assignment. Deselect it to keep the workspace on its current display.
 
 ```toml
 [[profiles]]
@@ -702,7 +680,7 @@ Profile fields:
 | `symbolIconName` | string? | SF Symbol shown for the profile in the sidebar, menu bar, and profile-switch feedback. Omit for the default `rectangle.stack`. |
 | `shortcut` | string? | skhd-style hotkey that switches to this profile. |
 | `autoActivation` | table? | Auto-activate when the connected displays match (keys below). Omit for manual only. A present table with no conditions is a catch-all that matches any configuration. |
-| `workspaceChains` | table[] | Symmetric workspace groups that switch together across displays. Destinations are resolved at activation time, not stored in the chain. Omit when unused. |
+| `workspaceChains` | table[] | Link workspaces so they open together on separate displays. Tatami decides where to place them when you switch. Omit this field if you don’t use chains. |
 
 **`[profiles.autoActivation]`:** All keys are optional and combined with AND. When several
 profiles match, the most specific wins. `exactly` outranks `contains`, more
@@ -715,37 +693,15 @@ conditions rank higher, and ties go to the earlier profile:
 | `whenConnectedMatch` | string | `"contains"` by default, where listed displays must be present and extras are allowed, or `"exactly"`, where the connected set equals the list. |
 | `whenDisconnected` | string[]? | Displays that must be unplugged. |
 
-**`[[profiles.workspaceChains]]`:** A chain is a symmetric group with no anchor
-or parent. It stores an ordered list of stable workspace UUIDs, never display
-slots. A workspace may belong to at most one chain in a profile, every chain
-needs at least two unique entries, and every entry must reference a normal
-workspace in that profile. Renaming a workspace is safe.
+Use `[[profiles.workspaceChains]]` to link at least two different regular workspaces from the same profile. You can start the chain from any member. List their UUIDs in priority order so renaming a workspace keeps the link. Each workspace can belong to only one chain in that profile.
 
-Only the workspace the user actually switched to starts a chain. Restores made
-by that chain do not recursively start another chain. The workspace explicitly
-selected by the user is mandatory: Tatami places it with the same pin, pointer,
-and global-Recent rules as a standalone activation. Other entries restore first
-and the triggering workspace restores last, so focus stays on the user's
-selection.
+Tatami reserves a display for the workspace you select, using the same pin, pointer, and Recent rules as usual. The other workspaces open first. Yours opens last so it keeps keyboard focus. These automatic steps cannot trigger another chain.
 
-Display placement is deliberately not a static config validation rule. Tatami
-resolves it against the displays connected at that moment. After reserving the
-triggering workspace, Tatami considers every other member from top to bottom in
-`workspaceIds` order. A pinned member uses its configured display when that
-display is connected and free. A disconnected pin is skipped instead of being
-moved to an unrelated display. An ordinarily dynamic member uses the next
-available display, with dynamic placement starting at the pointer display.
-`dynamicWorkspaceIds` can give that same chain-only behavior to a pinned
-workspace without changing its ordinary pin. If a pin overlaps a display
-already claimed by a higher-priority member, or no display remains, that member
-is skipped and Tatami continues down the list. This makes `workspaceIds` the
-deterministic priority order instead of requiring one display per member.
+Tatami checks the remaining entries in `workspaceIds` order against the displays connected now. If a pinned display is missing or taken, Tatami skips that workspace and checks the next one. Dynamic placement looks for a free display starting at the pointer. A chain can have more workspaces than connected displays.
 
-Chain Dynamic companions claim free displays before the ordinary fallback.
-Displays still outside the resolved chain then use the usual restore order:
-recent valid history, then a workspace pinned to that display, then an unused
-dynamic workspace. Invalid workspace references and cross-chain membership
-conflicts remain visible for repair, and their chains do not execute.
+Include a pinned workspace in `dynamicWorkspaceIds` to let it use a free display when another member opens it. Its own pin still applies when you select it directly.
+
+After placing the chain, Tatami fills any remaining displays using recent history, then pinned workspaces, then unused dynamic ones. If a workspace is missing or belongs to two chains, the affected chains stay visible for repair and won’t run.
 
 Workspace-chain fields:
 
@@ -753,8 +709,8 @@ Workspace-chain fields:
 | --- | --- | --- |
 | `id` | UUID | Stable chain identifier. Must be unique within the profile. |
 | `name` | string? | Optional label shown in Settings; it does not affect activation. |
-| `workspaceIds` | UUID[] | Two or more unique normal-workspace IDs in deterministic conflict-resolution order. |
-| `dynamicWorkspaceIds` | UUID[]? | Subset of `workspaceIds` whose pinned workspaces use the next free display while being placed as chain companions. Omit when unused. |
+| `workspaceIds` | UUID[] | List at least two distinct regular workspace IDs. Earlier entries have priority if two workspaces need the same display. |
+| `dynamicWorkspaceIds` | UUID[]? | Optional subset of `workspaceIds` that can use the next free display when opened by the chain. |
 
 Workspace fields:
 
@@ -765,7 +721,7 @@ Workspace fields:
 | `symbolIconName` | string? | SF Symbol used in the menu bar / sidebar. |
 | `kind` | string | `normal` (default) or `scratchpad`. A scratchpad is **borrow-only**: it is excluded from regular switching, never activates alone, and auto-opens its apps when borrowed beside another workspace. |
 | `excludeFromCycle` | bool | When `true`, Next/Previous workspace switching (and adjacent move, assign, and borrow actions) skip this workspace. You can still activate it directly by shortcut, menu, or CLI, and it remains available in Recent workspace. Default `false`. |
-| `keyEquivalent` | string? | One-character key for this workspace, held with the switch / assign / borrow modifiers (see `[settings.shortcuts]`). Omit to disable key-equivalent actions for it. |
+| `keyEquivalent` | string? | Enter one key name, such as `3` or `delete`. The modifiers in `[settings.shortcuts]` turn it into shortcuts to switch, assign, and borrow. Omit the key to disable these combinations for this workspace. |
 | `activateShortcut` | string? | Explicit override for the switch combo. |
 | `assignAppShortcut` | string? | Explicit override for the assign combo (add the focused app, keeping its other memberships, and switch here). |
 | `borrowShortcut` | string? | Explicit override for the borrow combo. |

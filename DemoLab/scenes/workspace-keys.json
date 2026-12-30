@@ -1,0 +1,249 @@
+{
+  "name": "workspace-keys",
+  "title": "One key, three actions",
+  "summary": "Give Chat the 3 key. Change the modifiers to switch, borrow, or add an app.",
+  "requires": {
+    "displays": 1
+  },
+  "setup": [
+    {
+      "kind": "clearOverlay"
+    },
+    {
+      "kind": "pointer",
+      "display": 0,
+      "x": 0.5,
+      "y": 0.5
+    },
+    {
+      "kind": "activateWorkspace",
+      "workspace": "Chat",
+      "profile": "Laptop"
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Chat"
+      ],
+      "exact": true
+    },
+    {
+      "kind": "activateWorkspace",
+      "workspace": "Write",
+      "profile": "Laptop"
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Editor",
+        "Docs"
+      ],
+      "exact": true
+    },
+    {
+      "kind": "activateApp",
+      "app": "Editor"
+    },
+    {
+      "kind": "cli",
+      "args": [
+        "layout",
+        "balance"
+      ]
+    },
+    {
+      "kind": "beat",
+      "ms": 1850
+    },
+    {
+      "kind": "saveLayout",
+      "text": "home"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "chapter",
+      "text": "Workspace Keys"
+    },
+    {
+      "kind": "caption",
+      "text": "How much can you do with the 3 key?"
+    },
+    {
+      "kind": "beat",
+      "ms": 430
+    },
+    {
+      "kind": "key",
+      "chord": "ctrl + alt + shift - 3"
+    },
+    {
+      "kind": "waitWorkspace",
+      "workspace": "Chat"
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Chat"
+      ],
+      "exact": true
+    },
+    {
+      "kind": "caption",
+      "text": "Switch to Chat, then come back."
+    },
+    {
+      "kind": "beat",
+      "ms": 620
+    },
+    {
+      "kind": "key",
+      "chord": "ctrl + alt + shift - 1"
+    },
+    {
+      "kind": "waitWorkspace",
+      "workspace": "Write"
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Editor",
+        "Docs"
+      ],
+      "exact": true
+    },
+    {
+      "kind": "assertLayout",
+      "text": "home"
+    },
+    {
+      "kind": "beat",
+      "ms": 520
+    },
+    {
+      "kind": "caption",
+      "text": "Change the modifiers to borrow Chat beside the draft."
+    },
+    {
+      "kind": "key",
+      "chord": "ctrl + alt + cmd - 3"
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Editor",
+        "Docs",
+        "Chat"
+      ],
+      "exact": true
+    },
+    {
+      "kind": "beat",
+      "ms": 890
+    },
+    {
+      "kind": "key",
+      "chord": "ctrl + alt + cmd - 3"
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Editor",
+        "Docs"
+      ],
+      "exact": true
+    },
+    {
+      "kind": "assertLayout",
+      "text": "home"
+    },
+    {
+      "kind": "activateApp",
+      "app": "Editor"
+    },
+    {
+      "kind": "caption",
+      "text": "One more combination adds the editor to Chat."
+    },
+    {
+      "kind": "key",
+      "chord": "alt + shift + cmd - 3"
+    },
+    {
+      "kind": "expectEnabled",
+      "app": "Tatami",
+      "identifier": "confirm-assignment",
+      "enabled": true
+    },
+    {
+      "kind": "beat",
+      "ms": 1020
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "confirm-assignment",
+      "activate": false
+    },
+    {
+      "kind": "waitWorkspace",
+      "workspace": "Chat"
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Chat",
+        "Editor"
+      ],
+      "exact": true
+    },
+    {
+      "kind": "expectAssignment",
+      "app": "Editor",
+      "workspace": "Chat",
+      "profile": "Laptop"
+    },
+    {
+      "kind": "expectAssignment",
+      "app": "Editor",
+      "workspace": "Write",
+      "profile": "Laptop"
+    },
+    {
+      "kind": "beat",
+      "ms": 980
+    },
+    {
+      "kind": "caption",
+      "text": "The editor is still here when you switch back."
+    },
+    {
+      "kind": "key",
+      "chord": "ctrl + alt + shift - 1"
+    },
+    {
+      "kind": "waitWorkspace",
+      "workspace": "Write"
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Editor",
+        "Docs"
+      ],
+      "exact": true
+    },
+    {
+      "kind": "assertLayout",
+      "text": "home"
+    },
+    {
+      "kind": "beat",
+      "ms": 1460
+    }
+  ],
+  "openingApps": [
+    "Editor",
+    "Docs"
+  ]
+}

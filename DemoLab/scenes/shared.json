@@ -1,7 +1,7 @@
 {
   "name": "shared",
-  "title": "One status window across tasks",
-  "summary": "A shared Always on Top window stays visible across workspaces.",
+  "title": "Keep a status window visible",
+  "summary": "A shared status panel stays above the design, the review, and a zoomed window.",
   "requires": {
     "displays": 1
   },
@@ -74,11 +74,11 @@
   "steps": [
     {
       "kind": "chapter",
-      "text": "SHARED APPS"
+      "text": "Shared Apps"
     },
     {
       "kind": "caption",
-      "text": "A shared Always on Top window stays visible across workspaces."
+      "text": "Can one panel follow me across tasks?"
     },
     {
       "kind": "click",
@@ -93,6 +93,10 @@
     {
       "kind": "beat",
       "ms": 1200
+    },
+    {
+      "kind": "caption",
+      "text": "The shared panel stays visible when you switch to Review."
     },
     {
       "kind": "key",
@@ -120,7 +124,7 @@
     },
     {
       "kind": "caption",
-      "text": "The shared window remains visible even over a zoomed tile."
+      "text": "Always on Top keeps it above a zoomed window too."
     },
     {
       "kind": "activateApp",

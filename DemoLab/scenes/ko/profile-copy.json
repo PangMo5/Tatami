@@ -1,74 +1,90 @@
 {
-  "name": "profile-copy",
-  "title": "기존 구성 재사용하기",
-  "summary": "설정 창에서 프로필을 복제하고 포함할 작업 공간을 검토해요.",
-  "requires": {
-    "displays": 1
+  "name" : "profile-copy",
+  "requires" : {
+    "displays" : 1
   },
-  "setup": [
+  "setup" : [
     {
-      "kind": "clearOverlay"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "prepareSettings"
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "text:Laptop"
+      "kind" : "prepareSettings"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "text:Laptop",
+      "kind" : "click"
     }
   ],
-  "steps": [
+  "steps" : [
     {
-      "kind": "chapter",
-      "text": "기존 구성 재사용"
+      "kind" : "chapter",
+      "text" : "복제"
     },
     {
-      "kind": "caption",
-      "text": "프로필을 오른쪽 클릭해 복제를 선택해요."
+      "kind" : "caption",
+      "text" : "지금 설정을 유지하면서 새 조합을 시험하려면?"
     },
     {
-      "kind": "beat",
-      "ms": 1400
+      "kind" : "beat",
+      "ms" : 240
     },
     {
-      "kind": "rightClick",
-      "app": "Tatami",
-      "identifier": "text:Laptop"
+      "app" : "Tatami",
+      "identifier" : "text:Laptop",
+      "kind" : "rightClick"
     },
     {
-      "kind": "beat",
-      "ms": 1100
+      "kind" : "beat",
+      "ms" : 680
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "title:복제"
+      "kind" : "caption",
+      "text" : "프로필을 오른쪽 클릭하고 ‘복제’를 선택하세요."
     },
     {
-      "kind": "caption",
-      "text": "복제할 작업 공간과 설정을 골라요."
+      "app" : "Tatami",
+      "identifier" : "title:복제",
+      "kind" : "click"
     },
     {
-      "kind": "beat",
-      "ms": 2600
+      "kind" : "beat",
+      "ms" : 1410
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "button:복제"
+      "kind" : "caption",
+      "text" : "가져올 작업 공간과 설정을 고르세요."
     },
     {
-      "kind": "expectProfileCount",
-      "count": 3
+      "kind" : "beat",
+      "ms" : 2600
     },
     {
-      "kind": "caption",
-      "text": "새 프로필은 원본과 별개로 편집할 수 있어요."
+      "app" : "Tatami",
+      "identifier" : "button:복제",
+      "kind" : "click"
     },
     {
-      "kind": "beat",
-      "ms": 2300
+      "count" : 3,
+      "kind" : "expectProfileCount"
+    },
+    {
+      "kind" : "caption",
+      "text" : "원본은 그대로 두고 복사본을 편집할 수 있어요."
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2300
     }
-  ]
+  ],
+  "summary" : "잘 쓰고 있는 프로필에서 필요한 것만 복사해 새 구성을 시험해 보세요.",
+  "title" : "프로필 복제"
 }

@@ -59,8 +59,8 @@ struct Publication {
       )
     }
     guard let hero = manifest["assets"].array.first(where: { $0["scene"].str == "tour" }) else { throw ToolError("Missing tour") }
-    text = replacing(#"(?s)<!-- DEMO-SETTINGS:tour:START -->.*?<!-- DEMO-SETTINGS:tour:END -->"#, in: text) { _ in
-      "<!-- DEMO-SETTINGS:tour:START -->" + gallery.settingsLinks(hero) + "<!-- DEMO-SETTINGS:tour:END -->"
+    text = replacing(#"(?s)<!-- DEMO-STEPS:tour:START -->.*?<!-- DEMO-STEPS:tour:END -->"#, in: text) { _ in
+      "<!-- DEMO-STEPS:tour:START -->" + gallery.walkthrough(hero) + "<!-- DEMO-STEPS:tour:END -->"
     }
     for kind in ["video", "poster"] {
       let name = hero[kind].str

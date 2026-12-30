@@ -14,21 +14,34 @@ struct CanvasView: View {
 
   var body: some View {
     DemoWindow {
-      DemoTitle("Launch page", symbol: "square.stack.3d.up", accent: .purple, subtitle: "Canvas / Live preview")
-      Spacer()
+      Image(systemName: "safari").foregroundStyle(.secondary)
+      Text(verbatim: "localhost:4321/walks/07")
+        .font(.system(size: 12, weight: .medium, design: .monospaced))
+        .truncationMode(.middle)
+        .lineLimit(1)
+        .padding(.horizontal, 14).padding(.vertical, 5)
+        .frame(maxWidth: .infinity)
+        .background(Color.primary.opacity(0.06), in: .capsule)
       Button("Export") { exportPreview() }.accessibilityIdentifier("canvas.export")
       ForEach(["cobalt", "sand", "forest"], id: \.self) { theme in
-        Button { session.update { $0.designTheme = theme } } label: { Text(DemoTheme.name(theme)) }
+        Button { session.update { $0.designTheme = theme } } label: {
+          Circle().fill(theme == "cobalt" ? Color.blue : theme == "sand" ? Color.orange : Color.green)
+            .frame(width: 15, height: 15)
+            .padding(3).overlay { Circle().strokeBorder(
+              Color.primary.opacity(session.story.designTheme == theme ? 0.6 : 0),
+              lineWidth: 1.5,
+            ) }
+        }.buttonStyle(.plain)
+          .accessibilityLabel(Text(DemoTheme.name(theme)))
           .accessibilityIdentifier("canvas.\(theme)")
-          .buttonStyle(.bordered)
-          .tint(session.story.designTheme == theme ? Color.purple : Color.gray)
+          .help(Text(DemoTheme.name(theme)))
       }
     } content: {
       ScrollView {
         PagePreview(headline: session.story.headline, bodyText: session.story.body, theme: session.story.designTheme)
       }.background(Color(red: 0.08, green: 0.09, blue: 0.13))
     } status: {
-      StoryStatus("Live from the saved draft", error: session.error)
+      StoryStatus("Linked to the saved draft", error: session.error)
       Spacer()
       Text("\(String(localized: DemoTheme.name(session.story.designTheme))) · Revision \(session.story.revision)")
     }.onAppear { session.start() }
@@ -83,58 +96,44 @@ private struct PagePreview: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 32) {
+    VStack(spacing: 0) {
       HStack {
-        Label("FORM / FIELD", systemImage: "square.grid.2x2.fill").font(.system(size: 13, weight: .semibold))
+        Label("FIELD CLUB", systemImage: "aperture")
+          .font(.system(size: 15, weight: .bold, design: .rounded))
         Spacer()
-        Text("Product     Journal").font(.system(size: 12))
-      }.foregroundStyle(.white.opacity(0.65))
-      Text("ROOM TO THINK").font(.system(size: 12, weight: .semibold)).tracking(2).foregroundStyle(tint).padding(.top, 32)
-      Text(headline).font(.system(size: 48, weight: .semibold)).tracking(-2).foregroundStyle(.white).fixedSize(
-        horizontal: false,
-        vertical: true,
-      )
-      Text(bodyText).font(.system(size: 18)).lineSpacing(6).foregroundStyle(.white.opacity(0.65)).frame(
-        maxWidth: 640,
-        alignment: .leading,
-      )
-      HStack { Text("Find your flow").font(.system(size: 15, weight: .semibold))
-        Image(systemName: "arrow.up.right")
+        Text("RIVER SERIES   /   07")
+          .font(.system(size: 12, weight: .medium, design: .monospaced))
       }
-      .foregroundStyle(.black).padding(.horizontal, 22).padding(.vertical, 14).background(tint, in: Capsule())
-      WorkspaceArtwork(tint: tint).frame(height: 240).padding(.top, 12)
-      HStack(spacing: 26) {
-        PreviewDetail("01", "A place to begin", "Bring the tools for this task together.")
-        PreviewDetail("02", "A place to return", "Keep the arrangement that works for you.")
-      }
-    }.padding(40).frame(maxWidth: .infinity, alignment: .leading)
-  }
-}
+      .foregroundStyle(.white)
+      .padding(.horizontal, 28)
+      .padding(.vertical, 18)
 
-// MARK: - WorkspaceArtwork
-
-private struct WorkspaceArtwork: View {
-  let tint: Color
-
-  var body: some View {
-    GeometryReader { proxy in
-      HStack(spacing: 12) {
+      VStack(alignment: .leading, spacing: 0) {
+        RiverPrint(theme: theme).aspectRatio(2, contentMode: .fit)
         VStack(alignment: .leading, spacing: 15) {
-          HStack(spacing: 5) { ForEach(0..<3) { _ in Circle().fill(.white.opacity(0.28)).frame(width: 6, height: 6) } }
-          RoundedRectangle(cornerRadius: 5).fill(tint).frame(width: proxy.size.width * 0.22, height: 16)
-          RoundedRectangle(cornerRadius: 4).fill(.white.opacity(0.15)).frame(height: 8)
-          RoundedRectangle(cornerRadius: 4).fill(.white.opacity(0.10)).frame(width: proxy.size.width * 0.25, height: 8)
-          Spacer()
-          Text("YOUR WORK").font(.system(size: 10, weight: .medium)).tracking(2).foregroundStyle(.white.opacity(0.4))
-        }.padding(24).frame(maxWidth: .infinity).background(.white.opacity(0.06), in: .rect(cornerRadius: 18))
-        VStack(spacing: 12) {
-          RoundedRectangle(cornerRadius: 18).fill(tint.opacity(0.22))
-            .overlay(Image(systemName: "sparkle").font(.system(size: 40)).foregroundStyle(tint))
-          RoundedRectangle(cornerRadius: 18).fill(.white.opacity(0.05))
-            .overlay(Image(systemName: "text.alignleft").font(.system(size: 28)).foregroundStyle(.white.opacity(0.45)))
-        }.frame(width: proxy.size.width * 0.35)
+          HStack {
+            Label("PHOTO WALK", systemImage: "camera.aperture").tracking(1)
+            Spacer()
+            Text("One hour")
+          }.font(.system(size: 14, weight: .semibold)).foregroundStyle(tint)
+          Text(headline).font(.system(size: 45, weight: .bold, design: .serif)).tracking(-1.4)
+            .lineLimit(3).minimumScaleFactor(0.65).foregroundStyle(.white)
+          Text(bodyText).font(.system(size: 19)).lineSpacing(5).foregroundStyle(.white.opacity(0.86))
+            .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 670, alignment: .leading)
+          Label("Join the walk", systemImage: "arrow.up.right")
+            .font(.system(size: 16, weight: .semibold)).foregroundStyle(.black)
+            .padding(.horizontal, 21).padding(.vertical, 12).background(tint, in: Capsule()).padding(.top, 4)
+        }.padding(29)
       }
-    }
+      .background(Color.white.opacity(0.045))
+      .clipShape(.rect(cornerRadius: 19))
+      .overlay { RoundedRectangle(cornerRadius: 19).strokeBorder(.white.opacity(0.12)) }
+      .padding(.horizontal, 24)
+      HStack(spacing: 28) {
+        PreviewDetail("mappin.and.ellipse", "Meet", "North footbridge")
+        PreviewDetail("camera", "Bring", "Camera or phone")
+      }.padding(30)
+    }.frame(maxWidth: 940, alignment: .leading).frame(maxWidth: .infinity)
   }
 }
 
@@ -153,7 +152,7 @@ private struct PreviewDetail: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      Text(number).font(.system(size: 12)).foregroundStyle(.white.opacity(0.4))
+      Image(systemName: number).font(.system(size: 16)).foregroundStyle(.white.opacity(0.4))
       Text(title).font(.system(size: 18, weight: .medium)).foregroundStyle(.white)
       Text(description).font(.system(size: 14)).foregroundStyle(.white.opacity(0.55))
     }.frame(maxWidth: .infinity, alignment: .leading)

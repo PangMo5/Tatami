@@ -8,6 +8,14 @@
       "kind" : "clearOverlay"
     },
     {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
       "kind" : "prepareSettings"
     },
     {
@@ -39,18 +47,18 @@
       "kind" : "click"
     },
     {
-      "kind" : "clipboard",
-      "text" : "{\n  \"workspaces\": [\n    {\n      \"name\": \"Design review\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Canvas\",\n        \"dev.PangMo5.DemoLab.Docs\",\n        \"dev.PangMo5.DemoLab.Review\"\n      ],\n      \"stackGroups\": [\n        {\n          \"name\": \"Reference\",\n          \"stackedBundleIdentifiers\": [\n            \"dev.PangMo5.DemoLab.Docs\",\n            \"dev.PangMo5.DemoLab.Review\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"Writing\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Editor\"\n      ]\n    },\n    {\n      \"name\": \"Conversation\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Chat\"\n      ]\n    },\n    {\n      \"name\": \"Quick notes\",\n      \"kind\": \"scratchpad\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Notes\"\n      ]\n    }\n  ]\n}\n"
+      "kind" : "beat",
+      "ms" : 480
     }
   ],
   "steps" : [
     {
       "kind" : "chapter",
-      "text" : "AI 规划 / 示例建议"
+      "text" : "AI 对话 · 示例回复"
     },
     {
       "kind" : "caption",
-      "text" : "打开 AI 规划，选择工作流标签或粘贴方案结果。"
+      "text" : "已经在和 AI 讨论这个项目了？"
     },
     {
       "kind" : "saveLayout",
@@ -64,7 +72,53 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1000
+      "ms" : 1210
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:写作与研究",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 930
+    },
+    {
+      "kind" : "caption",
+      "text" : "告诉 AI 你想给主窗口多留些空间。"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:主应用占更大屏幕空间",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1580
+    },
+    {
+      "kind" : "caption",
+      "text" : "复制提示词，以便粘贴到当前对话中。"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:1. 复制提示词",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2040
+    },
+    {
+      "kind" : "clipboard",
+      "text" : "{\n  \"workspaces\" : [\n    {\n      \"bundleIdentifiers\" : [\n        \"dev.PangMo5.DemoLab.Canvas\",\n        \"dev.PangMo5.DemoLab.Docs\",\n        \"dev.PangMo5.DemoLab.Review\"\n      ],\n      \"kind\" : \"workspace\",\n      \"name\" : \"设计评审\",\n      \"stackGroups\" : [\n        {\n          \"name\" : \"参考资料\",\n          \"stackedBundleIdentifiers\" : [\n            \"dev.PangMo5.DemoLab.Docs\",\n            \"dev.PangMo5.DemoLab.Review\"\n          ]\n        }\n      ]\n    },\n    {\n      \"bundleIdentifiers\" : [\n        \"dev.PangMo5.DemoLab.Editor\"\n      ],\n      \"kind\" : \"workspace\",\n      \"name\" : \"写作\"\n    },\n    {\n      \"bundleIdentifiers\" : [\n        \"dev.PangMo5.DemoLab.Chat\"\n      ],\n      \"kind\" : \"workspace\",\n      \"name\" : \"沟通\"\n    },\n    {\n      \"bundleIdentifiers\" : [\n        \"dev.PangMo5.DemoLab.Notes\"\n      ],\n      \"kind\" : \"scratchpad\",\n      \"name\" : \"速记\"\n    }\n  ]\n}"
+    },
+    {
+      "kind" : "caption",
+      "text" : "粘贴示例 JSON 回复。"
     },
     {
       "activate" : false,
@@ -73,18 +127,22 @@
       "kind" : "click"
     },
     {
+      "kind" : "beat",
+      "ms" : 1040
+    },
+    {
       "app" : "Tatami",
-      "identifier" : "text:Design review",
+      "identifier" : "text:设计评审",
       "kind" : "expectValue",
-      "value" : "Design review"
+      "value" : "设计评审"
     },
     {
       "kind" : "beat",
-      "ms" : 1500
+      "ms" : 490
     },
     {
       "kind" : "caption",
-      "text" : "先检查建议的工作区、堆叠组和暂存区。"
+      "text" : "检查工作区、堆叠组和暂存区。"
     },
     {
       "app" : "Tatami",
@@ -109,7 +167,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "替换当前草稿前先确认。"
+      "text" : "替换草稿前再次确认。"
     },
     {
       "kind" : "beat",
@@ -123,7 +181,7 @@
     },
     {
       "app" : "Tatami",
-      "identifier" : "text:Design review",
+      "identifier" : "text:设计评审",
       "kind" : "hover"
     },
     {
@@ -132,13 +190,13 @@
     },
     {
       "kind" : "caption",
-      "text" : "只修改草稿，实际桌面保持不变。"
+      "text" : "草稿已更新，桌面上的窗口保持原位。"
     },
     {
       "kind" : "beat",
       "ms" : 2200
     }
   ],
-  "summary" : "验证包含堆叠组和暂存区的示例 AI 方案，并在不影响桌面的情况下应用到草稿。",
-  "title" : "检查建议的配置"
+  "summary" : "复制提示词，方便在了解项目的对话中使用。视频未向外部服务发送内容，而是粘贴示例回复来查看堆叠组和暂存区。",
+  "title" : "在现有的 AI 对话中请求建议"
 }

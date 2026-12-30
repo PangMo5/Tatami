@@ -14,12 +14,14 @@ struct NotesView: View {
 
   var body: some View {
     DemoWindow {
-      DemoTitle("Launch checklist", symbol: "checklist", accent: .orange, subtitle: "Notes")
+      DemoTitle("To-do list", symbol: "checklist", accent: .orange, subtitle: "Notes")
       Spacer()
     } content: {
       ScrollView {
         VStack(alignment: .leading, spacing: 28) {
-          StoryHeading("FOLLOW-UP", "Before we share it.", "Keep the next small steps beside the work.")
+          StoryHeading("SATURDAY", "Photo walk", "A short list for the team.")
+          ProgressView(value: Double(session.story.tasks.filter(\.done).count), total: Double(max(1, session.story.tasks.count)))
+            .tint(.orange)
           VStack(spacing: 18) {
             ForEach(session.story.tasks) { item in
               ChecklistRow(item: item) {
@@ -39,8 +41,8 @@ struct NotesView: View {
             Button("Add") { addTask() }.disabled(newTask.trimmingCharacters(in: .whitespaces).isEmpty)
               .accessibilityIdentifier("notes.add")
           }.padding(13).background(Color.orange.opacity(0.055), in: .rect(cornerRadius: 10))
-          Text("A good follow-up is small enough to do next.").font(.system(size: 14)).foregroundStyle(.secondary)
-        }.padding(26)
+          Text("Before we head out, check that everyone has the route.").font(.system(size: 14)).foregroundStyle(.secondary)
+        }.padding(26).frame(maxWidth: 680, alignment: .leading).frame(maxWidth: .infinity)
       }.background(Color(nsColor: .textBackgroundColor))
     } status: {
       StoryStatus("Saved locally", error: session.error)
@@ -79,7 +81,8 @@ private struct ChecklistRow: View {
           : Color.secondary)
         Text(item.text).strikethrough(item.done).foregroundStyle(item.done ? Color.secondary : Color.primary)
         Spacer(minLength: 0)
-      }.font(.system(size: 18)).frame(maxWidth: .infinity, alignment: .leading)
+      }.font(.system(size: 19)).frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14).background(Color.orange.opacity(item.done ? 0.03 : 0.085), in: .rect(cornerRadius: 9))
     }.buttonStyle(.plain).accessibilityIdentifier("notes.task.\(item.id)")
   }
 }

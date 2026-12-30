@@ -1,775 +1,789 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "A Shared Always on Top monitor receives real workspace and HUD hook events.": {
-      "en": "A Shared Always on Top monitor receives real workspace and HUD hook events.",
-      "ko": "항상 위에 둔 공용 상태 창에 실제 작업 공간·화면 알림 훅 이벤트가 도착해요.",
-      "ja": "常に手前に置いた共有の状態ウインドウに、実際のワークスペースと操作フィードバックのフックが届きます。",
-      "zh-Hans": "置顶的共享状态窗口接收实际的工作区和操作反馈钩子事件。",
-      "zh-Hant": "置頂的共用狀態視窗接收實際的工作空間與操作回饋掛鉤事件。"
+    "A helper edits gapInner in the live configuration. Compare a wide gap with a narrow one.": {
+      "en": "A helper edits gapInner in the live configuration. Compare a wide gap with a narrow one.",
+      "ko": "스크립트로 config.toml의 gapInner를 바꿔서 창 사이 간격을 비교해 보세요.",
+      "ja": "スクリプトでconfig.tomlのgapInnerを書き換え、ウインドウの間隔を比較します。",
+      "zh-Hans": "用脚本修改 config.toml 中的 gapInner，对比不同的窗口间距。",
+      "zh-Hant": "用腳本修改 config.toml 中的 gapInner，比較不同的視窗間距。"
     },
-    "A new window splits the space beside the focused window.": {
-      "en": "A new window splits the space beside the focused window.",
-      "ko": "새 창을 열면 선택한 창의 영역을 나눠 함께 배치해요.",
-      "ja": "新しいウインドウは、選択中のウインドウの領域を分割して配置されます。",
-      "zh-Hans": "新窗口会分割当前选中窗口的区域，自动排列。",
-      "zh-Hant": "新視窗會分割目前選取視窗的區域，自動排列。"
+    "A hook passes the new workspace to this panel.": {
+      "en": "A hook passes the new workspace to this panel.",
+      "ko": "작업 공간을 바꾸면 훅이 새 이름을 상태 창에 전달해요.",
+      "ja": "切り替えると、フックが新しいワークスペース名をパネルに渡します。",
+      "zh-Hans": "切换时，钩子会把新工作区的名称传给面板。",
+      "zh-Hant": "切換時，Hook 會把新工作空間的名稱傳給面板。"
     },
-    "A profile changes the workspace set and restores the arrangement belonging to that context.": {
-      "en": "A profile changes the workspace set and restores the arrangement belonging to that context.",
-      "ko": "프로필을 바꾸면 작업 공간 구성과 해당 상황에 맞는 배치가 돌아와요.",
-      "ja": "プロファイルを切り替えると、作業環境に合ったワークスペースと配置が戻ります。",
-      "zh-Hans": "切换配置方案，恢复适合当前场景的工作区组合和布局。",
-      "zh-Hant": "切換設定組合，還原適合目前情境的工作空間與排列。"
+    "A shared status panel stays above the design, the review, and a zoomed window.": {
+      "en": "A shared status panel stays above the design, the review, and a zoomed window.",
+      "ko": "상태 창을 공용 앱으로 지정하고 항상 위에 두면 작업을 바꾸거나 창을 확대해도 보여요.",
+      "ja": "共有アプリを常に手前に表示しておけば、作業を切り替えても拡大しても状況を確認できます。",
+      "zh-Hans": "将状态面板设为置顶的共享应用。切换任务或放大窗口时也能看到它。",
+      "zh-Hant": "將狀態面板設為置頂的共用 App。切換工作或放大視窗時也能看到它。"
     },
-    "A scratchpad opens only when you borrow it.": {
-      "en": "A scratchpad opens only when you borrow it.",
-      "ko": "임시 작업 공간은 빌려올 때만 열려요.",
-      "ja": "スクラッチパッドは、借りる操作でのみ表示できます。",
-      "zh-Hans": "临时工作区只在借用时打开。",
-      "zh-Hant": "暫存工作空間只會在借用時開啟。"
+    "A virtual display connects in the test Mac. Tatami matches a profile by display count and switches back when it disconnects.": {
+      "en": "A virtual display connects in the test Mac. Tatami matches a profile by display count and switches back when it disconnects.",
+      "ko": "테스트용 Mac에 가상 디스플레이를 연결해요. 화면 수에 맞춰 프로필이 바뀌고, 분리하면 원래 배치로 돌아와요.",
+      "ja": "テスト用Macに仮想ディスプレイを接続します。画面の数に応じてプロファイルが切り替わり、外すと元の配置に戻ります。",
+      "zh-Hans": "在测试用 Mac 上连接虚拟显示器。Tatami 会按显示器数量切换配置方案，断开后恢复原布局。",
+      "zh-Hant": "在測試用 Mac 上連接虛擬顯示器。Tatami 會依顯示器數量切換設定組合，拔除後恢復原本的佈局。"
     },
-    "A shared Always on Top window stays visible across workspaces.": {
-      "en": "A shared Always on Top window stays visible across workspaces.",
-      "ko": "공용 앱을 항상 위로 두면 어느 작업 공간에서도 보여요.",
-      "ja": "共有アプリを最前面表示にすると、どのワークスペースでも表示されます。",
-      "zh-Hans": "将共享应用设为始终置顶，在每个工作区都能看到它。",
-      "zh-Hant": "將共用 App 設為保持最上層，在每個工作空間都能看到它。"
+    "AI conversation · Sample reply": {
+      "en": "AI conversation · Sample reply",
+      "ko": "AI 대화 · 예시 응답",
+      "ja": "AI との会話 · 回答例",
+      "zh-Hans": "AI 对话 · 示例回复",
+      "zh-Hant": "AI 對話 · 回覆範例"
     },
-    "A shortcut switches to another workspace and its apps.": {
-      "en": "A shortcut switches to another workspace and its apps.",
-      "ko": "단축키로 작업 공간과 그 안의 앱을 함께 전환해요.",
-      "ja": "ショートカットで、ワークスペースと使用するアプリをまとめて切り替えます。",
-      "zh-Hans": "用快捷键切换工作区及其中的应用。",
-      "zh-Hant": "用快速鍵切換工作空間及其中的 App。"
+    "Accept the draft. Your windows stay put.": {
+      "en": "Accept the draft. Your windows stay put.",
+      "ko": "초안을 적용해도 아직 창은 움직이지 않아요.",
+      "ja": "下書きを反映しても、ウインドウはまだ動きません。",
+      "zh-Hans": "采用草稿后，窗口仍在原位。",
+      "zh-Hant": "套用草稿後，視窗仍留在原位。"
     },
-    "A small script edits the real gap setting. Tatami reloads it without a restart.": {
-      "en": "A small script edits the real gap setting. Tatami reloads it without a restart.",
-      "ko": "작은 스크립트로 실제 창 간격을 바꿔요. Tatami를 다시 실행할 필요가 없어요.",
-      "ja": "小さなスクリプトで実際の余白を変更します。Tatami の再起動は不要です。",
-      "zh-Hans": "用小脚本修改实际的窗口间距，无需重启 Tatami。",
-      "zh-Hant": "用小型指令稿修改實際的視窗間距，不必重新啟動 Tatami。"
+    "Already talking to AI about this project?": {
+      "en": "Already talking to AI about this project?",
+      "ko": "이미 AI와 이 작업을 의논하고 있다면?",
+      "ja": "この作業をすでに AI に相談しているなら？",
+      "zh-Hans": "已经在和 AI 讨论这个项目了？",
+      "zh-Hant": "已經在和 AI 討論這個專案了嗎？"
     },
-    "A workspace chain changes both displays.": {
-      "en": "A workspace chain changes both displays.",
-      "ko": "작업 공간 체인으로 두 화면을 함께 바꿔요.",
-      "ja": "ワークスペースチェーンで、両方の画面を切り替えます。",
-      "zh-Hans": "用工作区链一起切换两个显示器。",
-      "zh-Hant": "用工作空間鏈一起切換兩部顯示器。"
-    },
-    "A workspace shortcut switches the whole set of apps.": {
-      "en": "A workspace shortcut switches the whole set of apps.",
-      "ko": "작업 공간 단축키로 사용하는 앱 구성을 한 번에 바꿔요.",
-      "ja": "ショートカット一つで、表示するアプリの組み合わせを切り替えます。",
-      "zh-Hans": "用工作区快捷键一次切换整组应用。",
-      "zh-Hant": "用工作空間快速鍵一次切換整組 App。"
-    },
-    "AI PLANNING / EXAMPLE PROPOSAL": {
-      "en": "AI PLANNING / EXAMPLE PROPOSAL",
-      "ko": "AI 구성 / 예시 제안",
-      "ja": "AI による構成 / 提案例",
-      "zh-Hans": "AI 规划 / 示例建议",
-      "zh-Hant": "AI 規劃 / 範例建議"
-    },
-    "ALWAYS ON TOP": {
-      "en": "ALWAYS ON TOP",
+    "Always on Top": {
+      "en": "Always on Top",
       "ko": "항상 위",
       "ja": "常に手前",
       "zh-Hans": "置顶",
       "zh-Hant": "置頂"
     },
-    "APP MEMBERSHIP": {
-      "en": "APP MEMBERSHIP",
-      "ko": "앱 배정",
-      "ja": "アプリの割り当て",
-      "zh-Hans": "应用分配",
-      "zh-Hant": "App 指派"
+    "Always on Top keeps it above a zoomed window too.": {
+      "en": "Always on Top keeps it above a zoomed window too.",
+      "ko": "‘항상 위’로 두면 다른 창을 확대해도 보여요.",
+      "ja": "「常に手前」なら、ほかのウインドウを拡大しても見えます。",
+      "zh-Hans": "开启“置顶”后，放大其他窗口也不会挡住它。",
+      "zh-Hant": "開啟「置頂」後，放大其他視窗也不會擋住它。"
     },
-    "AUTO-OPEN": {
-      "en": "AUTO-OPEN",
+    "Ask Codex to suggest workspaces.": {
+      "en": "Ask Codex to suggest workspaces.",
+      "ko": "Codex에 작업 공간 초안을 요청해요.",
+      "ja": "Codex にワークスペースの構成案を依頼します。",
+      "zh-Hans": "让 Codex 生成工作区草稿。",
+      "zh-Hant": "請 Codex 建立工作空間草稿。"
+    },
+    "Ask for more room for your main window.": {
+      "en": "Ask for more room for your main window.",
+      "ko": "주로 쓰는 창을 넓게 보고 싶다고 알려 줘요.",
+      "ja": "メインのウインドウを広く使いたいと伝えます。",
+      "zh-Hans": "告诉 AI 你想给主窗口多留些空间。",
+      "zh-Hant": "告訴 AI 你希望主要視窗有更多空間。"
+    },
+    "Auto-open": {
+      "en": "Auto-open",
       "ko": "자동 열기",
       "ja": "自動で開く",
       "zh-Hans": "自动打开",
       "zh-Hant": "自動開啟"
     },
-    "AUTOMATIC TILING": {
-      "en": "AUTOMATIC TILING",
+    "Automatic tiling": {
+      "en": "Automatic tiling",
       "ko": "자동 타일링",
       "ja": "自動タイル表示",
       "zh-Hans": "自动平铺",
       "zh-Hant": "自動並排"
     },
-    "Activate the borrowed workspace to switch to it completely.": {
-      "en": "Activate the borrowed workspace to switch to it completely.",
-      "ko": "빌려온 작업 공간을 활성화하면 그 공간으로 완전히 전환해요.",
-      "ja": "借りているワークスペースを開くと、その作業へ完全に切り替わります。",
-      "zh-Hans": "激活借用的工作区，就会完全切换过去。",
-      "zh-Hant": "啟用借用的工作空間，就會完全切換過去。"
+    "Back at the desk. Do I have to rearrange everything?": {
+      "en": "Back at the desk. Do I have to rearrange everything?",
+      "ko": "모니터를 연결할 때마다 다시 정리해야 할까요?",
+      "ja": "デスクに戻るたびに、また並べ直す？",
+      "zh-Hans": "每次接上显示器，都要重新排列吗？",
+      "zh-Hant": "每次接上顯示器，都要重新排列嗎？"
     },
-    "Activating a workspace automatically opens its assigned apps.": {
-      "en": "Activating a workspace automatically opens its assigned apps.",
-      "ko": "작업 공간을 켜면 배정한 앱들이 자동으로 열려요.",
-      "ja": "ワークスペースを開くと、割り当てたアプリが自動で起動します。",
-      "zh-Hans": "激活工作区时，自动打开分配给它的应用。",
-      "zh-Hant": "啟用工作空間時，自動開啟指派給它的 App。"
+    "Back in Write, only the editor remains.": {
+      "en": "Back in Write, only the editor remains.",
+      "ko": "글쓰기로 돌아오면 편집기만 남아요.",
+      "ja": "執筆に戻ると、残っているのはエディタだけです。",
+      "zh-Hans": "回到写作工作区，只剩编辑器。",
+      "zh-Hant": "回到寫作工作空間，只剩編輯器。"
     },
-    "Activating the workspace applies the layout you just edited.": {
-      "en": "Activating the workspace applies the layout you just edited.",
-      "ko": "작업 공간을 켜면 방금 편집한 배치가 실제 창에 적용돼요.",
-      "ja": "ワークスペースを開くと、編集した配置が実際のウインドウに反映されます。",
-      "zh-Hans": "激活工作区后，刚才编辑的布局会应用到实际窗口。",
-      "zh-Hant": "啟用工作空間後，剛才編輯的排列會套用至實際視窗。"
+    "Back to the edit": {
+      "en": "Back to the edit",
+      "ko": "편집하던 화면 그대로",
+      "ja": "編集の続きに戻る",
+      "zh-Hans": "回到刚才的编辑现场",
+      "zh-Hant": "回到剛才的編輯畫面"
     },
-    "Activating the workspace tiles Canvas beside the stacked Reference tile.": {
-      "en": "Activating the workspace tiles Canvas beside the stacked Reference tile.",
-      "ko": "작업 공간을 열면 Canvas 옆에 Reference 스택 타일이 깔끔하게 배치돼요.",
-      "ja": "ワークスペースを開くと、Canvas の横に Reference のスタックタイルが並びます。",
-      "zh-Hans": "激活工作区后，Canvas 与 Reference 堆叠区域并排排列。",
-      "zh-Hant": "啟用工作空間後，Canvas 與 Reference 堆疊區域並排呈現。"
+    "Back to the same three windows, in the same places.": {
+      "en": "Back to the same three windows, in the same places.",
+      "ko": "방금 쓰던 창 세 개가 원래 자리에 돌아와요.",
+      "ja": "先ほどの3つのウインドウが元の位置に戻ります。",
+      "zh-Hans": "刚才的三个窗口都回到了原位。",
+      "zh-Hant": "剛才的三個視窗都回到原位。"
     },
-    "Add a follow-up in a borrow-only workspace. It is still there the next time you summon it.": {
-      "en": "Add a follow-up in a borrow-only workspace. It is still there the next time you summon it.",
-      "ko": "빌려오기 전용 임시 공간에 다음 할 일을 적어요. 다시 꺼내도 그대로 남아 있어요.",
-      "ja": "借りるための一時スペースに次の作業を残します。呼び出し直しても、そのままです。",
-      "zh-Hans": "在仅供借用的暂存区中记下待办事项，下次调出时仍然保留。",
-      "zh-Hant": "在僅供借用的暫存區記下待辦事項，下次叫出時仍然保留。"
+    "Balance keeps the rows and evens out their heights.": {
+      "en": "Balance keeps the rows and evens out their heights.",
+      "ko": "‘배치 균등’은 위아래 배치를 유지하고 높이만 맞춰요.",
+      "ja": "均等化すると、上下の並びを保ったまま高さがそろいます。",
+      "zh-Hans": "“均衡布局”会保留上下排列，让两个窗口等高。",
+      "zh-Hant": "「平衡佈局」會保留上下排列，讓兩個視窗等高。"
     },
-    "Adjust the split to give your editor more room.": {
-      "en": "Adjust the split to give your editor more room.",
-      "ko": "편집기에 공간을 더 주도록 비율을 바꿔요.",
-      "ja": "エディタを広く使えるように比率を調整します。",
-      "zh-Hans": "调整分割比例，为编辑器留出更多空间。",
-      "zh-Hant": "調整分割比例，為編輯器留出更多空間。"
+    "Balance or reset?": {
+      "en": "Balance or reset?",
+      "ko": "균등 배치와 초기화",
+      "ja": "均等化とリセット",
+      "zh-Hans": "均分与重置",
+      "zh-Hant": "平均分配與重設"
     },
-    "Always on Top keeps a window visible above other apps.": {
-      "en": "Always on Top keeps a window visible above other apps.",
-      "ko": "항상 위로 설정한 창은 다른 앱 위에 계속 보여요.",
-      "ja": "最前面表示にすると、ほかのアプリの手前にウインドウを保てます。",
-      "zh-Hans": "设为始终置顶的窗口会一直显示在其他应用上方。",
-      "zh-Hant": "設為保持最上層的視窗，會持續顯示在其他 App 上方。"
+    "Borrow": {
+      "en": "Borrow",
+      "ko": "빌려오기",
+      "ja": "借りる",
+      "zh-Hans": "借用",
+      "zh-Hant": "借用"
     },
-    "Always on Top keeps this window above the workspace.": {
-      "en": "Always on Top keeps this window above the workspace.",
-      "ko": "항상 위로 설정한 창은 작업 공간 위에 계속 보여요.",
-      "ja": "最前面表示にしたウインドウは、ワークスペースの手前に表示されます。",
-      "zh-Hans": "设为始终置顶的窗口会保持在工作区上方。",
-      "zh-Hant": "設為保持最上層的視窗，會持續顯示在工作空間上方。"
+    "Borrow Chat. The poster and notes make room.": {
+      "en": "Borrow Chat. The poster and notes make room.",
+      "ko": "채팅을 빌려오면 포스터와 노트가 자리를 내줘요.",
+      "ja": "チャットを借りると、ポスターとメモの隣に収まります。",
+      "zh-Hans": "借用聊天工作区，海报和笔记就会为它腾出空间。",
+      "zh-Hant": "借用聊天工作空間，海報和筆記就會讓出位置。"
     },
-    "Answer a teammate without replacing the canvas and reference you are using.": {
-      "en": "Answer a teammate without replacing the canvas and reference you are using.",
-      "ko": "보고 있던 Canvas와 참고 자료를 그대로 두고 동료에게 답해요.",
-      "ja": "Canvas と参考資料を開いたまま、同僚に返事をします。",
-      "zh-Hans": "保留正在使用的 Canvas 和参考资料，同时回复同事。",
-      "zh-Hant": "保留正在使用的 Canvas 和參考資料，同時回覆同事。"
+    "Borrow a conversation": {
+      "en": "Borrow a conversation",
+      "ko": "채팅 잠깐 빌려오기",
+      "ja": "チャットを少しだけ借りる",
+      "zh-Hans": "临时借用聊天工作区",
+      "zh-Hant": "暫時借用聊天工作空間"
     },
-    "Arrange it by hand": {
-      "en": "Arrange it by hand",
-      "ko": "마우스로 배치하기",
-      "ja": "マウスで並べる",
-      "zh-Hans": "用鼠标排列",
-      "zh-Hant": "用滑鼠排列"
+    "Borrow chat and edit with the answer in sight.": {
+      "en": "Borrow chat and edit with the answer in sight.",
+      "ko": "채팅을 옆에 빌려와 포스터에 시간을 적어요.",
+      "ja": "チャットを隣に借りて、時刻を見ながら編集します。",
+      "zh-Hans": "把聊天借到旁边，对照消息修改海报。",
+      "zh-Hant": "把聊天視窗借到旁邊，對照訊息修改海報。"
     },
-    "BORROW A WORKSPACE": {
-      "en": "BORROW A WORKSPACE",
-      "ko": "작업 공간 빌려오기",
-      "ja": "ワークスペースを借りる",
-      "zh-Hans": "借用工作区",
-      "zh-Hant": "借用工作空間"
+    "Borrow placement": {
+      "en": "Borrow placement",
+      "ko": "빌려올 위치",
+      "ja": "借りる位置",
+      "zh-Hans": "借用位置",
+      "zh-Hant": "借用位置"
     },
-    "BORROW PLACEMENT": {
-      "en": "BORROW PLACEMENT",
-      "ko": "빌려올 위치 선택",
-      "ja": "借りる位置を選ぶ",
-      "zh-Hans": "选择借用位置",
-      "zh-Hant": "選擇借用位置"
+    "Borrow the notepad here and jot down a task.": {
+      "en": "Borrow the notepad here and jot down a task.",
+      "ko": "임시 공간을 열어 할 일을 하나 적어 둬요.",
+      "ja": "一時スペースを開いて、タスクを書き留めます。",
+      "zh-Hans": "打开暂存区，记下一件待办事项。",
+      "zh-Hant": "叫出暫存區，記下一件待辦事項。"
     },
-    "Balance makes the rows equal and keeps them stacked.": {
-      "en": "Balance makes the rows equal and keeps them stacked.",
-      "ko": "배치 균등은 위아래 배치를 유지하고 두 창의 높이를 맞춰요.",
-      "ja": "均等化すると、上下の配置を保ったまま高さがそろいます。",
-      "zh-Hans": "均衡布局会保留上下排列，让两个窗口等高。",
-      "zh-Hant": "平衡佈局會保留上下排列，讓兩個視窗等高。"
+    "Both windows return to their previous sizes.": {
+      "en": "Both windows return to their previous sizes.",
+      "ko": "두 창 모두 아까 맞춰 둔 크기로 돌아와요.",
+      "ja": "どちらのウインドウも元の大きさに戻ります。",
+      "zh-Hans": "两个窗口都恢复到调整后的大小。",
+      "zh-Hant": "兩個視窗都恢復到調整後的大小。"
     },
-    "Balance the current arrangement or reset the layout from the keyboard.": {
-      "en": "Balance the current arrangement or reset the layout from the keyboard.",
-      "ko": "단축키로 현재 배치를 고르게 맞추거나 기본 배치로 되돌려요.",
-      "ja": "キー操作で今の配置のままサイズをそろえたり、レイアウトをリセットしたりできます。",
-      "zh-Hans": "用快捷键均衡当前布局，或恢复默认布局。",
-      "zh-Hant": "使用快速鍵平衡目前的佈局，或還原預設佈局。"
+    "Can I arrange a workspace before I switch to it?": {
+      "en": "Can I arrange a workspace before I switch to it?",
+      "ko": "작업 공간을 열기 전에 배치를 바꾸려면?",
+      "ja": "切り替える前に配置を変えられる？",
+      "zh-Hans": "能在切换工作区之前调整布局吗？",
+      "zh-Hant": "能在切換工作空間前調整佈局嗎？"
     },
-    "Borrow adds another workspace beside the current one.": {
-      "en": "Borrow adds another workspace beside the current one.",
-      "ko": "빌려오기로 다른 작업 공간을 현재 작업 옆에 띄워요.",
-      "ja": "借りる機能で、別のワークスペースを今の作業の隣に表示します。",
-      "zh-Hans": "用借用功能，把另一个工作区显示在当前工作区旁边。",
-      "zh-Hant": "用借用功能，將另一個工作空間顯示在目前的工作空間旁。"
+    "Can I keep my checklist in sight?": {
+      "en": "Can I keep my checklist in sight?",
+      "ko": "체크리스트를 보면서 작업하려면?",
+      "ja": "チェックリストを見ながら作業するには？",
+      "zh-Hans": "怎样让清单一直显示在眼前？",
+      "zh-Hant": "怎麼讓清單一直留在眼前？"
     },
-    "Borrow another workspace without leaving the current task.": {
-      "en": "Borrow another workspace without leaving the current task.",
-      "ko": "현재 작업을 유지하면서 다른 작업 공간을 옆에 빌려와요.",
-      "ja": "今の作業を続けながら、別のワークスペースを隣へ借りられます。",
-      "zh-Hans": "无需离开当前任务，就能借用另一个工作区。",
-      "zh-Hant": "不必離開目前工作，就能借用另一個工作空間。"
+    "Can I open a second note without covering the poster?": {
+      "en": "Can I open a second note without covering the poster?",
+      "ko": "포스터를 가리지 않고 노트를 하나 더 열려면?",
+      "ja": "ポスターを隠さずに、もう1つメモを開くには？",
+      "zh-Hans": "想再开一份笔记，又不挡住海报？",
+      "zh-Hant": "想再開一份筆記，又不擋住海報？"
     },
-    "Borrow can also place a workspace below the current one.": {
-      "en": "Borrow can also place a workspace below the current one.",
-      "ko": "현재 작업 공간 아래쪽으로 빌려올 수도 있어요.",
-      "ja": "今のワークスペースの下側に借りることもできます。",
-      "zh-Hans": "也可以把借用的工作区放在当前工作区下方。",
-      "zh-Hant": "也可以將借用的工作空間放在目前工作空間下方。"
+    "Can I reply while looking at the poster?": {
+      "en": "Can I reply while looking at the poster?",
+      "ko": "포스터를 보면서 답장하려면?",
+      "ja": "ポスターを見ながら返信するには？",
+      "zh-Hans": "怎样边看海报边回复？",
+      "zh-Hant": "怎麼邊看海報邊回覆？"
     },
-    "Borrow the scratchpad again; its apps keep their contents.": {
-      "en": "Borrow the scratchpad again; its apps keep their contents.",
-      "ko": "다시 빌려와도 앱에서 작업한 내용은 그대로 남아 있어요.",
-      "ja": "もう一度借りると、アプリの作業内容がそのまま残っています。",
-      "zh-Hans": "再次借用时，应用中的内容仍然保留。",
-      "zh-Hant": "再次借用時，App 中的內容仍然保留。"
+    "Can I reply without losing my place?": {
+      "en": "Can I reply without losing my place?",
+      "ko": "답장하고 바로 여기로 돌아오려면?",
+      "ja": "返信して、すぐにここへ戻れる？",
+      "zh-Hans": "回完消息，怎么回到这里？",
+      "zh-Hant": "回完訊息，怎麼回到這裡？"
     },
-    "Bring a conversation alongside": {
-      "en": "Bring a conversation alongside",
-      "ko": "대화를 옆으로 가져오기",
-      "ja": "会話を横に呼び出す",
-      "zh-Hans": "把对话放到旁边",
-      "zh-Hant": "把對話放到旁邊"
+    "Can I reuse just part of another workspace?": {
+      "en": "Can I reuse just part of another workspace?",
+      "ko": "다른 작업 공간에서 설정 몇 개만 가져오려면?",
+      "ja": "別のワークスペースから一部だけ引き継ぐには？",
+      "zh-Hans": "只想借用另一个工作区的部分设置？",
+      "zh-Hant": "只想沿用另一個工作空間的部分設定？"
     },
-    "Build a focus session with the CLI": {
-      "en": "Build a focus session with the CLI",
-      "ko": "CLI로 집중할 환경 준비하기",
-      "ja": "CLI で集中できる環境を用意する",
-      "zh-Hans": "用 CLI 准备专注环境",
-      "zh-Hant": "用 CLI 準備專注環境"
+    "Can I try this without moving my windows?": {
+      "en": "Can I try this without moving my windows?",
+      "ko": "내 창을 움직이지 않고 먼저 볼 수 있을까요?",
+      "ja": "自分のウインドウを動かさずに試せる？",
+      "zh-Hans": "能先试试，不移动我的窗口吗？",
+      "zh-Hant": "能先試用，不移動我的視窗嗎？"
     },
-    "Build workspaces from your open apps, workflow tags, or optional AI planning.": {
-      "en": "Build workspaces from your open apps, workflow tags, or optional AI planning.",
-      "ko": "열려 있는 앱과 작업 태그, 또는 선택형 AI 제안으로 작업 공간을 구성해요.",
-      "ja": "開いているアプリや作業タグ、任意の AI 提案からワークスペースを組み立てます。",
-      "zh-Hans": "基于已打开应用、工作流标签或可选 AI 规划来组织工作区。",
-      "zh-Hant": "依已開啟 App、工作流程標籤或可選 AI 規劃來整理工作空間。"
+    "Can I use the same checklist on both displays?": {
+      "en": "Can I use the same checklist on both displays?",
+      "ko": "옆 화면에서도 같은 체크리스트를 볼 수 있을까요?",
+      "ja": "どちらの画面でも同じチェックリストを使える？",
+      "zh-Hans": "两块屏幕能共用同一份清单吗？",
+      "zh-Hant": "兩個螢幕都能用同一份清單嗎？"
     },
-    "COMMAND LINE": {
-      "en": "COMMAND LINE",
-      "ko": "커맨드라인",
+    "Can my start-of-day script arrange my windows too?": {
+      "en": "Can my start-of-day script arrange my windows too?",
+      "ko": "아침마다 실행하는 스크립트에 창 배치까지 넣으려면?",
+      "ja": "いつもの起動スクリプトでウインドウも並べられる？",
+      "zh-Hans": "每天开工时的脚本也能排列窗口吗？",
+      "zh-Hant": "每天開工時的腳本也能排列視窗嗎？"
+    },
+    "Can one panel follow me across tasks?": {
+      "en": "Can one panel follow me across tasks?",
+      "ko": "작업을 바꿔도 상태 창을 계속 보려면?",
+      "ja": "作業を切り替えても同じパネルを見たい？",
+      "zh-Hans": "切换任务时能一直看着状态面板吗？",
+      "zh-Hant": "切換工作時也能看到同一個狀態面板嗎？"
+    },
+    "Can one shortcut switch both displays?": {
+      "en": "Can one shortcut switch both displays?",
+      "ko": "단축키 하나로 두 화면을 함께 바꾸려면?",
+      "ja": "1つのショートカットで両方の画面を切り替えるには？",
+      "zh-Hans": "一个快捷键能同时切换两个屏幕吗？",
+      "zh-Hant": "一個快速鍵能同時切換兩個螢幕嗎？"
+    },
+    "Can the pointer follow my keyboard?": {
+      "en": "Can the pointer follow my keyboard?",
+      "ko": "키보드로 창을 고를 때 포인터도 따라오게 하려면?",
+      "ja": "キーボードで選んだ先にポインタも移せる？",
+      "zh-Hans": "用键盘选窗口时，指针能跟过去吗？",
+      "zh-Hant": "用鍵盤選視窗時，游標能跟著移動嗎？"
+    },
+    "Change it back to 10 while Tatami is running.": {
+      "en": "Change it back to 10 while Tatami is running.",
+      "ko": "Tatami를 켜 둔 채 다시 10으로 줄여요.",
+      "ja": "Tatamiを起動したまま10に戻します。",
+      "zh-Hans": "保持 Tatami 运行，再将间距改回 10。",
+      "zh-Hant": "讓 Tatami 繼續執行，把間距調回 10。"
+    },
+    "Change the modifiers to borrow Chat beside the draft.": {
+      "en": "Change the modifiers to borrow Chat beside the draft.",
+      "ko": "보조 키를 바꾸면 원고 옆에 채팅을 빌려와요.",
+      "ja": "修飾キーを変えると、原稿の隣にチャットを借りられます。",
+      "zh-Hans": "换一组修饰键，将聊天工作区借到稿件旁边。",
+      "zh-Hant": "換一組修飾鍵，把聊天工作空間借到草稿旁邊。"
+    },
+    "Check a time in chat, update a poster, then switch to review and back.": {
+      "en": "Check a time in chat, update a poster, then switch to review and back.",
+      "ko": "채팅에서 약속 시간을 확인해 포스터를 고치고, 검토를 마친 뒤 편집 화면으로 돌아와요.",
+      "ja": "チャットで集合時刻を確認してポスターを更新。レビューを終えたら編集画面に戻ります。",
+      "zh-Hans": "在聊天中确认集合时间，更新海报。切换到评审工作区，检查后再回到编辑画面。",
+      "zh-Hant": "在聊天中確認集合時間並更新海報。切換到審閱用的工作空間，檢查完再回到編輯畫面。"
+    },
+    "Check the destination, move your notes, then see what stays behind.": {
+      "en": "Check the destination, move your notes, then see what stays behind.",
+      "ko": "노트를 옮길 곳을 먼저 확인하세요. 옮긴 뒤 돌아오면 편집기만 남아요.",
+      "ja": "メモの移動先を確認してから移動します。元の場所にはエディタだけが残ります。",
+      "zh-Hans": "先确认笔记的目标工作区。移动后再回来，这里只剩编辑器。",
+      "zh-Hant": "先確認筆記要移到哪裡。移動後再回來，這裡只剩下編輯器。"
+    },
+    "Check the destination. Cancel to keep things as they are.": {
+      "en": "Check the destination. Cancel to keep things as they are.",
+      "ko": "옮길 곳을 확인해요. 취소하면 아무것도 바뀌지 않아요.",
+      "ja": "移動先を確認します。キャンセルすると元のままです。",
+      "zh-Hans": "检查目标位置。取消后会保持原样。",
+      "zh-Hant": "確認目的地。取消後會維持原狀。"
+    },
+    "Check the full poster, then bring your notes back without leaving the macOS Desktop.": {
+      "en": "Check the full poster, then bring your notes back without leaving the macOS Desktop.",
+      "ko": "같은 데스크탑에서 포스터를 크게 봤다가 다시 노트와 나란히 놓아요.",
+      "ja": "同じデスクトップでポスターを大きく表示し、メモと並べた状態に戻します。",
+      "zh-Hans": "在当前桌面上放大海报，再恢复海报与笔记并排的布局。",
+      "zh-Hant": "在同一個桌面上放大海報，再回到與筆記並排的畫面。"
+    },
+    "Check the print size": {
+      "en": "Check the print size",
+      "ko": "인쇄 크기 확인",
+      "ja": "印刷サイズを確認",
+      "zh-Hans": "检查打印尺寸",
+      "zh-Hant": "確認列印尺寸"
+    },
+    "Check which apps belong together.": {
+      "en": "Check which apps belong together.",
+      "ko": "함께 쓸 앱이 잘 묶였는지 확인해요.",
+      "ja": "一緒に使うアプリがまとまっているか確認します。",
+      "zh-Hans": "检查每个工作区里的应用。",
+      "zh-Hant": "確認每個工作空間裡的 App。"
+    },
+    "Choose Writing & Research.": {
+      "en": "Choose Writing & Research.",
+      "ko": "주로 하는 일에 맞춰 ‘글쓰기 · 리서치’를 골라요.",
+      "ja": "「執筆・リサーチ」を選びます。",
+      "zh-Hans": "选择“写作与研究”。",
+      "zh-Hant": "選擇「寫作與研究」。"
+    },
+    "Choose a result to jump straight to its shortcut.": {
+      "en": "Choose a result to jump straight to its shortcut.",
+      "ko": "검색 결과를 누르면 해당 단축키로 바로 이동해요.",
+      "ja": "検索結果を選ぶと、該当するショートカットに移動します。",
+      "zh-Hans": "点按搜索结果，直接跳到对应的快捷键。",
+      "zh-Hant": "點選搜尋結果，直接前往對應的快速鍵。"
+    },
+    "Choose a specific window, even when two documents belong to the same app.": {
+      "en": "Choose a specific window, even when two documents belong to the same app.",
+      "ko": "한 앱에 문서가 여러 개 열려 있어도 원하는 창을 바로 골라요.",
+      "ja": "同じアプリで複数の書類を開いていても、必要なウインドウを選べます。",
+      "zh-Hans": "同一个应用打开了多份文档，也能直接选中想要的窗口。",
+      "zh-Hant": "同一個 App 開啟了多份文件，也能直接選擇需要的視窗。"
+    },
+    "Close one note. The other gets the space back.": {
+      "en": "Close one note. The other gets the space back.",
+      "ko": "하나를 닫으면 남은 노트가 그 자리를 채워요.",
+      "ja": "片方を閉じると、残ったメモが元の広さに戻ります。",
+      "zh-Hans": "关闭一份笔记，另一份就会恢复原来的大小。",
+      "zh-Hant": "關閉一份筆記，另一份就會恢復原本的大小。"
+    },
+    "Close the notes. Auto-open brings them back next time.": {
+      "en": "Close the notes. Auto-open brings them back next time.",
+      "ko": "노트를 닫아도 다음에 이 공간을 열면 다시 나타나요.",
+      "ja": "メモを閉じても、次にこのワークスペースを開くとまた表示されます。",
+      "zh-Hans": "关掉笔记，下次切回这个工作区时会自动重新打开。",
+      "zh-Hant": "關掉筆記，下次切回這個工作空間時會自動重新開啟。"
+    },
+    "Close the preview. Focus returns to the notes.": {
+      "en": "Close the preview. Focus returns to the notes.",
+      "ko": "미리보기를 닫으면 노트로 포커스가 돌아와요.",
+      "ja": "プレビューを閉じると、メモにフォーカスが戻ります。",
+      "zh-Hans": "关闭预览，焦点回到笔记。",
+      "zh-Hant": "關閉預覽，焦點就會回到筆記。"
+    },
+    "Codex CLI · Sample reply": {
+      "en": "Codex CLI · Sample reply",
+      "ko": "Codex CLI · 예시 응답",
+      "ja": "Codex CLI · 回答例",
+      "zh-Hans": "Codex CLI · 示例回复",
+      "zh-Hant": "Codex CLI · 回覆範例"
+    },
+    "Command line": {
+      "en": "Command line",
+      "ko": "명령줄",
       "ja": "コマンドライン",
       "zh-Hans": "命令行",
       "zh-Hant": "命令列"
     },
-    "COPY WORKSPACE SETTINGS": {
-      "en": "COPY WORKSPACE SETTINGS",
-      "ko": "작업 공간 설정 복사",
-      "ja": "ワークスペース設定のコピー",
-      "zh-Hans": "复制工作区设置",
-      "zh-Hant": "複製工作空間設定"
+    "Compare two workspaces and bring over just the settings you want.": {
+      "en": "Compare two workspaces and bring over just the settings you want.",
+      "ko": "두 작업 공간의 차이를 확인하고 원하는 설정만 가져오세요.",
+      "ja": "2つのワークスペースを比較して、必要な設定だけをコピーします。",
+      "zh-Hans": "比较两个工作区，只复制需要的设置。",
+      "zh-Hant": "比較兩個工作空間，只複製需要的設定。"
     },
-    "Cancel keeps the app in its original workspace.": {
-      "en": "Cancel keeps the app in its original workspace.",
-      "ko": "취소하면 앱은 원래 워크스페이스에 남습니다.",
-      "ja": "キャンセルすると、アプリは元のワークスペースに残ります。",
-      "zh-Hans": "取消后，应用仍留在原工作区。",
-      "zh-Hant": "取消後，App 仍留在原工作區。"
+    "Confirm before replacing your draft.": {
+      "en": "Confirm before replacing your draft.",
+      "ko": "초안을 바꾸기 전에 한 번 더 확인해요.",
+      "ja": "下書きを置き換える前に、もう一度確認します。",
+      "zh-Hans": "替换草稿前再次确认。",
+      "zh-Hant": "取代草稿前再確認一次。"
     },
-    "Check the preview at a smaller size.": {
-      "en": "Check the preview at a smaller size.",
-      "ko": "작은 크기에서도 미리보기를 확인해요.",
-      "ja": "小さいサイズでもプレビューを確認します。",
-      "zh-Hans": "检查较小尺寸下的预览。",
-      "zh-Hant": "檢查較小尺寸下的預覽。"
+    "Confirm to move the notes to Review.": {
+      "en": "Confirm to move the notes to Review.",
+      "ko": "확인하면 노트를 검토용 작업 공간으로 옮겨요.",
+      "ja": "確定するとメモがレビュー用のワークスペースに移ります。",
+      "zh-Hans": "确认后，将笔记移到评审工作区。",
+      "zh-Hant": "確認後，將筆記移到審閱用的工作空間。"
     },
-    "Check which apps are assigned to each proposed workspace.": {
-      "en": "Check which apps are assigned to each proposed workspace.",
-      "ko": "제안된 작업 공간마다 어떤 앱이 배정됐는지 확인해요.",
-      "ja": "提案された各ワークスペースに、どのアプリが割り当てられたか確認します。",
-      "zh-Hans": "检查建议的各个工作区分配了哪些应用。",
-      "zh-Hant": "檢查建議的各個工作空間指派了哪些 App。"
+    "Confirm which settings will change.": {
+      "en": "Confirm which settings will change.",
+      "ko": "기존 설정이 어떻게 바뀔지 확인해요.",
+      "ja": "上書きする設定を確認します。",
+      "zh-Hans": "确认哪些设置会被覆盖。",
+      "zh-Hant": "確認哪些設定會被覆寫。"
     },
-    "Choose the edge and the context": {
-      "en": "Choose the edge and the context",
-      "ko": "위치와 작업 맥락 고르기",
-      "ja": "位置と作業の場を選ぶ",
-      "zh-Hans": "选择位置和工作环境",
-      "zh-Hant": "選擇位置與工作情境"
+    "Connect a display": {
+      "en": "Connect a display",
+      "ko": "모니터 연결과 분리",
+      "ja": "ディスプレイの接続と取り外し",
+      "zh-Hans": "连接和断开显示器",
+      "zh-Hant": "連接和拔除顯示器"
     },
-    "Choose the window you need": {
-      "en": "Choose the window you need",
-      "ko": "필요한 창 고르기",
-      "ja": "必要なウインドウを選ぶ",
-      "zh-Hans": "选择需要的窗口",
-      "zh-Hant": "選擇需要的視窗"
+    "Conversation": {
+      "en": "Conversation",
+      "ko": "대화",
+      "ja": "連絡",
+      "zh-Hans": "沟通",
+      "zh-Hant": "聯絡"
     },
-    "Choose the workspace whose settings you want to copy.": {
-      "en": "Choose the workspace whose settings you want to copy.",
-      "ko": "설정을 가져올 작업 공간을 선택해요.",
-      "ja": "設定のコピー元にするワークスペースを選びます。",
-      "zh-Hans": "选择要从中复制设置的工作区。",
-      "zh-Hant": "選擇要從中複製設定的工作空間。"
+    "Copy selected settings": {
+      "en": "Copy selected settings",
+      "ko": "필요한 설정만 복사",
+      "ja": "設定を選んでコピーする",
+      "zh-Hans": "只复制选中的设置",
+      "zh-Hant": "只複製選取的設定"
     },
-    "Choose the workspaces and settings to include.": {
-      "en": "Choose the workspaces and settings to include.",
-      "ko": "복제할 작업 공간과 설정을 골라요.",
-      "ja": "複製するワークスペースと設定を選べます。",
-      "zh-Hans": "选择要复制的工作区和设置。",
-      "zh-Hant": "選擇要複製的工作空間與設定。"
+    "Copy settings": {
+      "en": "Copy settings",
+      "ko": "설정 복사",
+      "ja": "設定のコピー",
+      "zh-Hans": "复制设置",
+      "zh-Hant": "複製設定"
     },
-    "Choose which edge to place the borrowed workspace on.": {
-      "en": "Choose which edge to place the borrowed workspace on.",
-      "ko": "빌려온 작업 공간을 화면의 어느 쪽에 둘지 골라요.",
-      "ja": "借りるワークスペースを、画面のどの辺に置くか選べます。",
-      "zh-Hans": "选择将借用的工作区放在屏幕的哪一侧。",
-      "zh-Hant": "選擇將借用的工作空間放在螢幕的哪一側。"
+    "Copy the prompt for that conversation.": {
+      "en": "Copy the prompt for that conversation.",
+      "ko": "그 대화에 붙여 넣을 프롬프트를 복사해요.",
+      "ja": "その会話で使うプロンプトをコピーします。",
+      "zh-Hans": "复制提示词，以便粘贴到当前对话中。",
+      "zh-Hant": "拷貝提示詞，方便貼到目前的對話中。"
     },
-    "Closing a window lets the remaining tiles fill the space.": {
-      "en": "Closing a window lets the remaining tiles fill the space.",
-      "ko": "창을 닫으면 남은 창이 빈 공간을 채워요.",
-      "ja": "ウインドウを閉じると、残ったウインドウが空いた領域を埋めます。",
-      "zh-Hans": "关闭窗口后，其余窗口会填满腾出的空间。",
-      "zh-Hant": "關閉視窗後，其餘視窗會填滿空出的空間。"
+    "Copy the prompt into a chat that already knows your project. Paste a sample reply to review stacks and a scratchpad. This demo sends nothing to a service.": {
+      "en": "Copy the prompt into a chat that already knows your project. Paste a sample reply to review stacks and a scratchpad. This demo sends nothing to a service.",
+      "ko": "작업 내용을 설명해 둔 대화에서 이어갈 수 있도록 프롬프트를 복사해요. 영상에서는 외부에 보내지 않고 예시 답변을 붙여 넣어 스택 그룹과 임시 공간을 확인해요.",
+      "ja": "作業の経緯を共有している会話用にプロンプトをコピーします。動画では外部に送信せず、回答例を貼り付けてスタックグループと一時スペースを確認します。",
+      "zh-Hans": "复制提示词，方便在了解项目的对话中使用。视频未向外部服务发送内容，而是粘贴示例回复来查看堆叠组和暂存区。",
+      "zh-Hant": "拷貝提示詞，方便在熟悉專案的對話中使用。影片未將內容傳送至外部服務，直接貼上回覆範例來查看堆疊群組與暫存區。"
     },
-    "Compare the three color directions.": {
-      "en": "Compare the three color directions.",
-      "ko": "세 가지 색상 방향을 비교해요.",
-      "ja": "3 つの配色を比べます。",
-      "zh-Hans": "比较三种配色方向。",
-      "zh-Hant": "比較三種配色方向。"
+    "Design review": {
+      "en": "Design review",
+      "ko": "디자인 검토",
+      "ja": "デザイン確認",
+      "zh-Hans": "设计评审",
+      "zh-Hant": "設計審查"
     },
-    "Confirm before overwriting existing workspace settings.": {
-      "en": "Confirm before overwriting existing workspace settings.",
-      "ko": "기존 워크스페이스 설정을 덮어쓰기 전에 확인합니다.",
-      "ja": "既存のワークスペース設定を上書きする前に確認します。",
-      "zh-Hans": "覆盖现有工作区设置前先确认。",
-      "zh-Hant": "覆寫現有工作區設定前先確認。"
+    "Disconnect the display to restore the laptop layout.": {
+      "en": "Disconnect the display to restore the laptop layout.",
+      "ko": "모니터를 분리하면 두 창이 다시 나란히 놓여요.",
+      "ja": "ディスプレイを外すと、ノートパソコンの配置に戻ります。",
+      "zh-Hans": "断开显示器，恢复笔记本电脑的布局。",
+      "zh-Hant": "拔掉外接顯示器，視窗就會回到筆電上原本的位置。"
     },
-    "Confirm before replacing the current draft.": {
-      "en": "Confirm before replacing the current draft.",
-      "ko": "현재 초안을 교체하기 전에 확인합니다.",
-      "ja": "現在の下書きを置き換える前に確認します。",
-      "zh-Hans": "替换当前草稿前先确认。",
-      "zh-Hant": "取代目前的草稿前先確認。"
+    "Display rules": {
+      "en": "Display rules",
+      "ko": "디스플레이 조건",
+      "ja": "ディスプレイの条件",
+      "zh-Hans": "显示器规则",
+      "zh-Hant": "顯示器規則"
     },
-    "Connect a second display to activate the Desk profile. Disconnect it to return to the Laptop arrangement.": {
-      "en": "Connect a second display to activate the Desk profile. Disconnect it to return to the Laptop arrangement.",
-      "ko": "두 번째 화면을 연결하면 Desk 프로필이 활성화돼요. 연결을 해제하면 Laptop 배치로 돌아와요.",
-      "ja": "2 台目を接続すると Desk プロファイルに切り替わります。外すと Laptop の配置に戻ります。",
-      "zh-Hans": "连接第二个显示器，激活 Desk 配置方案；断开后恢复 Laptop 布局。",
-      "zh-Hant": "連接第二部顯示器，啟用 Desk 設定組合；中斷連接後還原 Laptop 排列。"
+    "Do I have to launch the same apps every morning?": {
+      "en": "Do I have to launch the same apps every morning?",
+      "ko": "매일 아침 같은 앱을 하나씩 열고 있나요?",
+      "ja": "毎朝、同じアプリを一つずつ開いていませんか？",
+      "zh-Hans": "每天早上都要逐个打开同一组应用吗？",
+      "zh-Hant": "每天早上都要逐一開啟同一組 App 嗎？"
     },
-    "Connect a second display to trigger the two-display profile rule.": {
-      "en": "Connect a second display to trigger the two-display profile rule.",
-      "ko": "두 번째 화면을 연결하면 두 화면용 프로필이 자동으로 켜져요.",
-      "ja": "2 台目を接続すると、2 画面用の条件でプロファイルが自動切り替えされます。",
-      "zh-Hans": "连接第二个显示器，自动触发双屏配置方案。",
-      "zh-Hant": "連接第二部顯示器，自動啟用雙螢幕的設定組合。"
+    "Do I need to restart after editing TOML?": {
+      "en": "Do I need to restart after editing TOML?",
+      "ko": "TOML을 고칠 때마다 다시 실행해야 할까요?",
+      "ja": "TOMLを編集するたびに再起動が必要？",
+      "zh-Hans": "改完 TOML 要重启吗？",
+      "zh-Hant": "改完 TOML 要重新啟動嗎？"
     },
-    "Connecting a display automatically activates the matching profile.": {
-      "en": "Connecting a display automatically activates the matching profile.",
-      "ko": "화면을 연결하면 조건에 맞는 프로필이 자동으로 켜져요.",
-      "ja": "ディスプレイを接続すると、条件に合うプロファイルへ自動で切り替わります。",
-      "zh-Hans": "连接显示器后，自动切换到符合条件的配置方案。",
-      "zh-Hant": "連接顯示器後，自動切換至符合條件的設定組合。"
+    "Done writing? Where should the notes go now?": {
+      "en": "Done writing? Where should the notes go now?",
+      "ko": "글을 다 썼다면 노트는 어디에 둘까요?",
+      "ja": "原稿が書けたら、メモはどこに移す？",
+      "zh-Hans": "稿子写完了，笔记放哪儿？",
+      "zh-Hant": "稿子寫好了，筆記要移到哪裡？"
     },
-    "Copy settings between workspaces": {
-      "en": "Copy settings between workspaces",
-      "ko": "작업 공간 간 설정 복사하기",
-      "ja": "ワークスペース間で設定をコピー",
-      "zh-Hans": "在工作区之间复制设置",
-      "zh-Hant": "在工作空間之間複製設定"
-    },
-    "DISPLAY-AWARE PROFILES": {
-      "en": "DISPLAY-AWARE PROFILES",
-      "ko": "화면에 맞는 프로필",
-      "ja": "画面に合わせたプロファイル",
-      "zh-Hans": "匹配显示器的配置方案",
-      "zh-Hant": "配合顯示器的設定組合"
-    },
-    "DRAG & RESIZE": {
-      "en": "DRAG & RESIZE",
-      "ko": "드래그와 크기 조절",
-      "ja": "ドラッグとサイズ変更",
-      "zh-Hans": "拖移与调整大小",
+    "Drag and resize": {
+      "en": "Drag and resize",
+      "ko": "마우스로 창 배치하기",
+      "ja": "ドラッグで入れ替えとサイズ調整",
+      "zh-Hans": "拖动和调整大小",
       "zh-Hant": "拖移與調整大小"
     },
-    "Design, write, review, borrow, automate, and adapt to a bigger desk.": {
-      "en": "Design, write, review, borrow, automate, and adapt to a bigger desk.",
-      "ko": "디자인하고, 쓰고, 검토하고, 빌려오고, 자동화해요. 넓은 책상에 맞춰 구성도 바꿔요.",
-      "ja": "デザイン、執筆、レビュー、借りる操作、自動化。広いデスクにも合わせて切り替えます。",
-      "zh-Hans": "设计、写作、评审、借用、自动化，再适应更大的桌面。",
-      "zh-Hant": "設計、撰寫、審閱、借用、自動化，再配合更大的桌面。"
+    "Drag the divider to set the proportions.": {
+      "en": "Drag the divider to set the proportions.",
+      "ko": "창 사이의 경계를 끌어 크기를 조절해요.",
+      "ja": "境界をドラッグして幅を調整します。",
+      "zh-Hans": "拖动窗口之间的分隔线调整大小。",
+      "zh-Hant": "拖移視窗之間的分隔線來調整大小。"
     },
-    "Disconnect it to trigger the single-display profile rule.": {
-      "en": "Disconnect it to trigger the single-display profile rule.",
-      "ko": "연결을 해제하면 한 화면용 프로필로 자동 전환돼요.",
-      "ja": "接続を外すと、1 画面用のプロファイルに自動で戻ります。",
-      "zh-Hans": "断开连接，自动切换回单屏配置方案。",
-      "zh-Hant": "中斷連接，自動切換回單螢幕的設定組合。"
+    "Drop a title bar on another window and drag the divider. Come back to the split you chose.": {
+      "en": "Drop a title bar on another window and drag the divider. Come back to the split you chose.",
+      "ko": "제목 막대를 끌어 자리를 바꾸고 창 사이 경계를 조절해 보세요. 돌아올 때도 그 비율이에요.",
+      "ja": "タイトルバーをドラッグして位置を入れ替え、境界を動かします。戻っても比率は変わりません。",
+      "zh-Hans": "拖动标题栏交换位置，再拖动分隔线。回来后仍是你调整好的比例。",
+      "zh-Hant": "拖移標題列交換位置，再拖移分隔線。回來後仍會維持調整好的比例。"
     },
-    "Disconnecting the display restores the laptop profile and layout.": {
-      "en": "Disconnecting the display restores the laptop profile and layout.",
-      "ko": "화면 연결을 해제하면 노트북용 프로필과 배치로 돌아와요.",
-      "ja": "接続を外すと、ノートブック用のプロファイルと配置に戻ります。",
-      "zh-Hans": "断开显示器后，恢复笔记本的配置方案和布局。",
-      "zh-Hant": "中斷顯示器連接後，恢復筆電的設定組合與排列。"
+    "Duplicate": {
+      "en": "Duplicate",
+      "ko": "복제",
+      "ja": "複製",
+      "zh-Hans": "创建副本",
+      "zh-Hant": "製作副本"
     },
-    "Dismiss the borrowed workspace to restore the full layout.": {
-      "en": "Dismiss the borrowed workspace to restore the full layout.",
-      "ko": "빌려온 작업 공간을 돌려보내면 원래 영역을 다시 채워요.",
-      "ja": "借りたワークスペースを閉じると、元の領域全体を使えます。",
-      "zh-Hans": "收起借用的工作区，恢复完整布局。",
-      "zh-Hant": "收起借用的工作空間，恢復完整排列。"
+    "Duplicate a profile": {
+      "en": "Duplicate a profile",
+      "ko": "프로필 복제",
+      "ja": "プロファイルを複製する",
+      "zh-Hans": "复制配置方案",
+      "zh-Hant": "複製設定組合"
     },
-    "Dock a workspace left or below, cross the boundary with focus, then activate it fully.": {
-      "en": "Dock a workspace left or below, cross the boundary with focus, then activate it fully.",
-      "ko": "왼쪽이나 아래로 작업 공간을 빌려와요. 경계를 넘어 포커스를 옮긴 뒤 해당 작업 공간으로 전환해요.",
-      "ja": "ワークスペースを左や下に借りて、境界を越えてフォーカスを移し、その作業に切り替えます。",
-      "zh-Hans": "把工作区借到左侧或下方，跨过边界移动焦点，再完整切换过去。",
-      "zh-Hant": "把工作空間借到左側或下方，跨過邊界移動焦點，再完整切換過去。"
+    "Edit a checklist over the poster, tile it for more room, then put it back on top.": {
+      "en": "Edit a checklist over the poster, tile it for more room, then put it back on top.",
+      "ko": "포스터 위에 체크리스트를 띄워 두고 쓰다가, 필요하면 타일로 바꿔 넓게 써 보세요.",
+      "ja": "ポスターの手前にチェックリストを置き、広く使うときはタイル表示に切り替えます。",
+      "zh-Hans": "在海报上方编辑清单。需要更多空间时，切换为平铺，之后再恢复置顶。",
+      "zh-Hant": "在海報上方編輯清單。需要更多空間時，切換成並排，之後再恢復置頂。"
     },
-    "Drag a window edge; Tatami saves the new split ratio.": {
-      "en": "Drag a window edge; Tatami saves the new split ratio.",
-      "ko": "창 가장자리를 드래그하면 바꾼 비율이 저장돼요.",
-      "ja": "ウインドウの端をドラッグすると、変更した分割比率が保存されます。",
-      "zh-Hans": "拖动窗口边缘，Tatami 会保存新的分割比例。",
-      "zh-Hant": "拖曳視窗邊緣，Tatami 會儲存新的分割比例。"
+    "Edit config.toml": {
+      "en": "Edit config.toml",
+      "ko": "config.toml 직접 편집",
+      "ja": "config.toml を編集する",
+      "zh-Hans": "编辑 config.toml",
+      "zh-Hant": "編輯 config.toml"
     },
-    "Drag one window onto another, resize an edge, and return to the saved arrangement.": {
-      "en": "Drag one window onto another, resize an edge, and return to the saved arrangement.",
-      "ko": "창을 다른 창 위로 옮기고 가장자리를 조절해요. 그런 다음 저장한 배치로 돌아와요.",
-      "ja": "ウインドウを重ねるようにドラッグして端を調整し、保存した配置に戻ります。",
-      "zh-Hans": "拖移窗口、调整边缘，再恢复保存的布局。",
-      "zh-Hant": "拖移視窗、調整邊緣，再還原儲存的排列。"
+    "Edit the copy independently.": {
+      "en": "Edit the copy independently.",
+      "ko": "원본은 그대로 두고 복사본을 편집할 수 있어요.",
+      "ja": "複製したプロファイルだけを編集できます。",
+      "zh-Hans": "现在可以单独编辑副本。",
+      "zh-Hant": "現在就能單獨編輯副本。"
     },
-    "Drag onto another window to swap or reposition it.": {
-      "en": "Drag onto another window to swap or reposition it.",
-      "ko": "창을 다른 창 위로 드래그해 위치를 바꾸거나 끼워 넣어요.",
-      "ja": "別のウインドウへドラッグして、入れ替えたり隣へ配置したりできます。",
-      "zh-Hans": "将窗口拖到另一个窗口上，交换位置或插入布局。",
-      "zh-Hant": "將視窗拖到另一個視窗上，交換位置或插入排列。"
+    "Find a setting": {
+      "en": "Find a setting",
+      "ko": "설정 바로 찾기",
+      "ja": "設定を探す",
+      "zh-Hans": "查找设置",
+      "zh-Hant": "尋找設定"
     },
-    "Duplicate a profile and a workspace through the real CLI, then inspect the resulting configuration.": {
-      "en": "Duplicate a profile and a workspace through the real CLI, then inspect the resulting configuration.",
-      "ko": "실제 CLI로 프로필과 작업 공간을 복제한 뒤 결과를 확인해요.",
-      "ja": "実際の CLI でプロファイルとワークスペースを複製し、結果を確認します。",
-      "zh-Hans": "用实际 CLI 复制配置方案和工作区，再检查结果。",
-      "zh-Hant": "用實際 CLI 複製設定組合與工作空間，再檢查結果。"
+    "First, move focus between the poster and notes.": {
+      "en": "First, move focus between the poster and notes.",
+      "ko": "먼저 포스터와 노트 사이에서 포커스만 옮겨요.",
+      "ja": "まずはポスターとメモの間でフォーカスだけを移します。",
+      "zh-Hans": "先在海报和笔记之间移动焦点。",
+      "zh-Hant": "先在海報和筆記之間移動焦點。"
     },
-    "Duplicate a profile in the settings window and review the workspaces to include.": {
-      "en": "Duplicate a profile in the settings window and review the workspaces to include.",
-      "ko": "설정 창에서 프로필을 복제하고 포함할 작업 공간을 검토해요.",
-      "ja": "設定画面でプロファイルを複製し、含めるワークスペースを確認します。",
-      "zh-Hans": "在设置窗口中复制配置方案，并检查要包含的工作区。",
-      "zh-Hant": "在設定視窗中複製設定組合，並檢查要包含的工作空間。"
+    "Focus Follows Mouse lets you point and type without a click.": {
+      "en": "Focus Follows Mouse lets you point and type without a click.",
+      "ko": "FFM을 켜면 포인터를 올리기만 해도 바로 입력할 수 있어요.",
+      "ja": "FFMをオンにすると、ポインタを置くだけで入力できます。",
+      "zh-Hans": "开启 FFM 后，把指针移到窗口上就能直接输入。",
+      "zh-Hant": "開啟 FFM 後，將游標移到視窗上就能直接輸入。"
     },
-    "Duplicate a workspace for a new variation.": {
-      "en": "Duplicate a workspace for a new variation.",
-      "ko": "작업 공간을 복제해서 다른 구성을 만들어요.",
-      "ja": "ワークスペースを複製して、別の構成を作ります。",
-      "zh-Hans": "复制工作区，创建不同的组合。",
-      "zh-Hant": "複製工作空間，建立不同的組合。"
-    },
-    "Each profile restores its own window layout.": {
-      "en": "Each profile restores its own window layout.",
-      "ko": "프로필마다 저장해둔 창 배치로 돌아올 수 있어요.",
-      "ja": "プロファイルごとに保存したウインドウ配置へ戻れます。",
-      "zh-Hans": "每个配置方案都会恢复各自保存的窗口布局。",
-      "zh-Hant": "每個設定組合都會恢復各自儲存的視窗排列。"
-    },
-    "Each workspace keeps the apps and layout for one task.": {
-      "en": "Each workspace keeps the apps and layout for one task.",
-      "ko": "작업 공간마다 필요한 앱과 창 배치를 따로 관리해요.",
-      "ja": "作業ごとに、使うアプリとウインドウ配置をまとめて管理できます。",
-      "zh-Hans": "每个工作区分别保存一项任务所需的应用和窗口布局。",
-      "zh-Hant": "每個工作空間分別保存一項工作所需的 App 與視窗排列。"
-    },
-    "Edit TOML to change window gaps while Tatami is running.": {
-      "en": "Edit TOML to change window gaps while Tatami is running.",
-      "ko": "실행 중에 TOML 파일을 수정해 창 사이 간격을 바꿔요.",
-      "ja": "Tatami の起動中に TOML を編集して、ウインドウの間隔を変えられます。",
-      "zh-Hans": "Tatami 运行时，编辑 TOML 即可调整窗口间距。",
-      "zh-Hant": "Tatami 執行時，編輯 TOML 即可調整視窗間距。"
-    },
-    "Edit plain TOML, see a live change": {
-      "en": "Edit plain TOML, see a live change",
-      "ko": "TOML을 수정하고 바로 확인하기",
-      "ja": "TOML を編集して、その場で確認する",
-      "zh-Hans": "编辑 TOML，立即查看变化",
-      "zh-Hant": "編輯 TOML，立即查看變化"
-    },
-    "Edit the saved layout before activating the workspace.": {
-      "en": "Edit the saved layout before activating the workspace.",
-      "ko": "작업 공간을 켜기 전에 저장된 창 배치를 편집해요.",
-      "ja": "ワークスペースを開く前に、保存するウインドウ配置を編集できます。",
-      "zh-Hans": "激活工作区之前，先编辑保存的窗口布局。",
-      "zh-Hant": "啟用工作空間之前，先編輯儲存的視窗排列。"
-    },
-    "Enlarge one tile without losing the saved layout.": {
-      "en": "Enlarge one tile without losing the saved layout.",
-      "ko": "기존 배치를 유지한 채 창 하나만 크게 확대해요.",
-      "ja": "元の配置を保ったまま、一つのウインドウを大きく表示できます。",
-      "zh-Hans": "放大一个窗口，同时保留原来的布局。",
-      "zh-Hant": "放大一個視窗，同時保留原本的排列。"
-    },
-    "Enlarge one window to fill the workspace.": {
-      "en": "Enlarge one window to fill the workspace.",
-      "ko": "창 하나를 작업 공간 전체 크기로 확대해요.",
-      "ja": "一つのウインドウをワークスペースいっぱいに広げます。",
-      "zh-Hans": "将一个窗口放大到整个工作区。",
-      "zh-Hant": "將一個視窗放大至整個工作空間。"
-    },
-    "Exit zoom to restore the previous window layout.": {
-      "en": "Exit zoom to restore the previous window layout.",
-      "ko": "확대를 해제하면 이전 창 배치로 돌아와요.",
-      "ja": "拡大を解除すると、元のウインドウ配置に戻ります。",
-      "zh-Hans": "退出放大，恢复原来的窗口布局。",
-      "zh-Hant": "取消放大後，恢復原本的視窗排列。"
-    },
-    "Explore Tatami’s core flows in the interactive Welcome preview first.": {
-      "en": "Explore Tatami’s core flows in the interactive Welcome preview first.",
-      "ko": "먼저 대화형 환영 미리보기에서 Tatami의 핵심 흐름을 살펴봐요.",
-      "ja": "まずは対話式のようこそプレビューで Tatami の基本の流れを確認します。",
-      "zh-Hans": "先在交互式欢迎预览中了解 Tatami 的核心流程。",
-      "zh-Hant": "先在互動式歡迎預覽中了解 Tatami 的核心流程。"
-    },
-    "Explore the interactive Welcome preview, build workspaces from your apps, and practice live commands on your Mac.": {
-      "en": "Explore the interactive Welcome preview, build workspaces from your apps, and practice live commands on your Mac.",
-      "ko": "대화형 환영 미리보기로 흐름을 익히고, 내 앱으로 작업 공간을 만든 뒤 Mac에서 바로 실습해요.",
-      "ja": "対話式のようこそプレビューで流れをつかみ、自分のアプリでワークスペースを作って Mac で実践できます。",
-      "zh-Hans": "先浏览交互式欢迎预览，再基于自己的应用建立工作区，并在这台 Mac 上实操命令。",
-      "zh-Hant": "先瀏覽互動式歡迎預覽，再依自己的 App 建立工作空間，並在這部 Mac 上實作指令。"
-    },
-    "FOCUS & POINTER": {
-      "en": "FOCUS & POINTER",
+    "Focus and pointer": {
+      "en": "Focus and pointer",
       "ko": "포커스와 포인터",
       "ja": "フォーカスとポインタ",
       "zh-Hans": "焦点与指针",
       "zh-Hant": "焦點與游標"
     },
-    "Find the setting you need": {
-      "en": "Find the setting you need",
-      "ko": "필요한 설정을 찾아요",
-      "ja": "必要な設定を探す",
-      "zh-Hans": "找到所需设置",
-      "zh-Hant": "找到需要的設定"
+    "Focus options": {
+      "en": "Focus options",
+      "ko": "포커스 옵션",
+      "ja": "フォーカスの設定",
+      "zh-Hans": "焦点选项",
+      "zh-Hant": "焦點選項"
     },
-    "Flip between stacked windows in place without splitting the screen further.": {
-      "en": "Flip between stacked windows in place without splitting the screen further.",
-      "ko": "화면을 더 나누지 않고 같은 타일 자리에서 스택 창만 번갈아 전환해요.",
-      "ja": "画面をさらに分割せず、同じタイルの位置でスタック内のウインドウを切り替えます。",
-      "zh-Hans": "无需继续分割屏幕，在原位置即可切换堆叠中的窗口。",
-      "zh-Hant": "不必繼續切割螢幕，在原位置即可切換堆疊中的視窗。"
+    "Follow live workspace and on-screen feedback events in a small status panel.": {
+      "en": "Follow live workspace and on-screen feedback events in a small status panel.",
+      "ko": "작업 공간을 바꾸거나 창을 확대할 때 상태 창에 어떤 이벤트가 들어오는지 보세요.",
+      "ja": "ワークスペースの切り替えやウインドウの拡大に合わせて、パネルに届くイベントを確認します。",
+      "zh-Hans": "切换工作区或放大窗口，在状态面板中查看收到的事件。",
+      "zh-Hant": "切換工作空間或放大視窗，在狀態面板查看收到的事件。"
     },
-    "Flip the top and bottom positions in the layout preview.": {
-      "en": "Flip the top and bottom positions in the layout preview.",
-      "ko": "배치 미리보기에서 위아래 위치를 뒤집어요.",
-      "ja": "配置プレビューで、上下の位置を入れ替えます。",
-      "zh-Hans": "在布局预览中交换上下位置。",
-      "zh-Hant": "在排列預覽中交換上下位置。"
+    "Give Chat the 3 key. Change the modifiers to switch, borrow, or add an app.": {
+      "en": "Give Chat the 3 key. Change the modifiers to switch, borrow, or add an app.",
+      "ko": "채팅에 3을 지정해요. 보조 키만 바꿔 전환하고, 옆에 빌려오고, 앱을 추가해 보세요.",
+      "ja": "チャットに3を割り当て、修飾キーを変えて切り替え、借りる操作、アプリの追加を試します。",
+      "zh-Hans": "为聊天工作区设置数字键 3。换一组修饰键，就能切换、借用或添加应用。",
+      "zh-Hant": "將聊天工作空間設為數字鍵 3。換一組修飾鍵，就能切換、借用或加入 App。"
     },
-    "Focus follows your intent": {
-      "en": "Focus follows your intent",
-      "ko": "내 의도에 따라 포커스 이동하기",
-      "ja": "意図に合わせてフォーカスを移す",
-      "zh-Hans": "让焦点跟随你的意图",
-      "zh-Hant": "讓焦點跟隨你的意圖"
+    "Give one window more room.": {
+      "en": "Give one window more room.",
+      "ko": "한쪽 창을 조금 더 넓혀요.",
+      "ja": "片方のウインドウを広げます。",
+      "zh-Hans": "放大其中一个窗口。",
+      "zh-Hant": "放大其中一個視窗。"
     },
-    "Focus with workspace zoom": {
-      "en": "Focus with workspace zoom",
-      "ko": "작업 공간 확대해서 집중하기",
-      "ja": "ワークスペースを広げて集中する",
-      "zh-Hans": "放大工作区，集中注意力",
-      "zh-Hant": "放大工作空間，集中注意力"
+    "Give the design a workspace of its own.": {
+      "en": "Give the design a workspace of its own.",
+      "ko": "시안은 따로 볼 수 있게 Review에 넣을게요.",
+      "ja": "デザインは Review で見られるようにします。",
+      "zh-Hans": "把设计稿单独放在 Review。",
+      "zh-Hant": "將設計稿單獨放在 Review。"
     },
-    "GUIDED SETUP": {
-      "en": "GUIDED SETUP",
-      "ko": "시작 안내",
-      "ja": "使いながら設定",
-      "zh-Hans": "设置向导",
-      "zh-Hant": "設定導覽"
+    "Give the editor more space. Switch tasks and reopen it to check the proportions.": {
+      "en": "Give the editor more space. Switch tasks and reopen it to check the proportions.",
+      "ko": "편집기를 넓혀 두세요. 다른 작업을 하거나 앱을 닫았다 돌아와도 조절한 비율이 남아요.",
+      "ja": "エディタを広げ、別の作業に切り替えたり、アプリを開き直したりして、比率が保たれることを確かめます。",
+      "zh-Hans": "给编辑器多留些空间。切换任务或重新打开应用，看看比例是否保留。",
+      "zh-Hant": "把編輯器拉寬。切換工作或重新開啟 App，看看原本的比例是否保留。"
     },
-    "Group related apps so their tiled windows share a single tile and flip in place without shrinking the layout.": {
-      "en": "Group related apps so their tiled windows share a single tile and flip in place without shrinking the layout.",
-      "ko": "관련 앱을 묶어 한 타일을 공유하고, 화면을 더 쪼개지 않고 제자리에서 번갈아 봐요.",
-      "ja": "関連するアプリをまとめて同じタイルを共有し、画面を狭めずにその場で切り替えます。",
-      "zh-Hans": "将相关应用归入堆叠组，共享同一平铺区域并原地切换，不再把屏幕越分越小。",
-      "zh-Hant": "將相關 App 歸入堆疊群組，共用同一個並排區域並原地切換，不再把螢幕越切越小。"
+    "Guided Setup": {
+      "en": "Guided Setup",
+      "ko": "설정 안내",
+      "ja": "ガイド設定",
+      "zh-Hans": "引导设置",
+      "zh-Hant": "引導設定"
     },
-    "Group related apps so their tiled windows share a single tile.": {
-      "en": "Group related apps so their tiled windows share a single tile.",
-      "ko": "관련 앱을 스택 그룹으로 묶으면 타일 하나를 함께 써요.",
-      "ja": "関連するアプリをスタックグループにすると、1つのタイルを共有できます。",
-      "zh-Hans": "将相关应用加入堆叠组，让它们共享同一平铺区域。",
-      "zh-Hant": "將相關 App 加入堆疊群組，讓它們共用同一個並排區域。"
+    "Hold the shortcut to see which windows share a color.": {
+      "en": "Hold the shortcut to see which windows share a color.",
+      "ko": "단축키를 길게 누르면 같은 그룹의 창이 같은 색으로 표시돼요.",
+      "ja": "長押しすると、同じグループが同じ色で表示されます。",
+      "zh-Hans": "按住快捷键，同一组的窗口会显示相同的颜色。",
+      "zh-Hant": "按住快速鍵，同一組的視窗會顯示相同的顏色。"
     },
-    "Grow the focused tile along its current split.": {
-      "en": "Grow the focused tile along its current split.",
-      "ko": "선택한 창이 속한 영역을 더 크게 늘려요.",
-      "ja": "選択中のウインドウの領域を広げます。",
-      "zh-Hans": "扩大当前选中窗口所占的区域。",
-      "zh-Hant": "擴大目前選取視窗所占的區域。"
+    "Hold to see just this workspace’s windows.": {
+      "en": "Hold to see just this workspace’s windows.",
+      "ko": "길게 누르면 현재 작업 공간의 창만 보여요.",
+      "ja": "長押しすると、今のワークスペースのウインドウだけが表示されます。",
+      "zh-Hans": "按住快捷键，只查看当前工作区的窗口。",
+      "zh-Hant": "按住快速鍵，只顯示目前工作空間的視窗。"
     },
-    "Guided Setup asks before practicing directly with your open windows.": {
-      "en": "Guided Setup asks before practicing directly with your open windows.",
-      "ko": "실제 창으로 실습하기 전에 먼저 동의를 구해요.",
-      "ja": "開いている実際のウインドウで練習する前に、必ず確認を求めます。",
-      "zh-Hans": "直接用已打开窗口练习前，设置向导会先征求你的确认。",
-      "zh-Hant": "直接以已開啟視窗練習前，設定導覽會先徵求你的確認。"
+    "Hooks": {
+      "en": "Hooks",
+      "ko": "훅",
+      "ja": "フック",
+      "zh-Hans": "钩子",
+      "zh-Hant": "Hook"
     },
-    "Guided Setup lets you practise without moving your real windows.": {
-      "en": "Guided Setup lets you practise without moving your real windows.",
-      "ko": "가이드 설정에서는 실제 창을 움직이지 않고 기능을 연습해요.",
-      "ja": "ガイド付き設定では、実際のウインドウを動かさずに操作を練習できます。",
-      "zh-Hans": "在引导设置中练习功能，不会移动实际窗口。",
-      "zh-Hant": "在引導設定中練習功能，不會移動實際視窗。"
+    "How about this blue?": {
+      "en": "How about this blue?",
+      "ko": "이 파란색 어때요?",
+      "ja": "この青はどうですか？",
+      "zh-Hans": "这个蓝色怎么样？",
+      "zh-Hant": "這個藍色怎麼樣？"
     },
-    "HUD hooks also send action feedback to external tools.": {
-      "en": "HUD hooks also send action feedback to external tools.",
-      "ko": "HUD 훅으로 동작 알림도 외부 도구에 전달해요.",
-      "ja": "HUD フックを使うと、操作結果の通知も外部ツールへ送れます。",
-      "zh-Hans": "HUD 钩子还能把操作提示发送给外部工具。",
-      "zh-Hant": "HUD 掛鉤也能將操作提示傳送給外部工具。"
+    "How can my status bar tell which workspace is open?": {
+      "en": "How can my status bar tell which workspace is open?",
+      "ko": "지금 작업 공간 이름을 내 상태 막대에 표시하려면?",
+      "ja": "今のワークスペース名をステータスバーに表示するには？",
+      "zh-Hans": "怎样让状态栏知道当前打开了哪个工作区？",
+      "zh-Hant": "怎麼讓狀態列知道目前是哪個工作空間？"
     },
-    "Hold the shortcut to choose a window in the current workspace.": {
-      "en": "Hold the shortcut to choose a window in the current workspace.",
-      "ko": "단축키를 길게 눌러 현재 작업 공간의 창을 골라요.",
-      "ja": "ショートカットを押し続けて、今のワークスペースのウインドウを選びます。",
-      "zh-Hans": "按住快捷键，选择当前工作区中的窗口。",
-      "zh-Hant": "按住快速鍵，選擇目前工作空間中的視窗。"
+    "How do I resize windows without losing a split?": {
+      "en": "How do I resize windows without losing a split?",
+      "ko": "나눈 방향은 그대로 두고 크기만 맞추려면?",
+      "ja": "並ぶ向きを変えずに大きさをそろえるには？",
+      "zh-Hans": "怎样保持排列方向，只调整窗口大小？",
+      "zh-Hant": "怎麼保留排列方向，只調整視窗大小？"
     },
-    "Hold the switcher shortcut to inspect the windows in this workspace, then switch back with a quick tap.": {
-      "en": "Hold the switcher shortcut to inspect the windows in this workspace, then switch back with a quick tap.",
-      "ko": "전환 단축키를 길게 눌러 현재 창들을 확인해요. 짧게 누르면 바로 돌아갈 수 있어요.",
-      "ja": "切り替えキーを長く押してウインドウを確認し、短く押して戻れます。",
-      "zh-Hans": "按住切换快捷键查看当前窗口，轻按即可快速返回。",
-      "zh-Hant": "按住切換快速鍵查看目前視窗，輕按即可快速返回。"
+    "How much can you do with the 3 key?": {
+      "en": "How much can you do with the 3 key?",
+      "ko": "숫자 3 하나로 뭘 할 수 있을까요?",
+      "ja": "「3」だけで何ができる？",
+      "zh-Hans": "数字键 3 可以做什么？",
+      "zh-Hant": "數字鍵 3 可以做什麼？"
     },
-    "Hold the window switcher to see stacked windows grouped by color.": {
-      "en": "Hold the window switcher to see stacked windows grouped by color.",
-      "ko": "창 전환 단축키를 길게 누르면 스택 그룹 색상이 함께 보여요.",
-      "ja": "ウインドウ切り替えを長押しすると、スタックグループが色付きで見えます。",
-      "zh-Hans": "按住窗口切换快捷键，可按颜色查看同一堆叠组中的窗口。",
-      "zh-Hant": "按住視窗切換快速鍵，就能依顏色查看同一堆疊群組中的視窗。"
+    "Jump back to the last workspace.": {
+      "en": "Jump back to the last workspace.",
+      "ko": "방금 쓰던 작업 공간으로 돌아와요.",
+      "ja": "直前のワークスペースに戻ります。",
+      "zh-Hans": "直接回到刚才的工作区。",
+      "zh-Hant": "直接回到剛才的工作空間。"
     },
-    "Hooks notify external tools when the workspace changes.": {
-      "en": "Hooks notify external tools when the workspace changes.",
-      "ko": "작업 공간이 바뀌면 훅으로 외부 도구에 알려요.",
-      "ja": "ワークスペースが変わると、フックで外部ツールに通知できます。",
-      "zh-Hans": "工作区变化时，通过钩子通知外部工具。",
-      "zh-Hant": "工作空間變更時，透過掛鉤通知外部工具。"
+    "Keep a checklist on top": {
+      "en": "Keep a checklist on top",
+      "ko": "체크리스트를 항상 위에",
+      "ja": "チェックリストを常に手前に",
+      "zh-Hans": "将清单置顶",
+      "zh-Hant": "讓清單置頂"
     },
-    "I am comparing the color directions.": {
-      "en": "I am comparing the color directions.",
-      "ko": "색상 방향을 비교하고 있어요.",
-      "ja": "配色の方向性を比べています。",
-      "zh-Hans": "我正在比较配色方向。",
-      "zh-Hant": "我正在比較配色方向。"
+    "Keep a status window visible": {
+      "en": "Keep a status window visible",
+      "ko": "상태 창을 여러 공간에서 보기",
+      "ja": "作業が変わっても状況を確認する",
+      "zh-Hans": "跨工作区查看状态",
+      "zh-Hant": "跨工作空間查看狀態"
     },
-    "Inspect one tile at full workspace size, then return to the exact arrangement.": {
-      "en": "Inspect one tile at full workspace size, then return to the exact arrangement.",
-      "ko": "창 하나를 작업 공간 크기로 펼쳐서 확인한 뒤 정확히 이전 배치로 돌아와요.",
-      "ja": "一つのウインドウをワークスペースいっぱいに広げ、元の配置に戻します。",
-      "zh-Hans": "将一个窗口放大到工作区大小，再准确恢复原来的布局。",
-      "zh-Hant": "將一個視窗放大到工作空間大小，再完整還原原來的排列。"
+    "Keep the poster visible while you flip between the draft and notes in a Stack Group.": {
+      "en": "Keep the poster visible while you flip between the draft and notes in a Stack Group.",
+      "ko": "포스터를 펼쳐 둔 채 스택 그룹에 묶은 원고와 노트를 같은 자리에서 번갈아 봐요.",
+      "ja": "ポスターを表示したまま、スタックグループにまとめた原稿とメモを同じ場所で切り替えます。",
+      "zh-Hans": "让海报一直显示，在堆叠组中原地切换稿件和笔记。",
+      "zh-Hant": "讓海報留在畫面上，在堆疊群組中原地切換草稿和筆記。"
     },
-    "Inspect the real workspace list, then run a short script that activates, balances and borrows.": {
-      "en": "Inspect the real workspace list, then run a short script that activates, balances and borrows.",
-      "ko": "실제 작업 공간 목록을 확인한 뒤 활성화·균등 배치·빌려오기를 묶은 스크립트를 실행해요.",
-      "ja": "実際のワークスペース一覧を確認し、切り替え・均等配置・借りる操作をまとめたスクリプトを実行します。",
-      "zh-Hans": "查看实际工作区列表，再运行包含激活、均衡布局和借用操作的脚本。",
-      "zh-Hant": "查看實際工作空間清單，再執行包含啟用、平均排列與借用操作的指令稿。"
+    "Keep your sources beside the draft.": {
+      "en": "Keep your sources beside the draft.",
+      "ko": "원고 옆에 참고 자료를 놓아요.",
+      "ja": "原稿と資料は左右に並べます。",
+      "zh-Hans": "让文稿和参考资料并排显示。",
+      "zh-Hant": "讓文稿與參考資料並排顯示。"
     },
-    "Keep a note above this workspace": {
-      "en": "Keep a note above this workspace",
-      "ko": "작업 공간 위에 메모 두기",
-      "ja": "ワークスペースの手前にメモを置く",
-      "zh-Hans": "把便笺放在工作区上方",
-      "zh-Hant": "把便箋放在工作空間上方"
-    },
-    "Keep a note’s contents and bring it to another display with the same shortcut.": {
-      "en": "Keep a note’s contents and bring it to another display with the same shortcut.",
-      "ko": "같은 단축키로 메모 내용을 유지한 채 다른 화면으로 가져와요.",
-      "ja": "同じショートカットで、メモの内容を保ったまま別の画面へ移せます。",
-      "zh-Hans": "使用同一快捷键，将保留内容的便签带到其他显示器。",
-      "zh-Hant": "使用同一快速鍵，將保留內容的便箋帶到其他顯示器。"
-    },
-    "Keep a reusable scratchpad": {
-      "en": "Keep a reusable scratchpad",
-      "ko": "다시 꺼내 쓰는 임시 공간",
-      "ja": "何度でも呼び出せる一時スペース",
-      "zh-Hans": "随时调出的暂存区",
-      "zh-Hant": "隨時叫出的暫存區"
-    },
-    "Keep design and reference on separate displays; switch a workspace chain with one shortcut.": {
-      "en": "Keep design and reference on separate displays; switch a workspace chain with one shortcut.",
-      "ko": "디자인과 참고 자료를 다른 화면에 두고, 단축키 하나로 작업 공간 체인을 전환해요.",
-      "ja": "デザインと資料を別々の画面に置き、一つのショートカットでチェーンを切り替えます。",
-      "zh-Hans": "把设计和参考资料放在不同显示器上，用一个快捷键切换工作区链。",
-      "zh-Hant": "把設計和參考資料放在不同顯示器上，用一個快速鍵切換工作空間鏈。"
-    },
-    "Keep your tools. Keep your place. | A macOS workspace manager with BSP window tiling.": {
-      "en": "Keep your tools. Keep your place. | A macOS workspace manager with BSP window tiling.",
-      "ko": "도구도, 하던 자리도 그대로예요. | BSP 타일링을 갖춘 macOS 작업 공간 관리자예요.",
-      "ja": "ツールも、作業の場所も、そのまま。 | BSP タイル表示を備えた macOS 用ワークスペースマネージャです。",
-      "zh-Hans": "工具和工作位置，都为你保留。 | 支持 BSP 窗口平铺的 macOS 工作区管理器。",
-      "zh-Hant": "工具與工作位置，都為你保留。 | 支援 BSP 視窗並排的 macOS 工作空間管理工具。"
-    },
-    "LAYOUT CONTROLS": {
-      "en": "LAYOUT CONTROLS",
-      "ko": "배치 조절",
-      "ja": "配置の操作",
-      "zh-Hans": "布局控制",
-      "zh-Hant": "排列控制"
-    },
-    "LAYOUT EDITOR": {
-      "en": "LAYOUT EDITOR",
+    "Layout editor": {
+      "en": "Layout editor",
       "ko": "배치 편집기",
       "ja": "レイアウトエディタ",
       "zh-Hans": "布局编辑器",
-      "zh-Hant": "排列編輯器"
+      "zh-Hant": "佈局編輯器"
     },
-    "LAYOUT MEMORY": {
-      "en": "LAYOUT MEMORY",
+    "Layout memory": {
+      "en": "Layout memory",
       "ko": "배치 기억",
-      "ja": "配置を記憶",
+      "ja": "配置の記憶",
       "zh-Hans": "记住布局",
-      "zh-Hant": "記住配置"
+      "zh-Hant": "記住佈局"
     },
-    "LEAVE AS IS": {
-      "en": "LEAVE AS IS",
+    "Layout shortcuts": {
+      "en": "Layout shortcuts",
+      "ko": "배치 단축키",
+      "ja": "配置のショートカット",
+      "zh-Hans": "布局快捷键",
+      "zh-Hant": "佈局快速鍵"
+    },
+    "Leave As Is": {
+      "en": "Leave As Is",
       "ko": "그대로 두기",
       "ja": "そのまま",
       "zh-Hans": "保持原样",
       "zh-Hant": "維持原狀"
     },
-    "LIFECYCLE & HUD HOOKS": {
-      "en": "LIFECYCLE & HUD HOOKS",
-      "ko": "작업 공간과 화면 알림 훅",
-      "ja": "状態と操作フィードバックのフック",
-      "zh-Hans": "工作区与操作反馈钩子",
-      "zh-Hant": "工作空間與操作回饋掛鉤"
+    "Leave As Is preserves its size and position.": {
+      "en": "Leave As Is preserves its size and position.",
+      "ko": "‘그대로 두기’는 창을 옮기거나 크기를 바꾸지 않아요.",
+      "ja": "「そのまま」なら、位置も大きさも変わりません。",
+      "zh-Hans": "选择“保持原样”，它的大小和位置都不会改变。",
+      "zh-Hant": "選擇「維持原狀」，大小和位置都會保留。"
     },
-    "Learn by doing": {
-      "en": "Learn by doing",
-      "ko": "직접 사용하며 익히기",
-      "ja": "使いながら覚える",
-      "zh-Hans": "边用边学",
-      "zh-Hant": "邊用邊學"
+    "Leave a window in place": {
+      "en": "Leave a window in place",
+      "ko": "창 위치 그대로 두기",
+      "ja": "ウインドウの位置を保つ",
+      "zh-Hans": "保留窗口位置",
+      "zh-Hant": "保留視窗位置"
     },
-    "Leave As Is keeps a window out of automatic tiling.": {
-      "en": "Leave As Is keeps a window out of automatic tiling.",
-      "ko": "그대로 두기로 설정한 창은 자동 타일링에서 제외돼요.",
-      "ja": "そのまま表示にしたウインドウは、自動タイル配置の対象外になります。",
-      "zh-Hans": "设为保持原样的窗口不参与自动平铺。",
-      "zh-Hant": "設為維持原狀的視窗不會參與自動並排。"
+    "Link related workspaces in a chain. Move focus between displays or switch both together.": {
+      "en": "Link related workspaces in a chain. Move focus between displays or switch both together.",
+      "ko": "함께 쓰는 작업 공간을 체인으로 묶어 두세요. 포커스만 오가거나 두 화면을 함께 바꿀 수 있어요.",
+      "ja": "よく一緒に使うワークスペースをチェーンにまとめます。画面間でフォーカスだけを移したり、両方を同時に切り替えたりできます。",
+      "zh-Hans": "将关联的工作区组成工作区链。可以只移动焦点，也可以同时切换两台显示器。",
+      "zh-Hant": "把常一起使用的工作空間串成工作空間鏈。可以只移動焦點，也能同時切換兩部顯示器。"
     },
-    "Leave a window where you put it": {
-      "en": "Leave a window where you put it",
-      "ko": "놓아둔 자리에 창 유지하기",
-      "ja": "置いた場所にウインドウを残す",
-      "zh-Hans": "让窗口留在原处",
-      "zh-Hant": "讓視窗留在原處"
+    "Link two displays": {
+      "en": "Link two displays",
+      "ko": "두 화면을 한 번에 전환",
+      "ja": "2画面を連動させる",
+      "zh-Hans": "联动两台显示器",
+      "zh-Hant": "連動兩部顯示器"
     },
-    "Let new windows find their place": {
-      "en": "Let new windows find their place",
-      "ko": "새 창이 제자리를 찾도록 하기",
-      "ja": "新しいウインドウが自然に収まる",
-      "zh-Hans": "让新窗口找到位置",
-      "zh-Hant": "讓新視窗找到位置"
+    "List workspaces with the Tatami CLI.": {
+      "en": "List workspaces with the Tatami CLI.",
+      "ko": "먼저 Tatami CLI로 작업 공간 목록을 확인해요.",
+      "ja": "まずTatami CLIでワークスペースの一覧を確認します。",
+      "zh-Hans": "先用 Tatami CLI 查看工作区列表。",
+      "zh-Hant": "先用 Tatami CLI 查看工作空間列表。"
+    },
+    "List your workspaces with the Tatami CLI. Run a script to open Design, balance the tiles, and borrow Notes.": {
+      "en": "List your workspaces with the Tatami CLI. Run a script to open Design, balance the tiles, and borrow Notes.",
+      "ko": "Tatami CLI로 목록을 확인한 뒤 스크립트 하나로 디자인 작업 공간을 열고, 창 크기를 맞추고, 메모를 빌려와요.",
+      "ja": "Tatami CLIで一覧を確認します。スクリプトでデザインを開き、配置を均等にして、メモを借ります。",
+      "zh-Hans": "用 Tatami CLI 查看工作区列表。再运行脚本，打开设计工作区、均衡布局并借用便笺。",
+      "zh-Hant": "用 Tatami CLI 查看工作空間列表。再執行腳本，開啟設計工作空間、平衡佈局並借用便條。"
+    },
+    "Live reload": {
+      "en": "Live reload",
+      "ko": "설정 자동 반영",
+      "ja": "設定の再読み込み",
+      "zh-Hans": "自动重载",
+      "zh-Hant": "自動重新載入"
     },
     "MFF": {
       "en": "MFF",
@@ -778,768 +792,866 @@
       "zh-Hans": "MFF",
       "zh-Hant": "MFF"
     },
-    "MULTIPLE DISPLAYS": {
-      "en": "MULTIPLE DISPLAYS",
-      "ko": "여러 화면",
-      "ja": "複数のディスプレイ",
-      "zh-Hans": "多个显示器",
-      "zh-Hant": "多部顯示器"
+    "Matching workspaces are dimmed in the menu.": {
+      "en": "Matching workspaces are dimmed in the menu.",
+      "ko": "설정이 같아진 작업 공간은 메뉴에서 흐리게 표시돼요.",
+      "ja": "同じ設定になったワークスペースはメニューで薄く表示されます。",
+      "zh-Hans": "设置相同的工作区会在菜单中变灰。",
+      "zh-Hant": "設定相同的工作空間會在選單中變暗。"
     },
-    "Make room for the whole workflow.": {
-      "en": "Make room for the whole workflow.",
-      "ko": "모든 작업에 알맞은 자리를 만들어요.",
-      "ja": "仕事の流れに、必要な場所を。",
-      "zh-Hans": "为整个工作流程腾出空间。",
-      "zh-Hant": "為整個工作流程騰出空間。"
+    "Mouse Follows Focus moves the pointer to the selected window.": {
+      "en": "Mouse Follows Focus moves the pointer to the selected window.",
+      "ko": "MFF를 켜면 선택한 창으로 포인터가 이동해요.",
+      "ja": "MFFをオンにすると、選んだウインドウにポインタが移ります。",
+      "zh-Hans": "开启 MFF 后，指针会移到选中的窗口。",
+      "zh-Hant": "開啟 MFF 後，游標會移到選取的視窗。"
     },
-    "Make workspace changes useful elsewhere": {
-      "en": "Make workspace changes useful elsewhere",
-      "ko": "작업 공간 변경을 다른 도구에 연결하기",
-      "ja": "ワークスペースの切り替えをほかのツールに届ける",
-      "zh-Hans": "把工作区变化连接到其他工具",
-      "zh-Hant": "把工作空間變化連接到其他工具"
+    "Move an app": {
+      "en": "Move an app",
+      "ko": "앱을 다른 공간으로 옮기기",
+      "ja": "アプリを別の作業に移す",
+      "zh-Hans": "将应用移到另一工作区",
+      "zh-Hant": "將 App 移到另一個工作空間"
     },
-    "Matching workspaces show No differences and cannot be selected.": {
-      "en": "Matching workspaces show No differences and cannot be selected.",
-      "ko": "설정이 같으면 ‘차이 없음’으로 표시되며 선택할 수 없습니다.",
-      "ja": "設定が同じワークスペースは「違いはありません」と表示され、選択できません。",
-      "zh-Hans": "设置相同的工作区显示“无差异”，无法选择。",
-      "zh-Hant": "設定相同的工作區顯示「沒有差異」，無法選取。"
+    "Move the pointer to the other display and press again.": {
+      "en": "Move the pointer to the other display and press again.",
+      "ko": "다른 화면에 포인터를 옮기고 같은 단축키를 누르세요.",
+      "ja": "別の画面にポインタを移し、同じキーを押します。",
+      "zh-Hans": "把指针移到另一台显示器上，再按一次快捷键。",
+      "zh-Hant": "把游標移到另一部顯示器上，再按一次快速鍵。"
     },
-    "Move an app with the task": {
-      "en": "Move an app with the task",
-      "ko": "작업에 맞춰 앱 옮기기",
-      "ja": "作業に合わせてアプリを移す",
-      "zh-Hans": "随任务移动应用",
-      "zh-Hant": "隨工作移動 App"
+    "Move the pointer with keyboard focus, or hover over a window and start typing.": {
+      "en": "Move the pointer with keyboard focus, or hover over a window and start typing.",
+      "ko": "포커스가 바뀌면 포인터도 따라가요. 반대로 창에 포인터만 올려 바로 입력할 수도 있어요.",
+      "ja": "キーボードでフォーカスを移してポインタを追従させたり、ポインタを置いたウインドウに入力したりできます。",
+      "zh-Hans": "让指针跟随键盘焦点移动，也可以将指针停在窗口上直接输入。",
+      "zh-Hant": "讓游標跟著鍵盤焦點移動，也可以把游標移到視窗上直接輸入。"
     },
-    "Move between tasks": {
-      "en": "Move between tasks",
-      "ko": "작업 사이를 오가기",
-      "ja": "作業を切り替える",
-      "zh-Hans": "在任务之间切换",
-      "zh-Hant": "在工作之間切換"
+    "Need a different setup at your desk?": {
+      "en": "Need a different setup at your desk?",
+      "ko": "책상에선 창을 다르게 배치하고 싶다면?",
+      "ja": "デスクでは別の配置で作業したい？",
+      "zh-Hans": "坐到办公桌前，想换一套布局？",
+      "zh-Hant": "坐回辦公桌，想換一組視窗排列？"
     },
-    "Move focus by direction, let the pointer follow, then focus a reference simply by hovering.": {
-      "en": "Move focus by direction, let the pointer follow, then focus a reference simply by hovering.",
-      "ko": "방향으로 포커스를 옮기면 포인터가 따라와요. 마우스를 올려서 참고 자료를 선택할 수도 있어요.",
-      "ja": "方向キーでフォーカスを移すとポインタも追従します。資料にポインタを置くだけでも選べます。",
-      "zh-Hans": "按方向移动焦点，让指针跟随；也可以悬停在参考资料上切换焦点。",
-      "zh-Hant": "依方向移動焦點，讓游標跟隨；也可以將游標移到參考資料上切換焦點。"
+    "Once you start live practice, changes save automatically.": {
+      "en": "Once you start live practice, changes save automatically.",
+      "ko": "동의하면 내 창으로 실습해요. 이때부터 바꾼 설정이 바로 저장돼요.",
+      "ja": "同意して練習を始めると、変更はその都度保存されます。",
+      "zh-Hans": "同意后才会用你的窗口练习。此时更改会即时保存。",
+      "zh-Hant": "同意後才會用你的視窗練習。這時變更會立即儲存。"
     },
-    "Move the focused app to a different workspace with a shortcut.": {
-      "en": "Move the focused app to a different workspace with a shortcut.",
-      "ko": "단축키로 현재 앱을 다른 작업 공간에 옮겨요.",
-      "ja": "ショートカットで、選択中のアプリを別のワークスペースへ移します。",
-      "zh-Hans": "用快捷键把当前应用移到另一个工作区。",
-      "zh-Hant": "用快速鍵將目前的 App 移至另一個工作空間。"
+    "One app per workspace": {
+      "en": "One app per workspace",
+      "ko": "한 공간에 앱 하나씩",
+      "ja": "1つのワークスペースに1つのアプリ",
+      "zh-Hans": "每个工作区放一个应用",
+      "zh-Hant": "每個工作空間放一個 App"
     },
-    "Move the pointer to another display, then use the same shortcut.": {
-      "en": "Move the pointer to another display, then use the same shortcut.",
-      "ko": "마우스를 다른 화면으로 옮긴 뒤 같은 단축키를 눌러요.",
-      "ja": "ポインタを別の画面へ動かし、同じショートカットを押します。",
-      "zh-Hans": "将指针移到其他显示器，再按同一快捷键。",
-      "zh-Hant": "將游標移到其他顯示器，再按同一快速鍵。"
+    "One key, three actions": {
+      "en": "One key, three actions",
+      "ko": "키 하나로 세 가지 동작",
+      "ja": "1つのキーで3つの操作",
+      "zh-Hans": "一个按键，三种操作",
+      "zh-Hant": "一個按鍵，三種操作"
     },
-    "Nothing changes until you apply the draft.": {
-      "en": "Nothing changes until you apply the draft.",
-      "ko": "초안을 적용하기 전까지 실제 환경은 그대로예요.",
-      "ja": "下書きを適用するまで、実際の環境は変わりません。",
-      "zh-Hans": "应用草稿前，实际桌面保持不变。",
-      "zh-Hant": "套用草稿前，實際桌面保持不變。"
+    "One more combination adds the editor to Chat.": {
+      "en": "One more combination adds the editor to Chat.",
+      "ko": "다른 조합으로 편집기를 채팅에도 추가해요.",
+      "ja": "別の組み合わせで、エディタをチャットにも追加します。",
+      "zh-Hans": "再换一组修饰键，将编辑器也添加到聊天工作区。",
+      "zh-Hant": "再換一組修飾鍵，將編輯器也加入聊天工作空間。"
     },
-    "One script activates, arranges, and borrows workspaces.": {
-      "en": "One script activates, arranges, and borrows workspaces.",
-      "ko": "스크립트 하나로 작업 공간 전환·배치·빌려오기를 실행해요.",
-      "ja": "一つのスクリプトで、ワークスペースの切り替え・配置・借用を実行します。",
-      "zh-Hans": "一个脚本即可切换、排列和借用工作区。",
-      "zh-Hant": "一個指令稿即可切換、排列及借用工作空間。"
+    "One notepad, two displays": {
+      "en": "One notepad, two displays",
+      "ko": "두 화면에서 메모 하나 쓰기",
+      "ja": "2画面で同じメモを使う",
+      "zh-Hans": "两台显示器共用一份便笺",
+      "zh-Hant": "兩部顯示器共用一份便條"
     },
-    "One shortcut restores the previous workspace pair.": {
-      "en": "One shortcut restores the previous workspace pair.",
-      "ko": "단축키 하나로 이전에 함께 쓰던 작업 공간들로 돌아와요.",
-      "ja": "ショートカット一つで、前のワークスペースの組み合わせに戻れます。",
-      "zh-Hans": "一个快捷键，恢复之前搭配使用的工作区。",
-      "zh-Hant": "一個快速鍵，恢復先前搭配使用的工作空間。"
+    "One shortcut brings the original pair back.": {
+      "en": "One shortcut brings the original pair back.",
+      "ko": "단축키 한 번으로 두 화면이 원래대로 돌아와요.",
+      "ja": "ショートカット1つで両方とも元に戻ります。",
+      "zh-Hans": "按一次快捷键，同时恢复原来的两个画面。",
+      "zh-Hant": "按一次快速鍵，同時切回原本的兩個畫面。"
     },
-    "One status window across tasks": {
-      "en": "One status window across tasks",
-      "ko": "여러 작업에서 같은 상태 창 보기",
-      "ja": "作業が変わっても同じ状態ウインドウを使う",
-      "zh-Hans": "跨任务使用同一个状态窗口",
-      "zh-Hant": "跨工作使用同一個狀態視窗"
+    "One shortcut opens both apps and arranges them.": {
+      "en": "One shortcut opens both apps and arranges them.",
+      "ko": "단축키 한 번으로 두 앱을 열고 나란히 배치해요.",
+      "ja": "ショートカット1つで両方のアプリが開き、横に並びます。",
+      "zh-Hans": "按一次快捷键，两个应用就会打开并排好。",
+      "zh-Hant": "按一次快速鍵，就能開啟兩個 App 並排好視窗。"
     },
-    "One workspace shortcut launches the preview and reference. Close a window and re-enter to reopen it.": {
-      "en": "One workspace shortcut launches the preview and reference. Close a window and re-enter to reopen it.",
-      "ko": "단축키 하나로 미리보기와 참고 자료가 열려요. 창을 닫아도 다시 들어가면 열어줘요.",
-      "ja": "一つのショートカットでプレビューと資料が開きます。閉じたウインドウも、入り直すと開きます。",
-      "zh-Hans": "一个工作区快捷键打开预览和参考资料。关闭窗口后，重新进入即可再次打开。",
-      "zh-Hant": "一個工作空間快速鍵開啟預覽和參考資料。關閉視窗後，重新進入即可再次開啟。"
+    "Only the sample windows move in this preview.": {
+      "en": "Only the sample windows move in this preview.",
+      "ko": "미리보기에서는 예시 창만 움직여요.",
+      "ja": "プレビューで動くのはサンプルだけです。",
+      "zh-Hans": "预览时，只有示例窗口会移动。",
+      "zh-Hant": "預覽時只會移動範例視窗。"
     },
-    "Only the draft changes. Your desktop stays put.": {
-      "en": "Only the draft changes. Your desktop stays put.",
-      "ko": "초안만 바뀌고 실제 화면은 그대로예요.",
-      "ja": "変わるのは下書きだけ。実際のデスクトップはそのままです。",
-      "zh-Hans": "只修改草稿，实际桌面保持不变。",
-      "zh-Hant": "只修改草稿，實際桌面保持不變。"
+    "Open apps together": {
+      "en": "Open apps together",
+      "ko": "필요한 앱 한 번에 열기",
+      "ja": "アプリをまとめて開く",
+      "zh-Hans": "一起打开常用应用",
+      "zh-Hant": "一次開啟常用 App"
     },
-    "Open AI planning to pick workflow tags or paste a proposal.": {
-      "en": "Open AI planning to pick workflow tags or paste a proposal.",
-      "ko": "AI 작업 공간 추천을 열어 태그를 고르거나 제안을 붙여넣어요.",
-      "ja": "AI 提案を開き、作業タグを選ぶか提案結果を貼り付けます。",
-      "zh-Hans": "打开 AI 规划，选择工作流标签或粘贴方案结果。",
-      "zh-Hant": "開啟 AI 規劃，選擇工作流程標籤或貼上方案結果。"
+    "Open one more window": {
+      "en": "Open one more window",
+      "ko": "창 하나 더 열기",
+      "ja": "もう1つ開く",
+      "zh-Hans": "再开一个窗口",
+      "zh-Hant": "再開一個視窗"
     },
-    "Open Duplicate from a profile’s context menu.": {
-      "en": "Open Duplicate from a profile’s context menu.",
-      "ko": "프로필을 오른쪽 클릭해 복제를 선택해요.",
-      "ja": "プロファイルを右クリックして、複製を選びます。",
-      "zh-Hans": "右键单击配置方案，选择复制。",
-      "zh-Hant": "在設定組合上按右鍵，選擇複製。"
+    "Open the workspace. The poster is now above the notes.": {
+      "en": "Open the workspace. The poster is now above the notes.",
+      "ko": "작업 공간을 열면 포스터가 노트 위에 놓여요.",
+      "ja": "ワークスペースを開くと、ポスターがメモの上に並びます。",
+      "zh-Hans": "打开工作区，海报就在笔记上方。",
+      "zh-Hant": "開啟工作空間，海報就在筆記上方。"
     },
-    "Open a second reference next to the canvas. Close it and the layout reclaims the space.": {
-      "en": "Open a second reference next to the canvas. Close it and the layout reclaims the space.",
-      "ko": "Canvas 옆에 참고 자료를 하나 더 열어요. 닫으면 나머지 창이 공간을 채워요.",
-      "ja": "Canvas の横に資料をもう一つ開きます。閉じると、ほかのウインドウが広がります。",
-      "zh-Hans": "在 Canvas 旁再打开一份参考资料。关闭后，其余窗口填补空位。",
-      "zh-Hant": "在 Canvas 旁再開啟一份參考資料。關閉後，其餘視窗填補空位。"
+    "Our script opens Design, balances tiles, and borrows Notes.": {
+      "en": "Our script opens Design, balances tiles, and borrows Notes.",
+      "ko": "준비한 스크립트로 디자인을 열고 창 크기를 맞춘 뒤 메모를 빌려와요.",
+      "ja": "このスクリプトでデザインを開き、幅をそろえてメモを借ります。",
+      "zh-Hans": "示例脚本会打开设计工作区、均衡布局并借用便笺。",
+      "zh-Hant": "範例腳本會開啟設計工作空間、平衡佈局並借用便條。"
     },
-    "Open the whole toolset": {
-      "en": "Open the whole toolset",
-      "ko": "필요한 도구 한 번에 열기",
-      "ja": "必要なツールをまとめて開く",
-      "zh-Hans": "一次打开所需工具",
-      "zh-Hant": "一次開啟所需工具"
+    "Paste a sample JSON response.": {
+      "en": "Paste a sample JSON response.",
+      "ko": "예시로 준비한 JSON 응답을 붙여 넣어요.",
+      "ja": "ここでは、JSON 形式の回答例を貼り付けます。",
+      "zh-Hans": "粘贴示例 JSON 回复。",
+      "zh-Hant": "貼上範例 JSON 回覆。"
     },
-    "Or move through your workspaces in order.": {
-      "en": "Or move through your workspaces in order.",
-      "ko": "작업 공간을 순서대로 오갈 수도 있어요.",
-      "ja": "ワークスペースを順番に切り替えることもできます。",
-      "zh-Hans": "也可以按顺序切换工作区。",
-      "zh-Hant": "也可以依序切換工作空間。"
+    "Pick a side": {
+      "en": "Pick a side",
+      "ko": "빌려올 위치 고르기",
+      "ja": "借りる位置を選ぶ",
+      "zh-Hans": "选择借用位置",
+      "zh-Hant": "選擇借用位置"
     },
-    "Other tiles keep their positions while the new window fits in.": {
-      "en": "Other tiles keep their positions while the new window fits in.",
-      "ko": "새 창이 들어와도 다른 영역의 창은 제자리를 유지해요.",
-      "ja": "新しいウインドウが入っても、ほかの領域の配置は変わりません。",
-      "zh-Hans": "新窗口加入时，其他区域的窗口保持原位。",
-      "zh-Hant": "新視窗加入時，其他區域的視窗保持原位。"
+    "Pick the workspaces and settings to keep.": {
+      "en": "Pick the workspaces and settings to keep.",
+      "ko": "가져올 작업 공간과 설정을 고르세요.",
+      "ja": "引き継ぐワークスペースと設定を選びます。",
+      "zh-Hans": "选择要保留的工作区和设置。",
+      "zh-Hant": "選取要保留的工作空間和設定。"
     },
-    "PAUSE & RESUME": {
-      "en": "PAUSE & RESUME",
-      "ko": "일시 정지와 다시 시작",
-      "ja": "一時停止と再開",
-      "zh-Hans": "暂停与恢复",
-      "zh-Hant": "暫停與恢復"
+    "Pick three apps to plan two workspaces. Keep your references beside your draft and give the design its own space. The Codex CLI uses a sample reply from a local test server. No AI service is contacted.": {
+      "en": "Pick three apps to plan two workspaces. Keep your references beside your draft and give the design its own space. The Codex CLI uses a sample reply from a local test server. No AI service is contacted.",
+      "ko": "자주 쓰는 앱 세 개를 골라 두 공간을 만들어요. 글을 쓸 때는 자료를 옆에 두고, 디자인을 볼 때는 화면을 넓게 써요. 영상에서는 외부 AI 서비스에 연결하지 않고 Codex CLI가 로컬 테스트 서버에서 예시 답변을 받아요.",
+      "ja": "よく使うアプリを3つ選び、2つのワークスペースに分けます。執筆中は原稿の横に資料を並べ、デザインは画面を広く使って確認します。動画ではAIサービスに接続せず、Codex CLIがローカルのテストサーバーから回答例を受け取ります。",
+      "zh-Hans": "选三个常用应用，分成两个工作区。写作时把资料放在文稿旁边，查看设计时让设计图独占一个工作区。视频中，Codex CLI 使用本地测试服务器提供的示例回复，未连接 AI 服务。",
+      "zh-Hant": "選三個常用的 App，分成兩個工作空間。寫作時將資料放在文稿旁，檢視設計時讓設計圖獨占一個工作空間。影片中，Codex CLI 使用本機測試伺服器提供的範例回覆，未連線至 AI 服務。"
     },
-    "PLAIN TOML / LIVE RELOAD": {
-      "en": "PLAIN TOML / LIVE RELOAD",
-      "ko": "TOML / 바로 적용",
-      "ja": "TOML / その場で反映",
-      "zh-Hans": "TOML / 实时重载",
-      "zh-Hant": "TOML / 即時重新載入"
+    "Place Chat on the left or below the work. Switch to it when the conversation needs your full attention.": {
+      "en": "Place Chat on the left or below the work. Switch to it when the conversation needs your full attention.",
+      "ko": "채팅을 왼쪽이나 아래에 붙여 두세요. 대화에 집중할 땐 채팅 작업 공간으로 전환하면 돼요.",
+      "ja": "チャットを左や下に置きます。会話に集中したいときは、チャットのワークスペースに切り替えます。",
+      "zh-Hans": "将聊天放在左侧或下方。需要专心讨论时，再直接切到聊天工作区。",
+      "zh-Hant": "將聊天放在左側或下方。需要專心討論時，再直接切換到聊天工作空間。"
     },
-    "PROFILES": {
-      "en": "PROFILES",
+    "Plan the next layout": {
+      "en": "Plan the next layout",
+      "ko": "열기 전에 배치 편집",
+      "ja": "開く前に配置を編集する",
+      "zh-Hans": "打开前编辑布局",
+      "zh-Hant": "開啟前編輯佈局"
+    },
+    "Prefer the mouse? Drag a title bar to the other window’s center.": {
+      "en": "Prefer the mouse? Drag a title bar to the other window’s center.",
+      "ko": "창을 맞바꾸려면 제목 막대를 옆 창 가운데로 끌어요.",
+      "ja": "入れ替えたいウインドウの中央にタイトルバーをドラッグします。",
+      "zh-Hans": "习惯用鼠标？把标题栏拖到另一个窗口的中央。",
+      "zh-Hant": "習慣用滑鼠？將標題列拖到另一個視窗的中央。"
+    },
+    "Press again to bring the notes back alongside.": {
+      "en": "Press again to bring the notes back alongside.",
+      "ko": "한 번 더 누르면 노트가 옆에 돌아와요.",
+      "ja": "もう一度押すと、隣にメモが戻ります。",
+      "zh-Hans": "再按一次，笔记就会回到旁边。",
+      "zh-Hant": "再按一次，筆記就會回到旁邊。"
+    },
+    "Preview Borrow, review your workspaces, and decide when to practice with your open windows.": {
+      "en": "Preview Borrow, review your workspaces, and decide when to practice with your open windows.",
+      "ko": "작업 공간을 옆에 잠깐 빌려오는 모습을 예시 창으로 살펴보세요. 실습에 동의하면 그때부터 내 창이 움직여요.",
+      "ja": "サンプルで「借りる」を確認します。ワークスペースを見直してから、自分のウインドウで練習するか選べます。",
+      "zh-Hans": "先预览借用操作，再检查工作区。准备好后再选择用自己的窗口练习。",
+      "zh-Hant": "先預覽借用操作，再檢查工作空間。準備好後再選擇用自己的視窗練習。"
+    },
+    "Print the route map": {
+      "en": "Print the route map",
+      "ko": "코스 지도 인쇄",
+      "ja": "地図を印刷する",
+      "zh-Hans": "打印路线图",
+      "zh-Hant": "列印路線圖"
+    },
+    "Profiles": {
+      "en": "Profiles",
       "ko": "프로필",
       "ja": "プロファイル",
       "zh-Hans": "配置方案",
       "zh-Hant": "設定組合"
     },
-    "Pause automatic tiling, position a window freely, and resume the arranged workspace.": {
-      "en": "Pause automatic tiling, position a window freely, and resume the arranged workspace.",
-      "ko": "자동 타일링을 잠시 멈추고 창을 자유롭게 놓아요. 다시 켜면 정돈된 배치로 돌아와요.",
-      "ja": "自動タイル表示を止めて自由に配置し、再開すると整った配置に戻ります。",
-      "zh-Hans": "暂停自动平铺，自由摆放窗口，再恢复整理好的工作区。",
-      "zh-Hant": "暫停自動並排，自由擺放視窗，再恢復整理好的工作空間。"
+    "Put the editor in Write.": {
+      "en": "Put the editor in Write.",
+      "ko": "Write에는 편집기를 넣어요.",
+      "ja": "Write にエディタを追加します。",
+      "zh-Hans": "把编辑器放到 Write。",
+      "zh-Hant": "將編輯器放進 Write。"
     },
-    "Pause tiling when the task needs free placement.": {
-      "en": "Pause tiling when the task needs free placement.",
-      "ko": "자유롭게 놓고 싶을 때 타일링을 잠시 멈춰요.",
-      "ja": "自由に置きたいときは、タイル表示を一時停止します。",
-      "zh-Hans": "需要自由摆放时，暂停平铺。",
-      "zh-Hant": "需要自由擺放時，暫停並排。"
+    "Quick notes": {
+      "en": "Quick notes",
+      "ko": "빠른 메모",
+      "ja": "メモ",
+      "zh-Hans": "速记",
+      "zh-Hant": "隨手記"
     },
-    "Pin different workspaces to different displays.": {
-      "en": "Pin different workspaces to different displays.",
-      "ko": "화면마다 다른 작업 공간을 고정해 사용할 수 있어요.",
-      "ja": "ディスプレイごとに、別のワークスペースを固定できます。",
-      "zh-Hans": "将不同的工作区固定到不同的显示器。",
-      "zh-Hant": "將不同的工作空間固定至不同的顯示器。"
+    "Quit the editor. Let Auto-open bring it back.": {
+      "en": "Quit the editor. Let Auto-open bring it back.",
+      "ko": "편집기를 종료한 뒤 작업 공간을 다시 열어 봐요.",
+      "ja": "エディタを終了し、自動で開き直してみます。",
+      "zh-Hans": "退出编辑器，再用自动打开功能重新启动。",
+      "zh-Hant": "結束編輯器，再用自動開啟功能重新啟動。"
     },
-    "Plan the layout visually": {
-      "en": "Plan the layout visually",
-      "ko": "눈으로 보며 배치 정하기",
-      "ja": "見ながら配置を決める",
-      "zh-Hans": "直观规划布局",
-      "zh-Hant": "直覺規劃排列"
+    "React to workspace changes": {
+      "en": "React to workspace changes",
+      "ko": "작업 전환을 훅으로 받기",
+      "ja": "切り替えをフックで受け取る",
+      "zh-Hans": "用钩子接收切换事件",
+      "zh-Hant": "用 Hook 接收切換事件"
     },
-    "Practise the configured shortcuts inside the preview.": {
-      "en": "Practise the configured shortcuts inside the preview.",
-      "ko": "설정한 단축키를 미리보기 안에서 직접 연습해요.",
-      "ja": "設定したショートカットを、プレビュー内で実際に試せます。",
-      "zh-Hans": "在预览中练习已设置的快捷键。",
-      "zh-Hant": "在預覽中練習已設定的快速鍵。"
+    "Read a second document while the poster preview stays put.": {
+      "en": "Read a second document while the poster preview stays put.",
+      "ko": "포스터 미리보기 크기는 그대로 두고 문서 하나를 더 열어 보세요.",
+      "ja": "ポスターの大きさを変えずに、もう1つ資料を開きます。",
+      "zh-Hans": "再打开一份文档，海报预览仍留在原位。",
+      "zh-Hant": "再開啟一份文件，海報預覽仍留在原位。"
     },
-    "Prepare the release announcement.": {
-      "en": "Prepare the release announcement.",
-      "ko": "출시 안내를 준비해요.",
-      "ja": "公開のお知らせを準備します。",
-      "zh-Hans": "准备发布公告。",
-      "zh-Hant": "準備發布公告。"
+    "Ready to review? Switch the whole workspace.": {
+      "en": "Ready to review? Switch the whole workspace.",
+      "ko": "검토할 땐 작업 공간을 통째로 바꿔요.",
+      "ja": "確認するときは、ワークスペースごと切り替えます。",
+      "zh-Hans": "要检查改动？切换整个工作区。",
+      "zh-Hant": "要檢查修改內容時，就切換整個工作空間。"
     },
-    "Press the shortcut again to restore the previous layout.": {
-      "en": "Press the shortcut again to restore the previous layout.",
-      "ko": "같은 단축키를 다시 누르면 이전 배치로 돌아와요.",
-      "ja": "同じショートカットをもう一度押すと、元の配置に戻ります。",
-      "zh-Hans": "再按一次快捷键，恢复之前的布局。",
-      "zh-Hant": "再按一次快速鍵，恢復先前的排列。"
+    "Reference": {
+      "en": "Reference",
+      "ko": "참고 자료",
+      "ja": "参考資料",
+      "zh-Hans": "参考资料",
+      "zh-Hant": "參考資料"
     },
-    "Preview gesture actions and practise real shortcuts without moving the live desktop. Physical trackpad input is not shown.": {
-      "en": "Preview gesture actions and practise real shortcuts without moving the live desktop. Physical trackpad input is not shown.",
-      "ko": "실제 화면을 움직이지 않고 제스처 동작과 단축키를 익혀요. 물리 트랙패드 입력 장면은 포함하지 않았어요.",
-      "ja": "実際の画面を動かさずに、ジェスチャのプレビューとショートカットを練習します。実機のトラックパッド入力は含みません。",
-      "zh-Hans": "不移动实际桌面，预览手势操作并练习快捷键。本片不展示物理触控板输入。",
-      "zh-Hant": "不移動實際桌面，預覽手勢操作並練習快速鍵。本片不展示實體觸控式軌跡板輸入。"
+    "Remember the shortcut, but not where to change it?": {
+      "en": "Remember the shortcut, but not where to change it?",
+      "ko": "바꾸려는 단축키가 어디 있는지 모르겠다면?",
+      "ja": "ショートカットの変更場所が見つからない？",
+      "zh-Hans": "想改快捷键，忘了设置在哪儿？",
+      "zh-Hant": "想改快速鍵，忘了設定在哪裡？"
     },
-    "Preview gesture actions with the built-in controls.": {
-      "en": "Preview gesture actions with the built-in controls.",
-      "ko": "안내에 있는 버튼으로 제스처 동작을 미리 봐요.",
-      "ja": "ガイド内のボタンで、ジェスチャの動きを確認します。",
-      "zh-Hans": "用向导内的按钮预览手势操作。",
-      "zh-Hant": "用導覽內的按鈕預覽手勢操作。"
+    "Remember the split": {
+      "en": "Remember the split",
+      "ko": "조절한 창 비율 기억하기",
+      "ja": "分割の比率を記憶する",
+      "zh-Hans": "记住分割比例",
+      "zh-Hant": "記住分割比例"
     },
-    "REUSE A SETUP": {
-      "en": "REUSE A SETUP",
-      "ko": "기존 구성 재사용",
-      "ja": "構成を再利用",
-      "zh-Hans": "复用现有配置",
-      "zh-Hant": "重複使用現有設定"
+    "Reply in Chat, jump back to the design, or step through workspaces in order.": {
+      "en": "Reply in Chat, jump back to the design, or step through workspaces in order.",
+      "ko": "답장을 보내고 방금 작업하던 디자인 화면으로 돌아와요. 작업 공간을 순서대로 넘길 수도 있어요.",
+      "ja": "チャットで返信してからデザインに戻ります。ワークスペースを順番に開くこともできます。",
+      "zh-Hans": "回复消息后，直接回到刚才的设计画面。也可以按顺序浏览各个工作区。",
+      "zh-Hant": "回覆訊息後，直接回到剛才的設計畫面。也可以依序切換工作空間。"
     },
-    "Ready. The preview is exported.": {
-      "en": "Ready. The preview is exported.",
-      "ko": "준비됐어요. 미리보기도 내보냈어요.",
-      "ja": "準備できました。プレビューも書き出しました。",
-      "zh-Hans": "准备好了，预览也已导出。",
-      "zh-Hant": "準備好了，預覽也已輸出。"
+    "Reset rebuilds the layout in the current tile order.": {
+      "en": "Reset rebuilds the layout in the current tile order.",
+      "ko": "‘배치 초기화’는 현재 순서대로 화면을 다시 나눠요.",
+      "ja": "リセットすると、今のタイルの順番で並べ直します。",
+      "zh-Hans": "重置会按当前窗口顺序重新划分空间。",
+      "zh-Hant": "重設會依照目前的視窗順序重新分配空間。"
     },
-    "Real lifecycle and HUD events update an external status window as you switch, zoom and borrow.": {
-      "en": "Real lifecycle and HUD events update an external status window as you switch, zoom and borrow.",
-      "ko": "전환·확대·빌려오기 중에 실제 작업 공간·화면 알림 이벤트로 외부 상태 창이 갱신돼요.",
-      "ja": "切り替え・拡大・借りる操作に合わせて、実際のイベントが外部の状態ウインドウを更新します。",
-      "zh-Hans": "切换、放大或借用时，实际的生命周期和操作反馈事件会更新外部状态窗口。",
-      "zh-Hant": "切換、放大或借用時，實際的生命週期與操作回饋事件會更新外部狀態視窗。"
+    "Return Chat. The windows expand to their original sizes.": {
+      "en": "Return Chat. The windows expand to their original sizes.",
+      "ko": "채팅을 돌려보내면 두 창이 원래 크기로 돌아와요.",
+      "ja": "チャットを返すと、2つのウインドウが元の大きさに戻ります。",
+      "zh-Hans": "归还聊天工作区，两个窗口恢复原来的大小。",
+      "zh-Hant": "歸還聊天工作空間，兩個視窗會恢復原本的大小。"
     },
-    "Reopen the app and return to the same arrangement.": {
-      "en": "Reopen the app and return to the same arrangement.",
-      "ko": "앱을 다시 열어도 같은 배치로 돌아와요.",
-      "ja": "アプリを開き直しても同じ配置に戻ります。",
-      "zh-Hans": "重新打开应用，仍会恢复相同布局。",
-      "zh-Hant": "重新開啟 App，仍會還原相同配置。"
+    "Review the differences and select what to copy.": {
+      "en": "Review the differences and select what to copy.",
+      "ko": "두 설정을 비교하고 복사할 항목을 고르세요.",
+      "ja": "違いを確認して、コピーしたい項目を選びます。",
+      "zh-Hans": "查看差异，选择要复制的项目。",
+      "zh-Hant": "檢查差異，選取要複製的項目。"
     },
-    "Reset puts the tiles side by side again.": {
-      "en": "Reset puts the tiles side by side again.",
-      "ko": "배치를 초기화하면 두 창이 다시 나란히 놓여요.",
-      "ja": "リセットすると、2つのウインドウが再び左右に並びます。",
-      "zh-Hans": "重置布局后，两个窗口会重新左右并排。",
-      "zh-Hant": "重設佈局後，兩個視窗會再次左右並排。"
+    "Review the workspaces, stacks, and scratchpad.": {
+      "en": "Review the workspaces, stacks, and scratchpad.",
+      "ko": "작업 공간과 스택 그룹, 임시 공간을 확인해요.",
+      "ja": "ワークスペース、スタックグループ、一時スペースを確認します。",
+      "zh-Hans": "检查工作区、堆叠组和暂存区。",
+      "zh-Hant": "檢查工作空間、堆疊群組和暫存區。"
     },
-    "Resize a split, switch workspaces, and reopen an app without losing the proportions.": {
-      "en": "Resize a split, switch workspaces, and reopen an app without losing the proportions.",
-      "ko": "비율을 바꾼 뒤 작업 공간을 오가고 앱을 다시 열어도 배치를 유지해요.",
-      "ja": "比率を調整し、ワークスペースを切り替えてアプリを開き直しても配置を保ちます。",
-      "zh-Hans": "调整分割比例后，切换工作区或重新打开应用仍会保留布局。",
-      "zh-Hant": "調整分割比例後，切換工作空間或重新開啟 App 仍會保留配置。"
+    "Right-click the profile and choose Duplicate.": {
+      "en": "Right-click the profile and choose Duplicate.",
+      "ko": "프로필을 오른쪽 클릭하고 ‘복제’를 선택하세요.",
+      "ja": "プロファイルを右クリックして「複製」を選びます。",
+      "zh-Hans": "右键点按配置方案，选择“复制”。",
+      "zh-Hant": "在設定組合上按右鍵，選擇「複製」。"
     },
-    "Resume. Tatami arranges the workspace again.": {
-      "en": "Resume. Tatami arranges the workspace again.",
-      "ko": "다시 켜면 Tatami가 창을 정리해요.",
-      "ja": "再開すると、Tatami がウインドウを整えます。",
-      "zh-Hans": "恢复后，Tatami 会重新排列窗口。",
-      "zh-Hant": "恢復後，Tatami 會重新排列視窗。"
+    "Rotate and flip the saved layout in Settings. Open the workspace to see the result.": {
+      "en": "Rotate and flip the saved layout in Settings. Open the workspace to see the result.",
+      "ko": "설정에서 저장한 배치를 돌리고 뒤집어 보세요. 작업 공간을 열면 편집한 대로 창이 놓여요.",
+      "ja": "設定画面で保存済みの配置を回転、反転します。次に開いたときに変更が反映されます。",
+      "zh-Hans": "在设置中旋转和翻转保存的布局，打开工作区查看结果。",
+      "zh-Hant": "在設定中旋轉和翻轉已儲存的佈局，開啟工作空間查看結果。"
     },
-    "Return to Design; its apps are ready where you left them.": {
-      "en": "Return to Design; its apps are ready where you left them.",
-      "ko": "Design으로 돌아오면 사용하던 앱이 제자리에 나타나요.",
-      "ja": "Design に戻ると、使っていたアプリが元の位置に表示されます。",
-      "zh-Hans": "回到 Design，之前的应用仍在原来的位置。",
-      "zh-Hant": "回到 Design，先前使用的 App 仍在原本的位置。"
+    "Rotate the preview, then swap the top and bottom.": {
+      "en": "Rotate the preview, then swap the top and bottom.",
+      "ko": "미리보기를 돌린 뒤 위아래를 뒤집어요.",
+      "ja": "プレビューを回転してから上下を入れ替えます。",
+      "zh-Hans": "先旋转预览，再上下翻转。",
+      "zh-Hant": "先旋轉預覽，再上下翻轉。"
     },
-    "Return to your adjusted layout": {
-      "en": "Return to your adjusted layout",
-      "ko": "조절한 배치로 돌아와요",
-      "ja": "調整した配置に戻る",
-      "zh-Hans": "回到调整后的布局",
-      "zh-Hant": "回到調整後的配置"
+    "Same shortcut. The editor has room again.": {
+      "en": "Same shortcut. The editor has room again.",
+      "ko": "같은 단축키로 돌려보내면 편집 화면이 다시 넓어져요.",
+      "ja": "もう一度同じキーを押すと、元の広さに戻ります。",
+      "zh-Hans": "再按一次相同的快捷键，编辑区就恢复原来的大小。",
+      "zh-Hant": "再按一次相同的快速鍵，編輯區就會恢復原本的大小。"
     },
-    "Reuse an existing setup": {
-      "en": "Reuse an existing setup",
-      "ko": "기존 구성 재사용하기",
-      "ja": "今ある構成を再利用する",
-      "zh-Hans": "复用现有配置",
-      "zh-Hant": "重複使用現有設定"
-    },
-    "Review a suggested setup": {
-      "en": "Review a suggested setup",
-      "ko": "제안받은 구성 검토하기",
-      "ja": "提案された構成を確認する",
-      "zh-Hans": "检查建议的配置",
-      "zh-Hant": "檢查建議的設定"
-    },
-    "Review an AI-proposed configuration before applying it.": {
-      "en": "Review an AI-proposed configuration before applying it.",
-      "ko": "AI가 제안한 구성을 적용하기 전에 검토해요.",
-      "ja": "AI が提案した構成を、適用する前に確認できます。",
-      "zh-Hans": "应用 AI 建议的配置之前，先进行检查。",
-      "zh-Hant": "套用 AI 建議的設定之前，先進行檢查。"
-    },
-    "Review proposed workspaces, Stack Groups, and scratchpads first.": {
-      "en": "Review proposed workspaces, Stack Groups, and scratchpads first.",
-      "ko": "제안된 작업 공간과 스택 그룹, 임시 공간을 적용 전에 먼저 확인해요.",
-      "ja": "提案されたワークスペース、スタックグループ、一時スペースを適用前に確認します。",
-      "zh-Hans": "先检查建议的工作区、堆叠组和暂存区。",
-      "zh-Hant": "先檢查建議的工作空間、堆疊群組與暫存區。"
-    },
-    "Review the changes before copying them into this workspace.": {
-      "en": "Review the changes before copying them into this workspace.",
-      "ko": "현재 작업 공간에 복사할 변경 내용을 먼저 확인해요.",
-      "ja": "今のワークスペースへコピーする変更を、適用前に確認できます。",
-      "zh-Hans": "复制到当前工作区前，先检查更改内容。",
-      "zh-Hant": "複製至目前工作空間前，先檢查變更內容。"
-    },
-    "Review the destination, then confirm the move.": {
-      "en": "Review the destination, then confirm the move.",
-      "ko": "대상을 검토한 뒤 이동을 확인하세요.",
-      "ja": "移動先を確認してから、移動を確定します。",
-      "zh-Hans": "检查目标工作区，然后确认移动。",
-      "zh-Hant": "檢查目標工作區，然後確認移動。"
-    },
-    "Rotate, mirror and balance a saved layout in Tatami’s native editor, then activate it.": {
-      "en": "Rotate, mirror and balance a saved layout in Tatami’s native editor, then activate it.",
-      "ko": "Tatami 배치 편집기에서 회전·뒤집기·균등 배치를 해보고 작업 공간에 적용해요.",
-      "ja": "Tatami のエディタで回転・反転・均等配置を試してから、ワークスペースを開きます。",
-      "zh-Hans": "在 Tatami 原生编辑器中旋转、镜像并均衡保存的布局，然后激活工作区。",
-      "zh-Hant": "在 Tatami 原生編輯器中旋轉、鏡像並平均調整儲存的排列，然後啟用工作空間。"
-    },
-    "SCRATCHPADS": {
-      "en": "SCRATCHPADS",
+    "Scratchpad": {
+      "en": "Scratchpad",
       "ko": "임시 공간",
       "ja": "一時スペース",
       "zh-Hans": "暂存区",
       "zh-Hant": "暫存區"
     },
-    "SETTINGS SEARCH": {
-      "en": "SETTINGS SEARCH",
+    "Search for MFF or a workspace action and jump to the control you need.": {
+      "en": "Search for MFF or a workspace action and jump to the control you need.",
+      "ko": "MFF 같은 약어나 작업 공간 동작을 검색하고 해당 설정으로 바로 이동해요.",
+      "ja": "MFFなどの略称やワークスペースの操作を検索し、該当する設定に直接移動します。",
+      "zh-Hans": "搜索 MFF 等缩写或工作区操作，直接跳到对应设置。",
+      "zh-Hant": "搜尋 MFF 等縮寫或工作空間操作，直接前往對應設定。"
+    },
+    "Search for MFF to find Mouse Follows Focus.": {
+      "en": "Search for MFF to find Mouse Follows Focus.",
+      "ko": "MFF로 검색하면 포커스를 따라가는 마우스 설정이 나와요.",
+      "ja": "MFFで検索し、ポインタがフォーカスに追従する設定を開きます。",
+      "zh-Hans": "搜索 MFF，找到让鼠标跟随焦点的设置。",
+      "zh-Hant": "搜尋 MFF，找到讓滑鼠跟隨焦點的設定。"
+    },
+    "See you at three!": {
+      "en": "See you at three!",
+      "ko": "3시에 봐요!",
+      "ja": "では3時に！",
+      "zh-Hans": "三点见！",
+      "zh-Hant": "三點見！"
+    },
+    "Select the poster. The checklist stays on top.": {
+      "en": "Select the poster. The checklist stays on top.",
+      "ko": "포스터를 클릭해도 체크리스트는 계속 보여요.",
+      "ja": "ポスターを選んでもチェックリストは手前に残ります。",
+      "zh-Hans": "选中海报，清单仍在最上方。",
+      "zh-Hant": "選取海報，清單依然在最上方。"
+    },
+    "Send a reply with the design still in view. Return Chat to give the poster its space back.": {
+      "en": "Send a reply with the design still in view. Return Chat to give the poster its space back.",
+      "ko": "포스터를 보면서 답장을 보내세요. 채팅을 돌려보내면 포스터와 노트가 이전 크기로 돌아와요.",
+      "ja": "ポスターを見ながら返信し、チャットを返すと元の広さに戻ります。",
+      "zh-Hans": "看着海报回复消息。归还聊天工作区后，海报和笔记会恢复原来的大小。",
+      "zh-Hant": "看著海報回覆訊息。歸還聊天工作空間後，海報和筆記就會恢復原本的大小。"
+    },
+    "Set the gap between windows to 32.": {
+      "en": "Set the gap between windows to 32.",
+      "ko": "창 사이 간격을 32로 넓혀 봐요.",
+      "ja": "ウインドウの間隔を32に広げます。",
+      "zh-Hans": "将窗口间距调大到 32。",
+      "zh-Hant": "將視窗間距加大到 32。"
+    },
+    "Set the preview and field notes to open whenever you switch to Design.": {
+      "en": "Set the preview and field notes to open whenever you switch to Design.",
+      "ko": "디자인 작업을 시작할 때마다 미리보기와 답사 노트를 함께 열도록 설정해요.",
+      "ja": "デザインに切り替えるたびに、プレビューと下見のメモが開くように設定します。",
+      "zh-Hans": "切换到设计工作区时，自动打开预览和踩点笔记。",
+      "zh-Hant": "切換到設計工作空間時，自動開啟預覽和場勘筆記。"
+    },
+    "Set up two workspaces by hand": {
+      "en": "Set up two workspaces by hand",
+      "ko": "작업 공간 두 개 직접 만들기",
+      "ja": "手動で2つのワークスペースを作る",
+      "zh-Hans": "手动创建两个工作区",
+      "zh-Hant": "手動建立兩個工作空間"
+    },
+    "Settings search": {
+      "en": "Settings search",
       "ko": "설정 검색",
       "ja": "設定の検索",
       "zh-Hans": "搜索设置",
       "zh-Hant": "搜尋設定"
     },
-    "SHARED APPS": {
-      "en": "SHARED APPS",
+    "Share one tile": {
+      "en": "Share one tile",
+      "ko": "여러 창을 한 타일에",
+      "ja": "1つのタイルを共有する",
+      "zh-Hans": "多个窗口共用一个位置",
+      "zh-Hant": "多個視窗共用同一個位置"
+    },
+    "Shared Apps": {
+      "en": "Shared Apps",
       "ko": "공용 앱",
       "ja": "共有アプリ",
       "zh-Hans": "共享应用",
       "zh-Hant": "共用 App"
     },
-    "STACK GROUPS": {
-      "en": "STACK GROUPS",
+    "Stack Groups": {
+      "en": "Stack Groups",
       "ko": "스택 그룹",
       "ja": "スタックグループ",
       "zh-Hans": "堆叠组",
       "zh-Hant": "堆疊群組"
     },
-    "Search Settings, then jump straight to the matching control.": {
-      "en": "Search Settings, then jump straight to the matching control.",
-      "ko": "설정을 검색하고 해당 항목으로 바로 이동해요.",
-      "ja": "設定を検索し、該当する項目へ直接移動します。",
-      "zh-Hans": "搜索设置，直接跳转到对应选项。",
-      "zh-Hant": "搜尋設定，直接前往對應選項。"
+    "Start from a working profile, choose what to copy, and experiment on the copy.": {
+      "en": "Start from a working profile, choose what to copy, and experiment on the copy.",
+      "ko": "잘 쓰고 있는 프로필에서 필요한 것만 복사해 새 구성을 시험해 보세요.",
+      "ja": "使い慣れたプロファイルから必要な項目だけを複製し、コピーで新しい設定を試します。",
+      "zh-Hans": "从现有配置方案中挑选需要的内容，在副本上尝试新设置。",
+      "zh-Hant": "從現有設定組合挑選需要的內容，在副本上試用新設定。"
     },
-    "Search by name, shortcut, or an abbreviation such as MFF.": {
-      "en": "Search by name, shortcut, or an abbreviation such as MFF.",
-      "ko": "이름과 단축키, MFF 같은 약어로 설정을 찾아요.",
-      "ja": "名前、ショートカット、MFF などの略語で設定を探せます。",
-      "zh-Hans": "按名称、快捷键或 MFF 等缩写查找设置。",
-      "zh-Hant": "依名稱、快速鍵或 MFF 等縮寫尋找設定。"
+    "Start from the terminal": {
+      "en": "Start from the terminal",
+      "ko": "터미널에서 작업 시작하기",
+      "ja": "ターミナルから作業を始める",
+      "zh-Hans": "从终端开始工作",
+      "zh-Hant": "從終端機開始工作"
     },
-    "Select a result to reveal its setting, even farther down the page.": {
-      "en": "Select a result to reveal its setting, even farther down the page.",
-      "ko": "결과를 누르면 아래쪽 설정도 바로 보여줘요.",
-      "ja": "結果を選ぶと、ページの下にある設定もすぐ表示されます。",
-      "zh-Hans": "选择结果，即可显示页面下方的对应设置。",
-      "zh-Hant": "選取結果，即可顯示頁面下方的對應設定。"
+    "Start practice to see your windows move into place.": {
+      "en": "Start practice to see your windows move into place.",
+      "ko": "실습에 동의하면 글쓰기에 쓸 창이 나란히 열려요.",
+      "ja": "練習を始めると、執筆用のウインドウが並びます。",
+      "zh-Hans": "同意开始练习后，写作窗口会并排打开。",
+      "zh-Hant": "同意開始練習後，寫作視窗就會並排開啟。"
     },
-    "Select a window with a shortcut; the pointer moves there too.": {
-      "en": "Select a window with a shortcut; the pointer moves there too.",
-      "ko": "단축키로 창을 선택하면 마우스 포인터도 그 창으로 이동해요.",
-      "ja": "ショートカットでウインドウを選ぶと、ポインタもそのウインドウへ移動します。",
-      "zh-Hans": "用快捷键选中窗口时，鼠标指针也会移到该窗口。",
-      "zh-Hant": "用快速鍵選取視窗時，滑鼠游標也會移到該視窗。"
+    "Start with one app per workspace. Give your editor the whole screen when you write and switch to a separate workspace for design review.": {
+      "en": "Start with one app per workspace. Give your editor the whole screen when you write and switch to a separate workspace for design review.",
+      "ko": "작업 공간마다 앱을 하나씩 넣어 보세요. 글을 쓸 때는 편집기를 넓게 쓰고, 시안을 볼 때는 검토용 공간으로 전환해요.",
+      "ja": "まずは1つのワークスペースにアプリを1つ。執筆中はエディタを広く使い、デザインを見るときにレビュー用のワークスペースへ切り替えます。",
+      "zh-Hans": "从每个工作区放一个应用开始。写作时让编辑器占满屏幕，要看设计稿时再切换到另一个工作区。",
+      "zh-Hant": "先在每個工作空間放一個 App。寫作時讓編輯器佔滿螢幕，要看設計稿時再切換到另一個工作空間。"
     },
-    "Send the reference from Write to Review, then move it back using the keyboard.": {
-      "en": "Send the reference from Write to Review, then move it back using the keyboard.",
-      "ko": "키보드로 참고 자료를 Write에서 Review로 옮겼다가 다시 가져와요.",
-      "ja": "キーボードで資料を Write から Review に移し、また戻します。",
-      "zh-Hans": "用键盘把参考资料从 Write 移到 Review，再移回来。",
-      "zh-Hant": "用鍵盤把參考資料從 Write 移到 Review，再移回來。"
+    "Start with your AI tool": {
+      "en": "Start with your AI tool",
+      "ko": "내 AI 도구로 시작하기",
+      "ja": "いつもの AI ツールで始める",
+      "zh-Hans": "用常用的 AI 工具开始设置",
+      "zh-Hant": "用慣用的 AI 工具開始設定"
     },
-    "Shape the layout from the keyboard": {
-      "en": "Shape the layout from the keyboard",
-      "ko": "키보드로 배치 다듬기",
-      "ja": "キーボードで配置を整える",
-      "zh-Hans": "用键盘调整布局",
-      "zh-Hant": "用鍵盤調整排列"
+    "Stay within the task": {
+      "en": "Stay within the task",
+      "ko": "지금 쓰는 창끼리 전환",
+      "ja": "今の作業内で切り替える",
+      "zh-Hans": "只切换当前任务的窗口",
+      "zh-Hant": "只切換目前工作的視窗"
     },
-    "Share one tile with Stack Groups": {
-      "en": "Share one tile with Stack Groups",
-      "ko": "스택 그룹으로 한 타일 공유하기",
-      "ja": "スタックグループでタイルを共有",
-      "zh-Hans": "用堆叠组共享同一平铺区域",
-      "zh-Hant": "用堆疊群組共用同一個並排區域"
+    "Summon a Scratchpad on the display under the pointer. The task you typed moves with it.": {
+      "en": "Summon a Scratchpad on the display under the pointer. The task you typed moves with it.",
+      "ko": "포인터가 있는 화면에서 임시 공간을 불러 보세요. 방금 적은 할 일도 함께 옮겨와요.",
+      "ja": "ポインタのある画面に一時スペースを呼び出します。書き込んだタスクも一緒に移動します。",
+      "zh-Hans": "在指针所在的屏幕上打开暂存区。刚记下的待办事项也会跟着移动。",
+      "zh-Hant": "在游標所在的螢幕上叫出暫存區。剛記下的待辦事項也會一起移動。"
     },
-    "Shared membership keeps it in place when workspaces change.": {
-      "en": "Shared membership keeps it in place when workspaces change.",
-      "ko": "공용 앱으로 등록하면 작업 공간을 바꿔도 위치와 크기가 유지돼요.",
-      "ja": "共有アプリにすると、ワークスペースを変えても位置と大きさを保てます。",
-      "zh-Hans": "设为共享应用后，切换工作区也会保持它的位置和大小。",
-      "zh-Hant": "設為共用 App 後，切換工作空間也會保留它的位置與大小。"
+    "Swap the windows, then put one above the other.": {
+      "en": "Swap the windows, then put one above the other.",
+      "ko": "두 창을 맞바꾼 뒤 위아래로 놓아요.",
+      "ja": "位置を入れ替えてから、上下に並べます。",
+      "zh-Hans": "交换窗口位置，再改成上下排列。",
+      "zh-Hant": "交換視窗位置，再改為上下排列。"
     },
-    "Shared membership with normal stacking: the window keeps its position and size across tasks.": {
-      "en": "Shared membership with normal stacking: the window keeps its position and size across tasks.",
-      "ko": "공용 앱을 일반 창으로 두면 작업을 바꿔도 위치와 크기가 유지돼요.",
-      "ja": "共有アプリを通常の重なり順にすると、作業が変わっても位置と大きさが保たれます。",
-      "zh-Hans": "让共享应用保持普通堆叠顺序，跨任务保留窗口的位置和大小。",
-      "zh-Hant": "讓共用 App 維持一般堆疊順序，跨工作保留視窗的位置和大小。"
+    "Swap two windows, change the split, then compare Balance with Reset Layout.": {
+      "en": "Swap two windows, change the split, then compare Balance with Reset Layout.",
+      "ko": "두 창의 자리를 바꾸고 위아래로 나눠 보면 ‘배치 균등’과 ‘배치 초기화’의 차이가 보여요.",
+      "ja": "2つのウインドウを入れ替えて上下に並べ、均等化とリセットの違いを確かめます。",
+      "zh-Hans": "交换两个窗口的位置，改成上下排列，再比较均分和重置布局的效果。",
+      "zh-Hant": "交換兩個視窗的位置，改成上下排列，再比較平均分配和重設佈局的效果。"
     },
-    "Start with the setup that already works.": {
-      "en": "Start with the setup that already works.",
-      "ko": "잘 쓰던 구성에서 시작해요.",
-      "ja": "使い慣れた構成から始めます。",
-      "zh-Hans": "从已经顺手的配置开始。",
-      "zh-Hant": "從已經順手的設定開始。"
+    "Switch back and move the checklist where you want it.": {
+      "en": "Switch back and move the checklist where you want it.",
+      "ko": "다시 ‘항상 위’로 바꾸고 원하는 곳에 놓으세요.",
+      "ja": "「常に手前」に戻して、好きな位置に置きます。",
+      "zh-Hans": "切回“置顶”，再把清单移到顺手的位置。",
+      "zh-Hant": "切回「置頂」，再把清單移到方便的位置。"
     },
-    "Supported settings reload automatically without restarting.": {
-      "en": "Supported settings reload automatically without restarting.",
-      "ko": "지원하는 설정은 재시작하지 않아도 자동으로 반영돼요.",
-      "ja": "対応している設定は、再起動せずに自動で反映されます。",
-      "zh-Hans": "支持的设置会自动生效，无需重启。",
-      "zh-Hant": "支援的設定會自動生效，不必重新啟動。"
+    "Switch back to Laptop to restore your layout.": {
+      "en": "Switch back to Laptop to restore your layout.",
+      "ko": "노트북 프로필로 바꾸면 창이 원래 자리로 돌아와요.",
+      "ja": "ノートパソコン用に切り替えると、元の配置に戻ります。",
+      "zh-Hans": "切回笔记本电脑的配置方案，恢复刚才的布局。",
+      "zh-Hant": "切回筆電的設定組合，恢復剛才的排列。"
     },
-    "Swap the focused window with the window beside it.": {
-      "en": "Swap the focused window with the window beside it.",
-      "ko": "선택한 창과 옆 창의 위치를 바꿔요.",
-      "ja": "選択中のウインドウと隣のウインドウを入れ替えます。",
-      "zh-Hans": "交换当前选中窗口与相邻窗口的位置。",
-      "zh-Hant": "交換目前選取視窗與相鄰視窗的位置。"
+    "Switch profiles": {
+      "en": "Switch profiles",
+      "ko": "환경별 프로필 전환",
+      "ja": "プロファイルを切り替える",
+      "zh-Hans": "切换配置方案",
+      "zh-Hant": "切換設定組合"
     },
-    "Switch a note between Always on Top and tiled placement, and interact with its real controls.": {
-      "en": "Switch a note between Always on Top and tiled placement, and interact with its real controls.",
-      "ko": "메모를 항상 위에 두거나 타일링에 포함하고 실제 버튼과 입력창을 사용해요.",
-      "ja": "メモを常に手前に置いたりタイル表示に戻したりしながら、実際のボタンや入力欄を使います。",
-      "zh-Hans": "在置顶和参与平铺之间切换便笺，并使用其实际控件。",
-      "zh-Hant": "在置頂和參與並排之間切換便箋，並使用其實際控制項。"
+    "Switch tasks and back": {
+      "en": "Switch tasks and back",
+      "ko": "작업 전환과 복귀",
+      "ja": "作業を切り替えて戻る",
+      "zh-Hans": "切换任务再返回",
+      "zh-Hant": "切換工作再回來"
     },
-    "Switch away and come back. Your proportions stay the same.": {
-      "en": "Switch away and come back. Your proportions stay the same.",
-      "ko": "다른 작업 공간에 다녀와도 비율은 그대로예요.",
-      "ja": "別のワークスペースから戻っても比率はそのままです。",
-      "zh-Hans": "切换到其他工作区再回来，比例仍然保持不变。",
-      "zh-Hant": "切換到其他工作空間再回來，比例仍然保持不變。"
+    "Switch to Chat for a quick reply.": {
+      "en": "Switch to Chat for a quick reply.",
+      "ko": "채팅으로 전환해 짧게 답장해요.",
+      "ja": "チャットに切り替えて返信します。",
+      "zh-Hans": "切换到聊天工作区，回一条消息。",
+      "zh-Hant": "切換到聊天工作空間，回覆訊息。"
     },
-    "Switch back to Always on Top whenever you need it.": {
-      "en": "Switch back to Always on Top whenever you need it.",
-      "ko": "필요할 때 다시 항상 위로 바꿀 수 있어요.",
-      "ja": "必要なときに、再び最前面表示へ戻せます。",
-      "zh-Hans": "需要时，可以再次切换为始终置顶。",
-      "zh-Hant": "需要時，可以再次切換為保持最上層。"
+    "Switch to Chat for the full conversation, then return.": {
+      "en": "Switch to Chat for the full conversation, then return.",
+      "ko": "채팅으로 전환해 넓게 보고 다시 돌아와요.",
+      "ja": "チャットに切り替えて広く使い、元の作業に戻ります。",
+      "zh-Hans": "切到聊天工作区，聊完再回来。",
+      "zh-Hant": "切換到聊天工作空間，聊完再回來。"
     },
-    "Switch between left/right and top/bottom splits.": {
-      "en": "Switch between left/right and top/bottom splits.",
-      "ko": "창을 나누는 방향을 좌우에서 위아래로 바꿔요.",
-      "ja": "左右分割と上下分割を切り替えます。",
-      "zh-Hans": "在左右分割和上下分割之间切换。",
-      "zh-Hant": "在左右分割與上下分割之間切換。"
+    "Switch to Chat, then come back.": {
+      "en": "Switch to Chat, then come back.",
+      "ko": "채팅으로 전환했다가 돌아와요.",
+      "ja": "チャットに切り替えてから戻ります。",
+      "zh-Hans": "切到聊天工作区，再切回来。",
+      "zh-Hant": "切換到聊天工作空間，再切回來。"
     },
-    "Switch the complete setup": {
-      "en": "Switch the complete setup",
-      "ko": "전체 구성 전환하기",
-      "ja": "作業環境ごと切り替える",
-      "zh-Hans": "切换整套配置",
-      "zh-Hant": "切換整套設定"
+    "Switch to Desk to load its workspaces together.": {
+      "en": "Switch to Desk to load its workspaces together.",
+      "ko": "책상용 프로필에 묶어 둔 작업 공간을 한 번에 불러와요.",
+      "ja": "デスク用のプロファイルに切り替えると、使えるワークスペースも変わります。",
+      "zh-Hans": "切换到办公桌的配置方案，调出整套工作区。",
+      "zh-Hant": "切換到辦公桌的設定組合，一次叫出整組工作空間。"
     },
-    "Switch to a conversation, return to design, then move through the workspace order.": {
-      "en": "Switch to a conversation, return to design, then move through the workspace order.",
-      "ko": "대화로 전환했다가 디자인으로 돌아와요. 작업 공간 순서대로 이동하는 모습도 보여줘요.",
-      "ja": "会話に切り替えてからデザインに戻り、ワークスペースを順番にも切り替えます。",
-      "zh-Hans": "切换到对话，再返回设计，然后按工作区顺序移动。",
-      "zh-Hant": "切換到對話，再返回設計，然後依工作空間順序移動。"
+    "Switch to Review and Chat opens on the other display.": {
+      "en": "Switch to Review and Chat opens on the other display.",
+      "ko": "검토 화면을 열면 연결해 둔 채팅이 옆 화면에 떠요.",
+      "ja": "レビューに切り替えると、連動するチャットも開きます。",
+      "zh-Hans": "切换到评审工作区，关联的聊天工作区也会打开。",
+      "zh-Hant": "切換到審閱用的工作空間，連動的聊天工作空間也會開啟。"
     },
-    "Switch to tiled placement to include the window in the layout.": {
-      "en": "Switch to tiled placement to include the window in the layout.",
-      "ko": "타일링으로 바꾸면 다른 창과 함께 나눠 배치돼요.",
-      "ja": "タイル表示に切り替えると、ほかのウインドウと並んで配置されます。",
-      "zh-Hans": "切换为平铺，让窗口参与自动布局。",
-      "zh-Hant": "切換為並排，讓視窗加入自動排列。"
+    "Switch to Tiled to give the checklist its own space.": {
+      "en": "Switch to Tiled to give the checklist its own space.",
+      "ko": "‘타일링’으로 바꾸면 체크리스트가 한 칸을 차지해요.",
+      "ja": "「タイル表示」に切り替えて、チェックリストの場所を作ります。",
+      "zh-Hans": "切换到“平铺”，给清单单独留一块空间。",
+      "zh-Hant": "切換成「並排」，讓清單有自己的位置。"
     },
-    "Switch workspaces to bring up the apps for your next task.": {
-      "en": "Switch workspaces to bring up the apps for your next task.",
-      "ko": "작업 공간을 바꾸면 다음 작업에 필요한 앱이 함께 나타나요.",
-      "ja": "ワークスペースを切り替えると、次の作業で使うアプリが表示されます。",
-      "zh-Hans": "切换工作区，一起调出下一项任务需要的应用。",
-      "zh-Hant": "切換工作空間，一次顯示下一項工作需要的 App。"
+    "Tap to alternate between the last two windows.": {
+      "en": "Tap to alternate between the last two windows.",
+      "ko": "짧게 누르면 방금 쓴 두 창을 번갈아 볼 수 있어요.",
+      "ja": "短く押すと、直前に使った2つのウインドウが切り替わります。",
+      "zh-Hans": "轻按即可在最近使用的两个窗口之间切换。",
+      "zh-Hant": "輕按就能在最近使用的兩個視窗之間切換。"
     },
-    "Switching profiles changes the complete workspace configuration.": {
-      "en": "Switching profiles changes the complete workspace configuration.",
-      "ko": "프로필을 전환하면 작업 공간 구성이 통째로 바뀌어요.",
-      "ja": "プロファイルを切り替えると、ワークスペースの構成全体が変わります。",
-      "zh-Hans": "切换配置方案会更换整套工作区配置。",
-      "zh-Hant": "切換設定組合會更換整套工作空間設定。"
+    "Tap to switch. The poster keeps its space.": {
+      "en": "Tap to switch. The poster keeps its space.",
+      "ko": "짧게 눌러 바꿔 보세요. 포스터는 그대로예요.",
+      "ja": "短く押すたびに切り替わります。ポスターはそのままです。",
+      "zh-Hans": "轻按即可切换，海报仍留在原位。",
+      "zh-Hant": "輕按就能切換，海報留在原位。"
     },
-    "TATAMI": {
-      "en": "TATAMI",
-      "ko": "TATAMI",
-      "ja": "TATAMI",
-      "zh-Hans": "TATAMI",
-      "zh-Hant": "TATAMI"
+    "Tatami": {
+      "en": "Tatami",
+      "ko": "Tatami",
+      "ja": "Tatami",
+      "zh-Hans": "Tatami",
+      "zh-Hant": "Tatami"
     },
-    "TATAMI / ADAPT": {
-      "en": "TATAMI / ADAPT",
-      "ko": "Tatami / 화면에 맞추기",
-      "ja": "Tatami / 環境に合わせる",
-      "zh-Hans": "Tatami / 适应环境",
-      "zh-Hant": "Tatami / 配合環境"
+    "Tatami arranges the windows once you agree to practice.": {
+      "en": "Tatami arranges the windows once you agree to practice.",
+      "ko": "실습에 동의하면 선택한 앱의 창을 배치해요.",
+      "ja": "ウインドウを動かしてもよければ、練習を始めます。",
+      "zh-Hans": "准备好让 Tatami 排列窗口后，再开始练习。",
+      "zh-Hant": "準備好讓 Tatami 排列視窗後，再開始練習。"
     },
-    "TATAMI / ALWAYS ON TOP": {
-      "en": "TATAMI / ALWAYS ON TOP",
-      "ko": "Tatami / 항상 위",
-      "ja": "Tatami / 常に手前",
-      "zh-Hans": "Tatami / 置顶",
-      "zh-Hant": "Tatami / 置頂"
+    "The design gets a workspace of its own.": {
+      "en": "The design gets a workspace of its own.",
+      "ko": "디자인은 별도 공간에서 넓게 봐요.",
+      "ja": "デザインは専用のワークスペースで広く見られます。",
+      "zh-Hans": "设计图可以单独占用一个工作区。",
+      "zh-Hant": "設計圖有了自己的工作空間。"
     },
-    "TATAMI / AUTOMATE": {
-      "en": "TATAMI / AUTOMATE",
-      "ko": "Tatami / 자동화",
-      "ja": "Tatami / 自動化",
-      "zh-Hans": "Tatami / 自动化",
-      "zh-Hant": "Tatami / 自動化"
+    "The editor and notes take turns in one tile.": {
+      "en": "The editor and notes take turns in one tile.",
+      "ko": "편집기와 노트가 한 타일을 함께 써요.",
+      "ja": "エディタとメモでタイルを1つ共有します。",
+      "zh-Hans": "编辑器和笔记共用一个平铺区域。",
+      "zh-Hant": "編輯器和筆記共用一個並排區域。"
     },
-    "TATAMI / BORROW": {
-      "en": "TATAMI / BORROW",
-      "ko": "Tatami / 빌려오기",
-      "ja": "Tatami / 借りる",
-      "zh-Hans": "Tatami / 借用",
-      "zh-Hant": "Tatami / 借用"
+    "The editor is still here when you switch back.": {
+      "en": "The editor is still here when you switch back.",
+      "ko": "원래 작업 공간에서도 편집기를 계속 쓸 수 있어요.",
+      "ja": "戻ると、こちらでもエディタを使えます。",
+      "zh-Hans": "切回原来的工作区，编辑器还在。",
+      "zh-Hant": "切回原本的工作空間，編輯器還在。"
     },
-    "TATAMI / DESIGN": {
-      "en": "TATAMI / DESIGN",
-      "ko": "Tatami / 디자인",
-      "ja": "Tatami / デザイン",
-      "zh-Hans": "Tatami / 设计",
-      "zh-Hant": "Tatami / 設計"
+    "The new split is still here when you return.": {
+      "en": "The new split is still here when you return.",
+      "ko": "돌아오면 조절한 너비가 그대로예요.",
+      "ja": "戻っても、調整した幅はそのままです。",
+      "zh-Hans": "切回来时，窗口仍是刚才调整好的宽度。",
+      "zh-Hant": "切回來時，視窗會保留剛剛調整的寬度。"
     },
-    "TATAMI / REVIEW": {
-      "en": "TATAMI / REVIEW",
-      "ko": "Tatami / 검토",
-      "ja": "Tatami / レビュー",
-      "zh-Hans": "Tatami / 评审",
-      "zh-Hant": "Tatami / 審閱"
+    "The notes split their space. The poster stays put.": {
+      "en": "The notes split their space. The poster stays put.",
+      "ko": "노트가 있던 자리만 나뉘고 포스터는 그대로예요.",
+      "ja": "メモの場所だけが分かれ、ポスターはそのままです。",
+      "zh-Hans": "只有笔记所在的区域一分为二，海报保持原位。",
+      "zh-Hant": "只有筆記所在的區域一分為二，海報留在原位。"
     },
-    "TATAMI / WRITE": {
-      "en": "TATAMI / WRITE",
-      "ko": "Tatami / 글쓰기",
-      "ja": "Tatami / 執筆",
-      "zh-Hans": "Tatami / 写作",
-      "zh-Hant": "Tatami / 撰寫"
+    "The panel can also receive on-screen feedback events.": {
+      "en": "The panel can also receive on-screen feedback events.",
+      "ko": "창 확대나 빌려오기 알림도 훅으로 받을 수 있어요.",
+      "ja": "拡大や「借りる」の操作フィードバックも受け取れます。",
+      "zh-Hans": "面板还可以收到放大窗口和借用工作区的操作反馈。",
+      "zh-Hant": "面板也能收到放大視窗和借用工作空間的操作回饋。"
     },
-    "Take manual control": {
-      "en": "Take manual control",
-      "ko": "직접 창 배치하기",
-      "ja": "自分でウインドウを配置する",
-      "zh-Hans": "手动控制布局",
-      "zh-Hant": "手動控制排列"
+    "The preview now reflects your choices.": {
+      "en": "The preview now reflects your choices.",
+      "ko": "미리보기에서 바뀐 배치를 확인해요.",
+      "ja": "変更後の配置がプレビューに反映されます。",
+      "zh-Hans": "在预览中查看更改后的布局。",
+      "zh-Hant": "在預覽中查看變更後的佈局。"
     },
-    "Tap the shortcut to return to the last-used window.": {
-      "en": "Tap the shortcut to return to the last-used window.",
-      "ko": "단축키를 짧게 누르면 직전에 사용한 창으로 돌아가요.",
-      "ja": "短く押すと、直前に使っていたウインドウへ戻ります。",
-      "zh-Hans": "轻按快捷键，返回上一个使用的窗口。",
-      "zh-Hant": "輕按快速鍵，返回上一個使用的視窗。"
+    "The shared panel stays visible when you switch to Review.": {
+      "en": "The shared panel stays visible when you switch to Review.",
+      "ko": "검토 화면으로 전환해도 공용 앱은 남아요.",
+      "ja": "レビューに切り替えても共有パネルは残ります。",
+      "zh-Hans": "切换到评审工作区，共享面板仍在。",
+      "zh-Hant": "切換到審閱用的工作空間，共用面板還在。"
     },
-    "The CLI can list workspaces and control the running Tatami.": {
-      "en": "The CLI can list workspaces and control the running Tatami.",
-      "ko": "CLI로 작업 공간 목록을 확인하고 실행 중인 Tatami를 조작해요.",
-      "ja": "CLI からワークスペース一覧を確認し、起動中の Tatami を操作できます。",
-      "zh-Hans": "通过 CLI 查看工作区列表并控制正在运行的 Tatami。",
-      "zh-Hant": "透過 CLI 查看工作空間清單，並操作執行中的 Tatami。"
+    "The shared panel stays where you put it. If another window covers it, use the window switcher to bring it forward.": {
+      "en": "The shared panel stays where you put it. If another window covers it, use the window switcher to bring it forward.",
+      "ko": "공용 창은 위치와 크기가 그대로 유지돼요. 다른 창에 가리면 창 전환 목록에서 골라 다시 앞으로 가져올 수 있어요.",
+      "ja": "共有パネルの位置と大きさは変わりません。ほかのウインドウに隠れたら、切り替え一覧から選んで手前に戻せます。",
+      "zh-Hans": "共享面板的位置和大小保持不变。如果面板被其他窗口挡住，可以在窗口切换器里选中它，让它回到最前面。",
+      "zh-Hant": "共用面板會保留原來的位置和大小。若被其他視窗擋住，可以在視窗切換器中選取面板，讓它回到最前方。"
     },
-    "The moved app is no longer assigned to its original workspace.": {
-      "en": "The moved app is no longer assigned to its original workspace.",
-      "ko": "옮긴 앱은 원래 작업 공간에서 빠져요.",
-      "ja": "移したアプリは、元のワークスペースから外れます。",
-      "zh-Hans": "移动后，该应用不再属于原来的工作区。",
-      "zh-Hant": "移動後，該 App 不再屬於原本的工作空間。"
+    "Three windows, but only room for two?": {
+      "en": "Three windows, but only room for two?",
+      "ko": "창은 세 개인데 두 칸만 쓰고 싶다면?",
+      "ja": "ウインドウは3つ。画面は2分割にしたい？",
+      "zh-Hans": "有三个窗口，只想把屏幕分成两块？",
+      "zh-Hant": "有三個視窗，只想把螢幕分成兩區？"
     },
-    "The new profile can be edited independently.": {
-      "en": "The new profile can be edited independently.",
-      "ko": "새 프로필은 원본과 별개로 편집할 수 있어요.",
-      "ja": "新しいプロファイルは、元の構成とは別に編集できます。",
-      "zh-Hans": "新配置方案可以独立于原方案进行编辑。",
-      "zh-Hant": "新的設定組合可以獨立於原組合進行編輯。"
+    "Too many windows in the switcher?": {
+      "en": "Too many windows in the switcher?",
+      "ko": "지금 쓰는 창만 골라서 전환하려면?",
+      "ja": "切り替え先の候補が多すぎる？",
+      "zh-Hans": "窗口切换列表太长？",
+      "zh-Hant": "視窗切換列表太長？"
     },
-    "The recent-workspace shortcut returns to the previous task.": {
-      "en": "The recent-workspace shortcut returns to the previous task.",
-      "ko": "최근 작업 공간 단축키로 방금 하던 작업에 돌아가요.",
-      "ja": "直前のワークスペースに戻るショートカットで、前の作業を再開できます。",
-      "zh-Hans": "用最近工作区快捷键，回到刚才的任务。",
-      "zh-Hant": "用最近工作空間快速鍵，回到剛才的工作。"
+    "Try it below the poster this time.": {
+      "en": "Try it below the poster this time.",
+      "ko": "이번엔 아래에 놓아 봐요.",
+      "ja": "今度はポスターの下に置きます。",
+      "zh-Hans": "这次试试放在海报下方。",
+      "zh-Hant": "這次試試放在海報下方。"
     },
-    "The same note moves here. Its previous workspace regains the space.": {
-      "en": "The same note moves here. Its previous workspace regains the space.",
-      "ko": "같은 메모가 이쪽으로 옮겨오고 이전 작업 공간은 원래 배치로 돌아가요.",
-      "ja": "同じメモがこちらへ移動し、元のワークスペースは配置が戻ります。",
-      "zh-Hans": "同一便签移到这里，原工作区恢复之前的布局。",
-      "zh-Hant": "同一便箋移到這裡，原工作空間還原先前的配置。"
+    "Try sample windows": {
+      "en": "Try sample windows",
+      "ko": "예시 창으로 시작하기",
+      "ja": "サンプルで試す",
+      "zh-Hans": "用示例窗口试一试",
+      "zh-Hant": "從範例視窗開始"
     },
-    "The sand direction is ready to review.": {
-      "en": "The sand direction is ready to review.",
-      "ko": "샌드 색상 안을 검토할 수 있어요.",
-      "ja": "サンドの案をレビューできます。",
-      "zh-Hans": "沙金配色已经可以评审了。",
-      "zh-Hant": "沙金配色已經可以審閱了。"
+    "Try the shortcut with your own windows.": {
+      "en": "Try the shortcut with your own windows.",
+      "ko": "안내에 나온 단축키로 실제 창 배치를 바꿔 보세요.",
+      "ja": "表示されたショートカットで実際のウインドウを並べ替えます。",
+      "zh-Hans": "按提示的快捷键，调整自己的窗口布局。",
+      "zh-Hant": "按下提示的快速鍵，調整自己的視窗排列。"
     },
-    "The selected apps and settings are now copied.": {
-      "en": "The selected apps and settings are now copied.",
-      "ko": "선택한 앱과 설정이 현재 작업 공간에 복사됐어요.",
-      "ja": "選んだアプリと設定が、今のワークスペースにコピーされました。",
-      "zh-Hans": "所选应用和设置已复制到当前工作区。",
-      "zh-Hant": "選取的 App 與設定已複製至目前的工作空間。"
+    "Two displays activate the Desk profile automatically.": {
+      "en": "Two displays activate the Desk profile automatically.",
+      "ko": "화면이 두 개가 되면 책상용 프로필로 자동 전환해요.",
+      "ja": "2画面になるとデスク用のプロファイルに切り替わります。",
+      "zh-Hans": "检测到两台显示器后，自动切到办公桌的配置方案。",
+      "zh-Hant": "偵測到兩部顯示器後，自動切換到辦公桌的設定組合。"
     },
-    "The shared window remains visible even over a zoomed tile.": {
-      "en": "The shared window remains visible even over a zoomed tile.",
-      "ko": "창 하나를 전체 크기로 확대해도 공용 창은 계속 보여요.",
-      "ja": "一つのウインドウを拡大しても、共有ウインドウは手前に表示されます。",
-      "zh-Hans": "即使放大一个平铺窗口，共享窗口仍然可见。",
-      "zh-Hant": "即使放大一個並排視窗，共用視窗仍然可見。"
+    "Two workspaces, one app in each.": {
+      "en": "Two workspaces, one app in each.",
+      "ko": "두 공간에 앱이 하나씩 들어갔어요.",
+      "ja": "各ワークスペースにアプリが1つずつ入りました。",
+      "zh-Hans": "两个工作区各有一个应用。",
+      "zh-Hant": "兩個工作空間各有一個 App。"
     },
-    "Try real commands on your Mac with instant visual confirmation.": {
-      "en": "Try real commands on your Mac with instant visual confirmation.",
-      "ko": "내 Mac에서 실제 단축키를 눌러보고 동작 전후 결과를 바로 확인해요.",
-      "ja": "お使いの Mac で実際の操作を試し、前後の変化をその場で確認できます。",
-      "zh-Hans": "在这台 Mac 上执行真实操作，并即时查看前后变化对比。",
-      "zh-Hant": "在這部 Mac 上執行真實操作，並即時查看前後變化對照。"
+    "Use an existing AI conversation": {
+      "en": "Use an existing AI conversation",
+      "ko": "쓰던 AI 대화에서 제안받기",
+      "ja": "今の会話で AI に相談する",
+      "zh-Hans": "在现有的 AI 对话中请求建议",
+      "zh-Hant": "在現有的 AI 對話中取得建議"
     },
-    "Try tiling controls on the virtual windows first.": {
-      "en": "Try tiling controls on the virtual windows first.",
-      "ko": "가상 창으로 타일링 동작을 먼저 익혀요.",
-      "ja": "仮想ウインドウで、タイル配置の操作を先に試せます。",
-      "zh-Hans": "先用虚拟窗口练习平铺操作。",
-      "zh-Hant": "先用虛擬視窗練習並排操作。"
+    "Use one set of workspaces on the laptop and another at your desk. Switch between them from the keyboard.": {
+      "en": "Use one set of workspaces on the laptop and another at your desk. Switch between them from the keyboard.",
+      "ko": "노트북과 책상에서 서로 다른 작업 공간 구성을 쓰고, 단축키로 오가요.",
+      "ja": "外出先とデスクで使うワークスペースを分け、ショートカットで切り替えます。",
+      "zh-Hans": "为笔记本电脑和办公桌分别准备一套工作区，用快捷键切换。",
+      "zh-Hant": "為筆電和辦公桌各準備一組工作空間，用快速鍵切換。"
     },
-    "Two displays, one workflow": {
-      "en": "Two displays, one workflow",
-      "ko": "두 화면으로 이어지는 작업",
-      "ja": "二つの画面で、一つの作業",
-      "zh-Hans": "两个显示器，一套工作流程",
-      "zh-Hant": "兩部顯示器，一套工作流程"
+    "Use the window switcher to bring the shared panel back.": {
+      "en": "Use the window switcher to bring the shared panel back.",
+      "ko": "가려진 공용 창을 창 전환 목록에서 다시 선택해요.",
+      "ja": "切り替え一覧で共有パネルを選び、手前に戻します。",
+      "zh-Hans": "在窗口切换器里选中共享面板，让它回到最前面。",
+      "zh-Hant": "在視窗切換器中選取共用面板，讓它回到最前方。"
     },
-    "Use Copy from to review another workspace’s apps and settings, then apply the selected changes.": {
-      "en": "Use Copy from to review another workspace’s apps and settings, then apply the selected changes.",
-      "ko": "다른 작업 공간에서 복사할 앱과 설정을 검토한 뒤 선택한 변경을 적용해요.",
-      "ja": "別のワークスペースのアプリと設定を確認し、選んだ変更を適用します。",
-      "zh-Hans": "检查另一个工作区的应用和设置，然后应用所选更改。",
-      "zh-Hant": "檢查另一個工作空間的 App 與設定，再套用選取的變更。"
+    "Visit Chat and return. The split is where you left it.": {
+      "en": "Visit Chat and return. The split is where you left it.",
+      "ko": "채팅에 다녀와도 조절한 비율이 그대로예요.",
+      "ja": "チャットから戻っても、分割の比率はそのままです。",
+      "zh-Hans": "从聊天工作区回来，分割比例保持不变。",
+      "zh-Hant": "從聊天工作空間回來，分割比例還是一樣。"
     },
-    "Use shortcuts to select neighboring windows and move the pointer, or select windows by hovering.": {
-      "en": "Use shortcuts to select neighboring windows and move the pointer, or select windows by hovering.",
-      "ko": "단축키로 이웃한 창을 선택하고 포인터도 함께 옮겨요. 마우스를 창 위에 올려 선택하는 방법도 보여줘요.",
-      "ja": "ショートカットで隣のウインドウを選び、ポインタも移動します。マウスを重ねて選ぶ方法も紹介します。",
-      "zh-Hans": "用快捷键选择相邻窗口并移动鼠标指针，也可以将指针移入窗口来选中它。",
-      "zh-Hant": "用快速鍵選擇相鄰視窗並移動滑鼠游標，也可以將游標移入視窗來選取它。"
+    "Want a closer look at the artwork?": {
+      "en": "Want a closer look at the artwork?",
+      "ko": "그림을 잠깐 크게 보고 싶다면?",
+      "ja": "イラストを大きく見たいときは？",
+      "zh-Hans": "想把插画放大看看？",
+      "zh-Hant": "想把插畫放大看看？"
     },
-    "Use the CLI to combine workspace actions in a script.": {
-      "en": "Use the CLI to combine workspace actions in a script.",
-      "ko": "CLI로 작업 공간 동작들을 스크립트에 묶어 실행해요.",
-      "ja": "CLI を使うと、複数のワークスペース操作をスクリプトにまとめられます。",
-      "zh-Hans": "用 CLI 将多项工作区操作组合成脚本。",
-      "zh-Hant": "用 CLI 將多個工作空間操作組合成指令稿。"
+    "Want the whole screen for writing?": {
+      "en": "Want the whole screen for writing?",
+      "ko": "글을 쓸 때는 편집기만 크게 보고 싶다면?",
+      "ja": "原稿を書くときは、エディタを画面いっぱいに広げたい？",
+      "zh-Hans": "写作时只想看编辑器？",
+      "zh-Hant": "寫作時只想看編輯器？"
     },
-    "Use the same shortcut to move the app back.": {
-      "en": "Use the same shortcut to move the app back.",
-      "ko": "같은 방식의 단축키로 앱을 다시 옮길 수 있어요.",
-      "ja": "同じ操作で、アプリを元のワークスペースへ戻せます。",
-      "zh-Hans": "用同样的快捷键操作将应用移回去。",
-      "zh-Hant": "用相同的快速鍵操作將 App 移回去。"
+    "Want to try a new setup without changing this one?": {
+      "en": "Want to try a new setup without changing this one?",
+      "ko": "지금 설정을 유지하면서 새 조합을 시험하려면?",
+      "ja": "今の設定を残して、別の使い方を試すには？",
+      "zh-Hans": "想试试新设置，又想保留现在这套？",
+      "zh-Hant": "想試試新設定，又想保留目前這一組？"
     },
-    "Validate an example AI proposal and apply it to the draft. No external AI service is called in this recording.": {
-      "en": "Validate an example AI proposal and apply it to the draft. No external AI service is called in this recording.",
-      "ko": "예시 AI 제안을 검증하고 초안에 적용해요. 이 영상에서는 외부 AI 서비스를 호출하지 않아요.",
-      "ja": "AI 提案の例を検証し、下書きに反映します。この録画では外部の AI サービスを呼び出していません。",
-      "zh-Hans": "验证示例 AI 建议并应用到草稿。本次录制未调用外部 AI 服务。",
-      "zh-Hant": "驗證範例 AI 建議並套用到草稿。本次錄製未呼叫外部 AI 服務。"
+    "What if I like this panel right where it is?": {
+      "en": "What if I like this panel right where it is?",
+      "ko": "이 창만은 내가 놓은 자리에 두려면?",
+      "ja": "このパネルだけは置いた場所に残したい？",
+      "zh-Hans": "这个面板能留在我放的位置吗？",
+      "zh-Hant": "這個面板能留在我放的位置嗎？"
     },
-    "Validate an example AI proposal with Stack Groups and a scratchpad, then apply it to the draft without touching your desktop.": {
-      "en": "Validate an example AI proposal with Stack Groups and a scratchpad, then apply it to the draft without touching your desktop.",
-      "ko": "스택 그룹과 임시 공간이 담긴 AI 제안을 검증하고, 실제 화면은 건드리지 않은 채 초안에만 반영해요.",
-      "ja": "スタックグループと一時スペースを含む AI 案を検証し、デスクトップを変えずに下書きへ反映します。",
-      "zh-Hans": "验证包含堆叠组和暂存区的示例 AI 方案，并在不影响桌面的情况下应用到草稿。",
-      "zh-Hant": "驗證包含堆疊群組與暫存區的範例 AI 方案，並在不影響桌面的情況下套用到草稿。"
+    "What time did we agree on?": {
+      "en": "What time did we agree on?",
+      "ko": "약속 시간이 몇 시였더라?",
+      "ja": "待ち合わせは何時だっけ？",
+      "zh-Hans": "约好几点集合来着？",
+      "zh-Hant": "我們約幾點集合？"
     },
-    "WINDOW SWITCHER": {
-      "en": "WINDOW SWITCHER",
+    "Which side works best for a quick conversation?": {
+      "en": "Which side works best for a quick conversation?",
+      "ko": "채팅을 어느 쪽에 두는 게 편할까요?",
+      "ja": "チャットをどこに置くと話しやすい？",
+      "zh-Hans": "聊天窗口放在哪边更顺手？",
+      "zh-Hant": "聊天視窗放在哪一側最順手？"
+    },
+    "Which three apps do you reach for most?": {
+      "en": "Which three apps do you reach for most?",
+      "ko": "자주 쓰는 앱 세 개로 시작해 볼까요?",
+      "ja": "よく使うアプリを3つ選んでみましょう。",
+      "zh-Hans": "先选三个常用应用吧。",
+      "zh-Hant": "先選三個常用的 App 吧。"
+    },
+    "Will the editor stay this wide?": {
+      "en": "Will the editor stay this wide?",
+      "ko": "넓혀 둔 편집기, 돌아와도 이 크기일까요?",
+      "ja": "広げたエディタ、戻ってもこの幅のまま？",
+      "zh-Hans": "回来时编辑器还会这么宽吗？",
+      "zh-Hant": "回來時，編輯器還會這麼寬嗎？"
+    },
+    "Window Switching": {
+      "en": "Window Switching",
       "ko": "창 전환",
       "ja": "ウインドウ切り替え",
       "zh-Hans": "窗口切换",
       "zh-Hant": "視窗切換"
     },
-    "WORKSPACES": {
-      "en": "WORKSPACES",
+    "With Ask enabled, press Left after the shortcut.": {
+      "en": "With Ask enabled, press Left after the shortcut.",
+      "ko": "‘물어보기’로 설정했다면 단축키에 이어 왼쪽 방향키를 눌러 보세요.",
+      "ja": "位置を尋ねられたら、左矢印キーを押します。",
+      "zh-Hans": "选择“每次询问”后，按下借用快捷键，再按左方向键。",
+      "zh-Hant": "選擇「每次詢問」後，按下借用快速鍵，再按向左鍵。"
+    },
+    "Workspace Chains": {
+      "en": "Workspace Chains",
+      "ko": "작업 공간 체인",
+      "ja": "ワークスペースチェーン",
+      "zh-Hans": "工作区链",
+      "zh-Hant": "工作空間鏈"
+    },
+    "Workspace Keys": {
+      "en": "Workspace Keys",
+      "ko": "작업 공간 키",
+      "ja": "ワークスペースキー",
+      "zh-Hans": "工作区按键",
+      "zh-Hant": "工作空間按鍵"
+    },
+    "Workspace zoom": {
+      "en": "Workspace zoom",
+      "ko": "작업 공간 안에서 확대",
+      "ja": "ワークスペース内で拡大",
+      "zh-Hans": "在工作区内放大",
+      "zh-Hant": "在工作空間內放大"
+    },
+    "Workspaces": {
+      "en": "Workspaces",
       "ko": "작업 공간",
       "ja": "ワークスペース",
       "zh-Hans": "工作区",
       "zh-Hant": "工作空間"
     },
-    "When a window closes, focus moves to a remaining window.": {
-      "en": "When a window closes, focus moves to a remaining window.",
-      "ko": "창을 닫으면 남아 있는 창이 자동으로 선택돼요.",
-      "ja": "ウインドウを閉じると、残っているウインドウへフォーカスが移ります。",
-      "zh-Hans": "关闭窗口后，自动选中剩下的窗口。",
-      "zh-Hant": "關閉視窗後，自動選取剩下的視窗。"
+    "Writing": {
+      "en": "Writing",
+      "ko": "글쓰기",
+      "ja": "執筆",
+      "zh-Hans": "写作",
+      "zh-Hant": "寫作"
     },
-    "Window positions and sizes are restored when you return.": {
-      "en": "Window positions and sizes are restored when you return.",
-      "ko": "돌아오면 창의 위치와 크기가 그대로 복원돼요.",
-      "ja": "戻ると、ウインドウの位置と大きさが復元されます。",
-      "zh-Hans": "返回时，窗口的位置和大小会恢复。",
-      "zh-Hant": "返回時，視窗的位置與大小會恢復。"
+    "You can also step forward and back.": {
+      "en": "You can also step forward and back.",
+      "ko": "목록 순서대로 앞뒤로 이동할 수도 있어요.",
+      "ja": "一覧の順に、前後に移動することもできます。",
+      "zh-Hans": "也可以按列表顺序前后切换。",
+      "zh-Hant": "也可以依列表順序往前或往後切換。"
     },
-    "With Auto-open enabled, returning also reopens closed windows.": {
-      "en": "With Auto-open enabled, returning also reopens closed windows.",
-      "ko": "자동 열기를 켜두면 다시 들어올 때 닫았던 창도 열려요.",
-      "ja": "自動起動を有効にすると、戻ったときに閉じたウインドウも開きます。",
-      "zh-Hans": "启用自动打开后，返回工作区也会重新打开已关闭的窗口。",
-      "zh-Hant": "啟用自動開啟後，返回工作空間也會重新開啟已關閉的視窗。"
+    "Your draft is ready. Your windows are still in place.": {
+      "en": "Your draft is ready. Your windows are still in place.",
+      "ko": "초안만 바뀌고 지금 쓰는 창은 그대로예요.",
+      "ja": "下書きが更新されました。開いているウインドウはそのままです。",
+      "zh-Hans": "草稿已更新，桌面上的窗口保持原位。",
+      "zh-Hant": "草稿已更新，桌面上的視窗維持原位。"
     },
-    "With Focus Follows Mouse enabled, hovering selects a window.": {
-      "en": "With Focus Follows Mouse enabled, hovering selects a window.",
-      "ko": "마우스 포인터를 올린 창을 자동으로 선택하도록 설정할 수도 있어요.",
-      "ja": "ポインタを重ねたウインドウが自動で選ばれる設定もあります。",
-      "zh-Hans": "启用焦点跟随鼠标后，指针移入哪个窗口就选中哪个窗口。",
-      "zh-Hant": "啟用焦點跟隨滑鼠後，游標移入哪個視窗就選取哪個視窗。"
+    "Your note moves over. The first layout expands again.": {
+      "en": "Your note moves over. The first layout expands again.",
+      "ko": "메모가 옆 화면으로 옮겨 가고, 첫 화면은 다시 넓어져요.",
+      "ja": "同じメモが移動し、最初の画面が元の広さに戻ります。",
+      "zh-Hans": "便笺移到另一块屏幕，原来的窗口随即展开。",
+      "zh-Hant": "便條移到另一個螢幕，原本的視窗也隨之展開。"
     },
-    "Your setup follows the displays": {
-      "en": "Your setup follows the displays",
-      "ko": "화면 구성에 맞춰 자동으로 바꾸기",
-      "ja": "画面に合わせて環境を切り替える",
-      "zh-Hans": "配置跟随显示器变化",
-      "zh-Hant": "設定跟隨顯示器變化"
+    "Zoom in on this Desktop and try another color.": {
+      "en": "Zoom in on this Desktop and try another color.",
+      "ko": "지금 데스크탑에서 확대하고 다른 색을 골라 봐요.",
+      "ja": "今のデスクトップで拡大し、別の色を試します。",
+      "zh-Hans": "在当前桌面上放大，再试试另一种配色。",
+      "zh-Hant": "在目前的桌面上放大，再試試另一種配色。"
     },
-    "ZOOM & FULLSCREEN": {
-      "en": "ZOOM & FULLSCREEN",
-      "ko": "작업 공간 확대",
-      "ja": "ワークスペースの拡大",
-      "zh-Hans": "放大工作区",
-      "zh-Hant": "放大工作空間"
+    "Zoom one window": {
+      "en": "Zoom one window",
+      "ko": "창 하나만 확대",
+      "ja": "1つのウインドウを拡大する",
+      "zh-Hans": "放大一个窗口",
+      "zh-Hant": "放大單一視窗"
     },
     "headline": {
       "en": "headline",

@@ -1,147 +1,157 @@
 {
-  "name": "desk",
-  "title": "二つの画面で、一つの作業",
-  "summary": "デザインと資料を別々の画面に置き、一つのショートカットでチェーンを切り替えます。",
-  "requires": {
-    "displays": 2
-  },
-  "setup": [
-    {
-      "kind": "clearOverlay"
-    },
-    {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Desk"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "beat",
-      "ms": 1500
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "複数のディスプレイ"
-    },
-    {
-      "kind": "caption",
-      "text": "ディスプレイごとに、別のワークスペースを固定できます。"
-    },
-    {
-      "kind": "saveLayout",
-      "text": "home"
-    },
-    {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.sand"
-    },
-    {
-      "kind": "beat",
-      "ms": 1200
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - right"
-    },
-    {
-      "kind": "expectFront",
-      "app": "Docs"
-    },
-    {
-      "kind": "click",
-      "app": "Docs",
-      "identifier": "docs.search"
-    },
-    {
-      "kind": "typeText",
-      "app": "Docs",
-      "text": "見出し",
-      "ms": 65
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - left"
-    },
-    {
-      "kind": "expectFront",
-      "app": "Canvas"
-    },
-    {
-      "kind": "caption",
-      "text": "ワークスペースチェーンで、両方の画面を切り替えます。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 2"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Review"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Review",
-        "Chat"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1900
-    },
-    {
-      "kind": "caption",
-      "text": "ショートカット一つで、前のワークスペースの組み合わせに戻れます。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "assertLayout",
-      "text": "home"
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    }
-  ],
-  "openingApps": [
+  "name" : "desk",
+  "openingApps" : [
     "Canvas",
     "Docs"
-  ]
+  ],
+  "requires" : {
+    "displays" : 2
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Desk",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1500
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "ワークスペースチェーン"
+    },
+    {
+      "kind" : "caption",
+      "text" : "1つのショートカットで両方の画面を切り替えるには？"
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "home"
+    },
+    {
+      "app" : "Canvas",
+      "identifier" : "canvas.sand",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 820
+    },
+    {
+      "kind" : "caption",
+      "text" : "まずはポスターとメモの間でフォーカスだけを移します。"
+    },
+    {
+      "chord" : "ctrl + alt + shift - right",
+      "kind" : "key"
+    },
+    {
+      "app" : "Docs",
+      "kind" : "expectFront"
+    },
+    {
+      "app" : "Docs",
+      "identifier" : "docs.search",
+      "kind" : "click"
+    },
+    {
+      "app" : "Docs",
+      "kind" : "typeText",
+      "ms" : 65,
+      "text" : "見出し"
+    },
+    {
+      "app" : "Docs",
+      "identifier" : "docs.search",
+      "kind" : "expectValue",
+      "value" : "見出し"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1000
+    },
+    {
+      "chord" : "ctrl + alt + shift - left",
+      "kind" : "key"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectFront"
+    },
+    {
+      "kind" : "caption",
+      "text" : "レビューに切り替えると、連動するチャットも開きます。"
+    },
+    {
+      "chord" : "ctrl + alt + shift - 2",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Review"
+    },
+    {
+      "apps" : [
+        "Review",
+        "Chat"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1900
+    },
+    {
+      "kind" : "caption",
+      "text" : "ショートカット1つで両方とも元に戻ります。"
+    },
+    {
+      "chord" : "ctrl + alt + shift - 5",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    }
+  ],
+  "summary" : "よく一緒に使うワークスペースをチェーンにまとめます。画面間でフォーカスだけを移したり、両方を同時に切り替えたりできます。",
+  "title" : "2画面を連動させる"
 }

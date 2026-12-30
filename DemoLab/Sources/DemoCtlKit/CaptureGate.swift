@@ -116,6 +116,33 @@ public enum CaptureGate {
 
   // MARK: Internal
 
+  /// Demo Lab's virtual monitor matches the primary canvas. The original
+  /// tiles' union gives their usable area, including menu bar and outer gaps.
+  /// Require the same real windows to fill those bounds on separate screens.
+  static func fillsDisplays(
+    _ frames: [String: CGRect],
+    original: [String: CGRect],
+    bundles: [String],
+    displays: [CGRect],
+  ) -> Bool {
+    let content = original.values.reduce(CGRect.null) { $0.union($1) }
+    guard
+      let primary = displays.first(where: { $0.origin == .zero }),
+      !content.isEmpty,
+      primary.contains(content),
+      bundles.count == displays.count,
+      original.count == bundles.count,
+      Set(bundles).count == bundles.count,
+      displays.allSatisfy({ $0.size == primary.size })
+    else { return false }
+    var expected = [String: CGRect]()
+    for (bundle, screen) in zip(bundles, displays) {
+      guard let key = original.keys.first(where: { $0.hasPrefix(bundle + ":") }) else { return false }
+      expected[key] = content.offsetBy(dx: screen.minX, dy: screen.minY)
+    }
+    return matches(frames, expected)
+  }
+
   static func containsWindowSet(_ actual: [String], expected: [String], exact: Bool) -> Bool {
     let actualCounts = Dictionary(grouping: actual, by: { $0 }).mapValues(\.count)
     let expectedCounts = Dictionary(grouping: expected, by: { $0 }).mapValues(\.count)
@@ -132,6 +159,37 @@ public enum CaptureGate {
       throw DemoCtlError.usage("cannot inspect visible windows before recording")
     }
     return windows
+  }
+
+  /// The unmanaged fixture has a single badge at the bottom trailing corner.
+  /// Track its WindowServer identity too, so a detached panel cannot satisfy
+  /// a hidden checkpoint by moving off the corner. A transparent panel is hidden.
+  static func sharedBadgePanels(
+    _ windows: [[String: Any]],
+    tatamiPID: pid_t,
+    owner: CGRect,
+    trackedID: CGWindowID?,
+  ) -> Set<CGWindowID> {
+    // The fixture's 14-point marker places the symbol center 20 points from each edge.
+    let point = CGPoint(x: owner.maxX - 20, y: owner.maxY - 20)
+    return Set(windows.compactMap { window in
+      guard
+        window[kCGWindowOwnerPID as String] as? pid_t == tatamiPID,
+        let id = window[kCGWindowNumber as String] as? CGWindowID,
+        (window[kCGWindowAlpha as String] as? Double ?? 1) > 0
+      else { return nil }
+      if trackedID == id {
+        return id
+      }
+      guard
+        window[kCGWindowLayer as String] as? Int == 1,
+        let bounds = window[kCGWindowBounds as String] as? NSDictionary,
+        let frame = CGRect(dictionaryRepresentation: bounds),
+        owner.contains(frame),
+        frame.contains(point)
+      else { return nil }
+      return id
+    })
   }
 
   static func demoFrames() throws -> [String: CGRect] {

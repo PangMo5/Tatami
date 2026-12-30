@@ -35,6 +35,37 @@ struct ConfigTemplateTests {
   }
 
   @Test
+  @MainActor
+  func `manual staging follows the laptop configuration in launch order`() throws {
+    let profiles = try #require(TomlLite.parse(try renderedConfig())["profiles"]?.tableArray)
+    let laptop = try #require(profiles.first { $0["name"]?.stringValue == "Laptop" })
+    let workspaces = try #require(laptop["workspaces"]?.tableArray)
+    #expect(!workspaces.isEmpty)
+    for workspace in workspaces {
+      let name = try #require(workspace["name"]?.stringValue)
+      let stage = try #require(DemoCtl.appSets[name.lowercased()])
+      let apps = try #require(workspace["apps"]?.tableArray)
+      #expect(stage.map { DemoCatalog.spec($0).bundleIdentifier } == apps.compactMap { $0["bundleIdentifier"]?.stringValue })
+    }
+  }
+
+  @Test
+  func `starter workspaces require real assignments in Guided Setup`() throws {
+    var options = SeedOptions()
+    options.starterWorkspaces = true
+    let text = try ConfigRenderer(paths: labPaths()).render(options)
+    #expect(ConfigValidator.problems(in: text).isEmpty)
+    let root = try TomlLite.parse(text)
+    let profiles = try #require(root["profiles"]?.tableArray)
+    #expect(profiles.count == 1)
+    let workspaces = try #require(profiles.first?["workspaces"]?.tableArray)
+    #expect(workspaces.compactMap { $0["name"]?.stringValue } == ["Write", "Review"])
+    #expect(workspaces.allSatisfy { $0["apps"] == nil })
+    #expect(root["sharedApps"] == nil)
+    #expect(root["hooks"]?.tableArray?.contains { $0["event"]?.stringValue == "tatamiLaunched" } == true)
+  }
+
+  @Test
   func `passes the validator with no problems`() throws {
     let report = ConfigValidator.report(try renderedConfig())
     #expect(report.problems.isEmpty, "problems: \(report.problems)")

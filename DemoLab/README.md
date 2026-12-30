@@ -1,24 +1,25 @@
 # Tatami Demo Lab
 
-Record the real Tatami, export a consistent set of marketing videos, and place
-those videos beside the product promises they demonstrate. The apps and their
-contents are fixtures; workspace switches, tiling, Borrow and window focus are
-performed by the installed Tatami.
+Demo Lab records Tatami in a dedicated Mac. Eight local apps share a project
+about a riverside photo walk. Tatami handles their real windows, shortcuts,
+focus, and layouts. Nobody needs an account or a live conversation to
+reproduce the shoot.
 
 ## Publication contract
 
 [`publication.json`](publication.json) is the inventory and editorial budget.
 It maps each scene to its website section and limits duration and delivery size.
 
-The introduction is a complete design → writing → review → Borrow → automation
-workflow, ending with a real display-topology change. Focused collections cover
-workspaces, profiles and displays, tiling and focus, Borrow, window modes,
-CLI/hooks, and Guided Setup. The inventory is generated from `publication.json`;
-there is no separate hard-coded list to keep in sync.
+The opening film starts with a missing detail on a poster. Borrow Chat to
+check the time, save the edit while the answer is visible, then press the same
+shortcut to return Chat. Switch to Review and back. The two returns must
+restore the same three windows to their original positions.
 
-The hero teaches the central promise: **switch contexts and keep your place**.
-Feature scenes demonstrate different activities instead of replaying the hero.
-See [coverage and evidence boundaries](docs/COVERAGE.md) for the complete map.
+Give each feature film a question someone could have while working. Begin
+with the relevant windows visible, show the real input, and leave time to
+read the result. Put setup work in pre-roll. Preserve the interaction timing,
+including the wait for a response. Use the [coverage map](docs/COVERAGE.md)
+to choose a film and see what the recording can establish.
 
 ## Capture → export → review → install locally
 
@@ -29,32 +30,33 @@ is backed up separately and can be restored with `democtl restore`.
 
 ```sh
 # Host: run from the repository root.
-swift build --package-path Tools -c release
+mise exec -- swift build --package-path Tools -c release
 TOOL=Tools/.build/release/tatami-tools
-"$TOOL" vm-sync
+mise exec -- "$TOOL" vm-sync
 
 # Guest: a fresh seed for every scene. Existing takes are never overwritten.
-tart exec tatami-demo /Users/admin/DemoLab/.build/tools/tatami-tools capture \
+mise exec -- tart exec tatami-demo /Users/admin/DemoLab/.build/tools/tatami-tools capture \
   --root /Users/admin/DemoLab --output /Users/admin/DemoLab/recordings/publish
 
 # Host: fetch that exact batch, including originals, metadata and scene snapshots.
-GUEST_DIR=DemoLab/recordings/publish "$TOOL" vm-fetch-recordings DemoLab/recordings/publish
+GUEST_DIR=DemoLab/recordings/publish mise exec -- "$TOOL" vm-fetch-recordings DemoLab/recordings/publish
 
 # Host: new output directory; no ambiguous “latest take” selection.
-"$TOOL" export --takes DemoLab/recordings/publish --output ~/Downloads/TatamiDemoLab-review
+mise exec -- "$TOOL" export --takes DemoLab/recordings/publish --output ~/Downloads/TatamiDemoLab-review
 
 # Open index.html and inspect playback, opening frames, actions and every feature.
 # Install the verified bundle into this checkout only; this does not push or deploy.
-"$TOOL" install-assets ~/Downloads/TatamiDemoLab-review
+mise exec -- "$TOOL" install-assets ~/Downloads/TatamiDemoLab-review
 ```
 
-Host requirements: Xcode 27.2 with Swift 6.4, `tart`, `mpv` with libass/libx264, `ffmpeg` and
-`ffprobe`. Run host commands from the repository root. The guest needs Xcode
-Command Line Tools. Source sync carries the compiled automation executable, so
+The host needs Xcode 27.2 with Swift 6.4, `tart`, `mpv` with libass and libx264,
+`ffmpeg` with libx264 and `ffprobe`. Run host commands from the repository root. The guest needs Xcode
+Command Line Tools. For `ai-start`, install the Codex CLI on the guest PATH
+and leave it signed out. Source sync carries the compiled automation executable, so
 the guest does not download packages. The recorder remains an independent
 SwiftPM package outside Tatami's product dependency graph.
 
-Automation uses `swift-subprocess`, ArgumentParser, SwiftSoup, Hummingbird,
+Automation uses `swift-subprocess`, ArgumentParser, SwiftSoup, Hummingbird, Swift Service Lifecycle,
 `swift-markdown`, `swift-cmark` and Swift Crypto. Foundation handles JSON and
 property lists. Capture acceptance, localization units and editorial budgets
 remain Tatami-specific rules. `Tools/Package.resolved` pins the dependency graph.
@@ -65,22 +67,40 @@ The export host also needs Fontconfig. Before encoding, the lab verifies the req
 
 | Workspace | Apps | Actual work |
 | --- | --- | --- |
-| Design | Canvas + Docs | Change the visual theme, inspect the saved draft, export a PNG. |
+| Code | Canvas + Editor + Terminal | Update the event time in the editor and see the saved poster change. |
+| Studio | Canvas + Docs + Editor | Keep a preview in view while switching between two references in a Stack Group. |
+| Design | Canvas + Docs | Change the theme, inspect the saved draft, or export a PNG. |
 | Write | Editor + Docs | Read the brief, edit the headline, save the draft. |
 | Review | Review + Docs | Read saved copy, run checks, comment and approve. |
 | Chat | Chat | Type and send a local demo reply. |
 | Build | Terminal | Execute the real Tatami CLI and bundled automation scripts. |
 | Notes (Borrow only) | Notes | Add a follow-up and complete a checklist item. |
 | Focus | Canvas + Notes | Work with a per-workspace Always on Top note. |
-| Shared | Monitor | Observe saved project state or real workspace/HUD hook events. |
+| Shared app | Monitor | Follow project status or inspect events from real Tatami hooks. |
 
 All eight apps use persisted local data. Saving changes what Review and Canvas
 read. The Canvas export writes an actual image. Notes and messages survive
 workspace switches. Terminal executes an explicit command allowlist and bundled
-scripts; hooks receive Tatami's real environment. No fixture connects to a chat
-service, and the AI proposal demonstration uses a clearly labelled local example.
+scripts, and hooks receive Tatami's real environment.
 
-## What changed in the capture contract
+`ai-start` runs the installed Codex CLI through Tatami. The capture tool binds
+a test provider to an ephemeral loopback port for the duration of the take.
+The guest launcher creates a configuration in an empty, temporary `CODEX_HOME`.
+The driver checks the process ID and configuration before clicking the Codex
+button. The provider accepts an anonymous prompt containing the fixture apps
+and returns the scene’s `exampleRecommendation`. Record this scene through
+`tatami-tools capture`. An ordinary Tatami launch cannot run the example.
+
+`ai-draft` demonstrates the clipboard path. After copying the prompt, the
+driver places a sample reply on the guest pasteboard. Both films label the
+sample answer. Neither measures a model’s response time or suggestion quality.
+Keep the example workspace and stack names in `Localization/Films.json`.
+`localize-scenes` translates the names in both replies and their corresponding
+UI and assignment checks. In the CLI scene, select only Editor, Docs and
+Canvas. The driver checks the executable path shown in the button’s help text
+against the first Codex executable on the capture process’s PATH.
+
+## Capture and assertions
 
 A scene has two phases:
 
@@ -93,6 +113,11 @@ A scene has two phases:
 The capture gate checks system permission/settings windows before recording and
 around every action. It also sees a permission dialog that is behind another
 window. Resolve that dialog; do not crop it out or suppress the error.
+
+For `first-workspaces`, `seed --starter-workspaces --keep-window` uses
+[two empty tasks](config/tatami-starter.toml.in) so the app picker and
+live-practice consent are exercised from a blank draft. Use the demo guest
+for this scene too. The last step saves real workspace assignments there.
 
 **Recorder access is not Tatami access.** Earlier takes contained a stale
 Tatami Screen Recording request despite the recorder passing `doctor`.
@@ -113,13 +138,16 @@ first-frame monotonic timestamp so subtitles share the movie's clock.
 
 ## Presentation
 
-Original MOV files contain the full captured desktop. Exports keep that image at
-1920×1200, or 1920×600 for two screens. Narration appears over the lower part of
-the image, with a chapter label at the upper left and actual keystrokes at the
-upper right. Translucent backgrounds keep text readable over light and dark apps.
-The colors come from the website palette; changing presentation needs no new capture.
+The camera keeps the full desktop. Exports place a 168 px band above it for
+the chapter, narration, and keys. A single display fills 1920×1200 below
+the band for a 1920×1368 movie. Two displays share 1920×600 below the band
+for a 1920×768 movie. Check that the menu bar, confirmation panels, and
+controls remain visible throughout a transition.
 
-Poster frames use `posterSeconds` or `posterCaptionIndex` from `publication.json`. Choose a frame after the feature has taken effect. Poster URLs use the image hash so replacing a still does not require re-encoding its video.
+Use `posterSeconds` for a specific frame or `posterCaptionIndex` to follow
+the same caption across languages. The exporter checks the selected frame
+against the caption fades. Each poster has its own content hash, so changing
+it leaves the movie URL alone.
 
 Caption edits may reuse an original only when every recorded action, typed input,
 assertion and delay is unchanged. The exporter verifies the frozen scene hash and
@@ -135,19 +163,31 @@ Every take has:
 - `.scene.json`: the exact scene bytes frozen when recording began.
 
 A failed take stays available for diagnosis but cannot enter the exporter.
-Exports require a verified capture contract, clean narration, less than 1%
+Exports require a verified capture contract, clean narration, at most 1%
 dropped frames, timely opening captions and matching movie/timeline duration.
 The output must fit its time/size budget, use H.264/yuv420p, and survive a complete
 FFmpeg decode. `faststart` places the MP4 header before the media payload.
+The exporter renders the captions to a temporary lossless file. It uses the
+opening keyframe for the first step and verifies a keyframe at or immediately
+before each later step in the localized MP4.
 
 The export bundle includes a playback gallery, posters, sampled evidence frames,
 source/delivery hashes and all sidecars. Automated acceptance does not replace
 watching the action: in particular, shared-window mirroring and focus targets
 still need visible verification. Website players use native controls and
 `preload="none"`; playback is deliberate and only one video plays at a time.
-Every collection exposes its thumbnail playlist, count and previous/next buttons.
-Each film links to its related configuration keys.
+The opening poster loads immediately. Each playlist shares its thumbnail
+with the player as it approaches the viewport. Check a direct link to an
+inactive tab, a quick tab change before the first frame, and a page with
+scripts disabled. A failed media request should reveal the steps and let
+the viewer retry the selected step.
+Each film links to its related configuration keys. Its expandable steps use
+the recorded timeline for that language. Test a jump from an unloaded player,
+then jump between adjacent steps while the video plays. Check the displayed
+frame and key labels. The browser can finish seeking before it presents a new frame.
 Arrow keys, Home/End and per-film links work without opening a disclosure.
+On a phone, check the current caption under the player while the list is
+closed, including after pausing on a step.
 
 For two-screen capture, the suite connects a real guest-side virtual display,
 records each display independently, and aligns them by first-frame timestamps.
@@ -173,17 +213,17 @@ Tools/.build/release/tatami-tools export --takes DemoLab/recordings/iteration \
 panel is not the export design. `subtitle burn` can render the sidecar into a
 viewing copy, but use `tatami-tools export` for budget checks, web encoding and evidence.
 
-Finish a session with `democtl quit` and `democtl restore` in the guest.
+Finish with `democtl quit`, `democtl display disconnect`, and `democtl restore` in the guest.
 Original host preferences and host Tatami are not involved in the VM workflow.
 
 ## Development and reference
 
 ```sh
-swift test --package-path Tools
-swift run --package-path Tools tatami-tools build-tool-notices --check
-swift run --package-path Tools tatami-tools bundle-apps
+mise exec -- swift test --package-path Tools --no-parallel
+mise exec -- swift run --package-path Tools tatami-tools build-tool-notices --check
+mise exec -- swift run --package-path Tools tatami-tools bundle-apps
 DEMOLAB_LOCALIZATION_DIR="$PWD/DemoLab/.build/DemoLab/Localization" \
-  swift test --package-path DemoLab
+  mise exec -- swift test --package-path DemoLab --no-parallel
 ```
 
 - [Scene vocabulary](docs/SCENES.md)
@@ -218,9 +258,28 @@ also captures at 30 fps without unnecessary 60 fps sampling.
 It never treats an English capture as proof of a translated UI. A failed scene
 stays available for diagnosis; another language can continue independently.
 
-Small utility windows start near the lower-right corner. The hero moves the
-status window to the lower-left corner as a visible action. Keep the document's
-main reading area clear when adjusting a scenario.
+Check small utility windows at every recorded size. Leave the title, the
+action being performed, and its result readable when another app appears.
 
 For a local website preview that outlives the terminal command, run
 `Tools/.build/release/tatami-tools preview-site --background` from the repository root.
+
+On a Mac, pass the printed preview URL to the WebKit playback check.
+It opens each film from a step link before loading any video, then checks
+every step against the localized manifest at desktop and phone widths.
+
+```sh
+mise exec -- swift DemoLab/scripts/audit-playback.swift "$PREVIEW_URL"
+```
+
+Append locale codes such as `ko ja` for a shorter run. The check uses a
+temporary WebKit data store and permits scripted playback. It compares the
+first frame after each jump with the selected transcript step. Check real
+clicks, keyboard navigation, and the browser's playback policy separately.
+
+To check the site's video delivery locally, build the site into `dist` and
+start `wrangler dev --local` with the version in the site deployment workflow.
+Wrangler indexes the MP4 sizes in that directory before bundling the Worker.
+Run `node --test web/worker/videos.test.mjs` and pass the local Worker URL to
+the same WebKit check. A `Range: bytes=0-1` request should return `206` and
+two bytes for both `/tour.mp4` and `/media/ko/tour.mp4`.

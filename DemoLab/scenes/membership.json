@@ -1,7 +1,7 @@
 {
   "name": "membership",
-  "title": "Move an app with the task",
-  "summary": "Move the focused app to a different workspace with a shortcut.",
+  "title": "Move an app",
+  "summary": "Check the destination, move your notes, then see what stays behind.",
   "requires": {
     "displays": 1
   },
@@ -28,20 +28,8 @@
       ]
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
       "kind": "activateApp",
-      "app": "Editor"
+      "app": "Docs"
     },
     {
       "kind": "cli",
@@ -52,21 +40,21 @@
     },
     {
       "kind": "beat",
-      "ms": 1800
+      "ms": 1840
     }
   ],
   "steps": [
     {
       "kind": "chapter",
-      "text": "APP MEMBERSHIP"
+      "text": "Move an app"
     },
     {
       "kind": "caption",
-      "text": "Move the focused app to a different workspace with a shortcut."
+      "text": "Done writing? Where should the notes go now?"
     },
     {
-      "kind": "activateApp",
-      "app": "Docs"
+      "kind": "beat",
+      "ms": 360
     },
     {
       "kind": "key",
@@ -80,7 +68,7 @@
     },
     {
       "kind": "caption",
-      "text": "Cancel keeps the app in its original workspace."
+      "text": "Check the destination. Cancel to keep things as they are."
     },
     {
       "kind": "beat",
@@ -108,7 +96,7 @@
     },
     {
       "kind": "caption",
-      "text": "Review the destination, then confirm the move."
+      "text": "Confirm to move the notes to Review."
     },
     {
       "kind": "expectEnabled",
@@ -139,11 +127,11 @@
     },
     {
       "kind": "beat",
-      "ms": 1400
+      "ms": 940
     },
     {
       "kind": "caption",
-      "text": "The moved app is no longer assigned to its original workspace."
+      "text": "Back in Write, only the editor remains."
     },
     {
       "kind": "key",
@@ -161,7 +149,7 @@
     },
     {
       "kind": "beat",
-      "ms": 1600
+      "ms": 960
     },
     {
       "kind": "expectAssignment",

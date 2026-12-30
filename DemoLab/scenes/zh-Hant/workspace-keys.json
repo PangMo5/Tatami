@@ -1,0 +1,249 @@
+{
+  "name" : "workspace-keys",
+  "openingApps" : [
+    "Editor",
+    "Docs"
+  ],
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Chat"
+    },
+    {
+      "apps" : [
+        "Chat"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Editor",
+      "kind" : "activateApp"
+    },
+    {
+      "args" : [
+        "layout",
+        "balance"
+      ],
+      "kind" : "cli"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1850
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "home"
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "工作空間按鍵"
+    },
+    {
+      "kind" : "caption",
+      "text" : "數字鍵 3 可以做什麼？"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 430
+    },
+    {
+      "chord" : "ctrl + alt + shift - 3",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Chat"
+    },
+    {
+      "apps" : [
+        "Chat"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "caption",
+      "text" : "切換到聊天工作空間，再切回來。"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 620
+    },
+    {
+      "chord" : "ctrl + alt + shift - 1",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Write"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 520
+    },
+    {
+      "kind" : "caption",
+      "text" : "換一組修飾鍵，把聊天工作空間借到草稿旁邊。"
+    },
+    {
+      "chord" : "ctrl + alt + cmd - 3",
+      "kind" : "key"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs",
+        "Chat"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 890
+    },
+    {
+      "chord" : "ctrl + alt + cmd - 3",
+      "kind" : "key"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "home"
+    },
+    {
+      "app" : "Editor",
+      "kind" : "activateApp"
+    },
+    {
+      "kind" : "caption",
+      "text" : "再換一組修飾鍵，將編輯器也加入聊天工作空間。"
+    },
+    {
+      "chord" : "alt + shift + cmd - 3",
+      "kind" : "key"
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : true,
+      "identifier" : "confirm-assignment",
+      "kind" : "expectEnabled"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1020
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "confirm-assignment",
+      "kind" : "click"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Chat"
+    },
+    {
+      "apps" : [
+        "Chat",
+        "Editor"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Editor",
+      "kind" : "expectAssignment",
+      "profile" : "Laptop",
+      "workspace" : "Chat"
+    },
+    {
+      "app" : "Editor",
+      "kind" : "expectAssignment",
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 980
+    },
+    {
+      "kind" : "caption",
+      "text" : "切回原本的工作空間，編輯器還在。"
+    },
+    {
+      "chord" : "ctrl + alt + shift - 1",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Write"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1460
+    }
+  ],
+  "summary" : "將聊天工作空間設為數字鍵 3。換一組修飾鍵，就能切換、借用或加入 App。",
+  "title" : "一個按鍵，三種操作"
+}

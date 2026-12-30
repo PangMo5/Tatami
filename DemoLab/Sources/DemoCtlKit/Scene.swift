@@ -50,6 +50,7 @@ public enum SceneStep: Sendable {
   case saveWindow(app: String)
   case restoreWindow(app: String)
   case assertWindow(app: String)
+  case expectSharedMarker(app: String, visible: Bool)
   case expectPointer(app: String)
   case expectPointerCentered(app: String)
   case closeWindow(app: String)
@@ -99,6 +100,7 @@ public enum SceneStep: Sendable {
   case clearOverlay
   case activateApp(app: String)
   case waitWindows(apps: [String], timeoutMilliseconds: Int, exact: Bool = false)
+  case expectDisplayTiles(apps: [String], layout: String)
   case saveLayout(name: String)
   case assertLayout(name: String)
 
@@ -118,6 +120,7 @@ public enum SceneStep: Sendable {
     case .expectControlVisible(let app, let id): "verify control fully visible \(app) / \(id)"
     case .saveWindow(let app): "save window \(app)"
     case .restoreWindow(let app): "restore window by dragging \(app)"
+    case .expectSharedMarker(let app, let visible): "verify shared marker on \(app) visible = \(visible)"
     case .assertWindow(let app): "verify window frame \(app)"
     case .expectPointer(let app): "verify pointer in \(app)"
     case .expectPointerCentered(let app): "verify pointer centered in the focused \(app) window"
@@ -133,6 +136,7 @@ public enum SceneStep: Sendable {
     case .expectCommand(let command, _): "verify command \(command)"
     case .expectHook(let field, let value): "verify hook \(field) = \(value)"
     case .waitWindows: "waitWindows"
+    case .expectDisplayTiles(let apps, _): "verify one tile per display: \(apps.joined(separator: ", "))"
     case .saveLayout: "saveLayout"
     case .assertLayout: "assertLayout"
     case .expectEnabled(let app, let id, let enabled): "verify control \(app) / \(id) enabled = \(enabled)"
@@ -222,6 +226,12 @@ extension SceneStep: Decodable {
         exact: try container.decodeIfPresent(Bool.self, forKey: .exact) ?? false,
       )
 
+    case "expectDisplayTiles":
+      self = .expectDisplayTiles(
+        apps: try container.decode([String].self, forKey: .apps),
+        layout: try container.decode(String.self, forKey: .text),
+      )
+
     case "saveLayout":
       self = .saveLayout(name: try container.decode(String.self, forKey: .text))
 
@@ -254,6 +264,12 @@ extension SceneStep: Decodable {
     case "saveWindow": self = .saveWindow(app: try container.decode(String.self, forKey: .app))
 
     case "restoreWindow": self = .restoreWindow(app: try container.decode(String.self, forKey: .app))
+
+    case "expectSharedMarker":
+      self = .expectSharedMarker(
+        app: try container.decode(String.self, forKey: .app),
+        visible: try container.decode(Bool.self, forKey: .visible),
+      )
 
     case "assertWindow": self = .assertWindow(app: try container.decode(String.self, forKey: .app))
 
@@ -481,6 +497,7 @@ extension SceneStep: Decodable {
     case layout
     case autoOpen
     case enabled
+    case visible
     case workspace
     case profile
     case args

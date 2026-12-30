@@ -1,7 +1,7 @@
 {
   "name": "hooks",
-  "title": "Make workspace changes useful elsewhere",
-  "summary": "Hooks notify external tools when the workspace changes.",
+  "title": "React to workspace changes",
+  "summary": "Follow live workspace and on-screen feedback events in a small status panel.",
   "requires": {
     "displays": 1
   },
@@ -74,11 +74,11 @@
   "steps": [
     {
       "kind": "chapter",
-      "text": "LIFECYCLE & HUD HOOKS"
+      "text": "Hooks"
     },
     {
       "kind": "caption",
-      "text": "Hooks notify external tools when the workspace changes."
+      "text": "How can my status bar tell which workspace is open?"
     },
     {
       "kind": "click",
@@ -92,6 +92,10 @@
     {
       "kind": "waitWorkspace",
       "workspace": "Chat"
+    },
+    {
+      "kind": "caption",
+      "text": "A hook passes the new workspace to this panel."
     },
     {
       "kind": "waitWindows",
@@ -130,7 +134,7 @@
     },
     {
       "kind": "caption",
-      "text": "HUD hooks also send action feedback to external tools."
+      "text": "The panel can also receive on-screen feedback events."
     },
     {
       "kind": "activateApp",

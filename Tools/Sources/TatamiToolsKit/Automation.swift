@@ -30,10 +30,21 @@ enum FixtureAutomation {
 // MARK: - MarketingBuilder
 
 struct MarketingBuilder {
+
+  // MARK: Internal
+
   let workspace: Workspace
 
   func overview() async throws {
-    let source = workspace.root.at("Resources/Marketing/screenshots")
+    let screenshots = workspace.root.at("Resources/Marketing/screenshots")
+    for locale in locales {
+      try await overview(source: locale == "en" ? screenshots : screenshots.at(locale))
+    }
+  }
+
+  // MARK: Private
+
+  private func overview(source: URL) async throws {
     let scratch = fm.temporaryDirectory.at("tatami-overview-" + UUID().uuidString)
     try scratch.makeDirectory()
     defer { try? fm.removeItem(at: scratch) }
@@ -141,4 +152,5 @@ struct MarketingBuilder {
     ])
     _ = try await magick(["identify", "-format", "Built %f  %wx%h  %B bytes\n", source.at("overview.png").path])
   }
+
 }

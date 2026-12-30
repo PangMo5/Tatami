@@ -16,20 +16,29 @@ struct TerminalView: View {
       Spacer()
       Text(running ? LocalizedStringResource("Running") : LocalizedStringResource("Ready")).foregroundStyle(.secondary)
     } content: {
-      ScrollViewReader { proxy in
-        ScrollView {
-          VStack(alignment: .leading, spacing: 20) {
-            Text(output).font(.system(size: 23, design: .monospaced)).lineSpacing(6)
-              .foregroundStyle(Color(white: 0.9)).textSelection(.enabled)
-            HStack {
-              Text("launch ❯").foregroundStyle(Color(red: 0.91, green: 0.80, blue: 0.59))
-              TextField("command", text: $command).textFieldStyle(.plain).foregroundStyle(.white)
-                .accessibilityIdentifier("terminal.command").onSubmit { submit() }.disabled(running)
-            }.font(.system(size: 23, design: .monospaced)).id("prompt")
-          }.padding(26).frame(maxWidth: .infinity, alignment: .leading)
-        }.accessibilityIdentifier("terminal.output")
-          .onChange(of: output) { _, _ in proxy.scrollTo("prompt", anchor: .bottom) }
-      }.background(Color(red: 0.10, green: 0.10, blue: 0.11))
+      VStack(spacing: 0) {
+        HStack {
+          Image(systemName: "terminal")
+          Text(verbatim: "~/field-club")
+          Spacer()
+          Text(verbatim: "feat/river-walk")
+        }.padding(.horizontal, 20).frame(height: 35).font(.system(size: 14, weight: .medium, design: .monospaced))
+          .foregroundStyle(Color.mint).background(Color(red: 0.10, green: 0.19, blue: 0.18))
+        ScrollViewReader { proxy in
+          ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+              Text(output).font(.system(size: 19, design: .monospaced)).lineSpacing(6)
+                .foregroundStyle(Color(white: 0.9)).textSelection(.enabled)
+              HStack {
+                Text("field ❯").foregroundStyle(Color(red: 0.91, green: 0.80, blue: 0.59))
+                TextField("command", text: $command).textFieldStyle(.plain).foregroundStyle(.white)
+                  .accessibilityIdentifier("terminal.command").onSubmit { submit() }.disabled(running)
+              }.font(.system(size: 23, design: .monospaced)).id("prompt")
+            }.padding(22).frame(maxWidth: .infinity, alignment: .leading)
+          }.accessibilityIdentifier("terminal.output")
+            .onChange(of: output) { _, _ in proxy.scrollTo("prompt", anchor: .bottom) }
+        }.background(Color(red: 0.052, green: 0.078, blue: 0.102))
+      }
     } status: {
       StoryStatus(running ? "Command in progress" : "Exit \(exitCode)", error: session.error)
     }.onAppear { session.start() }
@@ -43,7 +52,7 @@ struct TerminalView: View {
   @State private var exitCode: Int32 = 0
   @State private var output =
     String(
-      localized: "Launch tools\n\n  check copy       Validate the saved draft\n  tatami …         Run the real Tatami CLI\n  focus-session    Run the workspace setup script\n  set-spacing 24   Edit the live TOML configuration\n"
+      localized: "Field Club\n\n  check copy       Validate the saved draft\n  tatami …         Run the real Tatami CLI\n  focus-session    Run the workspace setup script\n  set-spacing 24   Edit the live TOML configuration\n"
     )
 
   private func submit() {
@@ -51,7 +60,7 @@ struct TerminalView: View {
     guard !entered.isEmpty, !running else { return }
     command = ""
     running = true
-    output += "\nlaunch ❯ \(entered)\n"
+    output += "\nfield ❯ \(entered)\n"
     let resultFile = DemoControl.directory.appendingPathComponent("terminal-result.json")
     do {
       if FileManager.default.fileExists(atPath: resultFile.path) {

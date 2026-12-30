@@ -16,6 +16,17 @@ func `inline code and link destinations survive reordered prose`() throws {
 }
 
 @Test
+func `social descriptions and titles follow the page language`() throws {
+  let values = JSON.object([(textKey("Try Tatami"), .object([("ko", .string("Tatami 사용해 보기"))]))])
+  let doc = try translateHTML(
+    #"<html><head><meta property="og:title" content="Try Tatami"><meta property="og:description" content="Try Tatami"></head></html>"#,
+    TextCatalog(values: values, locale: "ko"),
+    "social metadata",
+  )
+  #expect(doc.render().components(separatedBy: "Tatami 사용해 보기").count == 3)
+}
+
+@Test
 func `translation fails for missing or changed placeholders`() {
   #expect(throws: (any Error).self) { try TextCatalog(locale: "ja").text("Use {0}.", "test") }
   let values = JSON.object([(textKey("Use {0}."), .object([("ja", .string("使ってください。"))]))])
@@ -70,6 +81,26 @@ func `localized website links use the subdomain and preserve queries and fragmen
   #expect(result.contains("https://tatami.pangmo5.dev/ko/configuration.html?mode=full#shortcuts"))
   let unrelated = "[Other](https://pangmo5.dev/Amado/)"
   #expect(try builder.rewriteLinks(unrelated, "README.md", "ko").contains(unrelated))
+}
+
+@Test
+func `links to translated help preserve the original fragment`() throws {
+  let builder = DocumentBuilder(workspace: testWorkspace)
+  let base = "https://github.com/PangMo5/Tatami/blob/main/docs/"
+  let link = "[Help](\(base)TROUBLESHOOTING.md#first-step)"
+  let text = try builder.rewriteLinks(link, "docs/CONFIGURATION.md", "ja")
+  #expect(text.contains("\(base)ja/TROUBLESHOOTING.md#first-step"))
+}
+
+@Test
+func `translated guides link to native screenshots and reuse the app icon`() throws {
+  let builder = DocumentBuilder(workspace: testWorkspace)
+  let source = #"<img src="Resources/Marketing/app-icon.png"><a href="Resources/Marketing/screenshots/borrow.png">Borrow</a>"#
+  for language in locales.dropFirst() {
+    let translated = try builder.rewriteLinks(source, "README.md", language)
+    #expect(translated.contains("../../Resources/Marketing/screenshots/\(language)/borrow.png"))
+    #expect(translated.contains("../../Resources/Marketing/app-icon.png"))
+  }
 }
 
 @Test

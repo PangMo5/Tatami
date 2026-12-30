@@ -1,120 +1,120 @@
 {
-  "name": "autoopen",
-  "title": "필요한 도구 한 번에 열기",
-  "summary": "작업 공간을 켜면 배정한 앱들이 자동으로 열려요.",
-  "requires": {
-    "displays": 1
+  "name" : "autoopen",
+  "openingApps" : [
+
+  ],
+  "requires" : {
+    "displays" : 1
   },
-  "setup": [
+  "setup" : [
     {
-      "kind": "clearOverlay"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Chat",
-      "profile": "Laptop"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Chat"
     },
     {
-      "kind": "quitApps"
+      "kind" : "quitApps"
     },
     {
-      "kind": "beat",
-      "ms": 500
+      "kind" : "beat",
+      "ms" : 500
     }
   ],
-  "steps": [
+  "steps" : [
     {
-      "kind": "chapter",
-      "text": "자동 열기"
+      "kind" : "chapter",
+      "text" : "자동 열기"
     },
     {
-      "kind": "caption",
-      "text": "작업 공간을 켜면 배정한 앱들이 자동으로 열려요."
+      "kind" : "caption",
+      "text" : "매일 아침 같은 앱을 하나씩 열고 있나요?"
     },
     {
-      "kind": "beat",
-      "ms": 200
+      "kind" : "beat",
+      "ms" : 200
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
+      "chord" : "ctrl + alt + shift - 5",
+      "kind" : "key"
     },
     {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.sand"
+      "kind" : "caption",
+      "text" : "단축키 한 번으로 두 앱을 열고 나란히 배치해요."
     },
     {
-      "kind": "beat",
-      "ms": 1000
+      "app" : "Canvas",
+      "identifier" : "canvas.sand",
+      "kind" : "click"
     },
     {
-      "kind": "caption",
-      "text": "자동 열기를 켜두면 다시 들어올 때 닫았던 창도 열려요."
+      "kind" : "beat",
+      "ms" : 1000
     },
     {
-      "kind": "activateApp",
-      "app": "Docs"
+      "kind" : "caption",
+      "text" : "노트를 닫아도 다음에 이 공간을 열면 다시 나타나요."
     },
     {
-      "kind": "key",
-      "chord": "cmd - w"
+      "app" : "Docs",
+      "kind" : "activateApp"
     },
     {
-      "kind": "beat",
-      "ms": 700
+      "chord" : "cmd - w",
+      "kind" : "key"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 3"
+      "kind" : "beat",
+      "ms" : 700
     },
     {
-      "kind": "waitWorkspace",
-      "workspace": "Chat"
+      "chord" : "ctrl + alt + shift - 3",
+      "kind" : "key"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "kind" : "waitWorkspace",
+      "workspace" : "Chat"
+    },
+    {
+      "apps" : [
         "Chat"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
+      "chord" : "ctrl + alt + shift - 5",
+      "kind" : "key"
     },
     {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
         "Docs"
-      ]
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1700
+      "kind" : "beat",
+      "ms" : 1700
     }
   ],
-  "openingApps": []
+  "summary" : "디자인 작업을 시작할 때마다 미리보기와 답사 노트를 함께 열도록 설정해요.",
+  "title" : "필요한 앱 한 번에 열기"
 }

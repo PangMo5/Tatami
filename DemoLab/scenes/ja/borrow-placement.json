@@ -1,174 +1,194 @@
 {
-  "name": "borrow-placement",
-  "title": "位置と作業の場を選ぶ",
-  "summary": "ワークスペースを左や下に借りて、境界を越えてフォーカスを移し、その作業に切り替えます。",
-  "requires": {
-    "displays": 1
-  },
-  "setup": [
-    {
-      "kind": "clearOverlay"
-    },
-    {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "cli",
-      "args": [
-        "layout",
-        "balance"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    },
-    {
-      "kind": "configure",
-      "field": "borrowDefaultEdge",
-      "value": "remove"
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "借りる位置を選ぶ"
-    },
-    {
-      "kind": "caption",
-      "text": "借りるワークスペースを、画面のどの辺に置くか選べます。"
-    },
-    {
-      "kind": "saveLayout",
-      "text": "home"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + cmd - 3"
-    },
-    {
-      "kind": "key",
-      "chord": "left"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Chat"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1200
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + cmd - /"
-    },
-    {
-      "kind": "assertLayout",
-      "text": "home"
-    },
-    {
-      "kind": "caption",
-      "text": "今のワークスペースの下側に借りることもできます。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + cmd - 3"
-    },
-    {
-      "kind": "key",
-      "chord": "down"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Chat"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1100
-    },
-    {
-      "kind": "caption",
-      "text": "借りているワークスペースを開くと、その作業へ完全に切り替わります。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 3"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Chat"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Chat"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1300
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - \\"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "assertLayout",
-      "text": "home"
-    },
-    {
-      "kind": "beat",
-      "ms": 1100
-    }
-  ],
-  "openingApps": [
+  "name" : "borrow-placement",
+  "openingApps" : [
     "Canvas",
     "Docs"
-  ]
+  ],
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "args" : [
+        "layout",
+        "balance"
+      ],
+      "kind" : "cli"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    },
+    {
+      "field" : "borrowDefaultEdge",
+      "kind" : "configure",
+      "value" : "remove"
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "借りる位置"
+    },
+    {
+      "kind" : "caption",
+      "text" : "チャットをどこに置くと話しやすい？"
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 380
+    },
+    {
+      "chord" : "ctrl + alt + cmd - 3",
+      "kind" : "key"
+    },
+    {
+      "kind" : "caption",
+      "text" : "位置を尋ねられたら、左矢印キーを押します。"
+    },
+    {
+      "chord" : "left",
+      "kind" : "key"
+    },
+    {
+      "apps" : [
+        "Chat"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Chat",
+      "kind" : "expectPlacement",
+      "target" : "Canvas",
+      "value" : "left"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1200
+    },
+    {
+      "chord" : "ctrl + alt + cmd - /",
+      "kind" : "key"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "caption",
+      "text" : "今度はポスターの下に置きます。"
+    },
+    {
+      "chord" : "ctrl + alt + cmd - 3",
+      "kind" : "key"
+    },
+    {
+      "chord" : "down",
+      "kind" : "key"
+    },
+    {
+      "apps" : [
+        "Chat"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Chat",
+      "kind" : "expectPlacement",
+      "target" : "Canvas",
+      "value" : "below"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1100
+    },
+    {
+      "kind" : "caption",
+      "text" : "チャットに切り替えて広く使い、元の作業に戻ります。"
+    },
+    {
+      "chord" : "ctrl + alt + shift - 3",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Chat"
+    },
+    {
+      "apps" : [
+        "Chat"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1300
+    },
+    {
+      "chord" : "ctrl + alt + shift - \\",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1100
+    }
+  ],
+  "summary" : "チャットを左や下に置きます。会話に集中したいときは、チャットのワークスペースに切り替えます。",
+  "title" : "借りる位置を選ぶ"
 }

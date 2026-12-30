@@ -1,7 +1,7 @@
 {
   "name": "borrow-placement",
-  "title": "Choose the edge and the context",
-  "summary": "Dock a workspace left or below, cross the boundary with focus, then activate it fully.",
+  "title": "Pick a side",
+  "summary": "Place Chat on the left or below the work. Switch to it when the conversation needs your full attention.",
   "requires": {
     "displays": 1
   },
@@ -63,19 +63,27 @@
   "steps": [
     {
       "kind": "chapter",
-      "text": "BORROW PLACEMENT"
+      "text": "Borrow placement"
     },
     {
       "kind": "caption",
-      "text": "Choose which edge to place the borrowed workspace on."
+      "text": "Which side works best for a quick conversation?"
     },
     {
       "kind": "saveLayout",
       "text": "home"
     },
     {
+      "kind": "beat",
+      "ms": 380
+    },
+    {
       "kind": "key",
       "chord": "ctrl + alt + cmd - 3"
+    },
+    {
+      "kind": "caption",
+      "text": "With Ask enabled, press Left after the shortcut."
     },
     {
       "kind": "key",
@@ -86,6 +94,12 @@
       "apps": [
         "Chat"
       ]
+    },
+    {
+      "kind": "expectPlacement",
+      "app": "Chat",
+      "target": "Canvas",
+      "value": "left"
     },
     {
       "kind": "beat",
@@ -101,7 +115,7 @@
     },
     {
       "kind": "caption",
-      "text": "Borrow can also place a workspace below the current one."
+      "text": "Try it below the poster this time."
     },
     {
       "kind": "key",
@@ -118,12 +132,18 @@
       ]
     },
     {
+      "kind": "expectPlacement",
+      "app": "Chat",
+      "target": "Canvas",
+      "value": "below"
+    },
+    {
       "kind": "beat",
       "ms": 1100
     },
     {
       "kind": "caption",
-      "text": "Activate the borrowed workspace to switch to it completely."
+      "text": "Switch to Chat for the full conversation, then return."
     },
     {
       "kind": "key",

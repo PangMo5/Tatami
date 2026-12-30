@@ -1,58 +1,95 @@
 # Demo coverage and verification
 
-The publication inventory contains 30 scenarios: a complete workflow and 29
-focused demonstrations. Every supported locale has its own app language,
-fixture content, typed input, captions and capture assertions. Accepted takes
-are selected by locale, recorded actions and capture quality, then exported separately.
+The [publication inventory](../publication.json) lists an opening film and
+32 focused demonstrations. Each locale has its own Tatami UI, fixture content,
+typed input, captions, and capture assertions. Select takes for each language
+by checking the recorded actions and capture quality before export.
 
 ## Captured coverage
 
 | Collection | Films | Demonstrated behavior |
 | --- | --- | --- |
-| Workspaces | 3 | Direct/recent/ordered switching, auto-open/reopen, app membership moves. |
+| Workspaces | 4 | One key with three modifier sets, direct/recent/ordered switching, auto-open/reopen, and app assignment changes. |
 | Profiles and displays | 5 | Profile switching, GUI profile duplication, selective workspace copying, two-screen chains, cross-display focus, automatic profile activation on connect/disconnect. |
 | Tiling and focus | 9 | Insert/close, swap, split orientation, resize/balance, drag, workspace zoom, directional focus, MFF/FFM, held/quick window switcher, Stack Groups, native visual layout editor. |
 | Borrow | 3 | Conversation alongside work, persistent scratchpad, edge selection, cross-block focus, full activation and return. |
 | Window modes | 3 | Per-workspace Always on Top, Shared Always on Top, interactive mirrors, Leave As Is and its inclusion in the window switcher. |
 | Automation | 3 | Real CLI output, a multi-command focus-session script, lifecycle/HUD hooks, atomic TOML edits with live reload. |
-| Guided Setup | 3 | Interactive Welcome preview, Build Workspaces, live-practice consent and real layout commands; Settings search; validation and application of an example AI proposal with Stack Groups and a scratchpad to the draft. |
+| Guided Setup | 5 | A first draft with an installed CLI, Welcome samples, two workspaces built by hand, live practice with consent, Settings search, and a pasted proposal with Stack Groups and a scratchpad. |
 
-The hero ties design/theme selection, actual PNG export, saved writing, review
-checks/approval, Borrow, shared status, CLI automation and display-aware profile
-changes into one continuous task. Canvas, Editor, Docs, Review, Chat, Notes,
-Terminal and Monitor are interactive local fixtures. Tatami performs the window
-management; hook and CLI outputs are produced by actual processes.
+The opening film starts with a poster, editor, and terminal. Borrow Chat,
+read the meeting time, save the edit, and return Chat. Run the poster checks
+in Review and switch back. Check the saved headline, all three review checks,
+and the window identities and frames after both returns.
+
+`workspace-keys` shows three uses of the same destination key. Switching
+changes the whole workspace. Borrow places Chat beside the draft. Adding
+the editor to Chat keeps its original assignment too. `membership` separately
+demonstrates moving an app and removing its old assignment. The automation
+films run actual CLI commands and hook processes. The display films change
+the guest's display configuration.
+
+The profile, workspace-switching and drag films switch between tasks that
+are already open. The auto-open film shows the cost of launching an app or
+reopening a closed window.
+For a manual profile change, check which app receives keyboard input on both
+sides of the switch. The expected windows can already be at the correct
+coordinates behind a full-size window from the outgoing profile. Verify the
+complete visible set and frontmost app as well as the restored layout.
+
+`ai-start` starts with two empty workspaces. Select Editor, Docs and Canvas,
+then choose Writing & Research before requesting a Codex draft.
+Check that Writing contains the pair and Design review contains only Canvas.
+Verify that accepting the draft leaves the desktop unchanged. After consent,
+check all three assignments and the visible editor and document windows.
+`ai-draft` starts with an existing configuration and shows the clipboard route.
+
+`first-workspaces` starts with two empty workspaces. Open manual setup
+before recording. Add Editor to Write, reopen the editor, then assign
+Canvas to Review from Manage All Apps. Check the draft and the desktop
+before agreeing to practice. Both assignments must be absent from the live
+configuration until consent. Afterward, verify both assignments and check
+that only the editor is visible.
+
+The `unmanaged` scene opens Chat and Terminal before recording so that the
+viewer sees two workspace switches with Monitor at a fixed frame. Its badge must
+be visible after the drag, hidden behind Chat and Terminal, and visible again
+each time the switcher brings Monitor forward. Inspect the transitions in the
+recording too. The position of the window alone cannot establish visibility.
+For a cold launch check, also run the same steps without opening Chat or Build
+in setup. Their first windows can grow from a small frame to cover Monitor.
 
 ## Evidence and acceptance
 
 Every accepted take must pass its real action/state/layout assertions, match the
-current localized capture actions and timing, and stay below the 1% frame-drop threshold.
+current localized capture actions and timing, and lose at most 1% of frames per output.
 Text-only revisions preserve the source scene hash and add the edited scene hash.
 Exports check the whole MP4, H.264/yuv420p encoding, editorial duration/size
 budgets, first-caption timing and the shared movie/timeline clock.
 
-The delivery's `evidence/` directory records the actual results: frozen scene
-JSON, capture metadata, subtitles, timing, sampled frames, OCR and browser
-verification. Use those reports for a specific batch's counts and review status.
-Do not treat an old report as evidence for a new language or take.
+The export's `evidence/` directory contains frozen scene JSON, capture
+metadata, subtitles, timing, and sampled frames. Keep OCR results and browser
+checks with the batch they evaluated. A successful export alone cannot verify
+that text is readable, a mirror updates, or a link seeks to the right action.
 
 Film colors come from the website dark palette. Caption fonts are selected for
 the recorded language. Media URLs include the delivery hash, so a replacement
 movie and its poster cannot silently mix with the previous generation.
 
-## Boundaries and an unresolved reproduction
+## Coverage limits
 
-- **Native macOS fullscreen return:** the original test left Canvas and Docs at
-  full-workspace bounds after exiting native fullscreen. Cause is not isolated.
-  `scenes/native-fullscreen.json` and the failed `recordings/v4-edge1/fullscreen*`
-  preserve the reproduction. It is excluded from publication. The film named
-  `fullscreen` demonstrates Tatami workspace zoom/restore, which passed.
+- **Native macOS fullscreen return:** the published `fullscreen` film shows
+  Tatami workspace zoom and restore. Test native fullscreen separately with
+  `scenes/native-fullscreen.json`. An earlier take (`recordings/v4-edge1/fullscreen*`)
+  left both windows at full-workspace size. The new VM check restored the original
+  Canvas and Docs frames after both operations. The cause of the earlier failure
+  remains unconfirmed.
 - **Physical gestures:** Guided Setup demonstrates its interactive Welcome preview,
   live-practice consent, and real keyboard shortcuts. Physical three/four-finger
   recognition is not claimed from the VM.
-- **AI:** the proposal is a labelled local example. No external AI request is
-  made. The live TOML was checked after the take and still contained the original
-  workspace names; the example was applied only to the draft.
+- **AI:** the CLI film uses a loopback test provider. The clipboard film
+  uses a prepared reply and stops at the draft. Neither film exercises a
+  live model or a signed-in account.
 - **Multiple monitors:** two guest-side CoreGraphics displays were enumerated,
   managed and independently captured, then aligned by timestamp. This does not
   establish physical dock, mixed-DPI, HDR or cable behavior. The private helper

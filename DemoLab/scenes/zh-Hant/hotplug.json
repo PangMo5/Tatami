@@ -1,127 +1,139 @@
 {
-  "name": "hotplug",
-  "title": "設定跟隨顯示器變化",
-  "summary": "連接第二部顯示器，啟用 Desk 設定組合；中斷連接後還原 Laptop 排列。",
-  "requires": {
-    "displays": 1
-  },
-  "setup": [
-    {
-      "kind": "clearOverlay"
-    },
-    {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "cli",
-      "args": [
-        "layout",
-        "balance"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "配合顯示器的設定組合"
-    },
-    {
-      "kind": "caption",
-      "text": "連接第二部顯示器，自動啟用雙螢幕的設定組合。"
-    },
-    {
-      "kind": "beat",
-      "ms": 1400
-    },
-    {
-      "kind": "saveLayout",
-      "text": "home"
-    },
-    {
-      "kind": "virtualDisplay",
-      "connected": true
-    },
-    {
-      "kind": "waitProfile",
-      "profile": "Desk",
-      "timeoutMs": 12000
-    },
-    {
-      "kind": "expectHook",
-      "field": "profile",
-      "value": "Desk"
-    },
-    {
-      "kind": "beat",
-      "ms": 2500
-    },
-    {
-      "kind": "caption",
-      "text": "中斷連接，自動切換回單螢幕的設定組合。"
-    },
-    {
-      "kind": "virtualDisplay",
-      "connected": false
-    },
-    {
-      "kind": "waitProfile",
-      "profile": "Laptop",
-      "timeoutMs": 12000
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "assertLayout",
-      "text": "home"
-    },
-    {
-      "kind": "beat",
-      "ms": 2000
-    }
-  ],
-  "openingApps": [
+  "captureSecondary" : true,
+  "name" : "hotplug",
+  "openingApps" : [
     "Canvas",
     "Docs"
   ],
-  "captureSecondary": true
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "args" : [
+        "layout",
+        "balance"
+      ],
+      "kind" : "cli"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "顯示器規則"
+    },
+    {
+      "kind" : "caption",
+      "text" : "每次接上顯示器，都要重新排列嗎？"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 730
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "home"
+    },
+    {
+      "connected" : true,
+      "kind" : "virtualDisplay"
+    },
+    {
+      "kind" : "waitProfile",
+      "profile" : "Desk",
+      "timeoutMs" : 12000
+    },
+    {
+      "field" : "profile",
+      "kind" : "expectHook",
+      "value" : "Desk"
+    },
+    {
+      "kind" : "caption",
+      "text" : "偵測到兩部顯示器後，自動切換到辦公桌的設定組合。"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 3300
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "expectDisplayTiles",
+      "text" : "home"
+    },
+    {
+      "kind" : "caption",
+      "text" : "拔掉外接顯示器，視窗就會回到筆電上原本的位置。"
+    },
+    {
+      "connected" : false,
+      "kind" : "virtualDisplay"
+    },
+    {
+      "kind" : "waitProfile",
+      "profile" : "Laptop",
+      "timeoutMs" : 12000
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2210
+    }
+  ],
+  "summary" : "在測試用 Mac 上連接虛擬顯示器。Tatami 會依顯示器數量切換設定組合，拔除後恢復原本的佈局。",
+  "title" : "連接和拔除顯示器"
 }

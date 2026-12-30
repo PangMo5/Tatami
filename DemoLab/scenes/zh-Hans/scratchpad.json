@@ -39,7 +39,11 @@
     },
     {
       "kind" : "caption",
-      "text" : "临时工作区只在借用时打开。"
+      "text" : "两块屏幕能共用同一份清单吗？"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 340
     },
     {
       "chord" : "ctrl + alt + cmd - n",
@@ -55,6 +59,10 @@
       "kind" : "waitWindows"
     },
     {
+      "kind" : "caption",
+      "text" : "打开暂存区，记下一件待办事项。"
+    },
+    {
       "app" : "Notes",
       "identifier" : "notes.newTask",
       "kind" : "click"
@@ -63,7 +71,7 @@
       "app" : "Notes",
       "kind" : "typeText",
       "ms" : 45,
-      "text" : "比较三种配色方向。"
+      "text" : "打印路线图"
     },
     {
       "chord" : "return",
@@ -72,11 +80,11 @@
     {
       "field" : "lastTask",
       "kind" : "expectStory",
-      "value" : "比较三种配色方向。"
+      "value" : "打印路线图"
     },
     {
       "kind" : "caption",
-      "text" : "将指针移到其他显示器，再按同一快捷键。"
+      "text" : "把指针移到另一台显示器上，再按一次快捷键。"
     },
     {
       "app" : "Docs",
@@ -104,12 +112,12 @@
     },
     {
       "kind" : "caption",
-      "text" : "同一便签移到这里，原工作区恢复之前的布局。"
+      "text" : "便笺移到另一块屏幕，原来的窗口随即展开。"
     },
     {
       "field" : "lastTask",
       "kind" : "expectStory",
-      "value" : "比较三种配色方向。"
+      "value" : "打印路线图"
     },
     {
       "kind" : "beat",
@@ -138,7 +146,7 @@
     {
       "field" : "lastTask",
       "kind" : "expectStory",
-      "value" : "比较三种配色方向。"
+      "value" : "打印路线图"
     },
     {
       "kind" : "beat",
@@ -165,6 +173,6 @@
       "ms" : 1000
     }
   ],
-  "summary" : "使用同一快捷键，将保留内容的便签带到其他显示器。",
-  "title" : "随时调出的暂存区"
+  "summary" : "在指针所在的屏幕上打开暂存区。刚记下的待办事项也会跟着移动。",
+  "title" : "两台显示器共用一份便笺"
 }

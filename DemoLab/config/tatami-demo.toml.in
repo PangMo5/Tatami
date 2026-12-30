@@ -425,6 +425,33 @@ name = "Reference"
 bundleIdentifiers = ["dev.PangMo5.DemoLab.Docs", "dev.PangMo5.DemoLab.Editor"]
 colorSlot = 0
 
+# A project workspace with a source buffer, local preview, and shell.
+[[profiles.workspaces]]
+id = "11111111-0000-4000-8000-000000000009"
+name = "Code"
+symbolIconName = "chevron.left.forwardslash.chevron.right"
+kind = "normal"
+keyEquivalent = "8"
+appToFocusBundleId = "dev.PangMo5.DemoLab.Editor"
+
+[[profiles.workspaces.apps]]
+bundleIdentifier = "dev.PangMo5.DemoLab.Canvas"
+name = "Canvas"
+autoOpen = true
+layout = "tiled"
+
+[[profiles.workspaces.apps]]
+bundleIdentifier = "dev.PangMo5.DemoLab.Editor"
+name = "Editor"
+autoOpen = true
+layout = "tiled"
+
+[[profiles.workspaces.apps]]
+bundleIdentifier = "dev.PangMo5.DemoLab.Terminal"
+name = "Terminal"
+autoOpen = true
+layout = "tiled"
+
 # ===========================================================================
 # Profile: Desk — an external display is connected.
 #

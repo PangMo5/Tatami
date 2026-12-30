@@ -30,19 +30,7 @@
       "kind" : "waitWindows"
     },
     {
-      "kind" : "activateWorkspace",
-      "profile" : "Laptop",
-      "workspace" : "Write"
-    },
-    {
-      "apps" : [
-        "Editor",
-        "Docs"
-      ],
-      "kind" : "waitWindows"
-    },
-    {
-      "app" : "Editor",
+      "app" : "Docs",
       "kind" : "activateApp"
     },
     {
@@ -54,21 +42,21 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1800
+      "ms" : 1840
     }
   ],
   "steps" : [
     {
       "kind" : "chapter",
-      "text" : "应用分配"
+      "text" : "将应用移到另一工作区"
     },
     {
       "kind" : "caption",
-      "text" : "用快捷键把当前应用移到另一个工作区。"
+      "text" : "稿子写完了，笔记放哪儿？"
     },
     {
-      "app" : "Docs",
-      "kind" : "activateApp"
+      "kind" : "beat",
+      "ms" : 360
     },
     {
       "chord" : "ctrl + alt + shift - ]",
@@ -82,7 +70,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "取消后，应用仍留在原工作区。"
+      "text" : "检查目标位置。取消后会保持原样。"
     },
     {
       "kind" : "beat",
@@ -110,7 +98,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "检查目标工作区，然后确认移动。"
+      "text" : "确认后，将笔记移到评审工作区。"
     },
     {
       "app" : "Tatami",
@@ -141,11 +129,11 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1400
+      "ms" : 940
     },
     {
       "kind" : "caption",
-      "text" : "移动后，该应用不再属于原来的工作区。"
+      "text" : "回到写作工作区，只剩编辑器。"
     },
     {
       "chord" : "ctrl + alt + shift - 1",
@@ -163,7 +151,7 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1600
+      "ms" : 960
     },
     {
       "app" : "Docs",
@@ -183,6 +171,6 @@
       "ms" : 1200
     }
   ],
-  "summary" : "用快捷键把当前应用移到另一个工作区。",
-  "title" : "随任务移动应用"
+  "summary" : "先确认笔记的目标工作区。移动后再回来，这里只剩编辑器。",
+  "title" : "将应用移到另一工作区"
 }

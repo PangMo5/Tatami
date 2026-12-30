@@ -1,166 +1,170 @@
 {
-  "name": "shared",
-  "title": "作業が変わっても同じ状態ウインドウを使う",
-  "summary": "共有アプリを最前面表示にすると、どのワークスペースでも表示されます。",
-  "requires": {
-    "displays": 1
+  "name" : "shared",
+  "requires" : {
+    "displays" : 1
   },
-  "setup": [
+  "setup" : [
     {
-      "kind": "clearOverlay"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Editor",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Laptop"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Design"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "activateApp",
-      "app": "Canvas"
+      "app" : "Canvas",
+      "kind" : "activateApp"
     },
     {
-      "kind": "cli",
-      "args": [
+      "args" : [
         "layout",
         "balance"
-      ]
+      ],
+      "kind" : "cli"
     },
     {
-      "kind": "beat",
-      "ms": 1800
+      "kind" : "beat",
+      "ms" : 1800
     },
     {
-      "kind": "launch",
-      "apps": [
+      "apps" : [
         "Monitor"
-      ]
+      ],
+      "kind" : "launch"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Monitor"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "beat",
-      "ms": 700
+      "kind" : "beat",
+      "ms" : 700
     }
   ],
-  "steps": [
+  "steps" : [
     {
-      "kind": "chapter",
-      "text": "共有アプリ"
+      "kind" : "chapter",
+      "text" : "共有アプリ"
     },
     {
-      "kind": "caption",
-      "text": "共有アプリを最前面表示にすると、どのワークスペースでも表示されます。"
+      "kind" : "caption",
+      "text" : "作業を切り替えても同じパネルを見たい？"
     },
     {
-      "kind": "click",
-      "app": "Monitor",
-      "identifier": "monitor.mode"
+      "app" : "Monitor",
+      "identifier" : "monitor.mode",
+      "kind" : "click"
     },
     {
-      "kind": "expectHook",
-      "field": "workspace",
-      "value": "Design"
+      "field" : "workspace",
+      "kind" : "expectHook",
+      "value" : "Design"
     },
     {
-      "kind": "beat",
-      "ms": 1200
+      "kind" : "beat",
+      "ms" : 1200
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 2"
+      "kind" : "caption",
+      "text" : "レビューに切り替えても共有パネルは残ります。"
     },
     {
-      "kind": "waitWorkspace",
-      "workspace": "Review"
+      "chord" : "ctrl + alt + shift - 2",
+      "kind" : "key"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "kind" : "waitWorkspace",
+      "workspace" : "Review"
+    },
+    {
+      "apps" : [
         "Review",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "expectHook",
-      "field": "workspace",
-      "value": "Review"
+      "field" : "workspace",
+      "kind" : "expectHook",
+      "value" : "Review"
     },
     {
-      "kind": "beat",
-      "ms": 1300
+      "kind" : "beat",
+      "ms" : 1300
     },
     {
-      "kind": "caption",
-      "text": "一つのウインドウを拡大しても、共有ウインドウは手前に表示されます。"
+      "kind" : "caption",
+      "text" : "「常に手前」なら、ほかのウインドウを拡大しても見えます。"
     },
     {
-      "kind": "activateApp",
-      "app": "Review"
+      "app" : "Review",
+      "kind" : "activateApp"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt - return"
+      "chord" : "ctrl + alt - return",
+      "kind" : "key"
     },
     {
-      "kind": "beat",
-      "ms": 1500
+      "kind" : "beat",
+      "ms" : 1500
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt - return"
+      "chord" : "ctrl + alt - return",
+      "kind" : "key"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
+      "chord" : "ctrl + alt + shift - 5",
+      "kind" : "key"
     },
     {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "expectHook",
-      "field": "workspace",
-      "value": "Design"
+      "field" : "workspace",
+      "kind" : "expectHook",
+      "value" : "Design"
     },
     {
-      "kind": "beat",
-      "ms": 1400
+      "kind" : "beat",
+      "ms" : 1400
     }
-  ]
+  ],
+  "summary" : "共有アプリを常に手前に表示しておけば、作業を切り替えても拡大しても状況を確認できます。",
+  "title" : "作業が変わっても状況を確認する"
 }

@@ -30,19 +30,7 @@
       "kind" : "waitWindows"
     },
     {
-      "kind" : "activateWorkspace",
-      "profile" : "Laptop",
-      "workspace" : "Write"
-    },
-    {
-      "apps" : [
-        "Editor",
-        "Docs"
-      ],
-      "kind" : "waitWindows"
-    },
-    {
-      "app" : "Editor",
+      "app" : "Docs",
       "kind" : "activateApp"
     },
     {
@@ -54,21 +42,21 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1800
+      "ms" : 1840
     }
   ],
   "steps" : [
     {
       "kind" : "chapter",
-      "text" : "앱 배정"
+      "text" : "앱을 다른 공간으로 옮기기"
     },
     {
       "kind" : "caption",
-      "text" : "단축키로 현재 앱을 다른 작업 공간에 옮겨요."
+      "text" : "글을 다 썼다면 노트는 어디에 둘까요?"
     },
     {
-      "app" : "Docs",
-      "kind" : "activateApp"
+      "kind" : "beat",
+      "ms" : 360
     },
     {
       "chord" : "ctrl + alt + shift - ]",
@@ -82,7 +70,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "취소하면 앱은 원래 워크스페이스에 남습니다."
+      "text" : "옮길 곳을 확인해요. 취소하면 아무것도 바뀌지 않아요."
     },
     {
       "kind" : "beat",
@@ -110,7 +98,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "대상을 검토한 뒤 이동을 확인하세요."
+      "text" : "확인하면 노트를 검토용 작업 공간으로 옮겨요."
     },
     {
       "app" : "Tatami",
@@ -141,11 +129,11 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1400
+      "ms" : 940
     },
     {
       "kind" : "caption",
-      "text" : "옮긴 앱은 원래 작업 공간에서 빠져요."
+      "text" : "글쓰기로 돌아오면 편집기만 남아요."
     },
     {
       "chord" : "ctrl + alt + shift - 1",
@@ -163,7 +151,7 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1600
+      "ms" : 960
     },
     {
       "app" : "Docs",
@@ -183,6 +171,6 @@
       "ms" : 1200
     }
   ],
-  "summary" : "단축키로 현재 앱을 다른 작업 공간에 옮겨요.",
-  "title" : "작업에 맞춰 앱 옮기기"
+  "summary" : "노트를 옮길 곳을 먼저 확인하세요. 옮긴 뒤 돌아오면 편집기만 남아요.",
+  "title" : "앱을 다른 공간으로 옮기기"
 }

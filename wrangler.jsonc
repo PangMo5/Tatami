@@ -3,11 +3,18 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tatami-site",
+  "main": "web/worker/index.mjs",
+  "build": {
+    "command": "node web/worker/index-assets.mjs",
+    "watch_dir": "dist"
+  },
   "compatibility_date": "2026-09-14",
   "workers_dev": true,
   "preview_urls": false,
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/*.mp4"],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },

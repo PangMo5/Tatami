@@ -22,6 +22,11 @@ The recording gate checks this after the geometry has settled for 400 ms.
 Geometry checkpoints saved during `setup` carry into the recorded steps, so
 rehearsal and recording assert against the same observed pre-roll layout.
 
+Use `seedOptions` in the publication inventory when the starting configuration
+is part of the example. For example, `first-workspaces` starts with no app
+assignments. It opens the native app menus, checks the live configuration
+before confirming, and checks both assignments afterward.
+
 Warm up workspaces through Tatami before rolling. Do not combine pending
 Auto-open launches with manual relaunches of the same apps: that can create two
 processes and two windows with one bundle identifier. A failed opening check is
@@ -81,9 +86,11 @@ not. The chat is a local fixture and has no network transport.
 | `closeWindow` | `app` | Click the identified window's real red close button. Make it visible before the step; this does not change fixture window counts through the app model. |
 | `expectCommand` | `text`, `code` | Verify an actual fixture Terminal process result. |
 | `expectHook` | `field`, `value` | Inspect the payload written by a real Tatami hook. |
+| `expectSharedMarker` | `app`, `visible` | Check the unmanaged fixture’s shared badge against its saved window. Establish a visible badge before checking that it disappears under a covering window. |
 | `saveWindow` / `assertWindow` | `app` | Save and compare one window across changing workspace memberships. |
 | `saveControlFrame` / `expectControlMoved` | `app`, `identifier`, `text` | Verify that a native layout-editor operation changed its preview. |
 | `waitWindows` | `apps`, `timeoutMs?`, `exact?` | Wait for visible windows and stable geometry, counting repeated app names. Set `exact: true` to reject extra fixture windows. |
+| `expectDisplayTiles` | `apps`, `text` | On equal-size displays, check that the same windows from the named single-screen layout each fill the original tiled area on a separate display, from left to right. |
 | `waitWorkspace` | `workspace`, `timeoutMs?` | Observe the activation hook from the immediately preceding step. |
 | `waitProfile` | `profile`, `timeoutMs?` | Observe the profile hook. |
 | `saveLayout` | `text` | Save visible demo window IDs and bounds under a checkpoint name. |
@@ -111,12 +118,13 @@ create their own keycasts. A standalone `keys` label remains available for manua
 rehearsals but is forbidden in publication scenes, because it would imply a
 keyboard action that did not occur.
 
-`take` defaults to `--overlay off`: text is recorded in editable ASS and JSON
-sidecars. Exports place captions over the lower part of the captured image,
-with the chapter at the upper left and actual keycasts at the upper right.
-Translucent backgrounds keep text readable, but it can cover app content;
-keep important controls clear of those areas. `scene` uses a live rehearsal
-panel, which is separate from the final export design.
+`take` defaults to `--overlay off` and records editable ASS and JSON sidecars.
+The exporter adds a 168 px band **above** the desktop for the chapter,
+narration, and keystrokes. The rehearsal panel in `scene` is separate.
+Read the export at website size and check the keyboard symbols in every
+language. Each nonempty caption also gives the website a navigation point,
+so start it when the viewer needs the cue. Check the corresponding step
+links if you change the caption order.
 
 Use [publication.json](../publication.json) for placement and duration/size
 budgets, and [README.md](../README.md) for capture, export and review commands.

@@ -1,42 +1,162 @@
 {
   "assets": [
     {
-      "bytes": 3358858,
-      "capturedSceneSHA256": "6c40767b47897917dbcb4e699338ea4cd076c0f42a7569e0e19304d3247154f2",
-      "description": "设计、写作、评审、借用、自动化，再适应更大的桌面。",
-      "durationSeconds": 78.77,
+      "bytes": 1496033,
+      "capturedSceneSHA256": "f8ac70eaa4e3502e66d7118e42b882f9b2ea1829f14cb9e1fb04e4d958a08aaf",
+      "description": "在聊天中确认集合时间，更新海报。切换到评审工作区，检查后再回到编辑画面。",
+      "durationSeconds": 22.53,
+      "height": 1368,
       "locale": "zh-Hans",
-      "maxMB": 30,
-      "maxSeconds": 150,
+      "maxMB": 12,
+      "maxSeconds": 33,
       "poster": "tour.jpg",
+      "posterSeconds": 0.39,
       "relatedSettings": [
         {
-          "anchor": "profiles-and-workspaces",
-          "key": "profiles.workspaces"
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.borrowModifiers"
         },
         {
-          "anchor": "settingslayout",
-          "key": "settings.layout"
+          "anchor": "settingsswitching",
+          "key": "settings.switching.toggleBorrowOnRepeat"
+        },
+        {
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.recentWorkspaceKey"
         }
       ],
       "scene": "tour",
-      "sceneSHA256": "2e44fb41c468b5dc331f17b8233e3a72d98cbd9e1a51e8185ce90749c7ccb62e",
+      "sceneSHA256": "f8ac70eaa4e3502e66d7118e42b882f9b2ea1829f14cb9e1fb04e4d958a08aaf",
       "section": "demo",
-      "sha256": "228ba4324e42fe922437c8704e5b15e00fc37ce6c337b2dcf00066e9299572cd",
-      "sourceSHA256": "79af477129f18cdd227f01cf8170dfd2668e500ff8098dd9f0d8f6d990bef555",
-      "tatamiVersion": "1.13.0",
-      "title": "为整个工作流程腾出空间。",
-      "video": "tour.mp4"
+      "sha256": "a2fa4ee0fdae17ba13dc6f303bbac19d21a93483206c2d4c719faeb9d9d1832f",
+      "sourceSHA256": "483190b2d3f7aab895601ee5b8fd3507e9847ce4f09d378ac2a19be77288d469",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3"
+          ],
+          "start": 0.16,
+          "text": "约好几点集合来着？"
+        },
+        {
+          "shortcuts": [
+            "cmd - a",
+            "cmd - s"
+          ],
+          "start": 3.64,
+          "text": "把聊天借到旁边，对照消息修改海报。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3"
+          ],
+          "start": 10.5,
+          "text": "再按一次相同的快捷键，编辑区就恢复原来的大小。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 2"
+          ],
+          "start": 13.65,
+          "text": "要检查改动？切换整个工作区。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - \\"
+          ],
+          "start": 18.94,
+          "text": "刚才的三个窗口都回到了原位。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "回到刚才的编辑现场",
+      "video": "tour.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1156415,
-      "capturedSceneSHA256": "951e851d8fd31721af6fd49e34e23bf1c56e863b4d12a697d21a24d2ac616f6c",
-      "description": "用快捷键切换工作区及其中的应用。",
-      "durationSeconds": 16.6,
+      "bytes": 1246980,
+      "capturedSceneSHA256": "d03aeee9f22be0c27e6ce23567b5fce25a13a14761a8c783815b65331758a16e",
+      "description": "为聊天工作区设置数字键 3。换一组修饰键，就能切换、借用或添加应用。",
+      "durationSeconds": 20.23,
+      "height": 1368,
+      "locale": "zh-Hans",
+      "maxMB": 16,
+      "maxSeconds": 31,
+      "poster": "workspace-keys.jpg",
+      "posterSeconds": 6.42,
+      "relatedSettings": [
+        {
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.keyEquivalentModifiers"
+        },
+        {
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.borrowModifiers"
+        },
+        {
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.assignModifiers"
+        }
+      ],
+      "scene": "workspace-keys",
+      "sceneSHA256": "d03aeee9f22be0c27e6ce23567b5fce25a13a14761a8c783815b65331758a16e",
+      "section": "workspaces",
+      "sha256": "5e593ac4131c31b56fac1adac5f31ef3fefc894fabce48d716c1f2149c898fc1",
+      "sourceSHA256": "32c8fe0924fded2c6c2b7bc242284e5a31f8656d2fe66bb57de4477708acfa03",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3"
+          ],
+          "start": 0.15,
+          "text": "数字键 3 可以做什么？"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 1"
+          ],
+          "start": 2.77,
+          "text": "切到聊天工作区，再切回来。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3",
+            "ctrl + alt + cmd - 3"
+          ],
+          "start": 6.01,
+          "text": "换一组修饰键，将聊天工作区借到稿件旁边。"
+        },
+        {
+          "shortcuts": [
+            "alt + shift + cmd - 3"
+          ],
+          "start": 10.92,
+          "text": "再换一组修饰键，将编辑器也添加到聊天工作区。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 1"
+          ],
+          "start": 16.39,
+          "text": "切回原来的工作区，编辑器还在。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "一个按键，三种操作",
+      "video": "workspace-keys.mp4",
+      "width": 1920
+    },
+    {
+      "bytes": 877791,
+      "capturedSceneSHA256": "7ef6b9174c6d508bfa8814b34c5d533da88b702c83ee5d90cfa082f18b281998",
+      "description": "回复消息后，直接回到刚才的设计画面。也可以按顺序浏览各个工作区。",
+      "durationSeconds": 15.13,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 32,
       "poster": "workspaces.jpg",
+      "posterSeconds": 3.25,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -48,24 +168,57 @@
         }
       ],
       "scene": "workspaces",
-      "sceneSHA256": "030946b6730798db0a24b679e5be334a66d304043c4a550dd7df7740acf9d6b0",
+      "sceneSHA256": "1fa15bad6dd6d28117ce86122cd0f5a6bab198ce9f3ab7dff10a2a99ebfe12ea",
       "section": "workspaces",
-      "sha256": "0052b45f0062d083ead513588b0134530c2237cdd772b39eebdcc9cec9127ab6",
-      "sourceSHA256": "d69ae8c87ee9ab6910c3445fbcffcb73f3af9004af0536636d93c4dac82f5e28",
-      "tatamiVersion": "1.13.0",
-      "title": "在任务之间切换",
-      "video": "workspaces.mp4"
+      "sha256": "64af51358904a811d2b2afac0fc1861b61e70ce8e8765178d0f43db1efa3470b",
+      "sourceSHA256": "d9306081e73b18b1f23b8d29ee41e1a8d32dd9a365c0d05cb75ed796e169326d",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3"
+          ],
+          "start": 0.08,
+          "text": "回完消息，怎么回到这里？"
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 2.34,
+          "text": "切换到聊天工作区，回一条消息。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - \\"
+          ],
+          "start": 5.95,
+          "text": "直接回到刚才的工作区。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - .",
+            "ctrl + alt + shift - ,"
+          ],
+          "start": 9.12,
+          "text": "也可以按列表顺序前后切换。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "切换任务再返回",
+      "video": "workspaces.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1294011,
-      "capturedSceneSHA256": "afbfbe7e6358e070f5a5309632ec67807d9af252087ee7b9b9962c72641052f9",
-      "description": "激活工作区时，自动打开分配给它的应用。",
-      "durationSeconds": 14.37,
+      "bytes": 2002312,
+      "capturedSceneSHA256": "0dcf0747afc203fc12d77b3be5374a542e95006c12121dabf0f2b1e080ef5dba",
+      "description": "切换到设计工作区时，自动打开预览和踩点笔记。",
+      "durationSeconds": 14.8,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 25,
       "poster": "autoopen.jpg",
-      "posterCaptionIndex": 1,
+      "posterSeconds": 3.1,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -77,51 +230,108 @@
         }
       ],
       "scene": "autoopen",
-      "sceneSHA256": "74cd3d486514ea2a4f774835f16c856253a5f7fce6008e15750d84d8d915f8ee",
+      "sceneSHA256": "0dcf0747afc203fc12d77b3be5374a542e95006c12121dabf0f2b1e080ef5dba",
       "section": "workspaces",
-      "sha256": "b3f7cd2fe521a77221c455b12018c043de6300ab2faedfe477db765b37cefde8",
-      "sourceSHA256": "23bc96634765634f87a7a6ada82f67f5e3bac0b1109698e73f892e5ffe9dd8c2",
-      "tatamiVersion": "1.13.0",
-      "title": "一次打开所需工具",
-      "video": "autoopen.mp4"
+      "sha256": "08e261dfbe366c42b0f2f5326cf2ca79f80d21971be2f00f55c7aed4a5a3aa84",
+      "sourceSHA256": "88093b1ab5aa076e72588796a809c81c3a2b2eca69d0f587f3d2822d49c93690",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 0.05,
+          "text": "每天早上都要逐个打开同一组应用吗？"
+        },
+        {
+          "shortcuts": [],
+          "start": 2.34,
+          "text": "按一次快捷键，两个应用就会打开并排好。"
+        },
+        {
+          "shortcuts": [
+            "cmd - w",
+            "ctrl + alt + shift - 3",
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 5.67,
+          "text": "关掉笔记，下次切回这个工作区时会自动重新打开。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "一起打开常用应用",
+      "video": "autoopen.mp4",
+      "width": 1920
     },
     {
-      "bytes": 817826,
-      "capturedSceneSHA256": "fdbc900b569a75642750e66677a56a6eb646a225eded8597880b507c32dbb4b7",
-      "description": "用快捷键把当前应用移到另一个工作区。",
-      "durationSeconds": 16.6,
+      "bytes": 1031783,
+      "capturedSceneSHA256": "1c32fe8eb17d4a97e42c9447d8f0d215d826ea336e7b7ece121f2137232ac837",
+      "description": "先确认笔记的目标工作区。移动后再回来，这里只剩编辑器。",
+      "durationSeconds": 15.23,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 28,
       "poster": "membership.jpg",
+      "posterSeconds": 2.68,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
-          "key": "settings.shortcuts.assignModifiers"
+          "key": "settings.shortcuts.moveToNextWorkspace"
         },
         {
           "anchor": "settingsshortcuts",
-          "key": "settings.shortcuts.moveToNextWorkspace"
+          "key": "settings.shortcuts.moveToPreviousWorkspace"
         }
       ],
       "scene": "membership",
-      "sceneSHA256": "fdbc900b569a75642750e66677a56a6eb646a225eded8597880b507c32dbb4b7",
+      "sceneSHA256": "1c32fe8eb17d4a97e42c9447d8f0d215d826ea336e7b7ece121f2137232ac837",
       "section": "workspaces",
-      "sha256": "584aba710200e4d06fe4bb3b0562b4ffcfe7f84d38d4d4080e8e69e7718898db",
-      "sourceSHA256": "78d95d56e1b6bfa701db9f656d7cf2828a1e917bcaf6c2c2a86cc55a4292ec23",
-      "tatamiVersion": "1.14.0",
-      "title": "随任务移动应用",
-      "video": "membership.mp4"
+      "sha256": "b244ff2c2c8bf136c0d959c6336cf143fbd71316db3f7ca9f7cb78bcb90d12dc",
+      "sourceSHA256": "512e140e2f19504a62b4bad3eaea30b7ac488bd43463f438113a396522ff3e49",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - ]"
+          ],
+          "start": 0.04,
+          "text": "稿子写完了，笔记放哪儿？"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - ]"
+          ],
+          "start": 1.96,
+          "text": "检查目标位置。取消后会保持原样。"
+        },
+        {
+          "shortcuts": [],
+          "start": 6.15,
+          "text": "确认后，将笔记移到评审工作区。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 1"
+          ],
+          "start": 10.43,
+          "text": "回到写作工作区，只剩编辑器。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "将应用移到另一工作区",
+      "video": "membership.mp4",
+      "width": 1920
     },
     {
-      "bytes": 558948,
-      "capturedSceneSHA256": "88f5590937fceed1535d04e27bdfdff119ceea2f22e3dc650c118c3521f1d148",
-      "description": "切换配置方案会更换整套工作区配置。",
-      "durationSeconds": 8,
+      "bytes": 591565,
+      "capturedSceneSHA256": "9692d3bee2f478d61d7dd3e9279238a93eca9eab6832802644c00d6574a5bc6a",
+      "description": "为笔记本电脑和办公桌分别准备一套工作区，用快捷键切换。",
+      "durationSeconds": 8.73,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 22,
       "poster": "profiles.jpg",
+      "posterCaptionIndex": 1,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -133,23 +343,47 @@
         }
       ],
       "scene": "profiles",
-      "sceneSHA256": "6b85943abef778042d0b7a4f11c2b82c16a8a437b441408c5533ec06e564638d",
+      "sceneSHA256": "393ae35ec887c0da6f80e5d661c3aea9c060924697fb3019486491d56de9a2da",
       "section": "profiles",
-      "sha256": "23e0ad139c6a815bcc52ed6861d3d120a87b3ac9ed2feac54e692af1040090fb",
-      "sourceSHA256": "5f20cdb0a16a4ebe209e26935011033ae7b9ad5b460127efb0036332e74bf4a9",
-      "tatamiVersion": "1.13.0",
-      "title": "切换整套配置",
-      "video": "profiles.mp4"
+      "sha256": "326e733071afe8d8cb847a46e6abd2459910ad2b46afed4e395daf7c1f1dd119",
+      "sourceSHA256": "b8843538e3cec981cfab26ece5c0bda57bdbf14eae5be76612e9aa02a3c984dd",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift + cmd - 2"
+          ],
+          "start": 0.06,
+          "text": "坐到办公桌前，想换一套布局？"
+        },
+        {
+          "shortcuts": [],
+          "start": 2.49,
+          "text": "切换到办公桌的配置方案，调出整套工作区。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift + cmd - 1"
+          ],
+          "start": 4.58,
+          "text": "切回笔记本电脑的配置方案，恢复刚才的布局。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "切换配置方案",
+      "video": "profiles.mp4",
+      "width": 1920
     },
     {
-      "bytes": 443481,
-      "capturedSceneSHA256": "67b200ff5b62289978941388f4a286f6aceff95c1e76ad9825c3d43831648fed",
-      "description": "在设置窗口中复制配置方案，并检查要包含的工作区。",
-      "durationSeconds": 12.1,
+      "bytes": 613227,
+      "capturedSceneSHA256": "d0476b2e3e259f2be8cc53b3939a9a0cc3290b4b4556de39887ed619e013b865",
+      "description": "从现有配置方案中挑选需要的内容，在副本上尝试新设置。",
+      "durationSeconds": 12.83,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 35,
       "poster": "profile-copy.jpg",
+      "posterCaptionIndex": 2,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -157,26 +391,51 @@
         }
       ],
       "scene": "profile-copy",
-      "sceneSHA256": "67b200ff5b62289978941388f4a286f6aceff95c1e76ad9825c3d43831648fed",
+      "sceneSHA256": "d0476b2e3e259f2be8cc53b3939a9a0cc3290b4b4556de39887ed619e013b865",
       "section": "profiles",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "241c4257efb1968f4ca36c03fba926bfc1c626769a39ca9b8a723978b5b6ab56",
-      "sourceSHA256": "e0711db8cf6e46b0062e89177ae0727da9bb2e958332a5232b1bafa44d3b57a4",
-      "tatamiVersion": "1.13.0",
-      "title": "复用现有配置",
-      "video": "profile-copy.mp4"
+      "sha256": "a91d088b2f967e1e37237e69bb6e78977d299255df4cb15d65c04277c6f55cc8",
+      "sourceSHA256": "08d51b70341a40f9a72a6844fcd73679f1c625a978544b6a086159a43df04d4a",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.04,
+          "text": "想试试新设置，又想保留现在这套？"
+        },
+        {
+          "shortcuts": [],
+          "start": 2.28,
+          "text": "右键点按配置方案，选择“复制”。"
+        },
+        {
+          "shortcuts": [],
+          "start": 5.84,
+          "text": "选择要保留的工作区和设置。"
+        },
+        {
+          "shortcuts": [],
+          "start": 10.24,
+          "text": "现在可以单独编辑副本。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "复制配置方案",
+      "video": "profile-copy.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1117999,
-      "capturedSceneSHA256": "0ad43ca996dedbc2151c393ecdc5e79b759f00e40fe7b665f38f9504929769bd",
-      "description": "检查另一个工作区的应用和设置，然后应用所选更改。",
-      "durationSeconds": 33.2,
+      "bytes": 1318487,
+      "capturedSceneSHA256": "7ec9e5f05b71c507249dbf493d2ef3588302ee36d0e8ef48a45bbf0e3d2b6081",
+      "description": "比较两个工作区，只复制需要的设置。",
+      "durationSeconds": 32.5,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 40,
       "poster": "workspace-copy.jpg",
+      "posterSeconds": 5.8,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -188,26 +447,58 @@
         }
       ],
       "scene": "workspace-copy",
-      "sceneSHA256": "0ad43ca996dedbc2151c393ecdc5e79b759f00e40fe7b665f38f9504929769bd",
+      "sceneSHA256": "7ec9e5f05b71c507249dbf493d2ef3588302ee36d0e8ef48a45bbf0e3d2b6081",
       "section": "profiles",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "368a49f05a7f6c7c0b19050d2cd3863bc46752f7db71c78df1c221f634352fe1",
-      "sourceSHA256": "c5ef7c0c90729fb9992db0a682102a8b035ad74578cad976632f5b1803e653d5",
-      "tatamiVersion": "1.14.0",
-      "title": "在工作区之间复制设置",
-      "video": "workspace-copy.mp4"
+      "sha256": "9eca85ad210a7f2c113cc3a3131f5f89237b356e624667d1000a359610383769",
+      "sourceSHA256": "3f33a8950b9994d35d21a8532948ac60625ee639d7dc7495b255b554da990ef9",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.12,
+          "text": "只想借用另一个工作区的部分设置？"
+        },
+        {
+          "shortcuts": [],
+          "start": 7.91,
+          "text": "查看差异，选择要复制的项目。"
+        },
+        {
+          "shortcuts": [],
+          "start": 11.62,
+          "text": "确认哪些设置会被覆盖。"
+        },
+        {
+          "shortcuts": [],
+          "start": 15.43,
+          "text": "在预览中查看更改后的布局。"
+        },
+        {
+          "shortcuts": [
+            "esc"
+          ],
+          "start": 22.29,
+          "text": "设置相同的工作区会在菜单中变灰。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "只复制选中的设置",
+      "video": "workspace-copy.mp4",
+      "width": 1920
     },
     {
-      "bytes": 554403,
-      "capturedSceneSHA256": "931189ae51041ea159a13d32f99d1898c44257a792d35d04a5ea5e87bfe33937",
-      "description": "新窗口会分割当前选中窗口的区域，自动排列。",
-      "durationSeconds": 13.93,
+      "bytes": 849033,
+      "capturedSceneSHA256": "688553bebc0978507c0f160b4e98d4131da53f8dcb6755153ccf7e62a4dc21a5",
+      "description": "再打开一份文档，海报预览仍留在原位。",
+      "durationSeconds": 11.23,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 20,
       "poster": "tiling.jpg",
+      "posterSeconds": 4.1,
       "relatedSettings": [
         {
           "anchor": "settingslayout",
@@ -223,23 +514,47 @@
         }
       ],
       "scene": "tiling",
-      "sceneSHA256": "07c00b0332968c73fac038f1be6ba9076c4fd6178f37f3e201c189f4cd32d437",
+      "sceneSHA256": "688553bebc0978507c0f160b4e98d4131da53f8dcb6755153ccf7e62a4dc21a5",
       "section": "tiling",
-      "sha256": "23e64b454a93cab24addeef567668e0e41424ffa41e4d0045e6498b746563d40",
-      "sourceSHA256": "654a22e2089c66f8bc57b7a53111a74d24557d153cc7b538a5f5f81b7e0b2764",
-      "tatamiVersion": "1.13.0",
-      "title": "让新窗口找到位置",
-      "video": "tiling.mp4"
+      "sha256": "9203769fd04cce0d7ecb8911375b8fd79c25e5c11c0f45d50760775f5ac2b4ad",
+      "sourceSHA256": "e367c5681f165a3b29681aa6b6321391595c3f914f5dbddef3e755a54ba2be91",
+      "steps": [
+        {
+          "shortcuts": [
+            "cmd - n"
+          ],
+          "start": 0.12,
+          "text": "想再开一份笔记，又不挡住海报？"
+        },
+        {
+          "shortcuts": [],
+          "start": 3.07,
+          "text": "只有笔记所在的区域一分为二，海报保持原位。"
+        },
+        {
+          "shortcuts": [
+            "cmd - w"
+          ],
+          "start": 7.04,
+          "text": "关闭一份笔记，另一份就会恢复原来的大小。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "再开一个窗口",
+      "video": "tiling.mp4",
+      "width": 1920
     },
     {
-      "bytes": 762950,
-      "capturedSceneSHA256": "20be9073e968951be9a40018200d8bf1e2fbbd1cac973133fdb41a5ca26a8712",
-      "description": "用快捷键均衡当前布局，或恢复默认布局。",
-      "durationSeconds": 17.13,
+      "bytes": 1275514,
+      "capturedSceneSHA256": "8e205e68962bb5feeea955e3260026f9062f52726a224e78af2f381d91680b95",
+      "description": "交换两个窗口的位置，改成上下排列，再比较均分和重置布局的效果。",
+      "durationSeconds": 14.8,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 27,
       "poster": "layouts.jpg",
+      "posterSeconds": 4.07,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -255,23 +570,63 @@
         }
       ],
       "scene": "layouts",
-      "sceneSHA256": "20be9073e968951be9a40018200d8bf1e2fbbd1cac973133fdb41a5ca26a8712",
+      "sceneSHA256": "8e205e68962bb5feeea955e3260026f9062f52726a224e78af2f381d91680b95",
       "section": "tiling",
-      "sha256": "eede036e0ef2b8226f32c2aee0fc6d7c3988af4298d6b4932dba5e5b244b9e64",
-      "sourceSHA256": "b8150190001aae126795255c050000874540c6d12e7b9dd5763a8ba7e2c9085f",
-      "tatamiVersion": "1.16.1",
-      "title": "用键盘调整布局",
-      "video": "layouts.mp4"
+      "sha256": "5d25c78bb737ecb937c51989d95ef7891e9ababb0091bbe53a02a69da79b93ee",
+      "sourceSHA256": "a569565fddfc5b74d1f7f3f06ad8dd7fc652a5ea35878d21d84cffa44e59e824",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt - left"
+          ],
+          "start": 0.04,
+          "text": "怎样保持排列方向，只调整窗口大小？"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - s"
+          ],
+          "start": 3.02,
+          "text": "交换窗口位置，再改成上下排列。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - ="
+          ],
+          "start": 6.04,
+          "text": "放大其中一个窗口。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - e"
+          ],
+          "start": 8.8,
+          "text": "“均衡布局”会保留上下排列，让两个窗口等高。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - r"
+          ],
+          "start": 11.5,
+          "text": "重置会按当前窗口顺序重新划分空间。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "均分与重置",
+      "video": "layouts.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1243568,
-      "capturedSceneSHA256": "89a383de9f9bd186a1f6233a688cc52911d06b8a05ecce26ab80b30ea034d270",
-      "description": "将相关应用归入堆叠组，共享同一平铺区域并原地切换，不再把屏幕越分越小。",
-      "durationSeconds": 20.1,
+      "bytes": 1046798,
+      "capturedSceneSHA256": "f23189d4d16ac665737a3c870a7a01e5441c886f6d5b4ccf0bc8632ba49b184d",
+      "description": "让海报一直显示，在堆叠组中原地切换稿件和笔记。",
+      "durationSeconds": 17.93,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 32,
       "poster": "stack-groups.jpg",
+      "posterSeconds": 7.5,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -283,26 +638,60 @@
         }
       ],
       "scene": "stack-groups",
-      "sceneSHA256": "89a383de9f9bd186a1f6233a688cc52911d06b8a05ecce26ab80b30ea034d270",
+      "sceneSHA256": "f23189d4d16ac665737a3c870a7a01e5441c886f6d5b4ccf0bc8632ba49b184d",
       "section": "tiling",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "3dead5a2ca7d4e606408afa47c0f35adf2ad3bb9176988d10a6ce35c0055544b",
-      "sourceSHA256": "bb181991a6670840017d82a446e34a528aa05097bee0a02bc8ee1215f3cff2fa",
-      "tatamiVersion": "1.15.2",
-      "title": "用堆叠组共享同一平铺区域",
-      "video": "stack-groups.mp4"
+      "sha256": "8ff2b47e31b813ec36a86d52b5b664f0f55beaf33ddd2f109b4e2790f820042c",
+      "sourceSHA256": "ec3388989e3aa8b1edc355047473611cf0a7d3a8256400c2e40148d3ad32de8a",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 7"
+          ],
+          "start": 0.1,
+          "text": "有三个窗口，只想把屏幕分成两块？"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - h"
+          ],
+          "start": 2.51,
+          "text": "编辑器和笔记共用一个平铺区域。"
+        },
+        {
+          "shortcuts": [
+            "alt - tab"
+          ],
+          "start": 6.21,
+          "text": "按住快捷键，同一组的窗口会显示相同的颜色。"
+        },
+        {
+          "shortcuts": [
+            "alt - tab",
+            "alt - tab"
+          ],
+          "start": 11.29,
+          "text": "轻按即可切换，海报仍留在原位。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "多个窗口共用一个位置",
+      "video": "stack-groups.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1019338,
-      "capturedSceneSHA256": "2879c58c0c606585288c7a7bc0a4455c4e495e8260de9bf249ab2065b4370c36",
-      "description": "调整分割比例后，切换工作区或重新打开应用仍会保留布局。",
-      "durationSeconds": 21.04,
+      "bytes": 1215682,
+      "capturedSceneSHA256": "ce2b763912f1037e9b22e6bef3c1f6a2310adbad7a85ac5a646e143899e1b93a",
+      "description": "给编辑器多留些空间。切换任务或重新打开应用，看看比例是否保留。",
+      "durationSeconds": 20.33,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 20,
       "maxSeconds": 38,
       "poster": "layout-memory.jpg",
+      "posterSeconds": 3.32,
       "relatedSettings": [
         {
           "anchor": "settingslayout",
@@ -310,23 +699,57 @@
         }
       ],
       "scene": "layout-memory",
-      "sceneSHA256": "2879c58c0c606585288c7a7bc0a4455c4e495e8260de9bf249ab2065b4370c36",
+      "sceneSHA256": "ce2b763912f1037e9b22e6bef3c1f6a2310adbad7a85ac5a646e143899e1b93a",
       "section": "tiling",
-      "sha256": "739dec75ef91a7b74e8bd57cd387e9b4dcfe2fe8823e722d14a4eeee5facd041",
-      "sourceSHA256": "01fc62ebf502a32b7c10a8cd95e1a5de8d27c858b2bbc011fe5baa60ac939142",
-      "tatamiVersion": "1.15.0",
-      "title": "回到调整后的布局",
-      "video": "layout-memory.mp4"
+      "sha256": "8414a40fa2e9aa08d00aea9f0aceef2c8fa614d52d0db41150068ab725848074",
+      "sourceSHA256": "bdb7a9c047cd95e26624dc1669910fedaa2a70e46ff18df20e889b8598afc310",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt - ="
+          ],
+          "start": 0.03,
+          "text": "回来时编辑器还会这么宽吗？"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3",
+            "ctrl + alt + shift - 1"
+          ],
+          "start": 3.82,
+          "text": "从聊天工作区回来，分割比例保持不变。"
+        },
+        {
+          "shortcuts": [
+            "cmd - q",
+            "ctrl + alt + shift - 3",
+            "ctrl + alt + shift - 1"
+          ],
+          "start": 10.5,
+          "text": "退出编辑器，再用自动打开功能重新启动。"
+        },
+        {
+          "shortcuts": [],
+          "start": 18.24,
+          "text": "两个窗口都恢复到调整后的大小。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "记住分割比例",
+      "video": "layout-memory.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1447512,
-      "capturedSceneSHA256": "aab370a4cdfaee3c3b4431af96a361d8552fb2fd3fc96d13e491df22cd7611a8",
-      "description": "拖移窗口、调整边缘，再恢复保存的布局。",
-      "durationSeconds": 16.53,
+      "bytes": 1734565,
+      "capturedSceneSHA256": "c2dbe9f55ccef4069fd977a99a9b0f953252e91123fa230979e290d883297594",
+      "description": "拖动标题栏交换位置，再拖动分隔线。回来后仍是你调整好的比例。",
+      "durationSeconds": 16.5,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 32,
       "poster": "drag.jpg",
+      "posterSeconds": 6.7,
       "relatedSettings": [
         {
           "anchor": "settingslayout",
@@ -338,23 +761,46 @@
         }
       ],
       "scene": "drag",
-      "sceneSHA256": "1299323b6bb38ffaa0eb28fb94c7522e97174459e766c77104d72b4b51599359",
+      "sceneSHA256": "c94f0016350f7ae50c1baca949663ac3bbf2078e82fe3e08f806d87248935945",
       "section": "tiling",
-      "sha256": "29e45b8e21c31ce5ac92ed8d7dcf95da0b24922071fb8beab1f142c80a0cabe1",
-      "sourceSHA256": "22ba6a799a4735db403edd294924d17e12113fa349914feb78ed1a30ccd5e19b",
-      "tatamiVersion": "1.13.0",
-      "title": "用鼠标排列",
-      "video": "drag.mp4"
+      "sha256": "2b610048e05a494fab6a968da0ff86427fefe838bde741f73e411184b09e716b",
+      "sourceSHA256": "f786b0ae955cecae288a73cbefcffd0798afbc1fa1c90950533ec6891c02b196",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.05,
+          "text": "习惯用鼠标？把标题栏拖到另一个窗口的中央。"
+        },
+        {
+          "shortcuts": [],
+          "start": 5.38,
+          "text": "拖动窗口之间的分隔线调整大小。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3",
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 10.92,
+          "text": "切回来时，窗口仍是刚才调整好的宽度。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "拖动和调整大小",
+      "video": "drag.mp4",
+      "width": 1920
     },
     {
-      "bytes": 365021,
-      "capturedSceneSHA256": "0a5f10cd02c6c629c642973524f9ac8573915a14067868a823c45c033f20b07f",
-      "description": "将一个窗口放大到工作区大小，再准确恢复原来的布局。",
-      "durationSeconds": 7.07,
+      "bytes": 611457,
+      "capturedSceneSHA256": "8ea1d132d0235fd49d0aa89d3758574adfb592cb5e756019ee6d6694b63001fc",
+      "description": "在当前桌面上放大海报，再恢复海报与笔记并排的布局。",
+      "durationSeconds": 8.8,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 30,
       "poster": "fullscreen.jpg",
+      "posterSeconds": 3.5,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -362,23 +808,47 @@
         }
       ],
       "scene": "fullscreen",
-      "sceneSHA256": "1a46b632974b0dbd073e21cd656b5ab818953d792b0010a61db7ad47436e2a25",
+      "sceneSHA256": "8ea1d132d0235fd49d0aa89d3758574adfb592cb5e756019ee6d6694b63001fc",
       "section": "tiling",
-      "sha256": "b44fdb80ff67ce61edcf9e819be3137cb6c19476ddc50d4811b51a6daf72d2ed",
-      "sourceSHA256": "a85e3d8c65827d27b9ee51344e30e89c3ba34eae001fc9f5e8c7b47664e7608e",
-      "tatamiVersion": "1.13.0",
-      "title": "放大工作区，集中注意力",
-      "video": "fullscreen.mp4"
+      "sha256": "e89101aaebca470d9d701798dd49fe7165105d2ab02d8867131acd590a01a175",
+      "sourceSHA256": "222b6ec282d15a623104d3a997106da959fd02cc755a9f15878c5922299e7b6a",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt - return"
+          ],
+          "start": 0.1,
+          "text": "想把插画放大看看？"
+        },
+        {
+          "shortcuts": [],
+          "start": 2.09,
+          "text": "在当前桌面上放大，再试试另一种配色。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - return"
+          ],
+          "start": 5.27,
+          "text": "再按一次，笔记就会回到旁边。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "放大一个窗口",
+      "video": "fullscreen.mp4",
+      "width": 1920
     },
     {
-      "bytes": 660532,
-      "capturedSceneSHA256": "8e61da42b149f057e734640bec3c0ae944dda139a6ec728f048f57a564ba9c95",
-      "description": "用快捷键选择相邻窗口并移动鼠标指针，也可以将指针移入窗口来选中它。",
-      "durationSeconds": 20.7,
+      "bytes": 893418,
+      "capturedSceneSHA256": "184ea5694950901f764ebc350e246544c00c7944f0f2df7a3145e12fdc893c74",
+      "description": "让指针跟随键盘焦点移动，也可以将指针停在窗口上直接输入。",
+      "durationSeconds": 13.83,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 38,
       "poster": "focus.jpg",
+      "posterSeconds": 5.6,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -398,26 +868,57 @@
         }
       ],
       "scene": "focus",
-      "sceneSHA256": "608299986c6333e8d0e18693d0f7155c2f74f342f2ac2fa34de9340913ef270a",
+      "sceneSHA256": "184ea5694950901f764ebc350e246544c00c7944f0f2df7a3145e12fdc893c74",
       "section": "tiling",
       "seedOptions": [
         "--focus-follows-mouse"
       ],
-      "sha256": "b8537c9a774da96802d7a6544b4e1989ee1109a8f3addb3ff265e7ef18480177",
-      "sourceSHA256": "dc15a231c3efba0027a911cfe4e395d38eea23837f738a12f8b0e1b72345e720",
-      "tatamiVersion": "1.13.0",
-      "title": "让焦点跟随你的意图",
-      "video": "focus.mp4"
+      "sha256": "9609d8e61416ceba0f63dfeebe5fc04715f1de311b61ba2142745fdd9b494222",
+      "sourceSHA256": "b552200fcff6ee99f7b7268d950a6f9e494fa885b90185a1f0a97823b24519db",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt - h"
+          ],
+          "start": 0.12,
+          "text": "用键盘选窗口时，指针能跟过去吗？"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - l"
+          ],
+          "start": 1.99,
+          "text": "开启 MFF 后，指针会移到选中的窗口。"
+        },
+        {
+          "shortcuts": [],
+          "start": 5.1,
+          "text": "开启 FFM 后，把指针移到窗口上就能直接输入。"
+        },
+        {
+          "shortcuts": [
+            "cmd - w"
+          ],
+          "start": 9.29,
+          "text": "关闭预览，焦点回到笔记。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "焦点与指针",
+      "video": "focus.mp4",
+      "width": 1920
     },
     {
-      "bytes": 450462,
-      "capturedSceneSHA256": "b3454c5cf0ee1c63edd431b7833d02a92dc6fdfe89dae851ac0c4f2464479793",
-      "description": "按住切换快捷键查看当前窗口，轻按即可快速返回。",
-      "durationSeconds": 9.77,
+      "bytes": 686920,
+      "capturedSceneSHA256": "94c5b617747d533c28f9cd1bd0891ec0eb23922a9354e6a9793d51f3e1a6ab17",
+      "description": "同一个应用打开了多份文档，也能直接选中想要的窗口。",
+      "durationSeconds": 11.83,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 20,
       "poster": "switching.jpg",
+      "posterSeconds": 2.3,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -429,23 +930,48 @@
         }
       ],
       "scene": "switching",
-      "sceneSHA256": "672e8bbaf12561325ae05ca0323c782a286d875b87af5f4ec226b65a6e3e1e26",
+      "sceneSHA256": "94c5b617747d533c28f9cd1bd0891ec0eb23922a9354e6a9793d51f3e1a6ab17",
       "section": "tiling",
-      "sha256": "daa689be9cdb08efd03dbec91e41e343eff0cef29050344996815b0229874bb7",
-      "sourceSHA256": "c9888a4f9b2c94ea83bd4b63a0930b9ad94d0daf695e6824679a8f871fd8d1c1",
-      "tatamiVersion": "1.13.0",
-      "title": "选择需要的窗口",
-      "video": "switching.mp4"
+      "sha256": "fe45df909f28fc98e0cb99987a7db1ba5a973e93e487203a4366f5e25a74e468",
+      "sourceSHA256": "d89a76c08b2d93c4ec7502430bcd0aef9917d78e4bf5b82c23e48dfb275cec24",
+      "steps": [
+        {
+          "shortcuts": [
+            "alt - tab"
+          ],
+          "start": 0.05,
+          "text": "窗口切换列表太长？"
+        },
+        {
+          "shortcuts": [],
+          "start": 4.64,
+          "text": "按住快捷键，只查看当前工作区的窗口。"
+        },
+        {
+          "shortcuts": [
+            "alt - tab",
+            "alt - tab"
+          ],
+          "start": 5.95,
+          "text": "轻按即可在最近使用的两个窗口之间切换。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "只切换当前任务的窗口",
+      "video": "switching.mp4",
+      "width": 1920
     },
     {
-      "bytes": 584714,
-      "capturedSceneSHA256": "b47748042fe20350246c6bb24e4bd5f8a2f6a63c87efd844f77134f4d9aea19d",
-      "description": "无需离开当前任务，就能借用另一个工作区。",
-      "durationSeconds": 10.8,
+      "bytes": 975414,
+      "capturedSceneSHA256": "d8c9c7d13feaaae8d4538485d2a3d181679637e9d1a992425bb542e167a148cd",
+      "description": "看着海报回复消息。归还聊天工作区后，海报和笔记会恢复原来的大小。",
+      "durationSeconds": 11.47,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 24,
       "poster": "borrow.jpg",
+      "posterSeconds": 3.83,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -457,24 +983,49 @@
         }
       ],
       "scene": "borrow",
-      "sceneSHA256": "5c932824b027f6945f56918ed4de0becdd07882a707399f837b60ee59f622fff",
+      "sceneSHA256": "d8c9c7d13feaaae8d4538485d2a3d181679637e9d1a992425bb542e167a148cd",
       "section": "borrow",
-      "sha256": "b466bbda775a800805ad8ae7edc115ee8e798079de32c65d880d656e8f805213",
-      "sourceSHA256": "d6c301efeb51d9a813cb3610b89c4630dea017f29b66e9b3dad45f261477f97a",
-      "tatamiVersion": "1.13.0",
-      "title": "把对话放到旁边",
-      "video": "borrow.mp4"
+      "sha256": "5543417c58b2f986073ec93260838be4bb04a0982287021df83f6329a76b0077",
+      "sourceSHA256": "b92fd770a8a672c8c7177841b049a824fb0d90ed535f6271a3de4d2e14395252",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3"
+          ],
+          "start": 0.16,
+          "text": "怎样边看海报边回复？"
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 2.75,
+          "text": "借用聊天工作区，海报和笔记就会为它腾出空间。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - /"
+          ],
+          "start": 7.39,
+          "text": "归还聊天工作区，两个窗口恢复原来的大小。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "临时借用聊天工作区",
+      "video": "borrow.mp4",
+      "width": 1920
     },
     {
-      "bytes": 566074,
-      "capturedSceneSHA256": "79a1bb3113aef85f936d88efc9e5ee665b26e9a6850eb2c307039e9090643edb",
-      "description": "使用同一快捷键，将保留内容的便签带到其他显示器。",
-      "durationSeconds": 26.92,
+      "bytes": 756996,
+      "capturedSceneSHA256": "085f290428a4ff2a4841efce9bf6d5731445864b48e02347a75fe40bcae7f66d",
+      "description": "在指针所在的屏幕上打开暂存区。刚记下的待办事项也会跟着移动。",
+      "durationSeconds": 26.77,
+      "height": 768,
       "locale": "zh-Hans",
       "maxMB": 24,
       "maxSeconds": 45,
       "poster": "scratchpad.jpg",
-      "posterCaptionIndex": 2,
+      "posterSeconds": 3.4,
       "presentation": "dual",
       "relatedSettings": [
         {
@@ -487,23 +1038,57 @@
         }
       ],
       "scene": "scratchpad",
-      "sceneSHA256": "79a1bb3113aef85f936d88efc9e5ee665b26e9a6850eb2c307039e9090643edb",
+      "sceneSHA256": "b8917376cc89162c9dd3e61542e9dc9fe8339a103158b332f4a6ab67482efab4",
       "section": "borrow",
-      "sha256": "8377fe2cb53f257955229d224de6ed621e46a102565734d6cfe117046ec28044",
-      "sourceSHA256": "58966d61a71b0fab7d8d2d5ed6fc3b641facba947e5482565c457ef1cfa4071e",
-      "tatamiVersion": "1.15.0",
-      "title": "随时调出的暂存区",
-      "video": "scratchpad.mp4"
+      "sha256": "5871bcd567cd8dcb6e5aa3080beea8e63cc99e437f8ed6d87ae1fcaefefebe46",
+      "sourceSHA256": "0c0c4706b7c81bca7e439b9248b3af4508588b66c937208dbd206f9cc03597ba",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - n"
+          ],
+          "start": 0.15,
+          "text": "两块屏幕能共用同一份清单吗？"
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 2.5,
+          "text": "打开暂存区，记下一件待办事项。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - n"
+          ],
+          "start": 5.65,
+          "text": "把指针移到另一台显示器上，再按一次快捷键。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - n",
+            "ctrl + alt + cmd - /"
+          ],
+          "start": 13.29,
+          "text": "便笺移到另一块屏幕，原来的窗口随即展开。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "两台显示器共用一份便笺",
+      "video": "scratchpad.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1343405,
-      "capturedSceneSHA256": "7ce1f480d832458029e05589d1b828000bbbb9854535b7417e3b3e2958d21fe4",
-      "description": "把工作区借到左侧或下方，跨过边界移动焦点，再完整切换过去。",
-      "durationSeconds": 17.07,
+      "bytes": 1699212,
+      "capturedSceneSHA256": "6f653a120b8b98ace83a0972ba6641864779b98f6d37c6d5ccafc5bfbf19a790",
+      "description": "将聊天放在左侧或下方。需要专心讨论时，再直接切到聊天工作区。",
+      "durationSeconds": 17.93,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 30,
       "poster": "borrow-placement.jpg",
+      "posterSeconds": 3.9,
       "relatedSettings": [
         {
           "anchor": "settingsswitching",
@@ -515,23 +1100,59 @@
         }
       ],
       "scene": "borrow-placement",
-      "sceneSHA256": "36af3514ee6ef875ddb76c1ad962a4c9d41b3e7d7f03fc17d6badad79743d720",
+      "sceneSHA256": "6f653a120b8b98ace83a0972ba6641864779b98f6d37c6d5ccafc5bfbf19a790",
       "section": "borrow",
-      "sha256": "b9e39c3e63ed6d1d4760b62d7a8dc72512c9424d17d4f2f7cd7b4bf17c9fa1d5",
-      "sourceSHA256": "1c6580fc252d3650c26772da3a0f362274bd69a907c962d3926fbe76462d66a6",
-      "tatamiVersion": "1.13.0",
-      "title": "选择位置和工作环境",
-      "video": "borrow-placement.mp4"
+      "sha256": "c524a10e9d0c035e56a69e5556f081b2f92190f9056765dbf8d9b54d74776b2b",
+      "sourceSHA256": "c5edbf8ae994f17c4aeaff606e59c21a27b9a75444acd470eb81bd407cdcb1f3",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3"
+          ],
+          "start": 0.06,
+          "text": "聊天窗口放在哪边更顺手？"
+        },
+        {
+          "shortcuts": [
+            "left",
+            "ctrl + alt + cmd - /"
+          ],
+          "start": 1.96,
+          "text": "选择“每次询问”后，按下借用快捷键，再按左方向键。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3",
+            "down"
+          ],
+          "start": 6.5,
+          "text": "这次试试放在海报下方。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3",
+            "ctrl + alt + shift - \\"
+          ],
+          "start": 11.01,
+          "text": "切到聊天工作区，聊完再回来。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "选择借用位置",
+      "video": "borrow-placement.mp4",
+      "width": 1920
     },
     {
-      "bytes": 916607,
-      "capturedSceneSHA256": "635d4661485ed0f84ca176b1876a6c7082326f512351393df84216f73087bac7",
-      "description": "在置顶和参与平铺之间切换便笺，并使用其实际控件。",
-      "durationSeconds": 27.07,
+      "bytes": 1209925,
+      "capturedSceneSHA256": "702ea1b14779475a86414815bba6ac946afca9a4828beea554ac6a7a398eaa03",
+      "description": "在海报上方编辑清单。需要更多空间时，切换为平铺，之后再恢复置顶。",
+      "durationSeconds": 28.37,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 32,
       "poster": "floating.jpg",
+      "posterSeconds": 1.15,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -543,23 +1164,54 @@
         }
       ],
       "scene": "floating",
-      "sceneSHA256": "635d4661485ed0f84ca176b1876a6c7082326f512351393df84216f73087bac7",
+      "sceneSHA256": "702ea1b14779475a86414815bba6ac946afca9a4828beea554ac6a7a398eaa03",
       "section": "floating",
-      "sha256": "2392122638dd6f117ffce75c78667e9854724eb427313474177229c4781cc426",
-      "sourceSHA256": "f516dacb88c95baaff76017424a174d1af5abdc3b8faf3aaa553dc3dc93c91e6",
-      "tatamiVersion": "1.14.0",
-      "title": "把便笺放在工作区上方",
-      "video": "floating.mp4"
+      "sha256": "71e2807e04814f3ad46b52a1d91e1b007e36a4d2293d27c89dfdd1ad731a1224",
+      "sourceSHA256": "c3df8e85f925c7f3c8796baf7ce8be57692b0f362f3f01fcbfca3940d234ddfe",
+      "steps": [
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 0.07,
+          "text": "怎样让清单一直显示在眼前？"
+        },
+        {
+          "shortcuts": [
+            "alt + cmd - return"
+          ],
+          "start": 4.79,
+          "text": "切换到“平铺”，给清单单独留一块空间。"
+        },
+        {
+          "shortcuts": [
+            "alt + cmd - return"
+          ],
+          "start": 10.57,
+          "text": "切回“置顶”，再把清单移到顺手的位置。"
+        },
+        {
+          "shortcuts": [],
+          "start": 24.48,
+          "text": "选中海报，清单仍在最上方。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "将清单置顶",
+      "video": "floating.mp4",
+      "width": 1920
     },
     {
-      "bytes": 659886,
-      "capturedSceneSHA256": "acb9d0f802adf0073240fbfb556e3bd1922304bdcbcaffdced718e27a2412d3b",
-      "description": "将共享应用设为始终置顶，在每个工作区都能看到它。",
-      "durationSeconds": 13.6,
+      "bytes": 1012766,
+      "capturedSceneSHA256": "f83f3fa3f683363b68bd0aa56a26095ad34d00b09ed5211054fd3142c50ec4e0",
+      "description": "将状态面板设为置顶的共享应用。切换任务或放大窗口时也能看到它。",
+      "durationSeconds": 13.9,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 28,
       "poster": "shared.jpg",
+      "posterSeconds": 4.8,
       "relatedSettings": [
         {
           "anchor": "sharedapps",
@@ -571,23 +1223,49 @@
         }
       ],
       "scene": "shared",
-      "sceneSHA256": "b8118516e42ceb12694d3d99c3f3cc7ebff8e0d5102e38799af950ca1c4fc815",
+      "sceneSHA256": "f83f3fa3f683363b68bd0aa56a26095ad34d00b09ed5211054fd3142c50ec4e0",
       "section": "floating",
-      "sha256": "d7d820e2057dc14b275e07c57d7428236af29a50b6d68e37b228220b07d17a3b",
-      "sourceSHA256": "ebe525aeee415443694a2591286065d6aba327ef7b5d9e3b0390b0ce471cc49b",
-      "tatamiVersion": "1.13.0",
-      "title": "跨任务使用同一个状态窗口",
-      "video": "shared.mp4"
+      "sha256": "16515aaa84a7ed42cb9febfd39a425b97d72aec33e7ade00fd7403c9dd490c0e",
+      "sourceSHA256": "f25c22cd39a84e0cfcb52c61c0ccd370fb52e9e284a41d507317e2788145551f",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.06,
+          "text": "切换任务时能一直看着状态面板吗？"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 2"
+          ],
+          "start": 2.51,
+          "text": "切换到评审工作区，共享面板仍在。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - return",
+            "ctrl + alt - return",
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 5.76,
+          "text": "开启“置顶”后，放大其他窗口也不会挡住它。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "跨工作区查看状态",
+      "video": "shared.mp4",
+      "width": 1920
     },
     {
-      "bytes": 802468,
-      "capturedSceneSHA256": "8aba62f04c000dd99b6d3766354c979fdfad4e122fe49eef439528ce9c1785d2",
-      "description": "让共享应用保持普通堆叠顺序，跨任务保留窗口的位置和大小。",
-      "durationSeconds": 17.63,
+      "bytes": 896638,
+      "capturedSceneSHA256": "61497a99941a7a612f7833a0808f27962c2a64182aa6d49033494d43945d68c6",
+      "description": "共享面板的位置和大小保持不变。如果面板被其他窗口挡住，可以在窗口切换器里选中它，让它回到最前面。",
+      "durationSeconds": 18.43,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 27,
       "poster": "unmanaged.jpg",
+      "posterCaptionIndex": 1,
       "relatedSettings": [
         {
           "anchor": "sharedapps",
@@ -595,27 +1273,53 @@
         }
       ],
       "scene": "unmanaged",
-      "sceneSHA256": "f624464311e224cc18c6e807cc653acfe56116e08bd1c0db889dffba4db0db70",
+      "sceneSHA256": "61497a99941a7a612f7833a0808f27962c2a64182aa6d49033494d43945d68c6",
       "section": "floating",
       "seedOptions": [
         "--pulse",
         "unmanaged"
       ],
-      "sha256": "8c660cba2b776505da91e94dc59bc40942fe34d7a1d960b8883cdee4a383a67b",
-      "sourceSHA256": "2cccc35831fa72532474f36bfd9688c8452724f0d08931f2651e21366245ed19",
-      "tatamiVersion": "1.13.0",
-      "title": "让窗口留在原处",
-      "video": "unmanaged.mp4"
+      "sha256": "a6b0c683d0d384cf6badb1fa8ad1a694e27e464a4173d09aa20d11202c2c80ed",
+      "sourceSHA256": "68a33ca182a461e2236e2afc79a2dce3261c4ca7cac84559b1a221c27532a25d",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.11,
+          "text": "这个面板能留在我放的位置吗？"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3"
+          ],
+          "start": 4.42,
+          "text": "选择“保持原样”，它的大小和位置都不会改变。"
+        },
+        {
+          "shortcuts": [
+            "alt - tab",
+            "ctrl + alt + shift - 4",
+            "alt - tab"
+          ],
+          "start": 7.98,
+          "text": "在窗口切换器里选中共享面板，让它回到最前面。"
+        }
+      ],
+      "tatamiVersion": "1.17.1",
+      "title": "保留窗口位置",
+      "video": "unmanaged.mp4",
+      "width": 1920
     },
     {
-      "bytes": 636292,
-      "capturedSceneSHA256": "d3e0cba2d263d11dc6992a222ca3ca9b62d612b955a80a0fe39099ec950ffc4b",
-      "description": "查看实际工作区列表，再运行包含激活、均衡布局和借用操作的脚本。",
-      "durationSeconds": 13.8,
+      "bytes": 743890,
+      "capturedSceneSHA256": "6ec6d4259f3754c3461bae054262a703593c06de355d4089a08c2a325aa99aa4",
+      "description": "用 Tatami CLI 查看工作区列表。再运行脚本，打开设计工作区、均衡布局并借用便笺。",
+      "durationSeconds": 14.3,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 34,
       "poster": "cli.jpg",
+      "posterSeconds": 5.4,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -627,23 +1331,47 @@
         }
       ],
       "scene": "cli",
-      "sceneSHA256": "98b838f79e6bb14fac87060112e6ce5052d6d0c0d52dc4fd02843a6c00bd7f9f",
+      "sceneSHA256": "6ec6d4259f3754c3461bae054262a703593c06de355d4089a08c2a325aa99aa4",
       "section": "automation",
-      "sha256": "e3f13e382decc1268ce05e635e0d34ba4ade97d31f06eb5513278525c404584f",
-      "sourceSHA256": "dec1faef06f47199d065bc16a1263e142e049a1783223485e9c3168be063683f",
-      "tatamiVersion": "1.13.0",
-      "title": "用 CLI 准备专注环境",
-      "video": "cli.mp4"
+      "sha256": "e01ca29a377fce416e9b7093bb90d10f8ca4229ff99b8909d064183f825dea94",
+      "sourceSHA256": "1f3278dee49f6ca6afef14ba1c8ec10ac6ae8a1758082c90d231819746914644",
+      "steps": [
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 0.04,
+          "text": "每天开工时的脚本也能排列窗口吗？"
+        },
+        {
+          "shortcuts": [],
+          "start": 4.96,
+          "text": "先用 Tatami CLI 查看工作区列表。"
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 7.02,
+          "text": "示例脚本会打开设计工作区、均衡布局并借用便笺。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "从终端开始工作",
+      "video": "cli.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1324286,
-      "capturedSceneSHA256": "13e2bbdb753f8425df6d5b17b41dacc3cfb9c1cdcc7e74b378238f059777ce83",
-      "description": "工作区变化时，通过钩子通知外部工具。",
-      "durationSeconds": 18.27,
+      "bytes": 1705406,
+      "capturedSceneSHA256": "8be33c21290fe597f563d70d1dfc34cf8f1648a31cf7792fb5dd46aba90f1133",
+      "description": "切换工作区或放大窗口，在状态面板中查看收到的事件。",
+      "durationSeconds": 17.43,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 30,
       "poster": "hooks.jpg",
+      "posterSeconds": 5.2,
       "relatedSettings": [
         {
           "anchor": "hooks",
@@ -651,23 +1379,52 @@
         }
       ],
       "scene": "hooks",
-      "sceneSHA256": "f86c4998ab59b6e028f6abfac20b40773bdd44c5eade3059c2d64e6666bd8f9f",
+      "sceneSHA256": "8be33c21290fe597f563d70d1dfc34cf8f1648a31cf7792fb5dd46aba90f1133",
       "section": "automation",
-      "sha256": "20db06c3ae1877bdc70216cadf98e01ce53dab07c322d0eee3311d7a654f174c",
-      "sourceSHA256": "c1db38d60215fe32b56705e0bd39c52ecb589a978afe846df57d19bfb6e86c21",
-      "tatamiVersion": "1.13.0",
-      "title": "把工作区变化连接到其他工具",
-      "video": "hooks.mp4"
+      "sha256": "398de12b7651f33f000c4886efbc952217c78230d2d9759ce0f4d43e0737ef8e",
+      "sourceSHA256": "61a1093dcf5371851afea8019875ceb9dfdd8cc05ddedbb7273dd1ded9203521",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3"
+          ],
+          "start": 0.07,
+          "text": "怎样让状态栏知道当前打开了哪个工作区？"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 2.46,
+          "text": "切换时，钩子会把新工作区的名称传给面板。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - return",
+            "ctrl + alt - return",
+            "ctrl + alt + cmd - n",
+            "ctrl + alt + cmd - /"
+          ],
+          "start": 6.15,
+          "text": "面板还可以收到放大窗口和借用工作区的操作反馈。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "用钩子接收切换事件",
+      "video": "hooks.mp4",
+      "width": 1920
     },
     {
-      "bytes": 734569,
-      "capturedSceneSHA256": "dcf5ad6239cd2fb135e04ccdffb50c02e24beaee087126e6b9aca34bb9d6e597",
-      "description": "Tatami 运行时，编辑 TOML 即可调整窗口间距。",
-      "durationSeconds": 18.43,
+      "bytes": 653365,
+      "capturedSceneSHA256": "bb392720e33b18090f983d080b02f019ed82e38e1693718e4ef2f86188ba8c9f",
+      "description": "用脚本修改 config.toml 中的 gapInner，对比不同的窗口间距。",
+      "durationSeconds": 12.3,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 33,
       "poster": "configuration.jpg",
+      "posterSeconds": 5.17,
       "relatedSettings": [
         {
           "anchor": "settingslayout",
@@ -679,23 +1436,47 @@
         }
       ],
       "scene": "configuration",
-      "sceneSHA256": "9a996b94de7d8def9883545a474491b53a44985970b00ee3d02adaeddf3249b6",
+      "sceneSHA256": "bb392720e33b18090f983d080b02f019ed82e38e1693718e4ef2f86188ba8c9f",
       "section": "automation",
-      "sha256": "a34669ab3edf3fb297a40346b2c8f1812775bb928c6b476482eac29fbeeec672",
-      "sourceSHA256": "ce2814f0a9621458a1f6d84d448e1fd19eabca568f6042b59df4bddc92d4c2c6",
-      "tatamiVersion": "1.13.0",
-      "title": "编辑 TOML，立即查看变化",
-      "video": "configuration.mp4"
+      "sha256": "ee2f3c477e8d59ac5eec0ca34bd8fcce254fe14e73ca7c98be563afe0a0bd3ac",
+      "sourceSHA256": "6eae3bff805da55f4407668f956fa7b82a09c55b0ac08adcb0035801108f3ae0",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.07,
+          "text": "改完 TOML 要重启吗？"
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 2.67,
+          "text": "将窗口间距调大到 32。"
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 5.89,
+          "text": "保持 Tatami 运行，再将间距改回 10。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "编辑 config.toml",
+      "video": "configuration.mp4",
+      "width": 1920
     },
     {
-      "bytes": 499683,
-      "capturedSceneSHA256": "27e792c37a023210897d6d787e3818a075e8e3e415aee28a4048cf03380d8c36",
-      "description": "把设计和参考资料放在不同显示器上，用一个快捷键切换工作区链。",
-      "durationSeconds": 15.3,
+      "bytes": 698491,
+      "capturedSceneSHA256": "b869deac422427b33705a8acbe96b9143b1540036f89931610b5b593495193b5",
+      "description": "将关联的工作区组成工作区链。可以只移动焦点，也可以同时切换两台显示器。",
+      "durationSeconds": 15.73,
+      "height": 768,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 34,
       "poster": "desk.jpg",
+      "posterSeconds": 4.9,
       "presentation": "dual",
       "relatedSettings": [
         {
@@ -708,23 +1489,55 @@
         }
       ],
       "scene": "desk",
-      "sceneSHA256": "4a1c70f34db2d3083556c4adf8c950077bf58a993d7cc7b4972818953b34f505",
+      "sceneSHA256": "b869deac422427b33705a8acbe96b9143b1540036f89931610b5b593495193b5",
       "section": "profiles",
-      "sha256": "5b9a4cd8cfaa0afaf012f064a577f0dce967a30126e9d31d96315f7baa81bf00",
-      "sourceSHA256": "17610675ec5d3c028d7cbc309caa9f9da43994cb2e148ba2b4286c5e5a095131",
-      "tatamiVersion": "1.13.0",
-      "title": "两个显示器，一套工作流程",
-      "video": "desk.mp4"
+      "sha256": "31af9d3294e5f5192d12e2d77b5e924252e4e7deb37342950f5af1d34781e784",
+      "sourceSHA256": "6c96911d848485feadfd13423415f407199c20ba4b172b487b6b87494db1eea7",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.11,
+          "text": "一个快捷键能同时切换两个屏幕吗？"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - right",
+            "ctrl + alt + shift - left"
+          ],
+          "start": 2,
+          "text": "先在海报和笔记之间移动焦点。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 2"
+          ],
+          "start": 7.6,
+          "text": "切换到评审工作区，关联的聊天工作区也会打开。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 11.55,
+          "text": "按一次快捷键，同时恢复原来的两个画面。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "联动两台显示器",
+      "video": "desk.mp4",
+      "width": 1920
     },
     {
-      "bytes": 362645,
-      "capturedSceneSHA256": "288bf97a0b1a3f2b436291a8a07a33196c54566143ffb4674d128886dd84ee74",
-      "description": "连接第二个显示器，激活 Desk 配置方案；断开后恢复 Laptop 布局。",
-      "durationSeconds": 7.73,
+      "bytes": 617472,
+      "capturedSceneSHA256": "fe389bd5941b19228ab545c3e212c903b85cd859f5c0f10dd12ea77fec2f2b53",
+      "description": "在测试用 Mac 上连接虚拟显示器。Tatami 会按显示器数量切换配置方案，断开后恢复原布局。",
+      "durationSeconds": 8.37,
+      "height": 768,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 36,
       "poster": "hotplug.jpg",
+      "posterSeconds": 3.52,
       "presentation": "dynamic-dual",
       "relatedSettings": [
         {
@@ -733,23 +1546,43 @@
         }
       ],
       "scene": "hotplug",
-      "sceneSHA256": "288bf97a0b1a3f2b436291a8a07a33196c54566143ffb4674d128886dd84ee74",
+      "sceneSHA256": "fe389bd5941b19228ab545c3e212c903b85cd859f5c0f10dd12ea77fec2f2b53",
       "section": "profiles",
-      "sha256": "5af677f2a66c903525e025cf84b46104341a11ab6dd88e291206092c683a63e2",
-      "sourceSHA256": "0b2d6ed695a116f8b15b797cb71f2b930d65b47f2b0a4389ac5c8264e9b96789",
-      "tatamiVersion": "1.13.0",
-      "title": "配置跟随显示器变化",
-      "video": "hotplug.mp4"
+      "sha256": "fad6e62b1a172f7af38879fdec0c7c122b0ee765c57cc5bfdb9b115ba1367647",
+      "sourceSHA256": "971af7bf32ec5deb2ccbb5c30daba67a51987082c3bd90e400a49f0dd2ceb1e8",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.09,
+          "text": "每次接上显示器，都要重新排列吗？"
+        },
+        {
+          "shortcuts": [],
+          "start": 1.36,
+          "text": "检测到两台显示器后，自动切到办公桌的配置方案。"
+        },
+        {
+          "shortcuts": [],
+          "start": 4.67,
+          "text": "断开显示器，恢复笔记本电脑的布局。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "连接和断开显示器",
+      "video": "hotplug.mp4",
+      "width": 1920
     },
     {
-      "bytes": 705802,
-      "capturedSceneSHA256": "c31bbedecc84da23f961dc096acfce6595a0715cd7d2a174a56855fc027c2448",
-      "description": "激活工作区之前，先编辑保存的窗口布局。",
-      "durationSeconds": 15.97,
+      "bytes": 662861,
+      "capturedSceneSHA256": "c881b6ada05a547fcd36f981ba12e10a15b258e6e2288f96dc0a58b6d4726ea1",
+      "description": "在设置中旋转和翻转保存的布局，打开工作区查看结果。",
+      "durationSeconds": 11.17,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 35,
       "poster": "layout-editor.jpg",
+      "posterSeconds": 3.4,
       "relatedSettings": [
         {
           "anchor": "settingslayout",
@@ -761,26 +1594,116 @@
         }
       ],
       "scene": "layout-editor",
-      "sceneSHA256": "c31bbedecc84da23f961dc096acfce6595a0715cd7d2a174a56855fc027c2448",
+      "sceneSHA256": "c881b6ada05a547fcd36f981ba12e10a15b258e6e2288f96dc0a58b6d4726ea1",
       "section": "tiling",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "51b050c01e723e46001ec582860ebdf67035dff9bc0d9c5545775ebfae778e6d",
-      "sourceSHA256": "e79813754ec6581a790f7799315cd86d524107f2d72f5f514831b92d5699c2e5",
-      "tatamiVersion": "1.16.1",
-      "title": "直观规划布局",
-      "video": "layout-editor.mp4"
+      "sha256": "8a936f465c934c95237d51d4927f4c26173133f10a84de7fbb4840f4369b203c",
+      "sourceSHA256": "65e3b2c40850991f8c4aa3cfde5178e420a58c0761d877d221f26c81da1decc4",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.11,
+          "text": "能在切换工作区之前调整布局吗？"
+        },
+        {
+          "shortcuts": [],
+          "start": 3.1,
+          "text": "先旋转预览，再上下翻转。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 6.07,
+          "text": "打开工作区，海报就在笔记上方。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "打开前编辑布局",
+      "video": "layout-editor.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1187044,
-      "capturedSceneSHA256": "7b8b80de4e45735ba9ab8159477fd1a011aa421f37b370fc4757376be74dd1c4",
-      "description": "先浏览交互式欢迎预览，再基于自己的应用建立工作区，并在这台 Mac 上实操命令。",
-      "durationSeconds": 19.77,
+      "bytes": 1961701,
+      "capturedSceneSHA256": "14accc0fb700b8e3a4f2b2303c5d54e343f04d0e6ac70e59b1018739c12dd815",
+      "description": "选三个常用应用，分成两个工作区。写作时把资料放在文稿旁边，查看设计时让设计图独占一个工作区。视频中，Codex CLI 使用本地测试服务器提供的示例回复，未连接 AI 服务。",
+      "durationSeconds": 32.9,
+      "height": 1368,
+      "locale": "zh-Hans",
+      "maxMB": 14,
+      "maxSeconds": 39,
+      "poster": "ai-start.jpg",
+      "posterCaptionIndex": 1,
+      "relatedSettings": [
+        {
+          "anchor": "profiles-and-workspaces",
+          "key": "profiles.workspaces.apps"
+        }
+      ],
+      "scene": "ai-start",
+      "sceneSHA256": "18592ed073764eaaf25d12a182e771016e95e598cd053a04b7df9df728aa1a12",
+      "section": "guided-setup",
+      "seedOptions": [
+        "--starter-workspaces",
+        "--keep-window"
+      ],
+      "sha256": "ee83a0085169df91564d907b99f553bbe0cbe4adba19a846fef531e82535a07f",
+      "sourceSHA256": "eeef0567cf54b5f96ed78b6f7f2fb4714f703b8574193d34eedbf16861f4935f",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.04,
+          "text": "先选三个常用应用吧。"
+        },
+        {
+          "shortcuts": [],
+          "start": 4.94,
+          "text": "选择“写作与研究”。"
+        },
+        {
+          "shortcuts": [],
+          "start": 10.24,
+          "text": "让 Codex 生成工作区草稿。"
+        },
+        {
+          "shortcuts": [],
+          "start": 12.83,
+          "text": "让文稿和参考资料并排显示。"
+        },
+        {
+          "shortcuts": [],
+          "start": 14.53,
+          "text": "设计图可以单独占用一个工作区。"
+        },
+        {
+          "shortcuts": [],
+          "start": 20.77,
+          "text": "采用草稿后，窗口仍在原位。"
+        },
+        {
+          "shortcuts": [],
+          "start": 27.35,
+          "text": "同意开始练习后，写作窗口会并排打开。"
+        }
+      ],
+      "tatamiVersion": "1.17.1",
+      "title": "用常用的 AI 工具开始设置",
+      "video": "ai-start.mp4",
+      "width": 1920
+    },
+    {
+      "bytes": 1540779,
+      "capturedSceneSHA256": "97b468adc53b32f059f41dfd07e56790849d5e190cbfcd8f8efb65211556e666",
+      "description": "先预览借用操作，再检查工作区。准备好后再选择用自己的窗口练习。",
+      "durationSeconds": 22.93,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 45,
       "poster": "guided-setup.jpg",
+      "posterCaptionIndex": 1,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -792,26 +1715,116 @@
         }
       ],
       "scene": "guided-setup",
-      "sceneSHA256": "7b8b80de4e45735ba9ab8159477fd1a011aa421f37b370fc4757376be74dd1c4",
+      "sceneSHA256": "97b468adc53b32f059f41dfd07e56790849d5e190cbfcd8f8efb65211556e666",
       "section": "guided-setup",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "8d43e014637764798af37e6a28a52d1d5b0cc7accb115023753607401eb47e75",
-      "sourceSHA256": "53bd92b497e82f46c251551cab06b9956923f2dffbd2d16a03ae437d36f6394c",
-      "tatamiVersion": "1.16.1",
-      "title": "边用边学",
-      "video": "guided-setup.mp4"
+      "sha256": "3be05a02c070c43a6a64478935c54b6c4a8f44abceb3bd806f2cf94ab6f6cee1",
+      "sourceSHA256": "4f14cc2d5fde539606693708061ec5be1d854572a4fc8e0967c95973ff8c1e37",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.11,
+          "text": "能先试试，不移动我的窗口吗？"
+        },
+        {
+          "shortcuts": [],
+          "start": 4.03,
+          "text": "预览时，只有示例窗口会移动。"
+        },
+        {
+          "shortcuts": [],
+          "start": 6.67,
+          "text": "检查每个工作区里的应用。"
+        },
+        {
+          "shortcuts": [],
+          "start": 10.53,
+          "text": "同意后才会用你的窗口练习。此时更改会即时保存。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - s"
+          ],
+          "start": 17.31,
+          "text": "按提示的快捷键，调整自己的窗口布局。"
+        }
+      ],
+      "tatamiVersion": "1.17.1",
+      "title": "用示例窗口试一试",
+      "video": "guided-setup.mp4",
+      "width": 1920
     },
     {
-      "bytes": 582654,
-      "capturedSceneSHA256": "3ad8c8ecef2b867c4b68f01c9e4b300800e2a5e19db15edd6bc733ba657745f3",
-      "description": "搜索设置，直接跳转到对应选项。",
-      "durationSeconds": 16.71,
+      "bytes": 1426543,
+      "capturedSceneSHA256": "7fde39c50e13952068e78bd7ae3e9e63f90a9ff8e773b7fc24028733e9184f2b",
+      "description": "从每个工作区放一个应用开始。写作时让编辑器占满屏幕，要看设计稿时再切换到另一个工作区。",
+      "durationSeconds": 29.37,
+      "height": 1368,
+      "locale": "zh-Hans",
+      "maxMB": 14,
+      "maxSeconds": 34,
+      "poster": "first-workspaces.jpg",
+      "posterCaptionIndex": 3,
+      "relatedSettings": [
+        {
+          "anchor": "profiles-and-workspaces",
+          "key": "profiles.workspaces.apps"
+        }
+      ],
+      "scene": "first-workspaces",
+      "sceneSHA256": "7fde39c50e13952068e78bd7ae3e9e63f90a9ff8e773b7fc24028733e9184f2b",
+      "section": "guided-setup",
+      "seedOptions": [
+        "--starter-workspaces",
+        "--keep-window"
+      ],
+      "sha256": "748069a8e708e53d8a3cf47cbc500a0f43ee73a8f7bd37e6b5cf659a3f4f9d6d",
+      "sourceSHA256": "af6ee13ca1bddfeb7a99dc6af5f43fc078de80bfb06009af5db401556d39120b",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.14,
+          "text": "写作时只想看编辑器？"
+        },
+        {
+          "shortcuts": [],
+          "start": 5.37,
+          "text": "把编辑器放到 Write。"
+        },
+        {
+          "shortcuts": [],
+          "start": 8.57,
+          "text": "把设计稿单独放在 Review。"
+        },
+        {
+          "shortcuts": [],
+          "start": 17.08,
+          "text": "两个工作区各有一个应用。"
+        },
+        {
+          "shortcuts": [],
+          "start": 23.73,
+          "text": "准备好让 Tatami 排列窗口后，再开始练习。"
+        }
+      ],
+      "tatamiVersion": "1.17.1",
+      "title": "手动创建两个工作区",
+      "video": "first-workspaces.mp4",
+      "width": 1920
+    },
+    {
+      "bytes": 550867,
+      "capturedSceneSHA256": "9b0b2a17922119529e26e069f2405c7ce9a5bec6694ff3e1c4c31b2037d1619d",
+      "description": "搜索 MFF 等缩写或工作区操作，直接跳到对应设置。",
+      "durationSeconds": 12.37,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 20,
       "maxSeconds": 30,
       "poster": "settings-search.jpg",
+      "posterSeconds": 2.6,
       "relatedSettings": [
         {
           "anchor": "settingsfocus",
@@ -819,26 +1832,51 @@
         }
       ],
       "scene": "settings-search",
-      "sceneSHA256": "3ad8c8ecef2b867c4b68f01c9e4b300800e2a5e19db15edd6bc733ba657745f3",
+      "sceneSHA256": "9b0b2a17922119529e26e069f2405c7ce9a5bec6694ff3e1c4c31b2037d1619d",
       "section": "guided-setup",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "3aec5047b2426268f1d07b7873678d7602b138d73cf138db1b82a415aa474b29",
-      "sourceSHA256": "3a2d837e96fc716b81d82694471cd33f0c4c58aac3e62421f9ee46e7a89d8cc5",
-      "tatamiVersion": "1.15.0",
-      "title": "找到所需设置",
-      "video": "settings-search.mp4"
+      "sha256": "790283e43ec5ac15c5a41d899285459084e4438d6c9ab4983f78a3cced17d7ed",
+      "sourceSHA256": "fd889d4af08ced46235f056e4c9385a920f669b90259d6b6ea4bf29672478aef",
+      "steps": [
+        {
+          "shortcuts": [
+            "cmd - f"
+          ],
+          "start": 0.07,
+          "text": "想改快捷键，忘了设置在哪儿？"
+        },
+        {
+          "shortcuts": [],
+          "start": 2.11,
+          "text": "搜索 MFF，找到让鼠标跟随焦点的设置。"
+        },
+        {
+          "shortcuts": [
+            "cmd - f",
+            "cmd - a"
+          ],
+          "start": 5.08,
+          "text": "点按搜索结果，直接跳到对应的快捷键。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "查找设置",
+      "video": "settings-search.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1011804,
-      "capturedSceneSHA256": "0ce972b8a8b3896c8366a4bfc94a38d5c3bdb4dd1934524e862eb60d628dfe2d",
-      "description": "验证包含堆叠组和暂存区的示例 AI 方案，并在不影响桌面的情况下应用到草稿。",
-      "durationSeconds": 19.67,
+      "bytes": 1584660,
+      "capturedSceneSHA256": "eb1138ef10d51b097fe58269e01ece2aa3ba4a26f5c90bab42391be9bc503505",
+      "description": "复制提示词，方便在了解项目的对话中使用。视频未向外部服务发送内容，而是粘贴示例回复来查看堆叠组和暂存区。",
+      "durationSeconds": 30.13,
+      "height": 1368,
       "locale": "zh-Hans",
       "maxMB": 16,
       "maxSeconds": 32,
       "poster": "ai-draft.jpg",
+      "posterCaptionIndex": 4,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -850,16 +1888,54 @@
         }
       ],
       "scene": "ai-draft",
-      "sceneSHA256": "0ce972b8a8b3896c8366a4bfc94a38d5c3bdb4dd1934524e862eb60d628dfe2d",
+      "sceneSHA256": "eb1138ef10d51b097fe58269e01ece2aa3ba4a26f5c90bab42391be9bc503505",
       "section": "guided-setup",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "60a05881b3a495d25b76916654962f88960fafed36535bd0a6c84a46a23b5790",
-      "sourceSHA256": "f213bbf947e29063fbaeed43ed4de5a340604257fec775f03bff27685c249e9a",
-      "tatamiVersion": "1.15.2",
-      "title": "检查建议的配置",
-      "video": "ai-draft.mp4"
+      "sha256": "f241a56e5cc44207dd4bf7dc068eea1926290539ecc1222ef88f97320416c180",
+      "sourceSHA256": "dbd2645717b95b4114e5e01b3218a42905fa544fb5d33221dd64c7dc40fa8caa",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.11,
+          "text": "已经在和 AI 讨论这个项目了？"
+        },
+        {
+          "shortcuts": [],
+          "start": 7.25,
+          "text": "告诉 AI 你想给主窗口多留些空间。"
+        },
+        {
+          "shortcuts": [],
+          "start": 11.6,
+          "text": "复制提示词，以便粘贴到当前对话中。"
+        },
+        {
+          "shortcuts": [],
+          "start": 16.05,
+          "text": "粘贴示例 JSON 回复。"
+        },
+        {
+          "shortcuts": [],
+          "start": 18.92,
+          "text": "检查工作区、堆叠组和暂存区。"
+        },
+        {
+          "shortcuts": [],
+          "start": 22.63,
+          "text": "替换草稿前再次确认。"
+        },
+        {
+          "shortcuts": [],
+          "start": 27.62,
+          "text": "草稿已更新，桌面上的窗口保持原位。"
+        }
+      ],
+      "tatamiVersion": "1.17.1",
+      "title": "在现有的 AI 对话中请求建议",
+      "video": "ai-draft.mp4",
+      "width": 1920
     }
   ],
   "locale": "zh-Hans",

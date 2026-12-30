@@ -1,120 +1,120 @@
 {
-  "name": "autoopen",
-  "title": "一次打开所需工具",
-  "summary": "激活工作区时，自动打开分配给它的应用。",
-  "requires": {
-    "displays": 1
+  "name" : "autoopen",
+  "openingApps" : [
+
+  ],
+  "requires" : {
+    "displays" : 1
   },
-  "setup": [
+  "setup" : [
     {
-      "kind": "clearOverlay"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Chat",
-      "profile": "Laptop"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Chat"
     },
     {
-      "kind": "quitApps"
+      "kind" : "quitApps"
     },
     {
-      "kind": "beat",
-      "ms": 500
+      "kind" : "beat",
+      "ms" : 500
     }
   ],
-  "steps": [
+  "steps" : [
     {
-      "kind": "chapter",
-      "text": "自动打开"
+      "kind" : "chapter",
+      "text" : "自动打开"
     },
     {
-      "kind": "caption",
-      "text": "激活工作区时，自动打开分配给它的应用。"
+      "kind" : "caption",
+      "text" : "每天早上都要逐个打开同一组应用吗？"
     },
     {
-      "kind": "beat",
-      "ms": 200
+      "kind" : "beat",
+      "ms" : 200
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
+      "chord" : "ctrl + alt + shift - 5",
+      "kind" : "key"
     },
     {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.sand"
+      "kind" : "caption",
+      "text" : "按一次快捷键，两个应用就会打开并排好。"
     },
     {
-      "kind": "beat",
-      "ms": 1000
+      "app" : "Canvas",
+      "identifier" : "canvas.sand",
+      "kind" : "click"
     },
     {
-      "kind": "caption",
-      "text": "启用自动打开后，返回工作区也会重新打开已关闭的窗口。"
+      "kind" : "beat",
+      "ms" : 1000
     },
     {
-      "kind": "activateApp",
-      "app": "Docs"
+      "kind" : "caption",
+      "text" : "关掉笔记，下次切回这个工作区时会自动重新打开。"
     },
     {
-      "kind": "key",
-      "chord": "cmd - w"
+      "app" : "Docs",
+      "kind" : "activateApp"
     },
     {
-      "kind": "beat",
-      "ms": 700
+      "chord" : "cmd - w",
+      "kind" : "key"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 3"
+      "kind" : "beat",
+      "ms" : 700
     },
     {
-      "kind": "waitWorkspace",
-      "workspace": "Chat"
+      "chord" : "ctrl + alt + shift - 3",
+      "kind" : "key"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "kind" : "waitWorkspace",
+      "workspace" : "Chat"
+    },
+    {
+      "apps" : [
         "Chat"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
+      "chord" : "ctrl + alt + shift - 5",
+      "kind" : "key"
     },
     {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
         "Docs"
-      ]
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1700
+      "kind" : "beat",
+      "ms" : 1700
     }
   ],
-  "openingApps": []
+  "summary" : "切换到设计工作区时，自动打开预览和踩点笔记。",
+  "title" : "一起打开常用应用"
 }

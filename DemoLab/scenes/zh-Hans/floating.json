@@ -60,7 +60,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "设为始终置顶的窗口会保持在工作区上方。"
+      "text" : "怎样让清单一直显示在眼前？"
     },
     {
       "activate" : false,
@@ -72,7 +72,7 @@
       "app" : "Notes",
       "kind" : "typeText",
       "ms" : 65,
-      "text" : "检查较小尺寸下的预览。"
+      "text" : "检查打印尺寸"
     },
     {
       "chord" : "return",
@@ -81,7 +81,7 @@
     {
       "field" : "lastTask",
       "kind" : "expectStory",
-      "value" : "检查较小尺寸下的预览。"
+      "value" : "检查打印尺寸"
     },
     {
       "app" : "Notes",
@@ -93,7 +93,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "切换为平铺，让窗口参与自动布局。"
+      "text" : "切换到“平铺”，给清单单独留一块空间。"
     },
     {
       "app" : "Notes",
@@ -132,7 +132,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "需要时，可以再次切换为始终置顶。"
+      "text" : "切回“置顶”，再把清单移到顺手的位置。"
     },
     {
       "chord" : "alt + cmd - return",
@@ -178,6 +178,10 @@
       "ms" : 1100
     },
     {
+      "kind" : "caption",
+      "text" : "选中海报，清单仍在最上方。"
+    },
+    {
       "app" : "Canvas",
       "kind" : "activateApp"
     },
@@ -188,8 +192,12 @@
     {
       "app" : "Notes",
       "kind" : "assertWindow"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1360
     }
   ],
-  "summary" : "在置顶和参与平铺之间切换便笺，并使用其实际控件。",
-  "title" : "把便笺放在工作区上方"
+  "summary" : "在海报上方编辑清单。需要更多空间时，切换为平铺，之后再恢复置顶。",
+  "title" : "将清单置顶"
 }

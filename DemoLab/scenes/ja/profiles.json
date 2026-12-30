@@ -1,121 +1,144 @@
 {
-  "name": "profiles",
-  "title": "作業環境ごと切り替える",
-  "summary": "プロファイルを切り替えると、ワークスペースの構成全体が変わります。",
-  "requires": {
-    "displays": 1
-  },
-  "setup": [
-    {
-      "kind": "clearOverlay"
-    },
-    {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Editor"
-    },
-    {
-      "kind": "cli",
-      "args": [
-        "layout",
-        "balance"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "プロファイル"
-    },
-    {
-      "kind": "caption",
-      "text": "プロファイルを切り替えると、ワークスペースの構成全体が変わります。"
-    },
-    {
-      "kind": "saveLayout",
-      "text": "home"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift + cmd - 2"
-    },
-    {
-      "kind": "waitProfile",
-      "profile": "Desk"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1700
-    },
-    {
-      "kind": "caption",
-      "text": "プロファイルごとに保存したウインドウ配置へ戻れます。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift + cmd - 1"
-    },
-    {
-      "kind": "waitProfile",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "assertLayout",
-      "text": "home"
-    },
-    {
-      "kind": "beat",
-      "ms": 1900
-    }
-  ],
-  "openingApps": [
+  "name" : "profiles",
+  "openingApps" : [
     "Editor",
     "Docs"
-  ]
+  ],
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Desk",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectFront"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Editor",
+      "kind" : "activateApp"
+    },
+    {
+      "args" : [
+        "layout",
+        "balance"
+      ],
+      "kind" : "cli"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "プロファイル"
+    },
+    {
+      "kind" : "caption",
+      "text" : "デスクでは別の配置で作業したい？"
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 410
+    },
+    {
+      "chord" : "ctrl + alt + shift + cmd - 2",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitProfile",
+      "profile" : "Desk"
+    },
+    {
+      "apps" : [
+        "Canvas"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectFront"
+    },
+    {
+      "kind" : "caption",
+      "text" : "デスク用のプロファイルに切り替えると、使えるワークスペースも変わります。"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2030
+    },
+    {
+      "kind" : "caption",
+      "text" : "ノートパソコン用に切り替えると、元の配置に戻ります。"
+    },
+    {
+      "chord" : "ctrl + alt + shift + cmd - 1",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitProfile",
+      "profile" : "Laptop"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "home"
+    },
+    {
+      "app" : "Editor",
+      "kind" : "expectFront"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1900
+    }
+  ],
+  "summary" : "外出先とデスクで使うワークスペースを分け、ショートカットで切り替えます。",
+  "title" : "プロファイルを切り替える"
 }

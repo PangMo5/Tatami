@@ -1,174 +1,194 @@
 {
-  "name": "borrow-placement",
-  "title": "选择位置和工作环境",
-  "summary": "把工作区借到左侧或下方，跨过边界移动焦点，再完整切换过去。",
-  "requires": {
-    "displays": 1
-  },
-  "setup": [
-    {
-      "kind": "clearOverlay"
-    },
-    {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "cli",
-      "args": [
-        "layout",
-        "balance"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    },
-    {
-      "kind": "configure",
-      "field": "borrowDefaultEdge",
-      "value": "remove"
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "选择借用位置"
-    },
-    {
-      "kind": "caption",
-      "text": "选择将借用的工作区放在屏幕的哪一侧。"
-    },
-    {
-      "kind": "saveLayout",
-      "text": "home"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + cmd - 3"
-    },
-    {
-      "kind": "key",
-      "chord": "left"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Chat"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1200
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + cmd - /"
-    },
-    {
-      "kind": "assertLayout",
-      "text": "home"
-    },
-    {
-      "kind": "caption",
-      "text": "也可以把借用的工作区放在当前工作区下方。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + cmd - 3"
-    },
-    {
-      "kind": "key",
-      "chord": "down"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Chat"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1100
-    },
-    {
-      "kind": "caption",
-      "text": "激活借用的工作区，就会完全切换过去。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 3"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Chat"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Chat"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1300
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - \\"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "assertLayout",
-      "text": "home"
-    },
-    {
-      "kind": "beat",
-      "ms": 1100
-    }
-  ],
-  "openingApps": [
+  "name" : "borrow-placement",
+  "openingApps" : [
     "Canvas",
     "Docs"
-  ]
+  ],
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "args" : [
+        "layout",
+        "balance"
+      ],
+      "kind" : "cli"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    },
+    {
+      "field" : "borrowDefaultEdge",
+      "kind" : "configure",
+      "value" : "remove"
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "借用位置"
+    },
+    {
+      "kind" : "caption",
+      "text" : "聊天窗口放在哪边更顺手？"
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 380
+    },
+    {
+      "chord" : "ctrl + alt + cmd - 3",
+      "kind" : "key"
+    },
+    {
+      "kind" : "caption",
+      "text" : "选择“每次询问”后，按下借用快捷键，再按左方向键。"
+    },
+    {
+      "chord" : "left",
+      "kind" : "key"
+    },
+    {
+      "apps" : [
+        "Chat"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Chat",
+      "kind" : "expectPlacement",
+      "target" : "Canvas",
+      "value" : "left"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1200
+    },
+    {
+      "chord" : "ctrl + alt + cmd - /",
+      "kind" : "key"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "caption",
+      "text" : "这次试试放在海报下方。"
+    },
+    {
+      "chord" : "ctrl + alt + cmd - 3",
+      "kind" : "key"
+    },
+    {
+      "chord" : "down",
+      "kind" : "key"
+    },
+    {
+      "apps" : [
+        "Chat"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Chat",
+      "kind" : "expectPlacement",
+      "target" : "Canvas",
+      "value" : "below"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1100
+    },
+    {
+      "kind" : "caption",
+      "text" : "切到聊天工作区，聊完再回来。"
+    },
+    {
+      "chord" : "ctrl + alt + shift - 3",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Chat"
+    },
+    {
+      "apps" : [
+        "Chat"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1300
+    },
+    {
+      "chord" : "ctrl + alt + shift - \\",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1100
+    }
+  ],
+  "summary" : "将聊天放在左侧或下方。需要专心讨论时，再直接切到聊天工作区。",
+  "title" : "选择借用位置"
 }

@@ -1,109 +1,113 @@
 {
-  "name": "fullscreen",
-  "title": "ワークスペースを広げて集中する",
-  "summary": "一つのウインドウをワークスペースいっぱいに広げ、元の配置に戻します。",
-  "requires": {
-    "displays": 1
-  },
-  "setup": [
-    {
-      "kind": "clearOverlay"
-    },
-    {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "cli",
-      "args": [
-        "layout",
-        "balance"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "ワークスペースの拡大"
-    },
-    {
-      "kind": "caption",
-      "text": "元の配置を保ったまま、一つのウインドウを大きく表示できます。"
-    },
-    {
-      "kind": "saveLayout",
-      "text": "home"
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - return"
-    },
-    {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.sand"
-    },
-    {
-      "kind": "beat",
-      "ms": 1200
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - return"
-    },
-    {
-      "kind": "assertLayout",
-      "text": "home"
-    },
-    {
-      "kind": "caption",
-      "text": "同じショートカットをもう一度押すと、元の配置に戻ります。"
-    },
-    {
-      "kind": "beat",
-      "ms": 1600
-    }
-  ],
-  "openingApps": [
+  "name" : "fullscreen",
+  "openingApps" : [
     "Canvas",
     "Docs"
-  ]
+  ],
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "args" : [
+        "layout",
+        "balance"
+      ],
+      "kind" : "cli"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "ワークスペース内で拡大"
+    },
+    {
+      "kind" : "caption",
+      "text" : "イラストを大きく見たいときは？"
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 400
+    },
+    {
+      "chord" : "ctrl + alt - return",
+      "kind" : "key"
+    },
+    {
+      "kind" : "caption",
+      "text" : "今のデスクトップで拡大し、別の色を試します。"
+    },
+    {
+      "app" : "Canvas",
+      "identifier" : "canvas.sand",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2000
+    },
+    {
+      "kind" : "caption",
+      "text" : "もう一度押すと、隣にメモが戻ります。"
+    },
+    {
+      "chord" : "ctrl + alt - return",
+      "kind" : "key"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    }
+  ],
+  "summary" : "同じデスクトップでポスターを大きく表示し、メモと並べた状態に戻します。",
+  "title" : "1つのウインドウを拡大する"
 }

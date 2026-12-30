@@ -1,127 +1,139 @@
 {
-  "name": "hotplug",
-  "title": "配置跟随显示器变化",
-  "summary": "连接第二个显示器，激活 Desk 配置方案；断开后恢复 Laptop 布局。",
-  "requires": {
-    "displays": 1
-  },
-  "setup": [
-    {
-      "kind": "clearOverlay"
-    },
-    {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "cli",
-      "args": [
-        "layout",
-        "balance"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "匹配显示器的配置方案"
-    },
-    {
-      "kind": "caption",
-      "text": "连接第二个显示器，自动触发双屏配置方案。"
-    },
-    {
-      "kind": "beat",
-      "ms": 1400
-    },
-    {
-      "kind": "saveLayout",
-      "text": "home"
-    },
-    {
-      "kind": "virtualDisplay",
-      "connected": true
-    },
-    {
-      "kind": "waitProfile",
-      "profile": "Desk",
-      "timeoutMs": 12000
-    },
-    {
-      "kind": "expectHook",
-      "field": "profile",
-      "value": "Desk"
-    },
-    {
-      "kind": "beat",
-      "ms": 2500
-    },
-    {
-      "kind": "caption",
-      "text": "断开连接，自动切换回单屏配置方案。"
-    },
-    {
-      "kind": "virtualDisplay",
-      "connected": false
-    },
-    {
-      "kind": "waitProfile",
-      "profile": "Laptop",
-      "timeoutMs": 12000
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "assertLayout",
-      "text": "home"
-    },
-    {
-      "kind": "beat",
-      "ms": 2000
-    }
-  ],
-  "openingApps": [
+  "captureSecondary" : true,
+  "name" : "hotplug",
+  "openingApps" : [
     "Canvas",
     "Docs"
   ],
-  "captureSecondary": true
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "args" : [
+        "layout",
+        "balance"
+      ],
+      "kind" : "cli"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "显示器规则"
+    },
+    {
+      "kind" : "caption",
+      "text" : "每次接上显示器，都要重新排列吗？"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 730
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "home"
+    },
+    {
+      "connected" : true,
+      "kind" : "virtualDisplay"
+    },
+    {
+      "kind" : "waitProfile",
+      "profile" : "Desk",
+      "timeoutMs" : 12000
+    },
+    {
+      "field" : "profile",
+      "kind" : "expectHook",
+      "value" : "Desk"
+    },
+    {
+      "kind" : "caption",
+      "text" : "检测到两台显示器后，自动切到办公桌的配置方案。"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 3300
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "expectDisplayTiles",
+      "text" : "home"
+    },
+    {
+      "kind" : "caption",
+      "text" : "断开显示器，恢复笔记本电脑的布局。"
+    },
+    {
+      "connected" : false,
+      "kind" : "virtualDisplay"
+    },
+    {
+      "kind" : "waitProfile",
+      "profile" : "Laptop",
+      "timeoutMs" : 12000
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2210
+    }
+  ],
+  "summary" : "在测试用 Mac 上连接虚拟显示器。Tatami 会按显示器数量切换配置方案，断开后恢复原布局。",
+  "title" : "连接和断开显示器"
 }

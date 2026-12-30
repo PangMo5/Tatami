@@ -283,14 +283,16 @@ func translateHTML(_ source: String, _ catalog: TextCatalog, _ context: String) 
       "data-play-hint",
       "data-copied-label",
       "data-copy-error",
-      "data-load-error",
-      "data-no-notes",
     ] {
       if let value = node[attribute], !value.isEmpty {
         node[attribute] = try catalog.text(value, context + " / " + attribute)
       }
     }
-    if node.tag == "meta" && node["name"] == "description", let content = node["content"] {
+    if
+      node.tag == "meta",
+      node["name"] == "description" || ["og:title", "og:description"].contains(node["property"] ?? ""),
+      let content = node["content"]
+    {
       node["content"] = try catalog.text(
         content,
         context + " / meta",

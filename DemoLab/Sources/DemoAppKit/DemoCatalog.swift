@@ -157,19 +157,19 @@ public enum DemoCatalog {
       defaultWindowCount: 1,
       windowSize: CGSize(width: 1100, height: 800),
       windowTitles: [
-        "Launch page — canvas",
-        "Launch page — alternate",
+        "Photo walk · canvas",
+        "Photo walk · alternate",
       ],
       categoryType: "public.app-category.graphics-design",
     ),
     DemoAppSpec(
       id: .editor,
-      role: "Draft editor: edit and save the launch page",
+      role: "Draft editor: edit and save the invitation",
       symbolName: "doc.text",
       accent: .blue,
       defaultWindowCount: 1,
       windowSize: CGSize(width: 980, height: 640),
-      windowTitles: ["Launch page", "Launch page — alternate"],
+      windowTitles: ["Photo walk poster", "Photo walk · alternate"],
       categoryType: "public.app-category.developer-tools",
     ),
     DemoAppSpec(
@@ -179,7 +179,7 @@ public enum DemoCatalog {
       accent: .graphite,
       defaultWindowCount: 1,
       windowSize: CGSize(width: 860, height: 520),
-      windowTitles: ["Launch checks", "Launch checks — second session"],
+      windowTitles: ["Field Club", "Field Club · second session"],
       categoryType: "public.app-category.developer-tools",
     ),
     DemoAppSpec(
@@ -189,7 +189,7 @@ public enum DemoCatalog {
       accent: .purple,
       defaultWindowCount: 1,
       windowSize: CGSize(width: 1100, height: 700),
-      windowTitles: ["Launch copy — review", "Launch copy — second review"],
+      windowTitles: ["Poster · Review", "Poster · Second proof"],
       categoryType: "public.app-category.developer-tools",
     ),
     DemoAppSpec(
@@ -199,7 +199,7 @@ public enum DemoCatalog {
       accent: .teal,
       defaultWindowCount: 1,
       windowSize: CGSize(width: 900, height: 660),
-      windowTitles: ["Launch brief", "Content direction"],
+      windowTitles: ["Field notes", "Copy notes"],
       categoryType: "public.app-category.reference",
     ),
     DemoAppSpec(
@@ -209,7 +209,7 @@ public enum DemoCatalog {
       accent: .indigo,
       defaultWindowCount: 1,
       windowSize: CGSize(width: 960, height: 660),
-      windowTitles: ["#launch", "#team"],
+      windowTitles: ["#photo-walk", "#team"],
       categoryType: "public.app-category.social-networking",
     ),
     DemoAppSpec(
@@ -219,7 +219,7 @@ public enum DemoCatalog {
       accent: .orange,
       defaultWindowCount: 1,
       windowSize: CGSize(width: 560, height: 620),
-      windowTitles: ["Launch checklist"],
+      windowTitles: ["To-do list"],
       categoryType: "public.app-category.productivity",
     ),
     DemoAppSpec(
@@ -229,7 +229,7 @@ public enum DemoCatalog {
       accent: .green,
       defaultWindowCount: 1,
       windowSize: CGSize(width: 400, height: 310),
-      windowTitles: ["Launch status"],
+      windowTitles: ["Print queue"],
       categoryType: "public.app-category.developer-tools",
     ),
   ]

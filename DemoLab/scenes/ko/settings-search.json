@@ -5,6 +5,14 @@
   },
   "setup" : [
     {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
       "kind" : "prepareSettings"
     },
     {
@@ -20,7 +28,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "이름과 단축키, MFF 같은 약어로 설정을 찾아요."
+      "text" : "바꾸려는 단축키가 어디 있는지 모르겠다면?"
     },
     {
       "chord" : "cmd - f",
@@ -31,6 +39,10 @@
       "kind" : "typeText",
       "ms" : 100,
       "text" : "MFF"
+    },
+    {
+      "kind" : "caption",
+      "text" : "MFF로 검색하면 포커스를 따라가는 마우스 설정이 나와요."
     },
     {
       "app" : "Tatami",
@@ -48,7 +60,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "결과를 누르면 아래쪽 설정도 바로 보여줘요."
+      "text" : "검색 결과를 누르면 해당 단축키로 바로 이동해요."
     },
     {
       "chord" : "cmd - f",
@@ -79,6 +91,6 @@
       "ms" : 2000
     }
   ],
-  "summary" : "설정을 검색하고 해당 항목으로 바로 이동해요.",
-  "title" : "필요한 설정을 찾아요"
+  "summary" : "MFF 같은 약어나 작업 공간 동작을 검색하고 해당 설정으로 바로 이동해요.",
+  "title" : "설정 바로 찾기"
 }

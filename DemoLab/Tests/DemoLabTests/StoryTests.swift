@@ -11,7 +11,7 @@ struct StoryTests {
   func `copy validation follows the saved content, not a staged success screen`() {
     var draft = LaunchStory(locale: .en)
     #expect(draft.evaluateCopy().filter(\.passed).count == 2)
-    draft.headline = "A calmer way to work."
+    draft.headline = "Saturday at 3 PM"
     #expect(draft.evaluateCopy().allSatisfy { $0.passed })
     draft.body = ""
     #expect(draft.evaluateCopy().filter(\.passed).count == 1)
@@ -24,17 +24,17 @@ struct StoryTests {
     let editor = StoryRepository(file: directory.appendingPathComponent("story.json"))
     let reviewer = StoryRepository(file: editor.file)
     var draft = LaunchStory(locale: .en)
-    draft.headline = "A calmer way to work."
+    draft.headline = "Saturday at 3 PM"
     try editor.write(draft)
     var review = try reviewer.load()
     #expect(review.headline == draft.headline)
     review.checks = review.evaluateCopy()
     review.approved = true
-    review.tasks.append(StoryTask(id: 3, text: "Add a screenshot", done: false))
+    review.tasks.append(StoryTask(id: 3, text: "Share the map", done: false))
     try reviewer.write(review)
     let reopened = try editor.load()
     #expect(reopened.approved)
-    #expect(reopened.tasks.last?.text == "Add a screenshot")
+    #expect(reopened.tasks.last?.text == "Share the map")
     #expect(reopened.checks.allSatisfy { $0.passed })
   }
 

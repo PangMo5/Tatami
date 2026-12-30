@@ -73,11 +73,20 @@ struct SiteBuilder {
         source = replacing(#"(?s)<!-- DEMO-COLLECTION:([^:]+):START -->.*?<!-- DEMO-COLLECTION:\1:END -->"#, in: source) {
           "<div data-collection=\"\($0[1])\"></div>"
         }
+        source = replacing(#"(?s)<!-- DEMO-STEPS:tour:START -->.*?<!-- DEMO-STEPS:tour:END -->"#, in: source) { _ in
+          "<div data-walkthrough=\"tour\"></div>"
+        }
         let catalog = TextCatalog(values: values, locale: locale)
         let document = try translateHTML(source, catalog, "web/" + page)
         func walk(_ node: HTMLNode) throws {
           if node.tag == "html" {
             node["lang"] = locale
+          }
+          if let film = node["data-film-duration"] {
+            guard let asset = assets.first(where: { $0["scene"].str == film })
+            else { throw ToolError("Missing film duration: \(film)") }
+            let duration = asset["durationSeconds"].int
+            node.children = [.text(String(format: "%d:%02d", duration / 60, duration % 60))]
           }
           if node.tag == "video", let poster = node["poster"] {
             let name = URL(fileURLWithPath: URLComponents(string: poster)?.path ?? poster).stem
@@ -99,16 +108,6 @@ struct SiteBuilder {
             if ["style.css", "demos.js", "docs.js", "site.js", "icon.png"].contains(name), parts?.scheme == nil {
               let token = try sha(workspace.root.at(name == "icon.png" ? "Resources/Marketing/app-icon.png" : "web/" + name))
               node[attribute] = (locale == "en" ? "./" : "../") + name + "?v=" + token.prefix(12)
-            }
-          }
-          if let source = node["data-document-src"] {
-            let name = URL(fileURLWithPath: source).lastPathComponent
-            node["data-document-src"] = (locale == "en" ? "./" : "../") + "content/" + locale + "/" + name
-            if locale != "en" {
-              node["data-source-url"] = node["data-source-url"]?.replacing(
-                "/docs/",
-                with: "/docs/" + locale + "/",
-              )
             }
           }
           if
@@ -173,11 +172,19 @@ struct SiteBuilder {
           }
         }
         try walk(document)
+        try ReferencePages(workspace: workspace, locale: locale).populate(document, page: page)
         var text = document.render().replacing("__VERSION__", with: version)
         text = try replacing(#"<div data-collection="([^"]+)"></div>"#, in: text) { match in
           guard let assets = groups.first(where: { $0.0 == match[1] })?.1
           else { throw ToolError("Missing collection: \(match[1])") }
           return try gallery.collection(match[1], assets: assets, mediaDirectory: mediaDirectory)
+        }
+        if let hero = assets.first(where: { $0["scene"].str == "tour" }) {
+          let localized = hero.merging([
+            ("locale", .string(locale)),
+            ("video", .string(mediaURL(hero, kind: "video", locale: locale))),
+          ])
+          text = text.replacing("<div data-walkthrough=\"tour\"></div>", with: gallery.walkthrough(localized))
         }
         output.append(((locale == "en" ? "" : locale + "/") + page, text + "\n"))
       }
@@ -196,12 +203,6 @@ struct SiteBuilder {
       manifests[locale] = manifest
     }
     let generated = try generatedPages(version: version, selectedLocales: selectedLocales, manifests: manifests)
-    for locale in selectedLocales { for name in ["CLI.md", "CONFIGURATION.md"] { try require(
-      workspace.root.at("docs").at(locale == "en"
-        ? ""
-        : locale).at(name).exists,
-      "Missing localized document: \(locale)/\(name)",
-    ) } }
     try output.makeDirectory()
     for file in try workspace.root.at("web").children() where ["css", "js"].contains(file.pathExtension) { try copy(
       file,
@@ -217,7 +218,7 @@ struct SiteBuilder {
         target.at(asset[kind].str),
       ) } }
       try manifest.write(target.at(locale == "en" ? "demo-manifest.json" : "manifest.json"))
-      for name in ["CLI.md", "CONFIGURATION.md"] { try copy(
+      for name in ReferencePages.guides.values { try copy(
         workspace.root.at("docs").at(locale == "en" ? "" : locale).at(name),
         output.at("content/" + locale + "/" + name),
       ) }

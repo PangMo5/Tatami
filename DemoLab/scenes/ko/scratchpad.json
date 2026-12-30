@@ -39,7 +39,11 @@
     },
     {
       "kind" : "caption",
-      "text" : "임시 작업 공간은 빌려올 때만 열려요."
+      "text" : "옆 화면에서도 같은 체크리스트를 볼 수 있을까요?"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 340
     },
     {
       "chord" : "ctrl + alt + cmd - n",
@@ -55,6 +59,10 @@
       "kind" : "waitWindows"
     },
     {
+      "kind" : "caption",
+      "text" : "임시 공간을 열어 할 일을 하나 적어 둬요."
+    },
+    {
       "app" : "Notes",
       "identifier" : "notes.newTask",
       "kind" : "click"
@@ -63,7 +71,7 @@
       "app" : "Notes",
       "kind" : "typeText",
       "ms" : 45,
-      "text" : "세 가지 색상 방향을 비교해요."
+      "text" : "코스 지도 인쇄"
     },
     {
       "chord" : "return",
@@ -72,11 +80,11 @@
     {
       "field" : "lastTask",
       "kind" : "expectStory",
-      "value" : "세 가지 색상 방향을 비교해요."
+      "value" : "코스 지도 인쇄"
     },
     {
       "kind" : "caption",
-      "text" : "마우스를 다른 화면으로 옮긴 뒤 같은 단축키를 눌러요."
+      "text" : "다른 화면에 포인터를 옮기고 같은 단축키를 누르세요."
     },
     {
       "app" : "Docs",
@@ -104,12 +112,12 @@
     },
     {
       "kind" : "caption",
-      "text" : "같은 메모가 이쪽으로 옮겨오고 이전 작업 공간은 원래 배치로 돌아가요."
+      "text" : "메모가 옆 화면으로 옮겨 가고, 첫 화면은 다시 넓어져요."
     },
     {
       "field" : "lastTask",
       "kind" : "expectStory",
-      "value" : "세 가지 색상 방향을 비교해요."
+      "value" : "코스 지도 인쇄"
     },
     {
       "kind" : "beat",
@@ -138,7 +146,7 @@
     {
       "field" : "lastTask",
       "kind" : "expectStory",
-      "value" : "세 가지 색상 방향을 비교해요."
+      "value" : "코스 지도 인쇄"
     },
     {
       "kind" : "beat",
@@ -165,6 +173,6 @@
       "ms" : 1000
     }
   ],
-  "summary" : "같은 단축키로 메모 내용을 유지한 채 다른 화면으로 가져와요.",
-  "title" : "다시 꺼내 쓰는 임시 공간"
+  "summary" : "포인터가 있는 화면에서 임시 공간을 불러 보세요. 방금 적은 할 일도 함께 옮겨와요.",
+  "title" : "두 화면에서 메모 하나 쓰기"
 }

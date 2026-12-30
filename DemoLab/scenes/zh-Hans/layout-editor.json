@@ -1,131 +1,131 @@
 {
-  "name": "layout-editor",
-  "title": "直观规划布局",
-  "requires": {
-    "displays": 1
+  "name" : "layout-editor",
+  "requires" : {
+    "displays" : 1
   },
-  "setup": [
+  "setup" : [
     {
-      "kind": "clearOverlay"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "prepareSettings"
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "text:Design"
+      "kind" : "prepareSettings"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "text:Design",
+      "kind" : "click"
     }
   ],
-  "steps": [
+  "steps" : [
     {
-      "kind": "chapter",
-      "text": "布局编辑器"
+      "kind" : "chapter",
+      "text" : "布局编辑器"
     },
     {
-      "kind": "caption",
-      "text": "激活工作区之前，先编辑保存的窗口布局。"
+      "kind" : "caption",
+      "text" : "能在切换工作区之前调整布局吗？"
     },
     {
-      "kind": "beat",
-      "ms": 1600
+      "kind" : "beat",
+      "ms" : 300
     },
     {
-      "kind": "saveControlFrame",
-      "app": "Tatami",
-      "identifier": "text:Canvas",
-      "text": "canvas-tile"
+      "app" : "Tatami",
+      "identifier" : "text:Canvas",
+      "kind" : "saveControlFrame",
+      "text" : "canvas-tile"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "help:旋转 90°"
+      "app" : "Tatami",
+      "identifier" : "help:旋转 90°",
+      "kind" : "click"
     },
     {
-      "kind": "expectControlMoved",
-      "app": "Tatami",
-      "identifier": "text:Canvas",
-      "text": "canvas-tile"
+      "app" : "Tatami",
+      "identifier" : "text:Canvas",
+      "kind" : "expectControlMoved",
+      "text" : "canvas-tile"
     },
     {
-      "kind": "beat",
-      "ms": 1400
+      "kind" : "beat",
+      "ms" : 1400
     },
     {
-      "kind": "caption",
-      "text": "在布局预览中交换上下位置。"
+      "kind" : "caption",
+      "text" : "先旋转预览，再上下翻转。"
     },
     {
-      "kind": "beat",
-      "ms": 1300
+      "app" : "Tatami",
+      "identifier" : "text:Canvas",
+      "kind" : "saveControlFrame",
+      "text" : "before-mirror"
     },
     {
-      "kind": "saveControlFrame",
-      "app": "Tatami",
-      "identifier": "text:Canvas",
-      "text": "before-mirror"
+      "app" : "Tatami",
+      "identifier" : "help:上下翻转",
+      "kind" : "click"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "help:上下翻转"
+      "app" : "Tatami",
+      "identifier" : "text:Canvas",
+      "kind" : "expectControlMoved",
+      "text" : "before-mirror"
     },
     {
-      "kind": "expectControlMoved",
-      "app": "Tatami",
-      "identifier": "text:Canvas",
-      "text": "before-mirror"
+      "kind" : "beat",
+      "ms" : 1760
     },
     {
-      "kind": "beat",
-      "ms": 1300
+      "kind" : "caption",
+      "text" : "打开工作区，海报就在笔记上方。"
     },
     {
-      "kind": "beat",
-      "ms": 1000
+      "app" : "Tatami",
+      "identifier" : "text:Canvas",
+      "kind" : "saveControlFrame",
+      "text" : "final-canvas-tile"
     },
     {
-      "kind": "caption",
-      "text": "激活工作区后，刚才编辑的布局会应用到实际窗口。"
+      "kind" : "closeSettings"
     },
     {
-      "kind": "saveControlFrame",
-      "app": "Tatami",
-      "identifier": "text:Canvas",
-      "text": "final-canvas-tile"
+      "chord" : "ctrl + alt + shift - 5",
+      "kind" : "key"
     },
     {
-      "kind": "closeSettings"
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "beat",
-      "ms": 2100
+      "kind" : "beat",
+      "ms" : 1310
     },
     {
-      "kind": "expectPlacement",
-      "app": "Canvas",
-      "target": "Docs",
-      "value": "above"
+      "app" : "Canvas",
+      "kind" : "expectPlacement",
+      "target" : "Docs",
+      "value" : "above"
     },
     {
-      "kind": "beat",
-      "ms": 1500
+      "kind" : "beat",
+      "ms" : 980
     }
   ],
-  "summary": "激活工作区之前，先编辑保存的窗口布局。"
+  "summary" : "在设置中旋转和翻转保存的布局，打开工作区查看结果。",
+  "title" : "打开前编辑布局"
 }

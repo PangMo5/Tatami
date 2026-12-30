@@ -5,6 +5,14 @@
   },
   "setup" : [
     {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
       "kind" : "prepareSettings"
     },
     {
@@ -20,7 +28,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "名前、ショートカット、MFF などの略語で設定を探せます。"
+      "text" : "ショートカットの変更場所が見つからない？"
     },
     {
       "chord" : "cmd - f",
@@ -31,6 +39,10 @@
       "kind" : "typeText",
       "ms" : 100,
       "text" : "MFF"
+    },
+    {
+      "kind" : "caption",
+      "text" : "MFFで検索し、ポインタがフォーカスに追従する設定を開きます。"
     },
     {
       "app" : "Tatami",
@@ -48,7 +60,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "結果を選ぶと、ページの下にある設定もすぐ表示されます。"
+      "text" : "検索結果を選ぶと、該当するショートカットに移動します。"
     },
     {
       "chord" : "cmd - f",
@@ -79,6 +91,6 @@
       "ms" : 2000
     }
   ],
-  "summary" : "設定を検索し、該当する項目へ直接移動します。",
-  "title" : "必要な設定を探す"
+  "summary" : "MFFなどの略称やワークスペースの操作を検索し、該当する設定に直接移動します。",
+  "title" : "設定を探す"
 }

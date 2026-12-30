@@ -58,7 +58,7 @@ public enum NativeInteractionDriver {
         try move(to: CGPoint(x: point.x, y: min(max(cursor.y, frame.minY + 5), frame.maxY - 5)))
       }
     }
-    try clickPoint(point)
+    try clickPoint(point, menuButton: role == kAXMenuButtonRole ? target : nil)
   }
 
   public static func isMenuItem(bundleIdentifier: String, identifier: String) throws -> Bool {
@@ -202,6 +202,10 @@ public enum NativeInteractionDriver {
     guard frame.width > 0, frame.height > 0 else { return false }
     for _ in 0..<30 {
       let role = attribute(node, kAXRoleAttribute) as? String
+      // A popover can legitimately extend beyond its presenting window.
+      if role == kAXPopoverRole {
+        return try bounds(of: node).contains(frame)
+      }
       if role == kAXScrollAreaRole || role == kAXWindowRole {
         guard try bounds(of: node).contains(frame) else { return false }
       }
@@ -352,29 +356,14 @@ public enum NativeInteractionDriver {
     }
     let root = AXUIElementCreateApplication(app.processIdentifier)
     let windows = attribute(root, kAXWindowsAttribute) as? [AXUIElement] ?? []
-    if
-      let explicit = windows.first(where: {
-        (attribute($0, kAXIdentifierAttribute) as? String) == "main" && (try? bounds(of: $0)) != nil
-      })
-    {
-      return explicit
+    // Tatami's switch HUD can report AXWindow with a large backing
+    // surface. Only the main scene is a target for sizing or dragging.
+    guard let window = windows.first(where: {
+      (attribute($0, kAXIdentifierAttribute) as? String) == "main" && (try? bounds(of: $0)) != nil
+    }) else {
+      throw InteractionError("native control not found: \(bundleIdentifier) / main")
     }
-    let onboardingTitles: Set = ["Guided Setup", "설정 안내", "가이드 설정", "ガイド設定", "设置向导", "設定導覽"]
-    if
-      let fallback = windows.first(where: { window in
-        let id = attribute(window, kAXIdentifierAttribute) as? String ?? ""
-        let title = attribute(window, kAXTitleAttribute) as? String ?? ""
-        let role = attribute(window, kAXRoleAttribute) as? String ?? ""
-        guard role == kAXWindowRole, id != "onboarding", !onboardingTitles.contains(title) else {
-          return false
-        }
-        guard let frame = try? bounds(of: window) else { return false }
-        return frame.width >= 600 && frame.height >= 400
-      })
-    {
-      return fallback
-    }
-    throw InteractionError("native control not found: \(bundleIdentifier) / main")
+    return window
   }
 
   private static func identifiedWindow(bundleIdentifier: String) throws -> AXUIElement {
@@ -394,8 +383,18 @@ public enum NativeInteractionDriver {
     return window
   }
 
-  private static func clickPoint(_ point: CGPoint) throws {
+  private static func clickPoint(_ destination: CGPoint, menuButton: AXUIElement? = nil) throws {
+    var point = destination
     try move(to: point)
+    // Adding an app can move the next workspace's menu as the pointer
+    // travels to it. Never click the former location of a moving row.
+    if let menuButton, try !bounds(of: menuButton).contains(point) {
+      point = try center(of: menuButton)
+      try move(to: point)
+      guard try bounds(of: menuButton).contains(point) else {
+        throw InteractionError("menu button moved away from the pointer")
+      }
+    }
     guard
       let down = CGEvent(mouseEventSource: nil, mouseType: .leftMouseDown, mouseCursorPosition: point, mouseButton: .left),
       let up = CGEvent(mouseEventSource: nil, mouseType: .leftMouseUp, mouseCursorPosition: point, mouseButton: .left)
@@ -416,12 +415,13 @@ public enum NativeInteractionDriver {
     for _ in 0..<24 {
       guard let raw = attribute(node, kAXParentAttribute), CFGetTypeID(raw) == AXUIElementGetTypeID() else { break }
       node = unsafeDowncast(raw, to: AXUIElement.self)
-      // A popup menu floats above its owner's scroll view; scrolling that
-      // view cannot reveal a submenu item and can instead close the menu.
-      if attribute(node, kAXRoleAttribute) as? String == kAXMenuRole {
-        return
+      // Only scroll ancestors inside the same presentation. Menus and
+      // popovers can extend beyond the scroll area that opened them.
+      let role = attribute(node, kAXRoleAttribute) as? String
+      if role == kAXMenuRole || role == kAXPopoverRole {
+        break
       }
-      if attribute(node, kAXRoleAttribute) as? String == kAXScrollAreaRole {
+      if role == kAXScrollAreaRole {
         ancestors.append(node)
       }
     }
@@ -474,13 +474,10 @@ public enum NativeInteractionDriver {
     var foundWithoutBounds = false
     repeat {
       let roots = windowScoped ? (attribute(root, kAXWindowsAttribute) as? [AXUIElement] ?? []) : [root]
-      if let found = roots.lazy.compactMap({ search($0, identifier: selector, depth: 0) }).first {
-        // SwiftUI can publish a new AX node before its first layout pass.
-        // Resolve it again until it has real geometry for native input.
-        if (try? bounds(of: found)) != nil {
+      for candidate in roots {
+        if let found = search(candidate, identifier: selector, depth: 0, foundWithoutBounds: &foundWithoutBounds) {
           return found
         }
-        foundWithoutBounds = true
       }
       Thread.sleep(forTimeInterval: 0.08)
     } while
@@ -491,19 +488,38 @@ public enum NativeInteractionDriver {
     throw InteractionError("native control not found: \(bundleIdentifier) / \(identifier)")
   }
 
-  private static func search(_ element: AXUIElement, identifier: String, depth: Int) -> AXUIElement? {
+  private static func search(
+    _ element: AXUIElement,
+    identifier: String,
+    depth: Int,
+    foundWithoutBounds: inout Bool,
+  ) -> AXUIElement? {
     guard depth < 30 else { return nil }
-    if identifier.hasPrefix("sheet:") {
-      if attribute(element, kAXRoleAttribute) as? String == kAXSheetRole {
-        return search(element, identifier: String(identifier.dropFirst(6)), depth: depth + 1)
-      }
-      for child in attribute(element, kAXChildrenAttribute) as? [AXUIElement] ?? [] {
-        if let found = search(child, identifier: identifier, depth: depth + 1) {
-          return found
-        }
-      }
-      return nil
+    if identifier.hasPrefix("sheet:"), attribute(element, kAXRoleAttribute) as? String == kAXSheetRole {
+      return search(
+        element,
+        identifier: String(identifier.dropFirst(6)),
+        depth: depth + 1,
+        foundWithoutBounds: &foundWithoutBounds,
+      )
     }
+    if !identifier.hasPrefix("sheet:"), matches(element, identifier: identifier) {
+      // A closed popup can still expose an item with the same title as
+      // one in the open menu. Keep searching for a rendered match.
+      if (try? bounds(of: element)) != nil {
+        return element
+      }
+      foundWithoutBounds = true
+    }
+    for child in attribute(element, kAXChildrenAttribute) as? [AXUIElement] ?? [] {
+      if let found = search(child, identifier: identifier, depth: depth + 1, foundWithoutBounds: &foundWithoutBounds) {
+        return found
+      }
+    }
+    return nil
+  }
+
+  private static func matches(_ element: AXUIElement, identifier: String) -> Bool {
     let selectors = [
       "title:": kAXTitleAttribute,
       "help:": kAXHelpAttribute,
@@ -513,26 +529,14 @@ public enum NativeInteractionDriver {
     let roleSelectors = ["button:": kAXButtonRole, "heading:": "AXHeading"]
     if let selector = roleSelectors.first(where: { identifier.hasPrefix($0.key) }) {
       let label = String(identifier.dropFirst(selector.key.count))
-      if
-        attribute(element, kAXRoleAttribute) as? String == selector.value,
-        [kAXTitleAttribute, kAXDescriptionAttribute, kAXValueAttribute]
-          .contains(where: { attribute(element, $0) as? String == label })
-      {
-        return element
-      }
-    } else if let selector = selectors.first(where: { identifier.hasPrefix($0.key) }) {
-      if attribute(element, selector.value) as? String == String(identifier.dropFirst(selector.key.count)) {
-        return element
-      }
-    } else if attribute(element, kAXIdentifierAttribute) as? String == identifier {
-      return element
+      return attribute(element, kAXRoleAttribute) as? String == selector.value
+        && [kAXTitleAttribute, kAXDescriptionAttribute, kAXValueAttribute]
+        .contains(where: { attribute(element, $0) as? String == label })
     }
-    for child in attribute(element, kAXChildrenAttribute) as? [AXUIElement] ?? [] {
-      if let found = search(child, identifier: identifier, depth: depth + 1) {
-        return found
-      }
+    if let selector = selectors.first(where: { identifier.hasPrefix($0.key) }) {
+      return attribute(element, selector.value) as? String == String(identifier.dropFirst(selector.key.count))
     }
-    return nil
+    return attribute(element, kAXIdentifierAttribute) as? String == identifier
   }
 
   private static func attribute(_ element: AXUIElement, _ name: String) -> CFTypeRef? {

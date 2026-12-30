@@ -40,18 +40,31 @@ struct SceneLocalizer {
     var english = [String: JSON]()
     for (key, values) in product.object { english[values["en"].str.isEmpty ? key : values["en"].str] = values }
     let names = Set(try matches(#"(?m)^name = "([^"]+)""#, workspace.lab.at("config/tatami-demo.toml.in").text())
-      .map { $0[1] } + [
-        "Design review",
-        "Writing",
-        "Conversation",
-        "Quick notes",
-      ])
+      .map { $0[1] })
     func translated(_ text: String, _ locale: String) throws -> String {
       let values = film[text].isNull ? app[text] : film[text]
       try require(!values[locale].str.isEmpty, "Missing \(locale) film/input text: \(text)")
       return values[locale].str
     }
-    func native(_ text: String, _ locale: String) throws -> String {
+    func localizePlan(_ plan: inout JSON, _ locale: String) throws -> [String: String] {
+      var labels = [String: String]()
+      for i in plan["workspaces"].array.indices {
+        let source = plan["workspaces"][i]["name"].str
+        let name = try translated(source, locale)
+        labels[source] = name
+        plan["workspaces"][i]["name"] = .string(name)
+        for j in plan["workspaces"][i]["stackGroups"].array.indices {
+          guard let stack = plan["workspaces"][i]["stackGroups"][j]["name"].string else { continue }
+          plan["workspaces"][i]["stackGroups"][j]["name"] = .string(try translated(stack, locale))
+        }
+      }
+      try require(!labels.isEmpty && Set(labels.values).count == labels.count, "Missing or duplicate example workspace labels")
+      return labels
+    }
+    func native(_ text: String, _ locale: String, _ labels: [String: String]) throws -> String {
+      if let exampleLabel = labels[text] {
+        return exampleLabel
+      }
       if names.contains(text) {
         return text
       }
@@ -85,11 +98,25 @@ struct SceneLocalizer {
         var scene = try JSON.read(workspace.lab.at("scenes/" + asset["scene"].str + ".json"))
         scene["title"] = .string(try translated(asset["title"].str, locale))
         scene["summary"] = .string(try translated(asset["description"].str, locale))
+        // Keep the reply and every native assertion in the same language.
+        // The preconfigured names in the lab's TOML remain literal.
+        var labels = [String: String]()
+        if !scene["exampleRecommendation"].isNull {
+          labels = try localizePlan(&scene["exampleRecommendation"], locale)
+        }
         for field in ["setup", "steps"] where !scene[field].isNull {
           var steps = scene[field].array
           for index in steps.indices {
             var step = steps[index]
             let kind = step["kind"].str
+            if kind == "clipboard", scene["name"].str == "ai-draft" {
+              var plan = try JSON.parse(step["text"].str)
+              labels = try localizePlan(&plan, locale)
+              step["text"] = .string(try plan.rendered())
+            }
+            if let label = labels[step["workspace"].str] {
+              step["workspace"] = .string(label)
+            }
             if ["caption", "chapter"].contains(kind), !step["text"].str.isEmpty {
               step["text"] = .string(try translated(
                 step["text"].str,
@@ -111,9 +138,9 @@ struct SceneLocalizer {
               )
               .map(String.init)
               if components.count == 2, ["text", "description", "title", "help", "button", "heading"].contains(components[0]) {
-                step["identifier"] = .string(try scope + components[0] + ":" + native(components[1], locale))
+                step["identifier"] = .string(try scope + components[0] + ":" + native(components[1], locale, labels))
                 if kind == "expectValue" {
-                  step["value"] = .string(try native(step["value"].str, locale))
+                  step["value"] = .string(try native(step["value"].str, locale, labels))
                 }
               }
             } else if kind == "expectValue", !app[step["value"].str].isNull || !film[step["value"].str].isNull {

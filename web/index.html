@@ -1,33 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Tatami: macOS workspace manager with BSP window tiling</title>
-<meta name="description" content="Tatami is a native macOS workspace manager with BSP window tiling. Group apps into virtual workspaces, switch instantly, and restore each layout automatically." />
-<meta name="theme-color" content="#000000" />
-<link rel="icon" type="image/png" href="./icon.png" />
-<link rel="stylesheet" href="./style.css" />
-<meta property="og:title" content="Tatami" />
-<meta property="og:description" content="A macOS workspace manager for switching and restoring virtual workspaces with native BSP window tiling." />
-<meta property="og:image" content="./icon.png" />
-<meta property="og:type" content="website" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tatami · Workspaces and window tiling for macOS</title>
+  <meta name="description" content="Group Mac apps by task. Switch workspaces, borrow a workspace, and automate tiling with shortcuts, the CLI, and TOML. Works with Mission Control and SIP enabled." />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="stylesheet" href="./style.css" />
+  <meta property="og:title" content="Tatami · Workspaces and window tiling for macOS" />
+  <meta property="og:description" content="Group Mac apps by task. Switch workspaces, borrow a workspace, and automate tiling with shortcuts, the CLI, and TOML. Works with Mission Control and SIP enabled." />
+  <meta property="og:image" content="https://tatami.pangmo5.dev/icon.png" />
+  <meta property="og:type" content="website" />
+  <noscript><style>.demo-slide video { background-image: var(--film-cover); }</style></noscript>
 </head>
-<body>
-
+<body class="landing">
 <nav class="nav">
   <div class="nav-inner">
-    <a class="nav-brand" href="./"><img src="./icon.png" alt="" /> <span class="brand-name">Tatami</span></a>
+    <a class="nav-brand" href="./"><img src="./icon.png" width="30" height="30" alt="" /> <span class="brand-name">Tatami</span></a>
     <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation" />
     <label for="nav-toggle" class="nav-burger" aria-label="Menu"><span></span></label>
     <div class="nav-links">
-      <a href="#workspaces">Workspaces</a>
-      <a href="#tiling">Tiling</a>
-      <a href="#profiles">Profiles</a>
-      <a href="#borrow">Borrow</a>
-      <a href="#floating">Always on Top</a>
-      <a href="#guided-setup">Guided Setup</a>
+      <a href="#workspaces">Demos</a>
+      <a href="#why-tatami">Why Tatami?</a>
+      <a href="#guided-setup">Get started</a>
       <a href="./configuration.html">Configuration</a>
+      <a href="./cli.html">CLI</a>
       <a href="./releases.html">Releases</a>
       <a href="https://github.com/PangMo5/Tatami">GitHub</a>
     </div>
@@ -35,629 +34,757 @@
   </div>
 </nav>
 
-<section class="hero" id="top">
-  <div class="wrap">
-    <img class="hero-icon" src="./icon.png" alt="Tatami app icon" />
-    <h1>Tatami</h1>
-    <p class="sub">A macOS workspace manager,<br />with BSP window tiling.</p>
-    <div class="cta">
-      <a class="btn btn-primary download-link" href="https://github.com/PangMo5/Tatami/releases/download/v__VERSION__/Tatami-__VERSION__.dmg">Download for macOS</a>
-      <a class="btn btn-link" href="https://github.com/PangMo5/Tatami">View on GitHub&nbsp;&rsaquo;</a>
+<main>
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <img class="hero-icon" src="./icon.png" width="112" height="112" alt="Tatami app icon" />
+        <h1>Tatami</h1>
+        <p class="sub">One app or a whole layout.<br />One shortcut brings it back.</p>
+        <div class="cta">
+          <a class="btn btn-primary download-link" href="https://github.com/PangMo5/Tatami/releases/download/v__VERSION__/Tatami-__VERSION__.dmg">Download for macOS</a>
+          <a class="btn btn-link" href="https://github.com/PangMo5/Tatami">View on GitHub ›</a>
+        </div>
+        <div class="brew">
+          <code id="brew-cmd">brew install --cask pangmo5/tap/tatami</code>
+          <button type="button" aria-live="polite" data-copy-command="brew install --cask pangmo5/tap/tatami" data-copied-label="Copied" data-copy-error="Select the command to copy it manually.">Copy</button>
+        </div>
+        <p class="meta">Version <span id="version">__VERSION__</span> · macOS 14 or later · Free and open source</p>
+      </div>
+      <div id="demo" class="tour">
+        <div class="demo-frame">
+          <video id="tour-video" class="demo-video" controls muted playsinline preload="none"
+                 aria-label="Watch Tatami bring chat alongside an editor, then switch to review and back." aria-describedby="demo-note" poster="tour.jpg?v=add079fed565">
+            <source src="tour.mp4?v=79a14d1203fb" type="video/mp4" />
+          </video>
+        </div>
+        <div class="tour-caption">
+          <h2>Just need to check a message?</h2>
+          <button type="button" class="tour-play" aria-controls="tour-video" hidden>
+            <span class="play-label">Play demo</span><span class="pause-label" hidden>Pause demo</span><span data-film-duration="tour"></span>
+          </button>
+        </div>
+        <p class="demo-caption">Borrow chat beside the editor to check the time on a poster. Switch to Review and back. The editor, preview, and terminal are right where you left them.</p>
+        <!-- DEMO-STEPS:tour:START --><div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="tour.mp4?v=79a14d1203fb#t=0.09" data-time="0.09"><span class="step-time">0:00</span><span class="step-text">What time did we agree on?</span><span class="step-keys"><kbd>ctrl + alt + cmd - 3</kbd></span></a></li><li><a class="demo-step" href="tour.mp4?v=79a14d1203fb#t=3.54" data-time="3.54"><span class="step-time">0:03</span><span class="step-text">Borrow chat and edit with the answer in sight.</span><span class="step-keys"><kbd>cmd - a</kbd> <kbd>cmd - s</kbd></span></a></li><li><a class="demo-step" href="tour.mp4?v=79a14d1203fb#t=11.34" data-time="11.34"><span class="step-time">0:11</span><span class="step-text">Same shortcut. The editor has room again.</span><span class="step-keys"><kbd>ctrl + alt + cmd - 3</kbd></span></a></li><li><a class="demo-step" href="tour.mp4?v=79a14d1203fb#t=14.46" data-time="14.46"><span class="step-time">0:14</span><span class="step-text">Ready to review? Switch the whole workspace.</span><span class="step-keys"><kbd>ctrl + alt + shift - 2</kbd></span></a></li><li><a class="demo-step" href="tour.mp4?v=79a14d1203fb#t=20.02" data-time="20.02"><span class="step-time">0:20</span><span class="step-text">Back to the same three windows, in the same places.</span><span class="step-keys"><kbd>ctrl + alt + shift - \</kbd></span></a></li></ol><nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.borrowModifiers</code></a><a href="./configuration.html#settingsswitching"><code>settings.switching.toggleBorrowOnRepeat</code></a><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.recentWorkspaceKey</code></a></nav></details><!-- DEMO-STEPS:tour:END -->
+        <p class="demo-note" id="demo-note">Recorded with Tatami in a macOS VM. The apps, content, and key bindings are examples.</p>
+      </div>
     </div>
-    <div class="brew">
-      <code id="brew-cmd">brew install --cask pangmo5/tap/tatami</code>
-      <button data-copy-command="brew install --cask pangmo5/tap/tatami" data-copied-label="Copied" data-copy-error="Select and copy the command">Copy</button>
-    </div>
-    <p class="meta">Version <span id="version">__VERSION__</span> · Requires macOS 14 · Free &amp; open source</p>
-    <p class="meta">Available in English, 한국어, 日本語, 简体中文, and 繁體中文.</p>
-  </div>
-</section>
+  </section>
 
-<section class="section-gray" id="demo">
-  <div class="wrap">
-    <p class="eyebrow">See it in action</p>
-    <h2>Make room for the whole workflow.</h2>
-    <p class="sub">Design, write, review, borrow, and automate. Follow one piece of work through a setup that changes with you.</p>
-    <video
-      class="demo-video"
-      poster="tour.jpg?v=ffa9baf9a928"
-      controls
-      muted
-      playsinline
-      preload="none"
-      aria-label="Tatami overview: design, write, review, borrow, automate, and adapt to a second display"
-    >
-      <source src="tour.mp4?v=297ca528607f" type="video/mp4" />
-    </video>
-    <p class="sub">Real Tatami window management, with demo apps and sample content. Shortcuts shown are the demo’s configured bindings.</p>
-    <!-- DEMO-SETTINGS:tour:START --><nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces</code></a><a href="./configuration.html#settingslayout"><code>settings.layout</code></a></nav><!-- DEMO-SETTINGS:tour:END -->
-  </div>
-</section>
-
-<section id="why-tatami" aria-labelledby="why-tatami-title">
-  <div class="wrap">
-    <p class="eyebrow">Why Tatami?</p>
-    <h2 id="why-tatami-title">Keep the work together.</h2>
-    <p class="sub">When a task spans several apps, finding and arranging its windows becomes work of its own. Tatami keeps those apps and their layout together in a workspace you can return to.</p>
-    <div class="features">
-      <article class="feature">
-        <h3>Return to a task, ready to work.</h3>
-        <p>Give writing, coding, or reviewing its own workspace. Automatic BSP tiling makes room as windows open. Return to the apps and layout you left, ready to pick up the task.</p>
-      </article>
-      <article class="feature">
-        <h3>Keep working while your Mac is busy.</h3>
-        <p>Workspace switching and window focus stay responsive during project builds and other CPU-heavy work.</p>
-      </article>
-      <article class="feature">
-        <h3>Keep related work within reach.</h3>
-        <p>Borrow a reference or conversation workspace beside the current task, or keep a window visible with Always on Top. Borrowed layout changes stay with the workspace when you return it. Shared Apps can keep an always-on-top window with you across workspaces.</p>
-      </article>
-      <article class="feature">
-        <h3>Shape the setup around you.</h3>
-        <p>Configure workspaces and shortcuts in native settings. Go further with display-aware profiles, TOML, the CLI, and hooks. Each gives you another way to control the same workspaces.</p>
-      </article>
+  <nav class="topic-nav" aria-label="Find a workflow">
+    <div class="wrap">
+        <a href="#guided-setup">Set up with AI</a>
+        <a href="#workspaces">Workspaces</a>
+        <a href="#borrow">Borrow</a>
+        <a href="#tiling">Tiling</a>
+        <a href="#profiles">Displays</a>
+        <a href="#floating">Window rules</a>
+        <a href="#automation">Automation</a>
     </div>
-    <div class="origin-note">
-      <h3>Why I built Tatami</h3>
-      <p>Before building Tatami, I went back and forth between yabai, AeroSpace, and FlashSpace + Rectangle, looking for a setup that suited me. I loved yabai's speed and capabilities, but some features I wanted involved partially disabling SIP. AeroSpace's workspace behavior at the time did not fit how heavily I used Mission Control. I liked how FlashSpace combined app hiding with virtual workspaces whose apps were assigned in advance. I used Rectangle for window arrangement.</p>
-      <p>I <a href="https://github.com/wojciech-kulik/FlashSpace/pulls?q=is%3Apr+author%3APangMo5">contributed to FlashSpace</a> and <a href="https://github.com/wojciech-kulik/FlashSpace/discussions/9">proposed</a> connecting window layouts to its workspaces. The maintainer chose to keep workspace management focused and leave tiling to other tools. I respected that direction, but kept wanting to explore how workspaces and window management could work together in one app.</p>
-      <p>I wanted powerful workspace and window controls that felt fast and responsive, while keeping Mission Control in my daily workflow. Tatami grew from that wish: apps, layouts, displays, and automation that work together, with native settings and no SIP changes.</p>
-    </div>
-  </div>
-</section>
+  </nav>
 
-<section id="workspaces">
-  <div class="wrap">
-    <p class="eyebrow">Virtual workspaces</p>
-    <h2>A space for every task.</h2>
-    <p class="sub">Group your apps into workspaces and jump between them in a keystroke. Each one brings exactly the windows you assigned it, on the display you want.</p>
+  <section id="why-tatami" class="origin" aria-labelledby="why-tatami-title">
+    <div class="wrap origin-grid">
+      <div>
+        <p class="eyebrow">Why Tatami?</p>
+        <h2 id="why-tatami-title">Keep Mission Control. Leave SIP on.</h2>
+      </div>
+      <div class="origin-detail">
+        <p>Tatami manages one macOS Desktop per display. A workspace changes the apps and layout on that Desktop. You can still visit other Desktops and use native fullscreen.</p>
+        <details><summary>What happens on another Desktop?</summary>
+          <p>When you leave that Desktop, Tatami pauses on that display and remembers its layout. Selecting a workspace explicitly brings its apps and Shared Apps back to the managed Desktop. Those apps may leave native fullscreen on that display. Switching focus automatically won’t do this.</p>
+        </details>
+        <details>
+          <summary>Why I built Tatami</summary>
+          <p>I kept switching between yabai, AeroSpace, and FlashSpace with Rectangle. I wanted the speed of a keyboard-driven setup, and I used Mission Control every day. I also wanted to leave System Integrity Protection on.</p>
+          <p>While <a href="https://github.com/wojciech-kulik/FlashSpace/pulls?q=is%3Apr+author%3APangMo5">contributing to FlashSpace</a>, I <a href="https://github.com/wojciech-kulik/FlashSpace/discussions/9">proposed linking layouts to workspaces</a>. The maintainer preferred to keep tiling separate. I still wanted the same shortcut to bring back both the apps and their arrangement. That’s where Tatami started.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="story" id="workspaces">
+    <div class="wrap">
+      <div class="section-mark"><p class="eyebrow">Workspaces</p></div>
+      <h2>One key for each workspace.</h2>
+      <p class="lead">A workspace can hold one app or a whole layout. Here, 3 is for Chat. Change the modifiers to switch to it, add an app or borrow it.</p>
+      <div class="key-lab">
+        <p class="key-instructions" hidden>Choose a shortcut to watch it.</p>
+        <div class="key-actions">
+          <a data-step-index="0" href="#demo-workspace-keys"><span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>3</kbd></span><span>Switch to Chat</span></a>
+          <a data-step-index="2" href="#demo-workspace-keys"><span class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>3</kbd></span><span>Borrow Chat</span></a>
+          <a data-step-index="3" href="#demo-workspace-keys"><span class="keys"><kbd>⌥</kbd><kbd>⇧</kbd><kbd>⌘</kbd><kbd>3</kbd></span><span>Add the editor to Chat too</span></a>
+        </div>
+      </div>
+      <p class="sub">These are the shortcuts in the video. Choose your own in Settings → Workspace Keys. Prefer the trackpad? Assign actions to three- or four-finger swipes.</p>
     <!-- DEMO-COLLECTION:workspaces:START -->
-    <div class="demo-gallery" data-count="3" aria-label="Workspaces video collection" data-play-hint="Use the play control">
-      <div class="demo-gallery-heading"><p class="eyebrow">Explore the workflow</p>
-        <div class="demo-paging"><span class="demo-count" aria-live="polite">1 / 3</span>
+    <div class="demo-gallery" data-count="4" aria-label="Workspaces video collection" data-play-hint="Press play to start">
+      <div class="demo-gallery-heading"><p class="eyebrow">Watch a task</p>
+        <div class="demo-paging"><span class="demo-count" aria-live="polite">1 / 4</span>
           <button type="button" class="demo-prev" aria-label="Previous video">‹</button>
           <button type="button" class="demo-next" aria-label="Next video">›</button>
         </div>
       </div>
-      <div class="demo-stage"><article class="demo-slide" id="demo-workspaces" aria-labelledby="tab-workspaces">
-          <video class="demo-video" controls muted playsinline preload="none" poster="workspaces.jpg?v=f138d8907dc0" aria-label="Move between tasks" style="aspect-ratio: 16 / 10">
-            <source src="workspaces.mp4?v=436631ced8fb" type="video/mp4" />
-            <a href="workspaces.mp4?v=436631ced8fb">Watch Move between tasks</a>
+      <div class="demo-stage"><article class="demo-slide" id="demo-workspace-keys" aria-labelledby="tab-workspace-keys">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="One key, three actions" style="aspect-ratio: 1920 / 1368; --film-cover: url('workspace-keys.jpg?v=9517e31d55da')">
+            <source src="workspace-keys.mp4?v=52dee175c922" type="video/mp4" />
+            <a href="workspace-keys.mp4?v=52dee175c922">Watch One key, three actions</a>
           </video>
-          <p class="demo-description">A shortcut switches to another workspace and its apps.</p>
+          <p class="demo-description">Give Chat the 3 key. Change the modifiers to switch, borrow, or add an app.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="workspace-keys.mp4?v=52dee175c922#t=0.06" data-time="0.06"><span class="step-time">0:00</span><span class="step-text">How much can you do with the 3 key?</span><span class="step-keys"><kbd>ctrl + alt + shift - 3</kbd></span></a></li><li><a class="demo-step" href="workspace-keys.mp4?v=52dee175c922#t=2.46" data-time="2.46"><span class="step-time">0:02</span><span class="step-text">Switch to Chat, then come back.</span><span class="step-keys"><kbd>ctrl + alt + shift - 1</kbd></span></a></li><li><a class="demo-step" href="workspace-keys.mp4?v=52dee175c922#t=5.66" data-time="5.66"><span class="step-time">0:05</span><span class="step-text">Change the modifiers to borrow Chat beside the draft.</span><span class="step-keys"><kbd>ctrl + alt + cmd - 3</kbd> <kbd>ctrl + alt + cmd - 3</kbd></span></a></li><li><a class="demo-step" href="workspace-keys.mp4?v=52dee175c922#t=10.62" data-time="10.62"><span class="step-time">0:10</span><span class="step-text">One more combination adds the editor to Chat.</span><span class="step-keys"><kbd>alt + shift + cmd - 3</kbd></span></a></li><li><a class="demo-step" href="workspace-keys.mp4?v=52dee175c922#t=16.39" data-time="16.39"><span class="step-time">0:16</span><span class="step-text">The editor is still here when you switch back.</span><span class="step-keys"><kbd>ctrl + alt + shift - 1</kbd></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.keyEquivalentModifiers</code></a><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.borrowModifiers</code></a><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.assignModifiers</code></a></nav>
+        </article><article class="demo-slide" id="demo-workspaces" aria-labelledby="tab-workspaces">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Switch tasks and back" style="aspect-ratio: 1920 / 1368; --film-cover: url('workspaces.jpg?v=e66e34bdff45')">
+            <source src="workspaces.mp4?v=d409285fac15" type="video/mp4" />
+            <a href="workspaces.mp4?v=d409285fac15">Watch Switch tasks and back</a>
+          </video>
+          <p class="demo-description">Reply in Chat, jump back to the design, or step through workspaces in order.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="workspaces.mp4?v=d409285fac15#t=0.12" data-time="0.12"><span class="step-time">0:00</span><span class="step-text">Can I reply without losing my place?</span><span class="step-keys"><kbd>ctrl + alt + shift - 3</kbd></span></a></li><li><a class="demo-step" href="workspaces.mp4?v=d409285fac15#t=2.57" data-time="2.57"><span class="step-time">0:02</span><span class="step-text">Switch to Chat for a quick reply.</span><span class="step-keys"><kbd>return</kbd></span></a></li><li><a class="demo-step" href="workspaces.mp4?v=d409285fac15#t=8.11" data-time="8.11"><span class="step-time">0:08</span><span class="step-text">Jump back to the last workspace.</span><span class="step-keys"><kbd>ctrl + alt + shift - \</kbd></span></a></li><li><a class="demo-step" href="workspaces.mp4?v=d409285fac15#t=11.25" data-time="11.25"><span class="step-time">0:11</span><span class="step-text">You can also step forward and back.</span><span class="step-keys"><kbd>ctrl + alt + shift - .</kbd> <kbd>ctrl + alt + shift - ,</kbd></span></a></li></ol></details>
           <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.keyEquivalentModifiers</code></a><a href="./configuration.html#settingsswitching"><code>settings.switching.recentAcrossDisplays</code></a></nav>
         </article><article class="demo-slide" id="demo-autoopen" aria-labelledby="tab-autoopen">
-          <video class="demo-video" controls muted playsinline preload="none" poster="autoopen.jpg?v=00681ff08b8f" aria-label="Open the whole toolset" style="aspect-ratio: 16 / 10">
-            <source src="autoopen.mp4?v=39f7decf7c36" type="video/mp4" />
-            <a href="autoopen.mp4?v=39f7decf7c36">Watch Open the whole toolset</a>
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Open apps together" style="aspect-ratio: 1920 / 1368; --film-cover: url('autoopen.jpg?v=a6df9232b531')">
+            <source src="autoopen.mp4?v=b0fcb66622df" type="video/mp4" />
+            <a href="autoopen.mp4?v=b0fcb66622df">Watch Open apps together</a>
           </video>
-          <p class="demo-description">Activating a workspace automatically opens its assigned apps.</p>
+          <p class="demo-description">Set the preview and field notes to open whenever you switch to Design.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="autoopen.mp4?v=b0fcb66622df#t=0.11" data-time="0.11"><span class="step-time">0:00</span><span class="step-text">Do I have to launch the same apps every morning?</span><span class="step-keys"><kbd>ctrl + alt + shift - 5</kbd></span></a></li><li><a class="demo-step" href="autoopen.mp4?v=b0fcb66622df#t=2.32" data-time="2.32"><span class="step-time">0:02</span><span class="step-text">One shortcut opens both apps and arranges them.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="autoopen.mp4?v=b0fcb66622df#t=5.45" data-time="5.45"><span class="step-time">0:05</span><span class="step-text">Close the notes. Auto-open brings them back next time.</span><span class="step-keys"><kbd>cmd - w</kbd> <kbd>ctrl + alt + shift - 3</kbd> <kbd>ctrl + alt + shift - 5</kbd></span></a></li></ol></details>
           <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces.apps.autoOpen</code></a><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces.keyEquivalent</code></a></nav>
         </article><article class="demo-slide" id="demo-membership" aria-labelledby="tab-membership">
-          <video class="demo-video" controls muted playsinline preload="none" poster="membership.jpg?v=01c1384c7cf2" aria-label="Move an app with the task" style="aspect-ratio: 16 / 10">
-            <source src="membership.mp4?v=2a28a5612a96" type="video/mp4" />
-            <a href="membership.mp4?v=2a28a5612a96">Watch Move an app with the task</a>
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Move an app" style="aspect-ratio: 1920 / 1368; --film-cover: url('membership.jpg?v=4b95a8e7f864')">
+            <source src="membership.mp4?v=1aa1b79e7ef9" type="video/mp4" />
+            <a href="membership.mp4?v=1aa1b79e7ef9">Watch Move an app</a>
           </video>
-          <p class="demo-description">Move the focused app to a different workspace with a shortcut.</p>
-          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.assignModifiers</code></a><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.moveToNextWorkspace</code></a></nav>
+          <p class="demo-description">Check the destination, move your notes, then see what stays behind.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="membership.mp4?v=1aa1b79e7ef9#t=0.07" data-time="0.07"><span class="step-time">0:00</span><span class="step-text">Done writing? Where should the notes go now?</span><span class="step-keys"><kbd>ctrl + alt + shift - ]</kbd></span></a></li><li><a class="demo-step" href="membership.mp4?v=1aa1b79e7ef9#t=2.03" data-time="2.03"><span class="step-time">0:02</span><span class="step-text">Check the destination. Cancel to keep things as they are.</span><span class="step-keys"><kbd>ctrl + alt + shift - ]</kbd></span></a></li><li><a class="demo-step" href="membership.mp4?v=1aa1b79e7ef9#t=6.02" data-time="6.02"><span class="step-time">0:06</span><span class="step-text">Confirm to move the notes to Review.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="membership.mp4?v=1aa1b79e7ef9#t=10.32" data-time="10.32"><span class="step-time">0:10</span><span class="step-text">Back in Write, only the editor remains.</span><span class="step-keys"><kbd>ctrl + alt + shift - 1</kbd></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.moveToNextWorkspace</code></a><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.moveToPreviousWorkspace</code></a></nav>
         </article></div>
-      <div class="demo-tabs" role="tablist" aria-label="Choose a Workspaces demonstration"><button class="demo-tab" type="button" role="tab" id="tab-workspaces" aria-controls="demo-workspaces" aria-selected="true" tabindex="0">
-          <span class="demo-thumb"><img src="workspaces.jpg?v=f138d8907dc0" loading="lazy" alt="" /><span class="demo-duration">0:19</span></span>
-          <span class="demo-tab-title">Move between tasks</span>
+      <div class="demo-tabs" role="tablist" aria-label="Choose a video about Workspaces"><button class="demo-tab" type="button" role="tab" id="tab-workspace-keys" aria-controls="demo-workspace-keys" aria-selected="true" tabindex="0">
+          <span class="demo-thumb"><img src="workspace-keys.jpg?v=9517e31d55da" loading="lazy" alt="" /><span class="demo-duration">0:20</span></span>
+          <span class="demo-tab-title">One key, three actions</span>
+        </button><button class="demo-tab" type="button" role="tab" id="tab-workspaces" aria-controls="demo-workspaces" aria-selected="false" tabindex="-1">
+          <span class="demo-thumb"><img src="workspaces.jpg?v=e66e34bdff45" loading="lazy" alt="" /><span class="demo-duration">0:17</span></span>
+          <span class="demo-tab-title">Switch tasks and back</span>
         </button><button class="demo-tab" type="button" role="tab" id="tab-autoopen" aria-controls="demo-autoopen" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="autoopen.jpg?v=00681ff08b8f" loading="lazy" alt="" /><span class="demo-duration">0:14</span></span>
-          <span class="demo-tab-title">Open the whole toolset</span>
+          <span class="demo-thumb"><img src="autoopen.jpg?v=a6df9232b531" loading="lazy" alt="" /><span class="demo-duration">0:15</span></span>
+          <span class="demo-tab-title">Open apps together</span>
         </button><button class="demo-tab" type="button" role="tab" id="tab-membership" aria-controls="demo-membership" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="membership.jpg?v=01c1384c7cf2" loading="lazy" alt="" /><span class="demo-duration">0:17</span></span>
-          <span class="demo-tab-title">Move an app with the task</span>
+          <span class="demo-thumb"><img src="membership.jpg?v=4b95a8e7f864" loading="lazy" alt="" /><span class="demo-duration">0:15</span></span>
+          <span class="demo-tab-title">Move an app</span>
         </button></div>
     </div>
     <!-- DEMO-COLLECTION:workspaces:END -->
-    <div class="features">
-      <div class="feature">
-        <div class="ico">🗂️</div>
-        <h3>Switch your way</h3>
-        <p>Use hotkeys or bind every three- and four-finger swipe direction to a shortcut action. Recent navigation can stay on one display or follow a global history.</p>
-      </div>
-      <div class="feature">
-        <div class="ico">🖥️</div>
-        <h3>Per-display workspaces</h3>
-        <p>Pin a workspace to a monitor or let a dynamic workspace follow the pointer. Link an ordered set into a workspace chain to place available companions across connected displays while focus stays with the workspace you chose.</p>
-      </div>
-      <div class="feature">
-        <div class="ico">🚀</div>
-        <h3>Auto-open &amp; shared apps</h3>
-        <p>Assigned apps launch when their workspace activates and reopen on re-entry. Shared apps join every workspace.</p>
-      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="tiling">
-  <div class="wrap">
-    <p class="eyebrow">Window tiling</p>
-    <h2>Tiled automatically, controlled precisely.</h2>
-    <p class="sub">A binary-space-partitioning engine tiles each workspace's windows as you open them. It is fully native and needs no shell scripting.</p>
-    <!-- DEMO-COLLECTION:tiling:START -->
-    <div class="demo-gallery" data-count="9" aria-label="Tiling and focus video collection" data-play-hint="Use the play control">
-      <div class="demo-gallery-heading"><p class="eyebrow">Explore the workflow</p>
-        <div class="demo-paging"><span class="demo-count" aria-live="polite">1 / 9</span>
-          <button type="button" class="demo-prev" aria-label="Previous video">‹</button>
-          <button type="button" class="demo-next" aria-label="Next video">›</button>
-        </div>
-      </div>
-      <div class="demo-stage"><article class="demo-slide" id="demo-tiling" aria-labelledby="tab-tiling">
-          <video class="demo-video" controls muted playsinline preload="none" poster="tiling.jpg?v=441a559f5c21" aria-label="Let new windows find their place" style="aspect-ratio: 16 / 10">
-            <source src="tiling.mp4?v=10b8218251dc" type="video/mp4" />
-            <a href="tiling.mp4?v=10b8218251dc">Watch Let new windows find their place</a>
-          </video>
-          <p class="demo-description">A new window splits the space beside the focused window.</p>
-          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingslayout"><code>settings.layout.splitType</code></a><a href="./configuration.html#settingslayout"><code>settings.layout.windowPlacement</code></a><a href="./configuration.html#settingslayout"><code>settings.layout.autoBalance</code></a></nav>
-        </article><article class="demo-slide" id="demo-layouts" aria-labelledby="tab-layouts">
-          <video class="demo-video" controls muted playsinline preload="none" poster="layouts.jpg?v=1b3e3f2bccda" aria-label="Shape the layout from the keyboard" style="aspect-ratio: 16 / 10">
-            <source src="layouts.mp4?v=aa05430329a5" type="video/mp4" />
-            <a href="layouts.mp4?v=aa05430329a5">Watch Shape the layout from the keyboard</a>
-          </video>
-          <p class="demo-description">Balance the current arrangement or reset the layout from the keyboard.</p>
-          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.resizeGrow</code></a><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.balance</code></a><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.resetLayout</code></a></nav>
-        </article><article class="demo-slide" id="demo-stack-groups" aria-labelledby="tab-stack-groups">
-          <video class="demo-video" controls muted playsinline preload="none" poster="stack-groups.jpg?v=36b493a12430" aria-label="Share one tile with Stack Groups" style="aspect-ratio: 16 / 10">
-            <source src="stack-groups.mp4?v=0d976dab07fd" type="video/mp4" />
-            <a href="stack-groups.mp4?v=0d976dab07fd">Watch Share one tile with Stack Groups</a>
-          </video>
-          <p class="demo-description">Group related apps so their tiled windows share a single tile and flip in place without shrinking the layout.</p>
-          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces.stackGroups</code></a><a href="./configuration.html#settingsmarker"><code>settings.marker</code></a></nav>
-        </article><article class="demo-slide" id="demo-layout-memory" aria-labelledby="tab-layout-memory">
-          <video class="demo-video" controls muted playsinline preload="none" poster="layout-memory.jpg?v=594fbb90b99a" aria-label="Return to your adjusted layout" style="aspect-ratio: 16 / 10">
-            <source src="layout-memory.mp4?v=312a49b0c675" type="video/mp4" />
-            <a href="layout-memory.mp4?v=312a49b0c675">Watch Return to your adjusted layout</a>
-          </video>
-          <p class="demo-description">Resize a split, switch workspaces, and reopen an app without losing the proportions.</p>
-          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingslayout"><code>settings.layout.autoBalance</code></a></nav>
-        </article><article class="demo-slide" id="demo-drag" aria-labelledby="tab-drag">
-          <video class="demo-video" controls muted playsinline preload="none" poster="drag.jpg?v=ef85317d9dc8" aria-label="Arrange it by hand" style="aspect-ratio: 16 / 10">
-            <source src="drag.mp4?v=3e083062ef2f" type="video/mp4" />
-            <a href="drag.mp4?v=3e083062ef2f">Watch Arrange it by hand</a>
-          </video>
-          <p class="demo-description">Drag one window onto another, resize an edge, and return to the saved arrangement.</p>
-          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingslayout"><code>settings.layout</code></a><a href="./configuration.html#settingsgestures"><code>settings.gestures</code></a></nav>
-        </article><article class="demo-slide" id="demo-fullscreen" aria-labelledby="tab-fullscreen">
-          <video class="demo-video" controls muted playsinline preload="none" poster="fullscreen.jpg?v=04fba6141a30" aria-label="Focus with workspace zoom" style="aspect-ratio: 16 / 10">
-            <source src="fullscreen.mp4?v=56d49cbda0fb" type="video/mp4" />
-            <a href="fullscreen.mp4?v=56d49cbda0fb">Watch Focus with workspace zoom</a>
-          </video>
-          <p class="demo-description">Inspect one tile at full workspace size, then return to the exact arrangement.</p>
-          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.toggleFullscreen</code></a></nav>
-        </article><article class="demo-slide" id="demo-focus" aria-labelledby="tab-focus">
-          <video class="demo-video" controls muted playsinline preload="none" poster="focus.jpg?v=231e72b6c738" aria-label="Focus follows your intent" style="aspect-ratio: 16 / 10">
-            <source src="focus.mp4?v=7427e627d856" type="video/mp4" />
-            <a href="focus.mp4?v=7427e627d856">Watch Focus follows your intent</a>
-          </video>
-          <p class="demo-description">Use shortcuts to select neighboring windows and move the pointer, or select windows by hovering.</p>
-          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.focusLeft</code></a><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.focusRight</code></a><a href="./configuration.html#settingsfocus"><code>settings.focus.mouseFollowsFocus</code></a><a href="./configuration.html#settingsfocus"><code>settings.focus.focusFollowsMouse</code></a></nav>
-        </article><article class="demo-slide" id="demo-switching" aria-labelledby="tab-switching">
-          <video class="demo-video" controls muted playsinline preload="none" poster="switching.jpg?v=3ea682e513b8" aria-label="Choose the window you need" style="aspect-ratio: 16 / 10">
-            <source src="switching.mp4?v=abf350f624b6" type="video/mp4" />
-            <a href="switching.mp4?v=abf350f624b6">Watch Choose the window you need</a>
-          </video>
-          <p class="demo-description">Hold the switcher shortcut to inspect the windows in this workspace, then switch back with a quick tap.</p>
-          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.cycleNextWindow</code></a><a href="./configuration.html#settingsswitching"><code>settings.switching.cycleSameAppWindows</code></a></nav>
-        </article><article class="demo-slide" id="demo-layout-editor" aria-labelledby="tab-layout-editor">
-          <video class="demo-video" controls muted playsinline preload="none" poster="layout-editor.jpg?v=64593250b075" aria-label="Plan the layout visually" style="aspect-ratio: 16 / 10">
-            <source src="layout-editor.mp4?v=1b6ca0db0074" type="video/mp4" />
-            <a href="layout-editor.mp4?v=1b6ca0db0074">Watch Plan the layout visually</a>
-          </video>
-          <p class="demo-description">Edit the saved layout before activating the workspace.</p>
-          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingslayout"><code>settings.layout</code></a><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces.apps.layout</code></a></nav>
-        </article></div>
-      <div class="demo-tabs" role="tablist" aria-label="Choose a Tiling and focus demonstration"><button class="demo-tab" type="button" role="tab" id="tab-tiling" aria-controls="demo-tiling" aria-selected="true" tabindex="0">
-          <span class="demo-thumb"><img src="tiling.jpg?v=441a559f5c21" loading="lazy" alt="" /><span class="demo-duration">0:13</span></span>
-          <span class="demo-tab-title">Let new windows find their place</span>
-        </button><button class="demo-tab" type="button" role="tab" id="tab-layouts" aria-controls="demo-layouts" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="layouts.jpg?v=1b3e3f2bccda" loading="lazy" alt="" /><span class="demo-duration">0:17</span></span>
-          <span class="demo-tab-title">Shape the layout from the keyboard</span>
-        </button><button class="demo-tab" type="button" role="tab" id="tab-stack-groups" aria-controls="demo-stack-groups" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="stack-groups.jpg?v=36b493a12430" loading="lazy" alt="" /><span class="demo-duration">0:20</span></span>
-          <span class="demo-tab-title">Share one tile with Stack Groups</span>
-        </button><button class="demo-tab" type="button" role="tab" id="tab-layout-memory" aria-controls="demo-layout-memory" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="layout-memory.jpg?v=594fbb90b99a" loading="lazy" alt="" /><span class="demo-duration">0:20</span></span>
-          <span class="demo-tab-title">Return to your adjusted layout</span>
-        </button><button class="demo-tab" type="button" role="tab" id="tab-drag" aria-controls="demo-drag" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="drag.jpg?v=ef85317d9dc8" loading="lazy" alt="" /><span class="demo-duration">0:16</span></span>
-          <span class="demo-tab-title">Arrange it by hand</span>
-        </button><button class="demo-tab" type="button" role="tab" id="tab-fullscreen" aria-controls="demo-fullscreen" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="fullscreen.jpg?v=04fba6141a30" loading="lazy" alt="" /><span class="demo-duration">0:06</span></span>
-          <span class="demo-tab-title">Focus with workspace zoom</span>
-        </button><button class="demo-tab" type="button" role="tab" id="tab-focus" aria-controls="demo-focus" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="focus.jpg?v=231e72b6c738" loading="lazy" alt="" /><span class="demo-duration">0:21</span></span>
-          <span class="demo-tab-title">Focus follows your intent</span>
-        </button><button class="demo-tab" type="button" role="tab" id="tab-switching" aria-controls="demo-switching" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="switching.jpg?v=3ea682e513b8" loading="lazy" alt="" /><span class="demo-duration">0:09</span></span>
-          <span class="demo-tab-title">Choose the window you need</span>
-        </button><button class="demo-tab" type="button" role="tab" id="tab-layout-editor" aria-controls="demo-layout-editor" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="layout-editor.jpg?v=64593250b075" loading="lazy" alt="" /><span class="demo-duration">0:16</span></span>
-          <span class="demo-tab-title">Plan the layout visually</span>
-        </button></div>
-    </div>
-    <!-- DEMO-COLLECTION:tiling:END -->
-    <div class="features">
-      <div class="feature">
-        <div class="ico">▦</div>
-        <h3>Automatic BSP &amp; Stack Groups</h3>
-        <p>Tatami makes room for new windows by splitting a tile, with configurable inner and outer gaps. Group related apps into Stack Groups so their windows share one tile and flip in place, and show optional corner markers for stacked, shared, borrowed, always-on-top, or zoomed windows.</p>
-      </div>
-      <div class="feature">
-        <div class="ico">⌨️</div>
-        <h3>Control it from the keyboard</h3>
-        <p>Move focus with <code>h</code> <code>j</code> <code>k</code> <code>l</code>, swap windows with the arrow keys, and grow or shrink the focused split with <code>=</code> and <code>-</code>. Hold the window-switch shortcut for a compact, state-aware switcher scoped to the display under the pointer.</p>
-      </div>
-      <div class="feature">
-        <div class="ico">🖱️</div>
-        <h3>Drag to rearrange</h3>
-        <p>Preview swaps and insertions as you drag. Resize a tile by hand and Tatami remembers the proportions. Balance evens out rows and columns while keeping your splits. Reset Layout rebuilds the splits in tile order.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="profiles">
-  <div class="wrap">
-    <p class="eyebrow">Profiles</p>
-    <h2>Switch your whole setup at once.</h2>
-    <p class="sub">Group workspaces into profiles, such as one for the laptop and one for the desk, then switch the entire set with a keystroke. Every display re-tiles for the new profile.</p>
-    <!-- DEMO-COLLECTION:profiles:START -->
-    <div class="demo-gallery" data-count="5" aria-label="Profiles and displays video collection" data-play-hint="Use the play control">
-      <div class="demo-gallery-heading"><p class="eyebrow">Explore the workflow</p>
-        <div class="demo-paging"><span class="demo-count" aria-live="polite">1 / 5</span>
-          <button type="button" class="demo-prev" aria-label="Previous video">‹</button>
-          <button type="button" class="demo-next" aria-label="Next video">›</button>
-        </div>
-      </div>
-      <div class="demo-stage"><article class="demo-slide" id="demo-profiles" aria-labelledby="tab-profiles">
-          <video class="demo-video" controls muted playsinline preload="none" poster="profiles.jpg?v=5e852afa2d3a" aria-label="Switch the complete setup" style="aspect-ratio: 16 / 10">
-            <source src="profiles.mp4?v=cc70e86a5b3a" type="video/mp4" />
-            <a href="profiles.mp4?v=cc70e86a5b3a">Watch Switch the complete setup</a>
-          </video>
-          <p class="demo-description">Switching profiles changes the complete workspace configuration.</p>
-          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#profiles-and-workspaces"><code>profiles.shortcut</code></a><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces</code></a></nav>
-        </article><article class="demo-slide" id="demo-profile-copy" aria-labelledby="tab-profile-copy">
-          <video class="demo-video" controls muted playsinline preload="none" poster="profile-copy.jpg?v=d979e009d26a" aria-label="Reuse an existing setup" style="aspect-ratio: 16 / 10">
-            <source src="profile-copy.mp4?v=5454eac2f9c3" type="video/mp4" />
-            <a href="profile-copy.mp4?v=5454eac2f9c3">Watch Reuse an existing setup</a>
-          </video>
-          <p class="demo-description">Duplicate a profile in the settings window and review the workspaces to include.</p>
-          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#profiles-and-workspaces"><code>profiles</code></a></nav>
-        </article><article class="demo-slide" id="demo-workspace-copy" aria-labelledby="tab-workspace-copy">
-          <video class="demo-video" controls muted playsinline preload="none" poster="workspace-copy.jpg?v=6e2a1bc0eea7" aria-label="Copy settings between workspaces" style="aspect-ratio: 16 / 10">
-            <source src="workspace-copy.mp4?v=bf3de6d752ac" type="video/mp4" />
-            <a href="workspace-copy.mp4?v=bf3de6d752ac">Watch Copy settings between workspaces</a>
-          </video>
-          <p class="demo-description">Use Copy from to review another workspace’s apps and settings, then apply the selected changes.</p>
-          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces.apps</code></a><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces</code></a></nav>
-        </article><article class="demo-slide" id="demo-desk" aria-labelledby="tab-desk">
-          <video class="demo-video" controls muted playsinline preload="none" poster="desk.jpg?v=5bc682f0f73e" aria-label="Two displays, one workflow" style="aspect-ratio: 16 / 5">
-            <source src="desk.mp4?v=c8a217704f2a" type="video/mp4" />
-            <a href="desk.mp4?v=c8a217704f2a">Watch Two displays, one workflow</a>
-          </video>
-          <p class="demo-description">Keep design and reference on separate displays; switch a workspace chain with one shortcut.</p>
-          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaceChains</code></a><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces.displayHint</code></a></nav>
-        </article><article class="demo-slide" id="demo-hotplug" aria-labelledby="tab-hotplug">
-          <video class="demo-video" controls muted playsinline preload="none" poster="hotplug.jpg?v=cc29fff6c074" aria-label="Your setup follows the displays" style="aspect-ratio: 16 / 5">
-            <source src="hotplug.mp4?v=57b264e9de53" type="video/mp4" />
-            <a href="hotplug.mp4?v=57b264e9de53">Watch Your setup follows the displays</a>
-          </video>
-          <p class="demo-description">Connect a second display to activate the Desk profile. Disconnect it to return to the Laptop arrangement.</p>
-          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#profiles-and-workspaces"><code>profiles.autoActivation.displayCount</code></a></nav>
-        </article></div>
-      <div class="demo-tabs" role="tablist" aria-label="Choose a Profiles and displays demonstration"><button class="demo-tab" type="button" role="tab" id="tab-profiles" aria-controls="demo-profiles" aria-selected="true" tabindex="0">
-          <span class="demo-thumb"><img src="profiles.jpg?v=5e852afa2d3a" loading="lazy" alt="" /><span class="demo-duration">0:07</span></span>
-          <span class="demo-tab-title">Switch the complete setup</span>
-        </button><button class="demo-tab" type="button" role="tab" id="tab-profile-copy" aria-controls="demo-profile-copy" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="profile-copy.jpg?v=d979e009d26a" loading="lazy" alt="" /><span class="demo-duration">0:12</span></span>
-          <span class="demo-tab-title">Reuse an existing setup</span>
-        </button><button class="demo-tab" type="button" role="tab" id="tab-workspace-copy" aria-controls="demo-workspace-copy" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="workspace-copy.jpg?v=6e2a1bc0eea7" loading="lazy" alt="" /><span class="demo-duration">0:32</span></span>
-          <span class="demo-tab-title">Copy settings between workspaces</span>
-        </button><button class="demo-tab" type="button" role="tab" id="tab-desk" aria-controls="demo-desk" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="desk.jpg?v=5bc682f0f73e" loading="lazy" alt="" /><span class="demo-duration">0:15</span></span>
-          <span class="demo-tab-title">Two displays, one workflow</span>
-        </button><button class="demo-tab" type="button" role="tab" id="tab-hotplug" aria-controls="demo-hotplug" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="hotplug.jpg?v=cc29fff6c074" loading="lazy" alt="" /><span class="demo-duration">0:07</span></span>
-          <span class="demo-tab-title">Your setup follows the displays</span>
-        </button></div>
-    </div>
-    <!-- DEMO-COLLECTION:profiles:END -->
-    <div class="features">
-      <div class="feature">
-        <div class="ico">🗄️</div>
-        <h3>A setup for every situation</h3>
-        <p>Each profile has its own workspaces, app assignments, and shortcuts. Switch by hotkey or from the menu bar, then return to the setup that fits your connected displays after relaunch.</p>
-      </div>
-      <div class="feature">
-        <div class="ico">🔌</div>
-        <h3>Auto-switch by display</h3>
-        <p>Activate a profile automatically by monitor count or by specific displays being connected or unplugged. Overlapping rules get flagged.</p>
-      </div>
-      <div class="feature">
-        <div class="ico">📋</div>
-        <h3>Start from an existing setup</h3>
-        <p>Copy selected workspaces and settings from another profile, or duplicate one as a starting point. Review what will be brought over before applying.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section-gray" id="borrow">
-  <div class="wrap">
-    <p class="eyebrow">Workspace composition</p>
-    <h2>Two workspaces, side by side.</h2>
-    <p class="sub">Need one workspace's window while you work in another? Borrow it beside the current one, docked to a screen edge, with each block keeping its own layout.</p>
+  <section class="story" id="borrow">
+    <div class="wrap">
+      <div class="section-mark"><p class="eyebrow">Borrow</p></div>
+      <h2>Keep the work in front of you.</h2>
+      <p class="sub">Borrow a workspace to check a detail. Return it to get your space back. Changes you made to the borrowed layout go back with it.</p>
     <!-- DEMO-COLLECTION:borrow:START -->
-    <div class="demo-gallery" data-count="3" aria-label="Borrow video collection" data-play-hint="Use the play control">
-      <div class="demo-gallery-heading"><p class="eyebrow">Explore the workflow</p>
+    <div class="demo-gallery" data-count="3" aria-label="Borrow video collection" data-play-hint="Press play to start">
+      <div class="demo-gallery-heading"><p class="eyebrow">Watch a task</p>
         <div class="demo-paging"><span class="demo-count" aria-live="polite">1 / 3</span>
           <button type="button" class="demo-prev" aria-label="Previous video">‹</button>
           <button type="button" class="demo-next" aria-label="Next video">›</button>
         </div>
       </div>
       <div class="demo-stage"><article class="demo-slide" id="demo-borrow" aria-labelledby="tab-borrow">
-          <video class="demo-video" controls muted playsinline preload="none" poster="borrow.jpg?v=acbed6691017" aria-label="Bring a conversation alongside" style="aspect-ratio: 16 / 10">
-            <source src="borrow.mp4?v=48927c64274c" type="video/mp4" />
-            <a href="borrow.mp4?v=48927c64274c">Watch Bring a conversation alongside</a>
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Borrow a conversation" style="aspect-ratio: 1920 / 1368; --film-cover: url('borrow.jpg?v=7b45d02b9043')">
+            <source src="borrow.mp4?v=d47a8b7a8579" type="video/mp4" />
+            <a href="borrow.mp4?v=d47a8b7a8579">Watch Borrow a conversation</a>
           </video>
-          <p class="demo-description">Borrow another workspace without leaving the current task.</p>
+          <p class="demo-description">Send a reply with the design still in view. Return Chat to give the poster its space back.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="borrow.mp4?v=d47a8b7a8579#t=0.13" data-time="0.13"><span class="step-time">0:00</span><span class="step-text">Can I reply while looking at the poster?</span><span class="step-keys"><kbd>ctrl + alt + cmd - 3</kbd></span></a></li><li><a class="demo-step" href="borrow.mp4?v=d47a8b7a8579#t=2.65" data-time="2.65"><span class="step-time">0:02</span><span class="step-text">Borrow Chat. The poster and notes make room.</span><span class="step-keys"><kbd>return</kbd></span></a></li><li><a class="demo-step" href="borrow.mp4?v=d47a8b7a8579#t=8.71" data-time="8.71"><span class="step-time">0:08</span><span class="step-text">Return Chat. The windows expand to their original sizes.</span><span class="step-keys"><kbd>ctrl + alt + cmd - /</kbd></span></a></li></ol></details>
           <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.borrowModifiers</code></a><a href="./configuration.html#settingsswitching"><code>settings.switching.borrowDefaultEdge</code></a></nav>
         </article><article class="demo-slide" id="demo-scratchpad" aria-labelledby="tab-scratchpad">
-          <video class="demo-video" controls muted playsinline preload="none" poster="scratchpad.jpg?v=55fa9eae6cb2" aria-label="Keep a reusable scratchpad" style="aspect-ratio: 16 / 5">
-            <source src="scratchpad.mp4?v=1c7205fc40c9" type="video/mp4" />
-            <a href="scratchpad.mp4?v=1c7205fc40c9">Watch Keep a reusable scratchpad</a>
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="One notepad, two displays" style="aspect-ratio: 1920 / 768; --film-cover: url('scratchpad.jpg?v=36c51e2a9c21')">
+            <source src="scratchpad.mp4?v=a036390df190" type="video/mp4" />
+            <a href="scratchpad.mp4?v=a036390df190">Watch One notepad, two displays</a>
           </video>
-          <p class="demo-description">Keep a note’s contents and bring it to another display with the same shortcut.</p>
+          <p class="demo-description">Summon a Scratchpad on the display under the pointer. The task you typed moves with it.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="scratchpad.mp4?v=a036390df190#t=0.13" data-time="0.13"><span class="step-time">0:00</span><span class="step-text">Can I use the same checklist on both displays?</span><span class="step-keys"><kbd>ctrl + alt + cmd - n</kbd></span></a></li><li><a class="demo-step" href="scratchpad.mp4?v=a036390df190#t=2.5" data-time="2.5"><span class="step-time">0:02</span><span class="step-text">Borrow the notepad here and jot down a task.</span><span class="step-keys"><kbd>return</kbd></span></a></li><li><a class="demo-step" href="scratchpad.mp4?v=a036390df190#t=6.78" data-time="6.78"><span class="step-time">0:06</span><span class="step-text">Move the pointer to the other display and press again.</span><span class="step-keys"><kbd>ctrl + alt + cmd - n</kbd></span></a></li><li><a class="demo-step" href="scratchpad.mp4?v=a036390df190#t=13.86" data-time="13.86"><span class="step-time">0:13</span><span class="step-text">Your note moves over. The first layout expands again.</span><span class="step-keys"><kbd>ctrl + alt + cmd - n</kbd> <kbd>ctrl + alt + cmd - /</kbd></span></a></li></ol></details>
           <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces.kind</code></a><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces.borrowEdge</code></a></nav>
         </article><article class="demo-slide" id="demo-borrow-placement" aria-labelledby="tab-borrow-placement">
-          <video class="demo-video" controls muted playsinline preload="none" poster="borrow-placement.jpg?v=10ced48dbd37" aria-label="Choose the edge and the context" style="aspect-ratio: 16 / 10">
-            <source src="borrow-placement.mp4?v=a8131f61861d" type="video/mp4" />
-            <a href="borrow-placement.mp4?v=a8131f61861d">Watch Choose the edge and the context</a>
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Pick a side" style="aspect-ratio: 1920 / 1368; --film-cover: url('borrow-placement.jpg?v=2ea3f4f9386f')">
+            <source src="borrow-placement.mp4?v=74d75d502ae6" type="video/mp4" />
+            <a href="borrow-placement.mp4?v=74d75d502ae6">Watch Pick a side</a>
           </video>
-          <p class="demo-description">Dock a workspace left or below, cross the boundary with focus, then activate it fully.</p>
+          <p class="demo-description">Place Chat on the left or below the work. Switch to it when the conversation needs your full attention.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="borrow-placement.mp4?v=74d75d502ae6#t=0.12" data-time="0.12"><span class="step-time">0:00</span><span class="step-text">Which side works best for a quick conversation?</span><span class="step-keys"><kbd>ctrl + alt + cmd - 3</kbd></span></a></li><li><a class="demo-step" href="borrow-placement.mp4?v=74d75d502ae6#t=1.94" data-time="1.94"><span class="step-time">0:01</span><span class="step-text">With Ask enabled, press Left after the shortcut.</span><span class="step-keys"><kbd>left</kbd> <kbd>ctrl + alt + cmd - /</kbd></span></a></li><li><a class="demo-step" href="borrow-placement.mp4?v=74d75d502ae6#t=6.54" data-time="6.54"><span class="step-time">0:06</span><span class="step-text">Try it below the poster this time.</span><span class="step-keys"><kbd>ctrl + alt + cmd - 3</kbd> <kbd>down</kbd></span></a></li><li><a class="demo-step" href="borrow-placement.mp4?v=74d75d502ae6#t=11.17" data-time="11.17"><span class="step-time">0:11</span><span class="step-text">Switch to Chat for the full conversation, then return.</span><span class="step-keys"><kbd>ctrl + alt + shift - 3</kbd> <kbd>ctrl + alt + shift - \</kbd></span></a></li></ol></details>
           <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingsswitching"><code>settings.switching.borrowDefaultEdge</code></a><a href="./configuration.html#settingsswitching"><code>settings.switching.borrowFraction</code></a></nav>
         </article></div>
-      <div class="demo-tabs" role="tablist" aria-label="Choose a Borrow demonstration"><button class="demo-tab" type="button" role="tab" id="tab-borrow" aria-controls="demo-borrow" aria-selected="true" tabindex="0">
-          <span class="demo-thumb"><img src="borrow.jpg?v=acbed6691017" loading="lazy" alt="" /><span class="demo-duration">0:14</span></span>
-          <span class="demo-tab-title">Bring a conversation alongside</span>
+      <div class="demo-tabs" role="tablist" aria-label="Choose a video about Borrow"><button class="demo-tab" type="button" role="tab" id="tab-borrow" aria-controls="demo-borrow" aria-selected="true" tabindex="0">
+          <span class="demo-thumb"><img src="borrow.jpg?v=7b45d02b9043" loading="lazy" alt="" /><span class="demo-duration">0:12</span></span>
+          <span class="demo-tab-title">Borrow a conversation</span>
         </button><button class="demo-tab" type="button" role="tab" id="tab-scratchpad" aria-controls="demo-scratchpad" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="scratchpad.jpg?v=55fa9eae6cb2" loading="lazy" alt="" /><span class="demo-duration">0:29</span></span>
-          <span class="demo-tab-title">Keep a reusable scratchpad</span>
+          <span class="demo-thumb"><img src="scratchpad.jpg?v=36c51e2a9c21" loading="lazy" alt="" /><span class="demo-duration">0:28</span></span>
+          <span class="demo-tab-title">One notepad, two displays</span>
         </button><button class="demo-tab" type="button" role="tab" id="tab-borrow-placement" aria-controls="demo-borrow-placement" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="borrow-placement.jpg?v=10ced48dbd37" loading="lazy" alt="" /><span class="demo-duration">0:17</span></span>
-          <span class="demo-tab-title">Choose the edge and the context</span>
+          <span class="demo-thumb"><img src="borrow-placement.jpg?v=2ea3f4f9386f" loading="lazy" alt="" /><span class="demo-duration">0:17</span></span>
+          <span class="demo-tab-title">Pick a side</span>
         </button></div>
     </div>
     <!-- DEMO-COLLECTION:borrow:END -->
-    <div class="features">
-      <div class="feature">
-        <div class="ico">⊞</div>
-        <h3>Docked &amp; tiled</h3>
-        <p>Pull a workspace to the top, bottom, left, or right. The two blocks tile beside each other with separate BSP layouts, and windows stay on their own side.</p>
-      </div>
-      <div class="feature">
-        <div class="ico">↔️</div>
-        <h3>Changes stay in sync</h3>
-        <p>The borrowed block <em>is</em> the real workspace, so changes stay with it. Directional focus and MFF cross the seam, while host and borrowed tiled windows share one switching order. Activate it to switch over fully, or borrow it again to return it.</p>
-      </div>
-      <div class="feature">
-        <div class="ico">⌨️</div>
-        <h3>A key and a direction</h3>
-        <p>Hold the borrow modifier with a workspace's key, then press a direction (<code>h</code> <code>j</code> <code>k</code> <code>l</code> or arrows). You can also set a default edge and size. Scratchpad workspaces are borrow-only.</p>
-      </div>
+      <p class="use-note">A Scratchpad opens only when borrowed. Give a notepad its own key and keep it out of the regular switching order.</p>
+      <div class="setup-answers"><details><summary>Which windows can I borrow?</summary>
+          <p>Borrow brings over the workspace’s tiled windows. Windows set to Always on Top or Leave As Is stay out. If the workspace is already open on another display, Tatami points you there. A Scratchpad can follow your pointer across displays.</p>
+          <p>If you need the whole screen, switch to the borrowed workspace. If you’re done, use Return Borrowed Workspace. Repeating the Borrow shortcut also returns it when that option is on.</p>
+        </details></div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="section-gray" id="floating">
-  <div class="wrap">
-    <p class="eyebrow">Always on Top</p>
-    <h2>Keep important windows above the layout.</h2>
-    <p class="sub">Some windows should remain visible, including a video call, a simulator, or a music player. Choose Always on Top and Tatami keeps them above the layout.</p>
+  <section class="story" id="tiling">
+    <div class="wrap">
+      <div class="section-mark"><p class="eyebrow">Tiling</p></div>
+      <h2>Make room for another window.</h2>
+      <p class="sub">Tatami uses binary space partitioning (BSP). A new window splits a tile in two. Drag a divider or use a shortcut to give your editor more room.</p>
+    <!-- DEMO-COLLECTION:tiling:START -->
+    <div class="demo-gallery" data-count="9" aria-label="Tiling and focus video collection" data-play-hint="Press play to start">
+      <div class="demo-gallery-heading"><p class="eyebrow">Watch a task</p>
+        <div class="demo-paging"><span class="demo-count" aria-live="polite">1 / 9</span>
+          <button type="button" class="demo-prev" aria-label="Previous video">‹</button>
+          <button type="button" class="demo-next" aria-label="Next video">›</button>
+        </div>
+      </div>
+      <div class="demo-stage"><article class="demo-slide" id="demo-tiling" aria-labelledby="tab-tiling">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Open one more window" style="aspect-ratio: 1920 / 1368; --film-cover: url('tiling.jpg?v=75c90fcbb6d9')">
+            <source src="tiling.mp4?v=65d18b8ed409" type="video/mp4" />
+            <a href="tiling.mp4?v=65d18b8ed409">Watch Open one more window</a>
+          </video>
+          <p class="demo-description">Read a second document while the poster preview stays put.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="tiling.mp4?v=65d18b8ed409#t=0.03" data-time="0.03"><span class="step-time">0:00</span><span class="step-text">Can I open a second note without covering the poster?</span><span class="step-keys"><kbd>cmd - n</kbd></span></a></li><li><a class="demo-step" href="tiling.mp4?v=65d18b8ed409#t=3.03" data-time="3.03"><span class="step-time">0:03</span><span class="step-text">The notes split their space. The poster stays put.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="tiling.mp4?v=65d18b8ed409#t=6.94" data-time="6.94"><span class="step-time">0:06</span><span class="step-text">Close one note. The other gets the space back.</span><span class="step-keys"><kbd>cmd - w</kbd></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingslayout"><code>settings.layout.splitType</code></a><a href="./configuration.html#settingslayout"><code>settings.layout.windowPlacement</code></a><a href="./configuration.html#settingslayout"><code>settings.layout.autoBalance</code></a></nav>
+        </article><article class="demo-slide" id="demo-layouts" aria-labelledby="tab-layouts">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Balance or reset?" style="aspect-ratio: 1920 / 1368; --film-cover: url('layouts.jpg?v=e8cfa395c9be')">
+            <source src="layouts.mp4?v=dc615eb90d0e" type="video/mp4" />
+            <a href="layouts.mp4?v=dc615eb90d0e">Watch Balance or reset?</a>
+          </video>
+          <p class="demo-description">Swap two windows, change the split, then compare Balance with Reset Layout.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="layouts.mp4?v=dc615eb90d0e#t=0.15" data-time="0.15"><span class="step-time">0:00</span><span class="step-text">How do I resize windows without losing a split?</span><span class="step-keys"><kbd>ctrl + alt - left</kbd></span></a></li><li><a class="demo-step" href="layouts.mp4?v=dc615eb90d0e#t=3.1" data-time="3.1"><span class="step-time">0:03</span><span class="step-text">Swap the windows, then put one above the other.</span><span class="step-keys"><kbd>ctrl + alt - s</kbd></span></a></li><li><a class="demo-step" href="layouts.mp4?v=dc615eb90d0e#t=6.03" data-time="6.03"><span class="step-time">0:06</span><span class="step-text">Give one window more room.</span><span class="step-keys"><kbd>ctrl + alt - =</kbd></span></a></li><li><a class="demo-step" href="layouts.mp4?v=dc615eb90d0e#t=8.81" data-time="8.81"><span class="step-time">0:08</span><span class="step-text">Balance keeps the rows and evens out their heights.</span><span class="step-keys"><kbd>ctrl + alt - e</kbd></span></a></li><li><a class="demo-step" href="layouts.mp4?v=dc615eb90d0e#t=11.53" data-time="11.53"><span class="step-time">0:11</span><span class="step-text">Reset rebuilds the layout in the current tile order.</span><span class="step-keys"><kbd>ctrl + alt - r</kbd></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.resizeGrow</code></a><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.balance</code></a><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.resetLayout</code></a></nav>
+        </article><article class="demo-slide" id="demo-stack-groups" aria-labelledby="tab-stack-groups">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Share one tile" style="aspect-ratio: 1920 / 1368; --film-cover: url('stack-groups.jpg?v=0046023f94c5')">
+            <source src="stack-groups.mp4?v=d512f43fcaf1" type="video/mp4" />
+            <a href="stack-groups.mp4?v=d512f43fcaf1">Watch Share one tile</a>
+          </video>
+          <p class="demo-description">Keep the poster visible while you flip between the draft and notes in a Stack Group.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="stack-groups.mp4?v=d512f43fcaf1#t=0.07" data-time="0.07"><span class="step-time">0:00</span><span class="step-text">Three windows, but only room for two?</span><span class="step-keys"><kbd>ctrl + alt + shift - 7</kbd></span></a></li><li><a class="demo-step" href="stack-groups.mp4?v=d512f43fcaf1#t=2.4" data-time="2.4"><span class="step-time">0:02</span><span class="step-text">The editor and notes take turns in one tile.</span><span class="step-keys"><kbd>ctrl + alt - h</kbd></span></a></li><li><a class="demo-step" href="stack-groups.mp4?v=d512f43fcaf1#t=5.99" data-time="5.99"><span class="step-time">0:05</span><span class="step-text">Hold the shortcut to see which windows share a color.</span><span class="step-keys"><kbd>alt - tab</kbd></span></a></li><li><a class="demo-step" href="stack-groups.mp4?v=d512f43fcaf1#t=11.04" data-time="11.04"><span class="step-time">0:11</span><span class="step-text">Tap to switch. The poster keeps its space.</span><span class="step-keys"><kbd>alt - tab</kbd> <kbd>alt - tab</kbd></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces.stackGroups</code></a><a href="./configuration.html#settingsmarker"><code>settings.marker</code></a></nav>
+        </article><article class="demo-slide" id="demo-layout-memory" aria-labelledby="tab-layout-memory">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Remember the split" style="aspect-ratio: 1920 / 1368; --film-cover: url('layout-memory.jpg?v=c92669511531')">
+            <source src="layout-memory.mp4?v=024051076f88" type="video/mp4" />
+            <a href="layout-memory.mp4?v=024051076f88">Watch Remember the split</a>
+          </video>
+          <p class="demo-description">Give the editor more space. Switch tasks and reopen it to check the proportions.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="layout-memory.mp4?v=024051076f88#t=0.14" data-time="0.14"><span class="step-time">0:00</span><span class="step-text">Will the editor stay this wide?</span><span class="step-keys"><kbd>ctrl + alt - =</kbd></span></a></li><li><a class="demo-step" href="layout-memory.mp4?v=024051076f88#t=3.98" data-time="3.98"><span class="step-time">0:03</span><span class="step-text">Visit Chat and return. The split is where you left it.</span><span class="step-keys"><kbd>ctrl + alt + shift - 3</kbd> <kbd>ctrl + alt + shift - 1</kbd></span></a></li><li><a class="demo-step" href="layout-memory.mp4?v=024051076f88#t=10.54" data-time="10.54"><span class="step-time">0:10</span><span class="step-text">Quit the editor. Let Auto-open bring it back.</span><span class="step-keys"><kbd>cmd - q</kbd> <kbd>ctrl + alt + shift - 3</kbd> <kbd>ctrl + alt + shift - 1</kbd></span></a></li><li><a class="demo-step" href="layout-memory.mp4?v=024051076f88#t=18.42" data-time="18.42"><span class="step-time">0:18</span><span class="step-text">Both windows return to their previous sizes.</span><span class="step-keys"></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingslayout"><code>settings.layout.autoBalance</code></a></nav>
+        </article><article class="demo-slide" id="demo-drag" aria-labelledby="tab-drag">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Drag and resize" style="aspect-ratio: 1920 / 1368; --film-cover: url('drag.jpg?v=84cf883b12f0')">
+            <source src="drag.mp4?v=2cd6f75b4781" type="video/mp4" />
+            <a href="drag.mp4?v=2cd6f75b4781">Watch Drag and resize</a>
+          </video>
+          <p class="demo-description">Drop a title bar on another window and drag the divider. Come back to the split you chose.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="drag.mp4?v=2cd6f75b4781#t=0.12" data-time="0.12"><span class="step-time">0:00</span><span class="step-text">Prefer the mouse? Drag a title bar to the other window’s center.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="drag.mp4?v=2cd6f75b4781#t=5.72" data-time="5.72"><span class="step-time">0:05</span><span class="step-text">Drag the divider to set the proportions.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="drag.mp4?v=2cd6f75b4781#t=10.98" data-time="10.98"><span class="step-time">0:10</span><span class="step-text">The new split is still here when you return.</span><span class="step-keys"><kbd>ctrl + alt + shift - 3</kbd> <kbd>ctrl + alt + shift - 5</kbd></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingslayout"><code>settings.layout</code></a><a href="./configuration.html#settingsgestures"><code>settings.gestures</code></a></nav>
+        </article><article class="demo-slide" id="demo-fullscreen" aria-labelledby="tab-fullscreen">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Zoom one window" style="aspect-ratio: 1920 / 1368; --film-cover: url('fullscreen.jpg?v=eb4ae90b50c8')">
+            <source src="fullscreen.mp4?v=af6c4bb42daf" type="video/mp4" />
+            <a href="fullscreen.mp4?v=af6c4bb42daf">Watch Zoom one window</a>
+          </video>
+          <p class="demo-description">Check the full poster, then bring your notes back without leaving the macOS Desktop.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="fullscreen.mp4?v=af6c4bb42daf#t=0.07" data-time="0.07"><span class="step-time">0:00</span><span class="step-text">Want a closer look at the artwork?</span><span class="step-keys"><kbd>ctrl + alt - return</kbd></span></a></li><li><a class="demo-step" href="fullscreen.mp4?v=af6c4bb42daf#t=2.01" data-time="2.01"><span class="step-time">0:02</span><span class="step-text">Zoom in on this Desktop and try another color.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="fullscreen.mp4?v=af6c4bb42daf#t=5.1" data-time="5.1"><span class="step-time">0:05</span><span class="step-text">Press again to bring the notes back alongside.</span><span class="step-keys"><kbd>ctrl + alt - return</kbd></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.toggleFullscreen</code></a></nav>
+        </article><article class="demo-slide" id="demo-focus" aria-labelledby="tab-focus">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Focus and pointer" style="aspect-ratio: 1920 / 1368; --film-cover: url('focus.jpg?v=ac3a24cef5d7')">
+            <source src="focus.mp4?v=46b2cc380312" type="video/mp4" />
+            <a href="focus.mp4?v=46b2cc380312">Watch Focus and pointer</a>
+          </video>
+          <p class="demo-description">Move the pointer with keyboard focus, or hover over a window and start typing.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="focus.mp4?v=46b2cc380312#t=0.1" data-time="0.1"><span class="step-time">0:00</span><span class="step-text">Can the pointer follow my keyboard?</span><span class="step-keys"><kbd>ctrl + alt - h</kbd></span></a></li><li><a class="demo-step" href="focus.mp4?v=46b2cc380312#t=2.06" data-time="2.06"><span class="step-time">0:02</span><span class="step-text">Mouse Follows Focus moves the pointer to the selected window.</span><span class="step-keys"><kbd>ctrl + alt - l</kbd></span></a></li><li><a class="demo-step" href="focus.mp4?v=46b2cc380312#t=5.16" data-time="5.16"><span class="step-time">0:05</span><span class="step-text">Focus Follows Mouse lets you point and type without a click.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="focus.mp4?v=46b2cc380312#t=10.06" data-time="10.06"><span class="step-time">0:10</span><span class="step-text">Close the preview. Focus returns to the notes.</span><span class="step-keys"><kbd>cmd - w</kbd></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.focusLeft</code></a><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.focusRight</code></a><a href="./configuration.html#settingsfocus"><code>settings.focus.mouseFollowsFocus</code></a><a href="./configuration.html#settingsfocus"><code>settings.focus.focusFollowsMouse</code></a></nav>
+        </article><article class="demo-slide" id="demo-switching" aria-labelledby="tab-switching">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Stay within the task" style="aspect-ratio: 1920 / 1368; --film-cover: url('switching.jpg?v=06773add8377')">
+            <source src="switching.mp4?v=182fef7b981e" type="video/mp4" />
+            <a href="switching.mp4?v=182fef7b981e">Watch Stay within the task</a>
+          </video>
+          <p class="demo-description">Choose a specific window, even when two documents belong to the same app.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="switching.mp4?v=182fef7b981e#t=0.08" data-time="0.08"><span class="step-time">0:00</span><span class="step-text">Too many windows in the switcher?</span><span class="step-keys"><kbd>alt - tab</kbd></span></a></li><li><a class="demo-step" href="switching.mp4?v=182fef7b981e#t=4.68" data-time="4.68"><span class="step-time">0:04</span><span class="step-text">Hold to see just this workspace’s windows.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="switching.mp4?v=182fef7b981e#t=5.99" data-time="5.99"><span class="step-time">0:05</span><span class="step-text">Tap to alternate between the last two windows.</span><span class="step-keys"><kbd>alt - tab</kbd> <kbd>alt - tab</kbd></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.cycleNextWindow</code></a><a href="./configuration.html#settingsswitching"><code>settings.switching.cycleSameAppWindows</code></a></nav>
+        </article><article class="demo-slide" id="demo-layout-editor" aria-labelledby="tab-layout-editor">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Plan the next layout" style="aspect-ratio: 1920 / 1368; --film-cover: url('layout-editor.jpg?v=65bc8dc98cf8')">
+            <source src="layout-editor.mp4?v=bc38ac7daa31" type="video/mp4" />
+            <a href="layout-editor.mp4?v=bc38ac7daa31">Watch Plan the next layout</a>
+          </video>
+          <p class="demo-description">Rotate and flip the saved layout in Settings. Open the workspace to see the result.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="layout-editor.mp4?v=bc38ac7daa31#t=0.04" data-time="0.04"><span class="step-time">0:00</span><span class="step-text">Can I arrange a workspace before I switch to it?</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="layout-editor.mp4?v=bc38ac7daa31#t=3.0" data-time="3.0"><span class="step-time">0:03</span><span class="step-text">Rotate the preview, then swap the top and bottom.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="layout-editor.mp4?v=bc38ac7daa31#t=6.04" data-time="6.04"><span class="step-time">0:06</span><span class="step-text">Open the workspace. The poster is now above the notes.</span><span class="step-keys"><kbd>ctrl + alt + shift - 5</kbd></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingslayout"><code>settings.layout</code></a><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces.apps.layout</code></a></nav>
+        </article></div>
+      <div class="demo-tabs" role="tablist" aria-label="Choose a video about Tiling and focus"><button class="demo-tab" type="button" role="tab" id="tab-tiling" aria-controls="demo-tiling" aria-selected="true" tabindex="0">
+          <span class="demo-thumb"><img src="tiling.jpg?v=75c90fcbb6d9" loading="lazy" alt="" /><span class="demo-duration">0:11</span></span>
+          <span class="demo-tab-title">Open one more window</span>
+        </button><button class="demo-tab" type="button" role="tab" id="tab-layouts" aria-controls="demo-layouts" aria-selected="false" tabindex="-1">
+          <span class="demo-thumb"><img src="layouts.jpg?v=e8cfa395c9be" loading="lazy" alt="" /><span class="demo-duration">0:14</span></span>
+          <span class="demo-tab-title">Balance or reset?</span>
+        </button><button class="demo-tab" type="button" role="tab" id="tab-stack-groups" aria-controls="demo-stack-groups" aria-selected="false" tabindex="-1">
+          <span class="demo-thumb"><img src="stack-groups.jpg?v=0046023f94c5" loading="lazy" alt="" /><span class="demo-duration">0:17</span></span>
+          <span class="demo-tab-title">Share one tile</span>
+        </button><button class="demo-tab" type="button" role="tab" id="tab-layout-memory" aria-controls="demo-layout-memory" aria-selected="false" tabindex="-1">
+          <span class="demo-thumb"><img src="layout-memory.jpg?v=c92669511531" loading="lazy" alt="" /><span class="demo-duration">0:20</span></span>
+          <span class="demo-tab-title">Remember the split</span>
+        </button><button class="demo-tab" type="button" role="tab" id="tab-drag" aria-controls="demo-drag" aria-selected="false" tabindex="-1">
+          <span class="demo-thumb"><img src="drag.jpg?v=84cf883b12f0" loading="lazy" alt="" /><span class="demo-duration">0:16</span></span>
+          <span class="demo-tab-title">Drag and resize</span>
+        </button><button class="demo-tab" type="button" role="tab" id="tab-fullscreen" aria-controls="demo-fullscreen" aria-selected="false" tabindex="-1">
+          <span class="demo-thumb"><img src="fullscreen.jpg?v=eb4ae90b50c8" loading="lazy" alt="" /><span class="demo-duration">0:08</span></span>
+          <span class="demo-tab-title">Zoom one window</span>
+        </button><button class="demo-tab" type="button" role="tab" id="tab-focus" aria-controls="demo-focus" aria-selected="false" tabindex="-1">
+          <span class="demo-thumb"><img src="focus.jpg?v=ac3a24cef5d7" loading="lazy" alt="" /><span class="demo-duration">0:14</span></span>
+          <span class="demo-tab-title">Focus and pointer</span>
+        </button><button class="demo-tab" type="button" role="tab" id="tab-switching" aria-controls="demo-switching" aria-selected="false" tabindex="-1">
+          <span class="demo-thumb"><img src="switching.jpg?v=06773add8377" loading="lazy" alt="" /><span class="demo-duration">0:11</span></span>
+          <span class="demo-tab-title">Stay within the task</span>
+        </button><button class="demo-tab" type="button" role="tab" id="tab-layout-editor" aria-controls="demo-layout-editor" aria-selected="false" tabindex="-1">
+          <span class="demo-thumb"><img src="layout-editor.jpg?v=65bc8dc98cf8" loading="lazy" alt="" /><span class="demo-duration">0:11</span></span>
+          <span class="demo-tab-title">Plan the next layout</span>
+        </button></div>
+    </div>
+    <!-- DEMO-COLLECTION:tiling:END -->
+      <p class="use-note">Running out of room? Stack related windows in one tile. Balance evens out the current splits. Reset rebuilds them in tile order.</p>
+    </div>
+  </section>
+
+  <section class="story" id="profiles">
+    <div class="wrap">
+      <div class="section-mark"><p class="eyebrow">Displays</p></div>
+      <h2>From laptop to desk.</h2>
+      <p class="sub">Keep code on one display and notes on another. Link the workspaces in a chain to switch both together, or move just the keyboard focus.</p>
+    <!-- DEMO-COLLECTION:profiles:START -->
+    <div class="demo-gallery" data-count="5" aria-label="Profiles and displays video collection" data-play-hint="Press play to start">
+      <div class="demo-gallery-heading"><p class="eyebrow">Watch a task</p>
+        <div class="demo-paging"><span class="demo-count" aria-live="polite">1 / 5</span>
+          <button type="button" class="demo-prev" aria-label="Previous video">‹</button>
+          <button type="button" class="demo-next" aria-label="Next video">›</button>
+        </div>
+      </div>
+      <div class="demo-stage"><article class="demo-slide" id="demo-profiles" aria-labelledby="tab-profiles">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Switch profiles" style="aspect-ratio: 1920 / 1368; --film-cover: url('profiles.jpg?v=db72c5dd2a71')">
+            <source src="profiles.mp4?v=a91747089c59" type="video/mp4" />
+            <a href="profiles.mp4?v=a91747089c59">Watch Switch profiles</a>
+          </video>
+          <p class="demo-description">Use one set of workspaces on the laptop and another at your desk. Switch between them from the keyboard.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="profiles.mp4?v=a91747089c59#t=0.08" data-time="0.08"><span class="step-time">0:00</span><span class="step-text">Need a different setup at your desk?</span><span class="step-keys"><kbd>ctrl + alt + shift + cmd - 2</kbd></span></a></li><li><a class="demo-step" href="profiles.mp4?v=a91747089c59#t=2.48" data-time="2.48"><span class="step-time">0:02</span><span class="step-text">Switch to Desk to load its workspaces together.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="profiles.mp4?v=a91747089c59#t=4.57" data-time="4.57"><span class="step-time">0:04</span><span class="step-text">Switch back to Laptop to restore your layout.</span><span class="step-keys"><kbd>ctrl + alt + shift + cmd - 1</kbd></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#profiles-and-workspaces"><code>profiles.shortcut</code></a><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces</code></a></nav>
+        </article><article class="demo-slide" id="demo-profile-copy" aria-labelledby="tab-profile-copy">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Duplicate a profile" style="aspect-ratio: 1920 / 1368; --film-cover: url('profile-copy.jpg?v=a4fb25ece025')">
+            <source src="profile-copy.mp4?v=df73dc7733de" type="video/mp4" />
+            <a href="profile-copy.mp4?v=df73dc7733de">Watch Duplicate a profile</a>
+          </video>
+          <p class="demo-description">Start from a working profile, choose what to copy, and experiment on the copy.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="profile-copy.mp4?v=df73dc7733de#t=0.16" data-time="0.16"><span class="step-time">0:00</span><span class="step-text">Want to try a new setup without changing this one?</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="profile-copy.mp4?v=df73dc7733de#t=2.3" data-time="2.3"><span class="step-time">0:02</span><span class="step-text">Right-click the profile and choose Duplicate.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="profile-copy.mp4?v=df73dc7733de#t=5.57" data-time="5.57"><span class="step-time">0:05</span><span class="step-text">Pick the workspaces and settings to keep.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="profile-copy.mp4?v=df73dc7733de#t=10.07" data-time="10.07"><span class="step-time">0:10</span><span class="step-text">Edit the copy independently.</span><span class="step-keys"></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#profiles-and-workspaces"><code>profiles</code></a></nav>
+        </article><article class="demo-slide" id="demo-workspace-copy" aria-labelledby="tab-workspace-copy">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Copy selected settings" style="aspect-ratio: 1920 / 1368; --film-cover: url('workspace-copy.jpg?v=b70ed4e8236e')">
+            <source src="workspace-copy.mp4?v=e446a85b0e6a" type="video/mp4" />
+            <a href="workspace-copy.mp4?v=e446a85b0e6a">Watch Copy selected settings</a>
+          </video>
+          <p class="demo-description">Compare two workspaces and bring over just the settings you want.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="workspace-copy.mp4?v=e446a85b0e6a#t=0.04" data-time="0.04"><span class="step-time">0:00</span><span class="step-text">Can I reuse just part of another workspace?</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="workspace-copy.mp4?v=e446a85b0e6a#t=7.96" data-time="7.96"><span class="step-time">0:07</span><span class="step-text">Review the differences and select what to copy.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="workspace-copy.mp4?v=e446a85b0e6a#t=11.7" data-time="11.7"><span class="step-time">0:11</span><span class="step-text">Confirm which settings will change.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="workspace-copy.mp4?v=e446a85b0e6a#t=15.34" data-time="15.34"><span class="step-time">0:15</span><span class="step-text">The preview now reflects your choices.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="workspace-copy.mp4?v=e446a85b0e6a#t=21.93" data-time="21.93"><span class="step-time">0:21</span><span class="step-text">Matching workspaces are dimmed in the menu.</span><span class="step-keys"><kbd>esc</kbd></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces.apps</code></a><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces</code></a></nav>
+        </article><article class="demo-slide" id="demo-desk" aria-labelledby="tab-desk">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Link two displays" style="aspect-ratio: 1920 / 768; --film-cover: url('desk.jpg?v=c1c6dd2e4333')">
+            <source src="desk.mp4?v=ca9f583d06a7" type="video/mp4" />
+            <a href="desk.mp4?v=ca9f583d06a7">Watch Link two displays</a>
+          </video>
+          <p class="demo-description">Link related workspaces in a chain. Move focus between displays or switch both together.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="desk.mp4?v=ca9f583d06a7#t=0.09" data-time="0.09"><span class="step-time">0:00</span><span class="step-text">Can one shortcut switch both displays?</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="desk.mp4?v=ca9f583d06a7#t=1.97" data-time="1.97"><span class="step-time">0:01</span><span class="step-text">First, move focus between the poster and notes.</span><span class="step-keys"><kbd>ctrl + alt + shift - right</kbd> <kbd>ctrl + alt + shift - left</kbd></span></a></li><li><a class="demo-step" href="desk.mp4?v=ca9f583d06a7#t=7.67" data-time="7.67"><span class="step-time">0:07</span><span class="step-text">Switch to Review and Chat opens on the other display.</span><span class="step-keys"><kbd>ctrl + alt + shift - 2</kbd></span></a></li><li><a class="demo-step" href="desk.mp4?v=ca9f583d06a7#t=11.62" data-time="11.62"><span class="step-time">0:11</span><span class="step-text">One shortcut brings the original pair back.</span><span class="step-keys"><kbd>ctrl + alt + shift - 5</kbd></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaceChains</code></a><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces.displayHint</code></a></nav>
+        </article><article class="demo-slide" id="demo-hotplug" aria-labelledby="tab-hotplug">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Connect a display" style="aspect-ratio: 1920 / 768; --film-cover: url('hotplug.jpg?v=f75c122e3eda')">
+            <source src="hotplug.mp4?v=fb7b9e631663" type="video/mp4" />
+            <a href="hotplug.mp4?v=fb7b9e631663">Watch Connect a display</a>
+          </video>
+          <p class="demo-description">A virtual display connects in the test Mac. Tatami matches a profile by display count and switches back when it disconnects.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="hotplug.mp4?v=fb7b9e631663#t=0.03" data-time="0.03"><span class="step-time">0:00</span><span class="step-text">Back at the desk. Do I have to rearrange everything?</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="hotplug.mp4?v=fb7b9e631663#t=1.37" data-time="1.37"><span class="step-time">0:01</span><span class="step-text">Two displays activate the Desk profile automatically.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="hotplug.mp4?v=fb7b9e631663#t=4.68" data-time="4.68"><span class="step-time">0:04</span><span class="step-text">Disconnect the display to restore the laptop layout.</span><span class="step-keys"></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#profiles-and-workspaces"><code>profiles.autoActivation.displayCount</code></a></nav>
+        </article></div>
+      <div class="demo-tabs" role="tablist" aria-label="Choose a video about Profiles and displays"><button class="demo-tab" type="button" role="tab" id="tab-profiles" aria-controls="demo-profiles" aria-selected="true" tabindex="0">
+          <span class="demo-thumb"><img src="profiles.jpg?v=db72c5dd2a71" loading="lazy" alt="" /><span class="demo-duration">0:08</span></span>
+          <span class="demo-tab-title">Switch profiles</span>
+        </button><button class="demo-tab" type="button" role="tab" id="tab-profile-copy" aria-controls="demo-profile-copy" aria-selected="false" tabindex="-1">
+          <span class="demo-thumb"><img src="profile-copy.jpg?v=a4fb25ece025" loading="lazy" alt="" /><span class="demo-duration">0:12</span></span>
+          <span class="demo-tab-title">Duplicate a profile</span>
+        </button><button class="demo-tab" type="button" role="tab" id="tab-workspace-copy" aria-controls="demo-workspace-copy" aria-selected="false" tabindex="-1">
+          <span class="demo-thumb"><img src="workspace-copy.jpg?v=b70ed4e8236e" loading="lazy" alt="" /><span class="demo-duration">0:32</span></span>
+          <span class="demo-tab-title">Copy selected settings</span>
+        </button><button class="demo-tab" type="button" role="tab" id="tab-desk" aria-controls="demo-desk" aria-selected="false" tabindex="-1">
+          <span class="demo-thumb"><img src="desk.jpg?v=c1c6dd2e4333" loading="lazy" alt="" /><span class="demo-duration">0:15</span></span>
+          <span class="demo-tab-title">Link two displays</span>
+        </button><button class="demo-tab" type="button" role="tab" id="tab-hotplug" aria-controls="demo-hotplug" aria-selected="false" tabindex="-1">
+          <span class="demo-thumb"><img src="hotplug.jpg?v=f75c122e3eda" loading="lazy" alt="" /><span class="demo-duration">0:08</span></span>
+          <span class="demo-tab-title">Connect a display</span>
+        </button></div>
+    </div>
+    <!-- DEMO-COLLECTION:profiles:END -->
+      <p class="use-note">A profile collects workspaces for one setup. Switch by display count or by which monitors are connected. Pin a workspace to a display or have it open under the pointer.</p>
+    </div>
+  </section>
+
+  <section class="story" id="floating">
+    <div class="wrap">
+      <div class="section-mark"><p class="eyebrow">Window rules</p></div>
+      <h2>Which windows should stay put?</h2>
+      <p class="sub">A music player might belong in every workspace. A checklist might need to stay on top of just one. Choose where the app belongs and how its windows appear.</p>
     <!-- DEMO-COLLECTION:floating:START -->
-    <div class="demo-gallery" data-count="3" aria-label="Window modes video collection" data-play-hint="Use the play control">
-      <div class="demo-gallery-heading"><p class="eyebrow">Explore the workflow</p>
+    <div class="demo-gallery" data-count="3" aria-label="Window modes video collection" data-play-hint="Press play to start">
+      <div class="demo-gallery-heading"><p class="eyebrow">Watch a task</p>
         <div class="demo-paging"><span class="demo-count" aria-live="polite">1 / 3</span>
           <button type="button" class="demo-prev" aria-label="Previous video">‹</button>
           <button type="button" class="demo-next" aria-label="Next video">›</button>
         </div>
       </div>
       <div class="demo-stage"><article class="demo-slide" id="demo-floating" aria-labelledby="tab-floating">
-          <video class="demo-video" controls muted playsinline preload="none" poster="floating.jpg?v=0eea340f7b97" aria-label="Keep a note above this workspace" style="aspect-ratio: 16 / 10">
-            <source src="floating.mp4?v=3f47d62d99cf" type="video/mp4" />
-            <a href="floating.mp4?v=3f47d62d99cf">Watch Keep a note above this workspace</a>
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Keep a checklist on top" style="aspect-ratio: 1920 / 1368; --film-cover: url('floating.jpg?v=7939f33636f4')">
+            <source src="floating.mp4?v=03cd959c1912" type="video/mp4" />
+            <a href="floating.mp4?v=03cd959c1912">Watch Keep a checklist on top</a>
           </video>
-          <p class="demo-description">Switch a note between Always on Top and tiled placement, and interact with its real controls.</p>
+          <p class="demo-description">Edit a checklist over the poster, tile it for more room, then put it back on top.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="floating.mp4?v=03cd959c1912#t=0.06" data-time="0.06"><span class="step-time">0:00</span><span class="step-text">Can I keep my checklist in sight?</span><span class="step-keys"><kbd>return</kbd></span></a></li><li><a class="demo-step" href="floating.mp4?v=03cd959c1912#t=6.29" data-time="6.29"><span class="step-time">0:06</span><span class="step-text">Switch to Tiled to give the checklist its own space.</span><span class="step-keys"><kbd>alt + cmd - return</kbd></span></a></li><li><a class="demo-step" href="floating.mp4?v=03cd959c1912#t=12.0" data-time="12.0"><span class="step-time">0:12</span><span class="step-text">Switch back and move the checklist where you want it.</span><span class="step-keys"><kbd>alt + cmd - return</kbd></span></a></li><li><a class="demo-step" href="floating.mp4?v=03cd959c1912#t=25.34" data-time="25.34"><span class="step-time">0:25</span><span class="step-text">Select the poster. The checklist stays on top.</span><span class="step-keys"></span></a></li></ol></details>
           <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces.apps.layout</code></a><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.toggleFloating</code></a></nav>
         </article><article class="demo-slide" id="demo-shared" aria-labelledby="tab-shared">
-          <video class="demo-video" controls muted playsinline preload="none" poster="shared.jpg?v=8008d2e1d994" aria-label="One status window across tasks" style="aspect-ratio: 16 / 10">
-            <source src="shared.mp4?v=58cc3d2e25d6" type="video/mp4" />
-            <a href="shared.mp4?v=58cc3d2e25d6">Watch One status window across tasks</a>
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Keep a status window visible" style="aspect-ratio: 1920 / 1368; --film-cover: url('shared.jpg?v=9bf42b879ab3')">
+            <source src="shared.mp4?v=8fa61d3c65ff" type="video/mp4" />
+            <a href="shared.mp4?v=8fa61d3c65ff">Watch Keep a status window visible</a>
           </video>
-          <p class="demo-description">A shared Always on Top window stays visible across workspaces.</p>
+          <p class="demo-description">A shared status panel stays above the design, the review, and a zoomed window.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="shared.mp4?v=8fa61d3c65ff#t=0.11" data-time="0.11"><span class="step-time">0:00</span><span class="step-text">Can one panel follow me across tasks?</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="shared.mp4?v=8fa61d3c65ff#t=2.37" data-time="2.37"><span class="step-time">0:02</span><span class="step-text">The shared panel stays visible when you switch to Review.</span><span class="step-keys"><kbd>ctrl + alt + shift - 2</kbd></span></a></li><li><a class="demo-step" href="shared.mp4?v=8fa61d3c65ff#t=5.77" data-time="5.77"><span class="step-time">0:05</span><span class="step-text">Always on Top keeps it above a zoomed window too.</span><span class="step-keys"><kbd>ctrl + alt - return</kbd> <kbd>ctrl + alt - return</kbd> <kbd>ctrl + alt + shift - 5</kbd></span></a></li></ol></details>
           <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#sharedapps"><code>sharedApps.layout</code></a><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts.toggleSharedFloating</code></a></nav>
         </article><article class="demo-slide" id="demo-unmanaged" aria-labelledby="tab-unmanaged">
-          <video class="demo-video" controls muted playsinline preload="none" poster="unmanaged.jpg?v=eca0423b6fdb" aria-label="Leave a window where you put it" style="aspect-ratio: 16 / 10">
-            <source src="unmanaged.mp4?v=4fb53311e87d" type="video/mp4" />
-            <a href="unmanaged.mp4?v=4fb53311e87d">Watch Leave a window where you put it</a>
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Leave a window in place" style="aspect-ratio: 1920 / 1368; --film-cover: url('unmanaged.jpg?v=4c4d2fdece03')">
+            <source src="unmanaged.mp4?v=af1e3f8f1b3a" type="video/mp4" />
+            <a href="unmanaged.mp4?v=af1e3f8f1b3a">Watch Leave a window in place</a>
           </video>
-          <p class="demo-description">Shared membership with normal stacking: the window keeps its position and size across tasks.</p>
+          <p class="demo-description">The shared panel stays where you put it. If another window covers it, use the window switcher to bring it forward.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="unmanaged.mp4?v=af1e3f8f1b3a#t=0.12" data-time="0.12"><span class="step-time">0:00</span><span class="step-text">What if I like this panel right where it is?</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="unmanaged.mp4?v=af1e3f8f1b3a#t=3.97" data-time="3.97"><span class="step-time">0:03</span><span class="step-text">Leave As Is preserves its size and position.</span><span class="step-keys"><kbd>ctrl + alt + shift - 3</kbd></span></a></li><li><a class="demo-step" href="unmanaged.mp4?v=af1e3f8f1b3a#t=7.56" data-time="7.56"><span class="step-time">0:07</span><span class="step-text">Use the window switcher to bring the shared panel back.</span><span class="step-keys"><kbd>alt - tab</kbd> <kbd>ctrl + alt + shift - 4</kbd> <kbd>alt - tab</kbd></span></a></li></ol></details>
           <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#sharedapps"><code>sharedApps.layout</code></a></nav>
         </article></div>
-      <div class="demo-tabs" role="tablist" aria-label="Choose a Window modes demonstration"><button class="demo-tab" type="button" role="tab" id="tab-floating" aria-controls="demo-floating" aria-selected="true" tabindex="0">
-          <span class="demo-thumb"><img src="floating.jpg?v=0eea340f7b97" loading="lazy" alt="" /><span class="demo-duration">0:29</span></span>
-          <span class="demo-tab-title">Keep a note above this workspace</span>
+      <div class="demo-tabs" role="tablist" aria-label="Choose a video about Window modes"><button class="demo-tab" type="button" role="tab" id="tab-floating" aria-controls="demo-floating" aria-selected="true" tabindex="0">
+          <span class="demo-thumb"><img src="floating.jpg?v=7939f33636f4" loading="lazy" alt="" /><span class="demo-duration">0:29</span></span>
+          <span class="demo-tab-title">Keep a checklist on top</span>
         </button><button class="demo-tab" type="button" role="tab" id="tab-shared" aria-controls="demo-shared" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="shared.jpg?v=8008d2e1d994" loading="lazy" alt="" /><span class="demo-duration">0:13</span></span>
-          <span class="demo-tab-title">One status window across tasks</span>
+          <span class="demo-thumb"><img src="shared.jpg?v=9bf42b879ab3" loading="lazy" alt="" /><span class="demo-duration">0:14</span></span>
+          <span class="demo-tab-title">Keep a status window visible</span>
         </button><button class="demo-tab" type="button" role="tab" id="tab-unmanaged" aria-controls="demo-unmanaged" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="unmanaged.jpg?v=eca0423b6fdb" loading="lazy" alt="" /><span class="demo-duration">0:18</span></span>
-          <span class="demo-tab-title">Leave a window where you put it</span>
+          <span class="demo-thumb"><img src="unmanaged.jpg?v=4c4d2fdece03" loading="lazy" alt="" /><span class="demo-duration">0:18</span></span>
+          <span class="demo-tab-title">Leave a window in place</span>
         </button></div>
     </div>
     <!-- DEMO-COLLECTION:floating:END -->
-    <div class="features">
-      <div class="feature">
-        <div class="ico">🪟</div>
-        <h3>Per-workspace or shared</h3>
-        <p>Keep an app on top in one workspace or add it to Shared Apps to keep it on top everywhere. Use one setting in the app or one shortcut anywhere.</p>
-      </div>
-      <div class="feature">
-        <div class="ico">🎯</div>
-        <h3>The real window, on demand</h3>
-        <p>Reach for an always-on-top window and Tatami hands you the actual window. Type, drag, and resize as usual. Focused windows stack by recency.</p>
-      </div>
-      <div class="feature">
-        <div class="ico">🛡️</div>
-        <h3>System protection stays on</h3>
-        <p>Tatami uses ScreenCaptureKit mirrors with Screen Recording permission instead of changing protected system settings. System Integrity Protection stays on.</p>
-      </div>
+      <p class="use-note">Leave As Is keeps the window’s size and position. You can still focus it and switch to it. Only Always on Top needs Screen Recording to show a live copy above the tiles.</p>
     </div>
-  </div>
-</section>
+  </section>
 
-<section id="guided-setup">
-  <div class="wrap">
-    <p class="eyebrow">Guided Setup</p>
-    <h2>Learn Tatami by using it.</h2>
-    <p class="sub">Start with an interactive Welcome walkthrough, organize your apps and workflow tags into workspaces, then practice live commands directly on your Mac with instant visual feedback. Nothing moves until you confirm.</p>
-    <!-- DEMO-COLLECTION:guided-setup:START -->
-    <div class="demo-gallery" data-count="3" aria-label="Guided Setup video collection" data-play-hint="Use the play control">
-      <div class="demo-gallery-heading"><p class="eyebrow">Explore the workflow</p>
-        <div class="demo-paging"><span class="demo-count" aria-live="polite">1 / 3</span>
-          <button type="button" class="demo-prev" aria-label="Previous video">‹</button>
-          <button type="button" class="demo-next" aria-label="Next video">›</button>
-        </div>
-      </div>
-      <div class="demo-stage"><article class="demo-slide" id="demo-guided-setup" aria-labelledby="tab-guided-setup">
-          <video class="demo-video" controls muted playsinline preload="none" poster="guided-setup.jpg?v=e1959c63dbf0" aria-label="Learn by doing" style="aspect-ratio: 16 / 10">
-            <source src="guided-setup.mp4?v=8212d3b8f3bd" type="video/mp4" />
-            <a href="guided-setup.mp4?v=8212d3b8f3bd">Watch Learn by doing</a>
-          </video>
-          <p class="demo-description">Explore the interactive Welcome preview, build workspaces from your apps, and practice live commands on your Mac.</p>
-          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts</code></a><a href="./configuration.html#settingsgestures"><code>settings.gestures</code></a></nav>
-        </article><article class="demo-slide" id="demo-settings-search" aria-labelledby="tab-settings-search">
-          <video class="demo-video" controls muted playsinline preload="none" poster="settings-search.jpg?v=b2ea2990c56c" aria-label="Find the setting you need" style="aspect-ratio: 16 / 10">
-            <source src="settings-search.mp4?v=c938191502a3" type="video/mp4" />
-            <a href="settings-search.mp4?v=c938191502a3">Watch Find the setting you need</a>
-          </video>
-          <p class="demo-description">Search Settings, then jump straight to the matching control.</p>
-          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingsfocus"><code>settings.focus</code></a></nav>
-        </article><article class="demo-slide" id="demo-ai-draft" aria-labelledby="tab-ai-draft">
-          <video class="demo-video" controls muted playsinline preload="none" poster="ai-draft.jpg?v=3c9c93c18433" aria-label="Review a suggested setup" style="aspect-ratio: 16 / 10">
-            <source src="ai-draft.mp4?v=bdef5f869ce1" type="video/mp4" />
-            <a href="ai-draft.mp4?v=bdef5f869ce1">Watch Review a suggested setup</a>
-          </video>
-          <p class="demo-description">Validate an example AI proposal with Stack Groups and a scratchpad, then apply it to the draft without touching your desktop.</p>
-          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces.apps</code></a><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces</code></a></nav>
-        </article></div>
-      <div class="demo-tabs" role="tablist" aria-label="Choose a Guided Setup demonstration"><button class="demo-tab" type="button" role="tab" id="tab-guided-setup" aria-controls="demo-guided-setup" aria-selected="true" tabindex="0">
-          <span class="demo-thumb"><img src="guided-setup.jpg?v=e1959c63dbf0" loading="lazy" alt="" /><span class="demo-duration">0:19</span></span>
-          <span class="demo-tab-title">Learn by doing</span>
-        </button><button class="demo-tab" type="button" role="tab" id="tab-settings-search" aria-controls="demo-settings-search" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="settings-search.jpg?v=b2ea2990c56c" loading="lazy" alt="" /><span class="demo-duration">0:18</span></span>
-          <span class="demo-tab-title">Find the setting you need</span>
-        </button><button class="demo-tab" type="button" role="tab" id="tab-ai-draft" aria-controls="demo-ai-draft" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="ai-draft.jpg?v=3c9c93c18433" loading="lazy" alt="" /><span class="demo-duration">0:19</span></span>
-          <span class="demo-tab-title">Review a suggested setup</span>
-        </button></div>
-    </div>
-    <!-- DEMO-COLLECTION:guided-setup:END -->
-    <div class="features">
-      <div class="feature">
-        <div class="ico">🧭</div>
-        <h3>Built around your setup</h3>
-        <p>Pick the apps you use most, group them into workspaces, Stack Groups, and scratchpads, and carry that setup straight into switching, tiling, Borrow, focus, and window-rule exercises.</p>
-      </div>
-      <div class="feature">
-        <div class="ico">🖥️</div>
-        <h3>Live practice on your Mac</h3>
-        <p>Step through animated previews and try real shortcuts, gestures, and drags directly with your open windows. Unconfigured features stay non-destructive with animated overviews.</p>
-      </div>
-      <div class="feature">
-        <div class="ico">✨</div>
-        <h3>Bring your preferred AI</h3>
-        <p>Generate a workspace proposal directly from a local coding agent (Codex, Claude Code, Antigravity), copy and paste a prompt with ChatGPT, Claude, or Gemini, or use on-device Apple Intelligence on supported Macs. Tatami shares app metadata and display geometry, never screen contents.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section-gray" id="automation">
-  <div class="wrap">
-    <p class="eyebrow">For power users</p>
-    <h2>Make your routine a command.</h2>
-    <p class="sub">Prepare a workspace with a script, connect another tool through hooks, or change your settings in a plain text file.</p>
+  <section class="story" id="automation">
+    <div class="wrap">
+      <div class="section-mark"><p class="eyebrow">Automation</p></div>
+      <h2>Use the terminal you already have.</h2>
+      <p class="sub">Use the same workspaces from native Settings, shortcuts, or the CLI. Edit the gaps in config.toml, or have a hook send your status bar the active workspace name.</p>
     <!-- DEMO-COLLECTION:automation:START -->
-    <div class="demo-gallery" data-count="3" aria-label="CLI and hooks video collection" data-play-hint="Use the play control">
-      <div class="demo-gallery-heading"><p class="eyebrow">Explore the workflow</p>
+    <div class="demo-gallery" data-count="3" aria-label="CLI and hooks video collection" data-play-hint="Press play to start">
+      <div class="demo-gallery-heading"><p class="eyebrow">Watch a task</p>
         <div class="demo-paging"><span class="demo-count" aria-live="polite">1 / 3</span>
           <button type="button" class="demo-prev" aria-label="Previous video">‹</button>
           <button type="button" class="demo-next" aria-label="Next video">›</button>
         </div>
       </div>
       <div class="demo-stage"><article class="demo-slide" id="demo-cli" aria-labelledby="tab-cli">
-          <video class="demo-video" controls muted playsinline preload="none" poster="cli.jpg?v=e2ded15215c5" aria-label="Build a focus session with the CLI" style="aspect-ratio: 16 / 10">
-            <source src="cli.mp4?v=4c91f85948d6" type="video/mp4" />
-            <a href="cli.mp4?v=4c91f85948d6">Watch Build a focus session with the CLI</a>
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Start from the terminal" style="aspect-ratio: 1920 / 1368; --film-cover: url('cli.jpg?v=1ed6d08ddecb')">
+            <source src="cli.mp4?v=af421ceab68d" type="video/mp4" />
+            <a href="cli.mp4?v=af421ceab68d">Watch Start from the terminal</a>
           </video>
-          <p class="demo-description">Inspect the real workspace list, then run a short script that activates, balances and borrows.</p>
+          <p class="demo-description">List your workspaces with the Tatami CLI. Run a script to open Design, balance the tiles, and borrow Notes.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="cli.mp4?v=af421ceab68d#t=0.05" data-time="0.05"><span class="step-time">0:00</span><span class="step-text">Can my start-of-day script arrange my windows too?</span><span class="step-keys"><kbd>return</kbd></span></a></li><li><a class="demo-step" href="cli.mp4?v=af421ceab68d#t=4.77" data-time="4.77"><span class="step-time">0:04</span><span class="step-text">List workspaces with the Tatami CLI.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="cli.mp4?v=af421ceab68d#t=6.78" data-time="6.78"><span class="step-time">0:06</span><span class="step-text">Our script opens Design, balances tiles, and borrows Notes.</span><span class="step-keys"><kbd>return</kbd></span></a></li></ol></details>
           <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts</code></a><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces</code></a></nav>
         </article><article class="demo-slide" id="demo-hooks" aria-labelledby="tab-hooks">
-          <video class="demo-video" controls muted playsinline preload="none" poster="hooks.jpg?v=4150af35f8c3" aria-label="Make workspace changes useful elsewhere" style="aspect-ratio: 16 / 10">
-            <source src="hooks.mp4?v=3a934cd823e0" type="video/mp4" />
-            <a href="hooks.mp4?v=3a934cd823e0">Watch Make workspace changes useful elsewhere</a>
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="React to workspace changes" style="aspect-ratio: 1920 / 1368; --film-cover: url('hooks.jpg?v=1e01f7f443cb')">
+            <source src="hooks.mp4?v=105b7085112e" type="video/mp4" />
+            <a href="hooks.mp4?v=105b7085112e">Watch React to workspace changes</a>
           </video>
-          <p class="demo-description">Hooks notify external tools when the workspace changes.</p>
+          <p class="demo-description">Follow live workspace and on-screen feedback events in a small status panel.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="hooks.mp4?v=105b7085112e#t=0.1" data-time="0.1"><span class="step-time">0:00</span><span class="step-text">How can my status bar tell which workspace is open?</span><span class="step-keys"><kbd>ctrl + alt + shift - 3</kbd></span></a></li><li><a class="demo-step" href="hooks.mp4?v=105b7085112e#t=2.47" data-time="2.47"><span class="step-time">0:02</span><span class="step-text">A hook passes the new workspace to this panel.</span><span class="step-keys"><kbd>ctrl + alt + shift - 5</kbd></span></a></li><li><a class="demo-step" href="hooks.mp4?v=105b7085112e#t=5.97" data-time="5.97"><span class="step-time">0:05</span><span class="step-text">The panel can also receive on-screen feedback events.</span><span class="step-keys"><kbd>ctrl + alt - return</kbd> <kbd>ctrl + alt - return</kbd> <kbd>ctrl + alt + cmd - n</kbd> <kbd>ctrl + alt + cmd - /</kbd></span></a></li></ol></details>
           <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#hooks"><code>hooks</code></a></nav>
         </article><article class="demo-slide" id="demo-configuration" aria-labelledby="tab-configuration">
-          <video class="demo-video" controls muted playsinline preload="none" poster="configuration.jpg?v=46eb9d6a044a" aria-label="Edit plain TOML, see a live change" style="aspect-ratio: 16 / 10">
-            <source src="configuration.mp4?v=e1ccb22de891" type="video/mp4" />
-            <a href="configuration.mp4?v=e1ccb22de891">Watch Edit plain TOML, see a live change</a>
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Edit config.toml" style="aspect-ratio: 1920 / 1368; --film-cover: url('configuration.jpg?v=bce8ef132f9d')">
+            <source src="configuration.mp4?v=ee865637643c" type="video/mp4" />
+            <a href="configuration.mp4?v=ee865637643c">Watch Edit config.toml</a>
           </video>
-          <p class="demo-description">Edit TOML to change window gaps while Tatami is running.</p>
+          <p class="demo-description">A helper edits gapInner in the live configuration. Compare a wide gap with a narrow one.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="configuration.mp4?v=ee865637643c#t=0.04" data-time="0.04"><span class="step-time">0:00</span><span class="step-text">Do I need to restart after editing TOML?</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="configuration.mp4?v=ee865637643c#t=2.54" data-time="2.54"><span class="step-time">0:02</span><span class="step-text">Set the gap between windows to 32.</span><span class="step-keys"><kbd>return</kbd></span></a></li><li><a class="demo-step" href="configuration.mp4?v=ee865637643c#t=5.84" data-time="5.84"><span class="step-time">0:05</span><span class="step-text">Change it back to 10 while Tatami is running.</span><span class="step-keys"><kbd>return</kbd></span></a></li></ol></details>
           <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingslayout"><code>settings.layout.gapInner</code></a><a href="./configuration.html#settingslayout"><code>settings.layout.gapOuter</code></a></nav>
         </article></div>
-      <div class="demo-tabs" role="tablist" aria-label="Choose a CLI and hooks demonstration"><button class="demo-tab" type="button" role="tab" id="tab-cli" aria-controls="demo-cli" aria-selected="true" tabindex="0">
-          <span class="demo-thumb"><img src="cli.jpg?v=e2ded15215c5" loading="lazy" alt="" /><span class="demo-duration">0:13</span></span>
-          <span class="demo-tab-title">Build a focus session with the CLI</span>
+      <div class="demo-tabs" role="tablist" aria-label="Choose a video about CLI and hooks"><button class="demo-tab" type="button" role="tab" id="tab-cli" aria-controls="demo-cli" aria-selected="true" tabindex="0">
+          <span class="demo-thumb"><img src="cli.jpg?v=1ed6d08ddecb" loading="lazy" alt="" /><span class="demo-duration">0:13</span></span>
+          <span class="demo-tab-title">Start from the terminal</span>
         </button><button class="demo-tab" type="button" role="tab" id="tab-hooks" aria-controls="demo-hooks" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="hooks.jpg?v=4150af35f8c3" loading="lazy" alt="" /><span class="demo-duration">0:17</span></span>
-          <span class="demo-tab-title">Make workspace changes useful elsewhere</span>
+          <span class="demo-thumb"><img src="hooks.jpg?v=1e01f7f443cb" loading="lazy" alt="" /><span class="demo-duration">0:18</span></span>
+          <span class="demo-tab-title">React to workspace changes</span>
         </button><button class="demo-tab" type="button" role="tab" id="tab-configuration" aria-controls="demo-configuration" aria-selected="false" tabindex="-1">
-          <span class="demo-thumb"><img src="configuration.jpg?v=46eb9d6a044a" loading="lazy" alt="" /><span class="demo-duration">0:18</span></span>
-          <span class="demo-tab-title">Edit plain TOML, see a live change</span>
+          <span class="demo-thumb"><img src="configuration.jpg?v=bce8ef132f9d" loading="lazy" alt="" /><span class="demo-duration">0:12</span></span>
+          <span class="demo-tab-title">Edit config.toml</span>
         </button></div>
     </div>
     <!-- DEMO-COLLECTION:automation:END -->
-    <div class="features">
-      <div class="feature"><div class="ico">⌘</div><h3>Start with a command</h3><p>Activate workspaces, arrange windows, and inspect your setup from a script.</p><a href="./cli.html">Explore the CLI ›</a></div>
-      <div class="feature"><div class="ico" aria-hidden="true"><svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="21" cy="5" r="3"></circle><path d="M21 8v12a7 7 0 0 1-14 0v-7l4 4"></path></svg></div><h3>Connect your tools</h3><p>Let another tool react when your workspace changes or an action produces feedback.</p><a href="./configuration.html#hooks">Explore hooks ›</a></div>
-      <div class="feature"><div class="ico">⚙</div><h3>Keep settings in a file</h3><p>Edit plain TOML and see supported settings update without restarting Tatami.</p><a href="./configuration.html">Read the configuration guide ›</a></div>
+      <div class="script-example">
+        <div>
+          <h3>Try the script from the demo</h3>
+          <p>Install the CLI in Settings → General. Replace Design and Notes with your workspace names. If you haven’t set a Borrow edge, press an arrow key when asked.</p>
+          <div class="guide-links">
+            <a href="./cli.html">See CLI commands</a>
+            <a href="./configuration.html">Read the configuration guide</a>
+          </div>
+        </div>
+        <pre><code>tatami workspace activate Design
+tatami layout balance
+tatami workspace borrow from Notes</code></pre>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="section-dark" id="download">
-  <div class="wrap">
-    <h2>Get Tatami.</h2>
-    <p class="sub">Download the stable release or install it with Homebrew. To try Nightly previews, open Settings → General → Updates in Tatami.</p>
-    <div class="cta">
-      <a class="btn btn-primary download-link" href="https://github.com/PangMo5/Tatami/releases/download/v__VERSION__/Tatami-__VERSION__.dmg">Download for macOS</a>
-      <a class="btn btn-link" href="./releases.html">Release notes&nbsp;&rsaquo;</a>
-      <a class="btn btn-link" href="https://github.com/PangMo5/Tatami">View on GitHub&nbsp;&rsaquo;</a>
+  <section class="story" id="guided-setup">
+    <div class="wrap">
+      <div class="section-mark"><p class="eyebrow">Guided Setup</p></div>
+      <h2>Start with an AI draft.</h2>
+      <p class="sub">Pick a few apps and how you like to work. Ask Codex, Claude Code, or Antigravity for a draft. Review it first and add more workspaces as you go.</p>
+    <!-- DEMO-COLLECTION:guided-setup:START -->
+    <div class="demo-gallery" data-count="5" aria-label="Guided Setup video collection" data-play-hint="Press play to start">
+      <div class="demo-gallery-heading"><p class="eyebrow">Watch a task</p>
+        <div class="demo-paging"><span class="demo-count" aria-live="polite">1 / 5</span>
+          <button type="button" class="demo-prev" aria-label="Previous video">‹</button>
+          <button type="button" class="demo-next" aria-label="Next video">›</button>
+        </div>
+      </div>
+      <div class="demo-stage"><article class="demo-slide" id="demo-ai-start" aria-labelledby="tab-ai-start">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Start with your AI tool" style="aspect-ratio: 1920 / 1368; --film-cover: url('ai-start.jpg?v=1d6cb5479bfd')">
+            <source src="ai-start.mp4?v=e5a09a79fe13" type="video/mp4" />
+            <a href="ai-start.mp4?v=e5a09a79fe13">Watch Start with your AI tool</a>
+          </video>
+          <p class="demo-description">Pick three apps to plan two workspaces. Keep your references beside your draft and give the design its own space. The Codex CLI uses a sample reply from a local test server. No AI service is contacted.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="ai-start.mp4?v=e5a09a79fe13#t=0.03" data-time="0.03"><span class="step-time">0:00</span><span class="step-text">Which three apps do you reach for most?</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="ai-start.mp4?v=e5a09a79fe13#t=4.84" data-time="4.84"><span class="step-time">0:04</span><span class="step-text">Choose Writing &amp; Research.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="ai-start.mp4?v=e5a09a79fe13#t=10.03" data-time="10.03"><span class="step-time">0:10</span><span class="step-text">Ask Codex to suggest workspaces.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="ai-start.mp4?v=e5a09a79fe13#t=12.73" data-time="12.73"><span class="step-time">0:12</span><span class="step-text">Keep your sources beside the draft.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="ai-start.mp4?v=e5a09a79fe13#t=14.38" data-time="14.38"><span class="step-time">0:14</span><span class="step-text">The design gets a workspace of its own.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="ai-start.mp4?v=e5a09a79fe13#t=20.82" data-time="20.82"><span class="step-time">0:20</span><span class="step-text">Accept the draft. Your windows stay put.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="ai-start.mp4?v=e5a09a79fe13#t=27.38" data-time="27.38"><span class="step-time">0:27</span><span class="step-text">Start practice to see your windows move into place.</span><span class="step-keys"></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces.apps</code></a></nav>
+        </article><article class="demo-slide" id="demo-guided-setup" aria-labelledby="tab-guided-setup">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Try sample windows" style="aspect-ratio: 1920 / 1368; --film-cover: url('guided-setup.jpg?v=54cd8977561f')">
+            <source src="guided-setup.mp4?v=ed81460010ab" type="video/mp4" />
+            <a href="guided-setup.mp4?v=ed81460010ab">Watch Try sample windows</a>
+          </video>
+          <p class="demo-description">Preview Borrow, review your workspaces, and decide when to practice with your open windows.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="guided-setup.mp4?v=ed81460010ab#t=0.11" data-time="0.11"><span class="step-time">0:00</span><span class="step-text">Can I try this without moving my windows?</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="guided-setup.mp4?v=ed81460010ab#t=4.03" data-time="4.03"><span class="step-time">0:04</span><span class="step-text">Only the sample windows move in this preview.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="guided-setup.mp4?v=ed81460010ab#t=6.62" data-time="6.62"><span class="step-time">0:06</span><span class="step-text">Check which apps belong together.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="guided-setup.mp4?v=ed81460010ab#t=10.37" data-time="10.37"><span class="step-time">0:10</span><span class="step-text">Once you start live practice, changes save automatically.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="guided-setup.mp4?v=ed81460010ab#t=17.21" data-time="17.21"><span class="step-time">0:17</span><span class="step-text">Try the shortcut with your own windows.</span><span class="step-keys"><kbd>ctrl + alt - s</kbd></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingsshortcuts"><code>settings.shortcuts</code></a><a href="./configuration.html#settingsgestures"><code>settings.gestures</code></a></nav>
+        </article><article class="demo-slide" id="demo-first-workspaces" aria-labelledby="tab-first-workspaces">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Set up two workspaces by hand" style="aspect-ratio: 1920 / 1368; --film-cover: url('first-workspaces.jpg?v=60b4a779e687')">
+            <source src="first-workspaces.mp4?v=b24e0354e0f6" type="video/mp4" />
+            <a href="first-workspaces.mp4?v=b24e0354e0f6">Watch Set up two workspaces by hand</a>
+          </video>
+          <p class="demo-description">Start with one app per workspace. Give your editor the whole screen when you write and switch to a separate workspace for design review.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="first-workspaces.mp4?v=b24e0354e0f6#t=0.06" data-time="0.06"><span class="step-time">0:00</span><span class="step-text">Want the whole screen for writing?</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="first-workspaces.mp4?v=b24e0354e0f6#t=5.54" data-time="5.54"><span class="step-time">0:05</span><span class="step-text">Put the editor in Write.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="first-workspaces.mp4?v=b24e0354e0f6#t=8.98" data-time="8.98"><span class="step-time">0:08</span><span class="step-text">Give the design a workspace of its own.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="first-workspaces.mp4?v=b24e0354e0f6#t=17.7" data-time="17.7"><span class="step-time">0:17</span><span class="step-text">Two workspaces, one app in each.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="first-workspaces.mp4?v=b24e0354e0f6#t=23.99" data-time="23.99"><span class="step-time">0:23</span><span class="step-text">Tatami arranges the windows once you agree to practice.</span><span class="step-keys"></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces.apps</code></a></nav>
+        </article><article class="demo-slide" id="demo-settings-search" aria-labelledby="tab-settings-search">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Find a setting" style="aspect-ratio: 1920 / 1368; --film-cover: url('settings-search.jpg?v=b68cd3f6469f')">
+            <source src="settings-search.mp4?v=da4f74943fa1" type="video/mp4" />
+            <a href="settings-search.mp4?v=da4f74943fa1">Watch Find a setting</a>
+          </video>
+          <p class="demo-description">Search for MFF or a workspace action and jump to the control you need.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="settings-search.mp4?v=da4f74943fa1#t=0.15" data-time="0.15"><span class="step-time">0:00</span><span class="step-text">Remember the shortcut, but not where to change it?</span><span class="step-keys"><kbd>cmd - f</kbd></span></a></li><li><a class="demo-step" href="settings-search.mp4?v=da4f74943fa1#t=2.06" data-time="2.06"><span class="step-time">0:02</span><span class="step-text">Search for MFF to find Mouse Follows Focus.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="settings-search.mp4?v=da4f74943fa1#t=4.99" data-time="4.99"><span class="step-time">0:04</span><span class="step-text">Choose a result to jump straight to its shortcut.</span><span class="step-keys"><kbd>cmd - f</kbd> <kbd>cmd - a</kbd></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#settingsfocus"><code>settings.focus</code></a></nav>
+        </article><article class="demo-slide" id="demo-ai-draft" aria-labelledby="tab-ai-draft">
+          <video class="demo-video" controls muted playsinline preload="none" aria-label="Use an existing AI conversation" style="aspect-ratio: 1920 / 1368; --film-cover: url('ai-draft.jpg?v=124b9f1f0e57')">
+            <source src="ai-draft.mp4?v=5a6034dd365f" type="video/mp4" />
+            <a href="ai-draft.mp4?v=5a6034dd365f">Watch Use an existing AI conversation</a>
+          </video>
+          <p class="demo-description">Copy the prompt into a chat that already knows your project. Paste a sample reply to review stacks and a scratchpad. This demo sends nothing to a service.</p>
+          <div class="demo-problem" hidden>
+  <span role="status">The video couldn’t load. You can still read the steps and shortcuts below.</span>
+  <button type="button" class="demo-retry">Try Again</button>
+</div>
+<details class="demo-walkthrough"><summary>Steps and shortcuts</summary><ol><li><a class="demo-step" href="ai-draft.mp4?v=5a6034dd365f#t=0.14" data-time="0.14"><span class="step-time">0:00</span><span class="step-text">Already talking to AI about this project?</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="ai-draft.mp4?v=5a6034dd365f#t=6.98" data-time="6.98"><span class="step-time">0:06</span><span class="step-text">Ask for more room for your main window.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="ai-draft.mp4?v=5a6034dd365f#t=11.1" data-time="11.1"><span class="step-time">0:11</span><span class="step-text">Copy the prompt for that conversation.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="ai-draft.mp4?v=5a6034dd365f#t=15.97" data-time="15.97"><span class="step-time">0:15</span><span class="step-text">Paste a sample JSON response.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="ai-draft.mp4?v=5a6034dd365f#t=18.65" data-time="18.65"><span class="step-time">0:18</span><span class="step-text">Review the workspaces, stacks, and scratchpad.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="ai-draft.mp4?v=5a6034dd365f#t=22.5" data-time="22.5"><span class="step-time">0:22</span><span class="step-text">Confirm before replacing your draft.</span><span class="step-keys"></span></a></li><li><a class="demo-step" href="ai-draft.mp4?v=5a6034dd365f#t=27.71" data-time="27.71"><span class="step-time">0:27</span><span class="step-text">Your draft is ready. Your windows are still in place.</span><span class="step-keys"></span></a></li></ol></details>
+          <nav class="demo-settings" aria-label="Related settings"><span>Related settings</span><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces.apps</code></a><a href="./configuration.html#profiles-and-workspaces"><code>profiles.workspaces</code></a></nav>
+        </article></div>
+      <div class="demo-tabs" role="tablist" aria-label="Choose a video about Guided Setup"><button class="demo-tab" type="button" role="tab" id="tab-ai-start" aria-controls="demo-ai-start" aria-selected="true" tabindex="0">
+          <span class="demo-thumb"><img src="ai-start.jpg?v=1d6cb5479bfd" loading="lazy" alt="" /><span class="demo-duration">0:32</span></span>
+          <span class="demo-tab-title">Start with your AI tool</span>
+        </button><button class="demo-tab" type="button" role="tab" id="tab-guided-setup" aria-controls="demo-guided-setup" aria-selected="false" tabindex="-1">
+          <span class="demo-thumb"><img src="guided-setup.jpg?v=54cd8977561f" loading="lazy" alt="" /><span class="demo-duration">0:22</span></span>
+          <span class="demo-tab-title">Try sample windows</span>
+        </button><button class="demo-tab" type="button" role="tab" id="tab-first-workspaces" aria-controls="demo-first-workspaces" aria-selected="false" tabindex="-1">
+          <span class="demo-thumb"><img src="first-workspaces.jpg?v=60b4a779e687" loading="lazy" alt="" /><span class="demo-duration">0:29</span></span>
+          <span class="demo-tab-title">Set up two workspaces by hand</span>
+        </button><button class="demo-tab" type="button" role="tab" id="tab-settings-search" aria-controls="demo-settings-search" aria-selected="false" tabindex="-1">
+          <span class="demo-thumb"><img src="settings-search.jpg?v=b68cd3f6469f" loading="lazy" alt="" /><span class="demo-duration">0:13</span></span>
+          <span class="demo-tab-title">Find a setting</span>
+        </button><button class="demo-tab" type="button" role="tab" id="tab-ai-draft" aria-controls="demo-ai-draft" aria-selected="false" tabindex="-1">
+          <span class="demo-thumb"><img src="ai-draft.jpg?v=124b9f1f0e57" loading="lazy" alt="" /><span class="demo-duration">0:30</span></span>
+          <span class="demo-tab-title">Use an existing AI conversation</span>
+        </button></div>
     </div>
-    <div class="brew">
-      <code id="brew-cmd-2">brew install --cask pangmo5/tap/tatami</code>
-      <button data-copy-command="brew install --cask pangmo5/tap/tatami" data-copied-label="Copied" data-copy-error="Select and copy the command">Copy</button>
+    <!-- DEMO-COLLECTION:guided-setup:END -->
+      <div class="setup-answers">
+        <details><summary>When do my windows move?</summary>
+          <p>Sample windows stay inside Guided Setup. Live practice asks first and needs Accessibility access. Once you start, Tatami can open, hide, and arrange apps. Workspace and shortcut edits save immediately.</p>
+        </details>
+        <details><summary>Which AI tool can I use?</summary>
+          <p>With an installed CLI, choose Codex, Claude Code, or Antigravity to request a draft directly. To keep the context of an existing conversation, copy the prompt into that chat and paste the reply back into Tatami.</p>
+          <p>You can also use Apple Intelligence on a supported Mac or set up workspaces by hand.</p>
+        </details>
+        <details><summary>What goes into the prompt?</summary>
+          <p>The prompt can include app names, bundle IDs, app roles, display names, available screen sizes, window counts and sizes, your tags, and any note you enter. Pick specific apps to limit the list.</p>
+          <p>Tatami does not capture window titles or screenshots for the prompt. A CLI may send the prompt to its provider. To check the text first, copy it and read it before pasting it into a chat.</p>
+        </details>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+
+  <section class="get" id="download">
+    <div class="wrap">
+      <h2>Set up your first workspace.</h2>
+      <p>Download Tatami or install it with Homebrew.</p>
+      <div class="cta">
+          <a class="btn btn-primary download-link" href="https://github.com/PangMo5/Tatami/releases/download/v__VERSION__/Tatami-__VERSION__.dmg">Download for macOS</a>
+          <a class="btn btn-link" href="./releases.html">Release notes&nbsp;&rsaquo;</a>
+        </div>
+        <div class="brew">
+          <code id="brew-cmd-2">brew install --cask pangmo5/tap/tatami</code>
+          <button type="button" aria-live="polite" data-copy-command="brew install --cask pangmo5/tap/tatami" data-copied-label="Copied" data-copy-error="Select the command to copy it manually.">Copy</button>
+        </div>
+    </div>
+  </section>
+</main>
 
 <footer>
   <div class="footer-inner">
@@ -676,10 +803,8 @@
   </div>
 </footer>
 
-
-
 <script>
-  // Point the download buttons + version label at the latest GitHub release.
+  // Prefer the latest published stable build when it is available.
   // The build-time values stay as a no-JS / offline fallback.
   (async () => {
     try {
@@ -702,7 +827,6 @@
     } catch (e) { /* keep the static fallback */ }
   })();
 </script>
-
 
 <script src="./demos.js" defer></script>
 <script src="./site.js" defer></script>

@@ -1,7 +1,7 @@
 {
   "name": "layouts",
-  "title": "Shape the layout from the keyboard",
-  "summary": "Balance the current arrangement or reset the layout from the keyboard.",
+  "title": "Balance or reset?",
+  "summary": "Swap two windows, change the split, then compare Balance with Reset Layout.",
   "requires": {
     "displays": 1
   },
@@ -70,19 +70,19 @@
   "steps": [
     {
       "kind": "chapter",
-      "text": "LAYOUT CONTROLS"
+      "text": "Layout shortcuts"
     },
     {
       "kind": "caption",
-      "text": "Swap the focused window with the window beside it."
-    },
-    {
-      "kind": "beat",
-      "ms": 1300
+      "text": "How do I resize windows without losing a split?"
     },
     {
       "kind": "saveLayout",
       "text": "home"
+    },
+    {
+      "kind": "beat",
+      "ms": 330
     },
     {
       "kind": "key",
@@ -102,7 +102,7 @@
     },
     {
       "kind": "caption",
-      "text": "Switch between left/right and top/bottom splits."
+      "text": "Swap the windows, then put one above the other."
     },
     {
       "kind": "key",
@@ -110,11 +110,11 @@
     },
     {
       "kind": "beat",
-      "ms": 1500
+      "ms": 1380
     },
     {
       "kind": "caption",
-      "text": "Grow the focused tile along its current split."
+      "text": "Give one window more room."
     },
     {
       "kind": "saveLayout",
@@ -131,11 +131,11 @@
     },
     {
       "kind": "beat",
-      "ms": 1000
+      "ms": 720
     },
     {
       "kind": "caption",
-      "text": "Balance makes the rows equal and keeps them stacked."
+      "text": "Balance keeps the rows and evens out their heights."
     },
     {
       "kind": "saveLayout",
@@ -155,11 +155,11 @@
     },
     {
       "kind": "beat",
-      "ms": 1800
+      "ms": 1190
     },
     {
       "kind": "caption",
-      "text": "Reset puts the tiles side by side again."
+      "text": "Reset rebuilds the layout in the current tile order."
     },
     {
       "kind": "key",
@@ -171,7 +171,7 @@
     },
     {
       "kind": "beat",
-      "ms": 2000
+      "ms": 1510
     }
   ],
   "openingApps": [

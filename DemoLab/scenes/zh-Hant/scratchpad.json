@@ -39,7 +39,11 @@
     },
     {
       "kind" : "caption",
-      "text" : "暫存工作空間只會在借用時開啟。"
+      "text" : "兩個螢幕都能用同一份清單嗎？"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 340
     },
     {
       "chord" : "ctrl + alt + cmd - n",
@@ -55,6 +59,10 @@
       "kind" : "waitWindows"
     },
     {
+      "kind" : "caption",
+      "text" : "叫出暫存區，記下一件待辦事項。"
+    },
+    {
       "app" : "Notes",
       "identifier" : "notes.newTask",
       "kind" : "click"
@@ -63,7 +71,7 @@
       "app" : "Notes",
       "kind" : "typeText",
       "ms" : 45,
-      "text" : "比較三種配色方向。"
+      "text" : "列印路線圖"
     },
     {
       "chord" : "return",
@@ -72,11 +80,11 @@
     {
       "field" : "lastTask",
       "kind" : "expectStory",
-      "value" : "比較三種配色方向。"
+      "value" : "列印路線圖"
     },
     {
       "kind" : "caption",
-      "text" : "將游標移到其他顯示器，再按同一快速鍵。"
+      "text" : "把游標移到另一部顯示器上，再按一次快速鍵。"
     },
     {
       "app" : "Docs",
@@ -104,12 +112,12 @@
     },
     {
       "kind" : "caption",
-      "text" : "同一便箋移到這裡，原工作空間還原先前的配置。"
+      "text" : "便條移到另一個螢幕，原本的視窗也隨之展開。"
     },
     {
       "field" : "lastTask",
       "kind" : "expectStory",
-      "value" : "比較三種配色方向。"
+      "value" : "列印路線圖"
     },
     {
       "kind" : "beat",
@@ -138,7 +146,7 @@
     {
       "field" : "lastTask",
       "kind" : "expectStory",
-      "value" : "比較三種配色方向。"
+      "value" : "列印路線圖"
     },
     {
       "kind" : "beat",
@@ -165,6 +173,6 @@
       "ms" : 1000
     }
   ],
-  "summary" : "使用同一快速鍵，將保留內容的便箋帶到其他顯示器。",
-  "title" : "隨時叫出的暫存區"
+  "summary" : "在游標所在的螢幕上叫出暫存區。剛記下的待辦事項也會一起移動。",
+  "title" : "兩部顯示器共用一份便條"
 }

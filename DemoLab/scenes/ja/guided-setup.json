@@ -8,6 +8,14 @@
       "kind" : "clearOverlay"
     },
     {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
       "kind" : "prepareSettings"
     },
     {
@@ -31,24 +39,63 @@
     {
       "app" : "Tatami",
       "kind" : "closeWindow"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "text:サンプル画面",
+      "kind" : "scroll",
+      "pixels" : -175
+    },
+    {
+      "kind" : "beat",
+      "ms" : 300
     }
   ],
   "steps" : [
     {
       "kind" : "chapter",
-      "text" : "使いながら設定"
+      "text" : "ガイド設定"
     },
     {
       "kind" : "caption",
-      "text" : "まずは対話式のようこそプレビューで Tatami の基本の流れを確認します。"
+      "text" : "自分のウインドウを動かさずに試せる？"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:チャプターを選ぶ",
+      "kind" : "click"
     },
     {
       "kind" : "beat",
-      "ms" : 3400
+      "ms" : 640
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "button:借りる",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:借りる",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1160
     },
     {
       "kind" : "caption",
-      "text" : "開いているアプリや作業タグ、任意の AI 提案からワークスペースを組み立てます。"
+      "text" : "プレビューで動くのはサンプルだけです。"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2580
+    },
+    {
+      "kind" : "caption",
+      "text" : "一緒に使うアプリがまとまっているか確認します。"
     },
     {
       "activate" : false,
@@ -58,11 +105,11 @@
     },
     {
       "kind" : "beat",
-      "ms" : 2200
+      "ms" : 2740
     },
     {
       "kind" : "caption",
-      "text" : "開いている実際のウインドウで練習する前に、必ず確認を求めます。"
+      "text" : "同意して練習を始めると、変更はその都度保存されます。"
     },
     {
       "activate" : false,
@@ -78,7 +125,7 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1500
+      "ms" : 2650
     },
     {
       "activate" : false,
@@ -88,11 +135,11 @@
     },
     {
       "kind" : "beat",
-      "ms" : 2400
+      "ms" : 1540
     },
     {
       "kind" : "caption",
-      "text" : "お使いの Mac で実際の操作を試し、前後の変化をその場で確認できます。"
+      "text" : "表示されたショートカットで実際のウインドウを並べ替えます。"
     },
     {
       "app" : "Tatami",
@@ -116,9 +163,9 @@
     },
     {
       "kind" : "beat",
-      "ms" : 2800
+      "ms" : 2030
     }
   ],
-  "summary" : "対話式のようこそプレビューで流れをつかみ、自分のアプリでワークスペースを作って Mac で実践できます。",
-  "title" : "使いながら覚える"
+  "summary" : "サンプルで「借りる」を確認します。ワークスペースを見直してから、自分のウインドウで練習するか選べます。",
+  "title" : "サンプルで試す"
 }

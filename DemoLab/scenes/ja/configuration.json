@@ -1,170 +1,185 @@
 {
-  "name": "configuration",
-  "title": "TOML を編集して、その場で確認する",
-  "summary": "Tatami の起動中に TOML を編集して、ウインドウの間隔を変えられます。",
-  "requires": {
-    "displays": 1
+  "name" : "configuration",
+  "openingApps" : [
+    "Terminal",
+    "Editor",
+    "Canvas"
+  ],
+  "requires" : {
+    "displays" : 1
   },
-  "setup": [
+  "setup" : [
     {
-      "kind": "clearOverlay"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Editor",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Build",
-      "profile": "Laptop"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Code"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
-        "Terminal"
-      ]
+      "apps" : [
+        "Terminal",
+        "Editor",
+        "Canvas"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "activateApp",
-      "app": "Terminal"
+      "app" : "Terminal",
+      "kind" : "activateApp"
     },
     {
-      "kind": "cli",
-      "args": [
+      "chord" : "ctrl + alt - left",
+      "kind" : "key"
+    },
+    {
+      "app" : "Terminal",
+      "kind" : "expectPlacement",
+      "target" : "Editor",
+      "value" : "left"
+    },
+    {
+      "app" : "Terminal",
+      "kind" : "expectPlacement",
+      "target" : "Canvas",
+      "value" : "left"
+    },
+    {
+      "args" : [
         "layout",
         "balance"
-      ]
+      ],
+      "kind" : "cli"
     },
     {
-      "kind": "beat",
-      "ms": 1800
+      "kind" : "beat",
+      "ms" : 1900
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "narrow"
     }
   ],
-  "steps": [
+  "steps" : [
     {
-      "kind": "chapter",
-      "text": "TOML / その場で反映"
+      "kind" : "chapter",
+      "text" : "設定の再読み込み"
     },
     {
-      "kind": "caption",
-      "text": "Tatami の起動中に TOML を編集して、ウインドウの間隔を変えられます。"
+      "kind" : "caption",
+      "text" : "TOMLを編集するたびに再起動が必要？"
     },
     {
-      "kind": "click",
-      "app": "Terminal",
-      "identifier": "terminal.command"
+      "app" : "Terminal",
+      "identifier" : "terminal.command",
+      "kind" : "click"
     },
     {
-      "kind": "typeText",
-      "app": "Terminal",
-      "text": "set-spacing 32",
-      "ms": 65
+      "app" : "Terminal",
+      "kind" : "typeText",
+      "ms" : 65,
+      "text" : "set-spacing 32"
     },
     {
-      "kind": "key",
-      "chord": "return"
+      "kind" : "caption",
+      "text" : "ウインドウの間隔を32に広げます。"
     },
     {
-      "kind": "expectCommand",
-      "text": "set-spacing 32",
-      "code": 0
+      "chord" : "return",
+      "kind" : "key"
     },
     {
-      "kind": "beat",
-      "ms": 1500
+      "code" : 0,
+      "kind" : "expectCommand",
+      "text" : "set-spacing 32"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
+      "kind" : "expectLayoutChanged",
+      "text" : "narrow"
     },
     {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
+      "apps" : [
+        "Terminal",
+        "Editor",
+        "Canvas"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
+      "kind" : "beat",
+      "ms" : 1280
     },
     {
-      "kind": "beat",
-      "ms": 1600
+      "kind" : "saveLayout",
+      "text" : "wide"
     },
     {
-      "kind": "caption",
-      "text": "対応している設定は、再起動せずに自動で反映されます。"
+      "kind" : "caption",
+      "text" : "Tatamiを起動したまま10に戻します。"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 4"
+      "app" : "Terminal",
+      "identifier" : "terminal.command",
+      "kind" : "click"
     },
     {
-      "kind": "waitWorkspace",
-      "workspace": "Build"
+      "app" : "Terminal",
+      "kind" : "typeText",
+      "ms" : 65,
+      "text" : "set-spacing 10"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
-        "Terminal"
-      ]
+      "chord" : "return",
+      "kind" : "key"
     },
     {
-      "kind": "click",
-      "app": "Terminal",
-      "identifier": "terminal.command"
+      "code" : 0,
+      "kind" : "expectCommand",
+      "text" : "set-spacing 10"
     },
     {
-      "kind": "typeText",
-      "app": "Terminal",
-      "text": "set-spacing 10",
-      "ms": 65
+      "kind" : "expectLayoutChanged",
+      "text" : "wide"
     },
     {
-      "kind": "key",
-      "chord": "return"
+      "apps" : [
+        "Terminal",
+        "Editor",
+        "Canvas"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "expectCommand",
-      "text": "set-spacing 10",
-      "code": 0
+      "kind" : "assertLayout",
+      "text" : "narrow"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1600
+      "kind" : "beat",
+      "ms" : 1530
     }
   ],
-  "openingApps": [
-    "Terminal"
-  ]
+  "summary" : "スクリプトでconfig.tomlのgapInnerを書き換え、ウインドウの間隔を比較します。",
+  "title" : "config.toml を編集する"
 }

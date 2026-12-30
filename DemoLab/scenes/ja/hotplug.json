@@ -1,127 +1,139 @@
 {
-  "name": "hotplug",
-  "title": "画面に合わせて環境を切り替える",
-  "summary": "2 台目を接続すると Desk プロファイルに切り替わります。外すと Laptop の配置に戻ります。",
-  "requires": {
-    "displays": 1
-  },
-  "setup": [
-    {
-      "kind": "clearOverlay"
-    },
-    {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "cli",
-      "args": [
-        "layout",
-        "balance"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "画面に合わせたプロファイル"
-    },
-    {
-      "kind": "caption",
-      "text": "2 台目を接続すると、2 画面用の条件でプロファイルが自動切り替えされます。"
-    },
-    {
-      "kind": "beat",
-      "ms": 1400
-    },
-    {
-      "kind": "saveLayout",
-      "text": "home"
-    },
-    {
-      "kind": "virtualDisplay",
-      "connected": true
-    },
-    {
-      "kind": "waitProfile",
-      "profile": "Desk",
-      "timeoutMs": 12000
-    },
-    {
-      "kind": "expectHook",
-      "field": "profile",
-      "value": "Desk"
-    },
-    {
-      "kind": "beat",
-      "ms": 2500
-    },
-    {
-      "kind": "caption",
-      "text": "接続を外すと、1 画面用のプロファイルに自動で戻ります。"
-    },
-    {
-      "kind": "virtualDisplay",
-      "connected": false
-    },
-    {
-      "kind": "waitProfile",
-      "profile": "Laptop",
-      "timeoutMs": 12000
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "assertLayout",
-      "text": "home"
-    },
-    {
-      "kind": "beat",
-      "ms": 2000
-    }
-  ],
-  "openingApps": [
+  "captureSecondary" : true,
+  "name" : "hotplug",
+  "openingApps" : [
     "Canvas",
     "Docs"
   ],
-  "captureSecondary": true
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "args" : [
+        "layout",
+        "balance"
+      ],
+      "kind" : "cli"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "ディスプレイの条件"
+    },
+    {
+      "kind" : "caption",
+      "text" : "デスクに戻るたびに、また並べ直す？"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 730
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "home"
+    },
+    {
+      "connected" : true,
+      "kind" : "virtualDisplay"
+    },
+    {
+      "kind" : "waitProfile",
+      "profile" : "Desk",
+      "timeoutMs" : 12000
+    },
+    {
+      "field" : "profile",
+      "kind" : "expectHook",
+      "value" : "Desk"
+    },
+    {
+      "kind" : "caption",
+      "text" : "2画面になるとデスク用のプロファイルに切り替わります。"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 3300
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "expectDisplayTiles",
+      "text" : "home"
+    },
+    {
+      "kind" : "caption",
+      "text" : "ディスプレイを外すと、ノートパソコンの配置に戻ります。"
+    },
+    {
+      "connected" : false,
+      "kind" : "virtualDisplay"
+    },
+    {
+      "kind" : "waitProfile",
+      "profile" : "Laptop",
+      "timeoutMs" : 12000
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2210
+    }
+  ],
+  "summary" : "テスト用Macに仮想ディスプレイを接続します。画面の数に応じてプロファイルが切り替わり、外すと元の配置に戻ります。",
+  "title" : "ディスプレイの接続と取り外し"
 }

@@ -1,16 +1,17 @@
 # Recording in a Tart VM
 
 The dedicated `tatami-demo` guest isolates personal windows, preferences and
-permissions from the shoot. Current captures use macOS 26.6.2, a fixed
+permissions from the shoot. The project walkthroughs use macOS 27.2.1, a fixed
 1920×1200 primary display, the installed Tatami app, and eight fixture apps.
 A guest-side virtual display provides a second real screen; see
 [MULTI-DISPLAY.md](MULTI-DISPLAY.md).
 
 ## Prepare the guest
 
-The host needs Apple silicon, Xcode 27.2 with Swift 6.4 and Tart with `exec` support. The guest
-needs the Tart agent, Command Line Tools and a copy of Tatami. Run host commands
-from the repository root; guest commands use `~/DemoLab`.
+The host needs Apple silicon, Xcode 27.2 with Swift 6.4, and Tart with `exec`
+support. The guest needs the Tart agent, Command Line Tools, and a copy of
+Tatami. Run host commands from the repository root in a mise shell. The
+examples assume `~/DemoLab` on the guest.
 
 ```sh
 swift build --package-path Tools -c release
@@ -42,6 +43,15 @@ Tatami's mirroring permission.
 
 ## Record an explicit batch
 
+For `ai-start`, put the official `codex` executable on the recording guest's
+PATH. This scene needs direct launch and the [loopback example](../README.md#a-small-set-of-useful-apps)
+provided by `tatami-tools capture`. Leave personal accounts out of the guest.
+Check that the guest and Tatami resolve the same Codex executable. The
+driver verifies the isolated launch and locates the button by its executable
+path so a change in the account badge cannot redirect a click.
+Record `ai-draft` in a separate batch without a detected CLI or an available
+Apple Intelligence model so the existing conversation controls are visible.
+
 ```sh
 # Host: sync current sources and rebuild in the guest.
 Tools/.build/release/tatami-tools vm-sync
@@ -62,11 +72,16 @@ Tools/.build/release/tatami-tools export --takes DemoLab/recordings/review-batch
 Use `--scenes tour cli desk` to rehearse a subset. Capture never overwrites an
 existing take. `--continue-on-error` preserves failures, cleans between scenes,
 and exits nonzero if any scene failed. `capture-report.json` names every result.
-Only passed takes matching the current scene bytes can enter the exporter.
+The exporter checks a passed take against the scene frozen at capture time.
+You can revise a title, summary, or existing caption or chapter text. Record
+a new take if the UI, typed input, actions, assertions, or timing changes.
 
-Avoid heavy host encoding or compilation while recording. The VM and host
-share CPU resources, and dropped frames are measured per display. Encode after
-the capture finishes.
+Check free space on both machines before recording, fetching, building, and
+encoding. The guest disk image can grow on the host even if the guest reports
+plenty of space. Leave room for the original recordings, the transfer archive,
+and export intermediates. Stop before starting another batch if space is low.
+Run heavy encoding and compilation separately from capture. The VM and host
+share CPU resources, and dropped frames are measured per display.
 
 ## Rendering health and VM ownership
 
@@ -108,16 +123,19 @@ tart exec tatami-demo /Users/admin/DemoLab/.build/DemoLab/bin/democtl display di
 tart exec tatami-demo /Users/admin/DemoLab/.build/DemoLab/bin/democtl restore
 ```
 
-`restore` returns the preferences domain backed up before the recording session.
+`restore` replaces the preferences domain and verifies the result against the
+pre-recording snapshot before clearing it. If verification fails, keep the
+backup and resolve the mismatch before recording again. A manual `defaults
+import` can leave demo-only keys behind.
 Original personal-host Tatami preferences are not involved. A stopped, verified
 guest can be preserved with `tart clone`; keep originals and evidence outside
 the VM before retiring any recording image.
 
 ## Verified boundary
 
-The v4 batch proves real ScreenCaptureKit capture, actual input/AX readback,
-Tatami tiling/Borrow, two independently captured guest displays, workspace
-chains, and profile activation on display connect/disconnect. Hardware docks,
-physical gesture recognition, mixed-DPI/HDR monitors and new guest OS versions
-need their own checks. Native macOS fullscreen restoration has a separate
-failed reproduction documented in [COVERAGE.md](COVERAGE.md).
+The lab exercises ScreenCaptureKit, native input and Accessibility readback,
+tiling, Borrow, and two independently captured guest displays. It can verify
+workspace chains and profile activation on display connect and disconnect.
+Hardware docks, physical gestures, mixed-DPI and HDR monitors, and new guest
+OS versions need their own checks. See [COVERAGE.md](COVERAGE.md) for the
+separate native macOS fullscreen reproduction.

@@ -1,7 +1,7 @@
 {
   "name": "stack-groups",
-  "title": "Share one tile with Stack Groups",
-  "summary": "Group related apps so their tiled windows share a single tile and flip in place without shrinking the layout.",
+  "title": "Share one tile",
+  "summary": "Keep the poster visible while you flip between the draft and notes in a Stack Group.",
   "requires": {
     "displays": 1
   },
@@ -10,33 +10,58 @@
       "kind": "clearOverlay"
     },
     {
+      "kind": "waitWindows",
+      "apps": [
+        "Editor",
+        "Docs"
+      ],
+      "exact": true
+    },
+    {
       "kind": "prepareSettings"
     },
     {
       "kind": "click",
       "app": "Tatami",
       "identifier": "text:Studio"
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "STACK GROUPS"
-    },
-    {
-      "kind": "caption",
-      "text": "Group related apps so their tiled windows share a single tile."
-    },
-    {
-      "kind": "beat",
-      "ms": 2000
     },
     {
       "kind": "closeSettings"
     },
     {
+      "kind": "activateWorkspace",
+      "workspace": "Design",
+      "profile": "Laptop"
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Canvas",
+        "Docs"
+      ],
+      "exact": true
+    },
+    {
+      "kind": "activateApp",
+      "app": "Canvas"
+    },
+    {
+      "kind": "beat",
+      "ms": 1850
+    }
+  ],
+  "steps": [
+    {
+      "kind": "chapter",
+      "text": "Stack Groups"
+    },
+    {
       "kind": "caption",
-      "text": "Activating the workspace tiles Canvas beside the stacked Reference tile."
+      "text": "Three windows, but only room for two?"
+    },
+    {
+      "kind": "beat",
+      "ms": 400
     },
     {
       "kind": "key",
@@ -55,6 +80,10 @@
       ]
     },
     {
+      "kind": "caption",
+      "text": "The editor and notes take turns in one tile."
+    },
+    {
       "kind": "beat",
       "ms": 1400
     },
@@ -68,7 +97,7 @@
     },
     {
       "kind": "caption",
-      "text": "Hold the window switcher to see stacked windows grouped by color."
+      "text": "Hold the shortcut to see which windows share a color."
     },
     {
       "kind": "hold",
@@ -86,7 +115,7 @@
     },
     {
       "kind": "caption",
-      "text": "Flip between stacked windows in place without splitting the screen further."
+      "text": "Tap to switch. The poster keeps its space."
     },
     {
       "kind": "key",

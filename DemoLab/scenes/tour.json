@@ -1,7 +1,7 @@
 {
   "name": "tour",
-  "title": "Make room for the whole workflow.",
-  "summary": "Design, write, review, borrow, automate, and adapt to a bigger desk.",
+  "title": "Back to the edit",
+  "summary": "Check a time in chat, update a poster, then switch to review and back.",
   "requires": {
     "displays": 1
   },
@@ -17,31 +17,76 @@
     },
     {
       "kind": "activateWorkspace",
-      "workspace": "Write",
+      "workspace": "Chat",
       "profile": "Laptop"
     },
     {
       "kind": "waitWindows",
       "apps": [
-        "Editor",
-        "Docs"
-      ]
+        "Chat"
+      ],
+      "exact": true
     },
     {
       "kind": "activateWorkspace",
-      "workspace": "Design",
+      "workspace": "Review",
+      "profile": "Laptop"
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Review",
+        "Docs"
+      ],
+      "exact": true
+    },
+    {
+      "kind": "activateWorkspace",
+      "workspace": "Code",
       "profile": "Laptop"
     },
     {
       "kind": "waitWindows",
       "apps": [
         "Canvas",
-        "Docs"
-      ]
+        "Editor",
+        "Terminal"
+      ],
+      "exact": true
     },
     {
       "kind": "activateApp",
       "app": "Canvas"
+    },
+    {
+      "kind": "key",
+      "chord": "ctrl + alt - left"
+    },
+    {
+      "kind": "expectPlacement",
+      "app": "Canvas",
+      "target": "Editor",
+      "value": "left"
+    },
+    {
+      "kind": "expectPlacement",
+      "app": "Canvas",
+      "target": "Terminal",
+      "value": "left"
+    },
+    {
+      "kind": "activateApp",
+      "app": "Editor"
+    },
+    {
+      "kind": "key",
+      "chord": "ctrl + alt - up"
+    },
+    {
+      "kind": "expectPlacement",
+      "app": "Editor",
+      "target": "Terminal",
+      "value": "above"
     },
     {
       "kind": "cli",
@@ -53,104 +98,46 @@
     {
       "kind": "beat",
       "ms": 1800
+    },
+    {
+      "kind": "saveLayout",
+      "text": "code"
     }
   ],
   "steps": [
     {
       "kind": "chapter",
-      "text": "TATAMI / DESIGN"
+      "text": "Tatami"
     },
     {
       "kind": "caption",
-      "text": "Each workspace keeps the apps and layout for one task."
+      "text": "What time did we agree on?"
     },
     {
       "kind": "beat",
-      "ms": 1300
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
+      "ms": 430
     },
     {
       "kind": "key",
-      "chord": "ctrl + alt - return"
-    },
-    {
-      "kind": "caption",
-      "text": "Enlarge one window to fill the workspace."
-    },
-    {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.sand"
-    },
-    {
-      "kind": "expectStory",
-      "field": "theme",
-      "value": "sand"
-    },
-    {
-      "kind": "beat",
-      "ms": 1400
-    },
-    {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.forest"
-    },
-    {
-      "kind": "beat",
-      "ms": 900
-    },
-    {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.sand"
-    },
-    {
-      "kind": "beat",
-      "ms": 900
-    },
-    {
-      "kind": "caption",
-      "text": "Exit zoom to restore the previous window layout."
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - return"
-    },
-    {
-      "kind": "click",
-      "app": "Docs",
-      "identifier": "docs.content"
-    },
-    {
-      "kind": "beat",
-      "ms": 1400
-    },
-    {
-      "kind": "chapter",
-      "text": "TATAMI / WRITE"
-    },
-    {
-      "kind": "caption",
-      "text": "Switch workspaces to bring up the apps for your next task."
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 1"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Write"
+      "chord": "ctrl + alt + cmd - 3"
     },
     {
       "kind": "waitWindows",
       "apps": [
+        "Canvas",
         "Editor",
-        "Docs"
-      ]
+        "Terminal",
+        "Chat"
+      ],
+      "exact": true
+    },
+    {
+      "kind": "beat",
+      "ms": 900
+    },
+    {
+      "kind": "caption",
+      "text": "Borrow chat and edit with the answer in sight."
     },
     {
       "kind": "click",
@@ -164,86 +151,50 @@
     {
       "kind": "typeText",
       "app": "Editor",
-      "text": "A calmer way to work.",
-      "ms": 65
+      "text": "Saturday at 3 PM",
+      "ms": 84
     },
     {
-      "kind": "expectValue",
-      "app": "Editor",
-      "identifier": "editor.headline",
-      "value": "A calmer way to work."
-    },
-    {
-      "kind": "click",
-      "app": "Editor",
-      "identifier": "editor.save"
+      "kind": "key",
+      "chord": "cmd - s"
     },
     {
       "kind": "expectStory",
       "field": "headline",
-      "value": "A calmer way to work."
+      "value": "Saturday at 3 PM"
     },
     {
       "kind": "beat",
-      "ms": 1000
+      "ms": 550
     },
     {
       "kind": "caption",
-      "text": "Return to Design; its apps are ready where you left them."
+      "text": "Same shortcut. The editor has room again."
     },
     {
       "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
+      "chord": "ctrl + alt + cmd - 3"
     },
     {
       "kind": "waitWindows",
       "apps": [
         "Canvas",
-        "Docs"
-      ]
+        "Editor",
+        "Terminal"
+      ],
+      "exact": true
     },
     {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - =",
-      "repeats": 2
+      "kind": "assertLayout",
+      "text": "code"
     },
     {
       "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "saveLayout",
-      "text": "design"
-    },
-    {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.export"
-    },
-    {
-      "kind": "expectStory",
-      "field": "exported",
-      "value": "true"
-    },
-    {
-      "kind": "beat",
-      "ms": 1300
-    },
-    {
-      "kind": "chapter",
-      "text": "TATAMI / REVIEW"
+      "ms": 1100
     },
     {
       "kind": "caption",
-      "text": "A workspace shortcut switches the whole set of apps."
+      "text": "Ready to review? Switch the whole workspace."
     },
     {
       "kind": "key",
@@ -258,7 +209,8 @@
       "apps": [
         "Review",
         "Docs"
-      ]
+      ],
+      "exact": true
     },
     {
       "kind": "click",
@@ -271,312 +223,42 @@
       "value": "3"
     },
     {
-      "kind": "click",
-      "app": "Review",
-      "identifier": "review.comment"
-    },
-    {
-      "kind": "typeText",
-      "app": "Review",
-      "text": "Ready. The preview is exported.",
-      "ms": 65
-    },
-    {
-      "kind": "key",
-      "chord": "return"
-    },
-    {
-      "kind": "click",
-      "app": "Review",
-      "identifier": "review.approve"
-    },
-    {
-      "kind": "expectStory",
-      "field": "approved",
-      "value": "true"
-    },
-    {
       "kind": "beat",
-      "ms": 1200
+      "ms": 1230
     },
     {
       "kind": "caption",
-      "text": "Window positions and sizes are restored when you return."
+      "text": "Back to the same three windows, in the same places."
     },
     {
       "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
+      "chord": "ctrl + alt + shift - \\"
     },
     {
       "kind": "waitWorkspace",
-      "workspace": "Design"
+      "workspace": "Code"
     },
     {
       "kind": "waitWindows",
       "apps": [
         "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "assertLayout",
-      "text": "design"
-    },
-    {
-      "kind": "beat",
-      "ms": 800
-    },
-    {
-      "kind": "chapter",
-      "text": "TATAMI / BORROW"
-    },
-    {
-      "kind": "caption",
-      "text": "Borrow adds another workspace beside the current one."
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + cmd - n"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Notes"
-      ]
-    },
-    {
-      "kind": "click",
-      "app": "Notes",
-      "identifier": "notes.task.1"
-    },
-    {
-      "kind": "click",
-      "app": "Notes",
-      "identifier": "notes.newTask"
-    },
-    {
-      "kind": "typeText",
-      "app": "Notes",
-      "text": "Prepare the release announcement.",
-      "ms": 65
-    },
-    {
-      "kind": "key",
-      "chord": "return"
-    },
-    {
-      "kind": "expectStory",
-      "field": "lastTask",
-      "value": "Prepare the release announcement."
-    },
-    {
-      "kind": "beat",
-      "ms": 900
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + cmd - /"
-    },
-    {
-      "kind": "assertLayout",
-      "text": "design"
-    },
-    {
-      "kind": "chapter",
-      "text": "TATAMI / ALWAYS ON TOP"
-    },
-    {
-      "kind": "caption",
-      "text": "Always on Top keeps a window visible above other apps."
-    },
-    {
-      "kind": "launch",
-      "apps": [
-        "Monitor"
-      ]
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Monitor"
-      ]
-    },
-    {
-      "kind": "click",
-      "app": "Monitor",
-      "identifier": "monitor.mode"
-    },
-    {
-      "kind": "dragWindow",
-      "app": "Monitor",
-      "target": "Docs",
-      "x": 0.3,
-      "y": 0.7
-    },
-    {
-      "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - return"
-    },
-    {
-      "kind": "beat",
-      "ms": 1300
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - return"
-    },
-    {
-      "kind": "chapter",
-      "text": "TATAMI / AUTOMATE"
-    },
-    {
-      "kind": "caption",
-      "text": "Use the CLI to combine workspace actions in a script."
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 4"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Build"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
+        "Editor",
         "Terminal"
-      ]
+      ],
+      "exact": true
     },
     {
-      "kind": "click",
-      "app": "Terminal",
-      "identifier": "terminal.command"
-    },
-    {
-      "kind": "typeText",
-      "app": "Terminal",
-      "text": "focus-session",
-      "ms": 65
-    },
-    {
-      "kind": "key",
-      "chord": "return"
-    },
-    {
-      "kind": "expectCommand",
-      "text": "focus-session",
-      "code": 0
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs",
-        "Notes"
-      ]
-    },
-    {
-      "kind": "expectHook",
-      "field": "workspace",
-      "value": "Design"
+      "kind": "assertLayout",
+      "text": "code"
     },
     {
       "kind": "beat",
-      "ms": 1600
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + cmd - /"
-    },
-    {
-      "kind": "chapter",
-      "text": "TATAMI / ADAPT"
-    },
-    {
-      "kind": "caption",
-      "text": "Connecting a display automatically activates the matching profile."
-    },
-    {
-      "kind": "saveWindow",
-      "app": "Canvas"
-    },
-    {
-      "kind": "saveWindow",
-      "app": "Docs"
-    },
-    {
-      "kind": "virtualDisplay",
-      "connected": true
-    },
-    {
-      "kind": "waitProfile",
-      "profile": "Desk",
-      "timeoutMs": 12000
-    },
-    {
-      "kind": "expectHook",
-      "field": "profile",
-      "value": "Desk"
-    },
-    {
-      "kind": "beat",
-      "ms": 2200
-    },
-    {
-      "kind": "caption",
-      "text": "Disconnecting the display restores the laptop profile and layout."
-    },
-    {
-      "kind": "virtualDisplay",
-      "connected": false
-    },
-    {
-      "kind": "waitProfile",
-      "profile": "Laptop",
-      "timeoutMs": 12000
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "assertWindow",
-      "app": "Canvas"
-    },
-    {
-      "kind": "assertWindow",
-      "app": "Docs"
-    },
-    {
-      "kind": "beat",
-      "ms": 1500
-    },
-    {
-      "kind": "chapter",
-      "text": "TATAMI"
-    },
-    {
-      "kind": "caption",
-      "text": "Keep your tools. Keep your place. | A macOS workspace manager with BSP window tiling."
-    },
-    {
-      "kind": "beat",
-      "ms": 2600
+      "ms": 1400
     }
   ],
   "openingApps": [
     "Canvas",
-    "Docs"
+    "Editor",
+    "Terminal"
   ]
 }

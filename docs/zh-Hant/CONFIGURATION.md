@@ -5,22 +5,26 @@
 <a id="configuration"></a>
 # 設定指南
 
-Tatami 從以下路徑讀取設定：
+設定檔預設儲存在以下位置。
 
 ```
 ~/.config/tatami/config.toml
 ```
 
-路徑支援 XDG。設定 `$XDG_CONFIG_HOME` 後使用 `$XDG_CONFIG_HOME/tatami/config.toml`。首次啟動建立檔案，App 內變更時寫回；手動編輯也即時生效，可納入 dotfiles 管理。
+若設定了 `$XDG_CONFIG_HOME`，Tatami 會使用 `$XDG_CONFIG_HOME/tatami/config.toml`。檔案會在第一次啟動時建立。App 內的變更會寫入這個檔案，用文字編輯器修改支援的選項時，不必重新啟動。
+
+在「設定」→「一般」中打開「執行引導設定…」，選取「建立工作空間」。檢視目前的配置，或展開「取得 AI 工作區建議」。若要自行安排 App，初次設定時請展開「改為手動設定」，加入 App 後請選取「自訂工作區」。
+
+選取 App 和符合工作習慣的標籤。你可以使用已安裝的 CLI、將提示詞貼到現有對話，或在支援的 Mac 上使用 Apple Intelligence。先確認建議再套用。使用實際視窗練習需要你的同意和輔助使用權限，練習期間的更動會立即儲存。
+
+Tatami 不會為了產生提示詞而擷取視窗標題或螢幕截圖。CLI 可能將提示詞傳送給服務供應商。若想先確認內容，可以複製提示詞，閱讀後再貼到對話中。
 
 外部寫入者必須參與 `NSFileCoordinator`，或先寫暫存檔，再不可分割地取代 `config.toml`。Tatami 會偵測並拒絕與自身設定交易競爭的取代。不支援跨重新命名持有作用中文件描述符繼續寫入，例如先開啟 `config.toml`，其他程序取代路徑後仍截斷或寫入該描述符；POSIX rename 無法重新導向已開啟的描述符。採用暫存檔與不可分割取代的編輯器符合約定。
 
-想跟著導覽開始，可使用首次啟動開啟的**設定導覽**。它會先透過互動式歡迎預覽介紹核心流程，再依已開啟 App、連接的顯示器或可選 AI 規劃建立工作空間草稿，並提供本機實作練習。只有在你確認進入實作或選擇**套用設定**時才會寫入此檔案。可隨時從**設定 → 一般 → 執行引導設定**再次開啟。
-
-檔案分為四個最上層部分：
+檔案分成四個部分。
 
 - **`[settings.*]`：** 下文說明的全域偏好
-- **`[[sharedApps]]`：** 在每個工作空間並排或置頂的 App
+- `[[sharedApps]]` 包含在所有工作空間使用的共用 App。每個 App 都能選擇並排、置頂或維持原狀。
 - **`[[profiles]]`：** 工作空間及其 App 指派
 - **`[[hooks]]`：** 由生命週期與操作回饋事件觸發的程式
 
@@ -29,7 +33,7 @@ Tatami 從以下路徑讀取設定：
 
 在設定中按 Command-F，或使用搜尋欄。可比對目前介面語言、英文設定名稱、說明、已設定的快速鍵符號，以及 FFM、MFF 等別名。多個詞必須全部符合相同設定項目。選取結果會開啟對應分類、捲動至控制項並醒目顯示。清空搜尋欄或在欄內按 Escape，即可返回分類列表。
 
-搜尋範圍是設定控制項和區段名稱，不包含工作空間名稱、App 指派、掛鉤內容或任意設定值。
+搜尋範圍是設定控制項和區段名稱，不包含工作空間名稱、App 指派、Hook 內容或任意設定值。
 
 <a id="shortcut-syntax"></a>
 ## 快速鍵語法
@@ -85,7 +89,7 @@ ctrl + alt + shift + cmd - z
 |`deleteWorkspace`|`true`|刪除工作空間|
 |`deleteProfile`|`true`|刪除設定組合|
 |`deleteWorkspaceChain`|`true`|刪除工作空間鏈|
-|`deleteHook`|`true`|刪除鉤子|
+|`deleteHook`|`true`|刪除 Hook|
 |`removeOverlayException`|`true`|移除視窗顯示例外|
 |`copyWorkspace`|`true`|複製工作空間設定|
 |`copyProfile`|`true`|複製設定組合設定|
@@ -111,7 +115,7 @@ ctrl + alt + shift + cmd - z
 overlayAwareApps = ["notion.id"]
 ```
 
-症狀、App 範例與設定操作流程見[疑難排解](https://github.com/PangMo5/Tatami/blob/main/docs/TROUBLESHOOTING.md#a-floating-control-disappears-or-brings-its-app-back)。
+症狀、App 範例與設定操作流程見[疑難排解](https://github.com/PangMo5/Tatami/blob/main/docs/zh-Hant/TROUBLESHOOTING.md#a-floating-control-disappears-or-brings-its-app-back)。
 
 <a id="settingsmenubar"></a>
 ## `[settings.menuBar]`
@@ -120,8 +124,8 @@ overlayAwareApps = ["notion.id"]
 | --- | --- | --- | --- |
 |`showWorkspaceIcon`|bool|`true`|在選單列顯示作用中工作空間圖像。|
 |`showWorkspaceName`|bool|`true`|在選單列顯示作用中工作空間名稱。|
-|`showProfileIcon`|bool|`true`|有多個設定組合時顯示作用中組合圖像。|
-|`showProfileName`|bool|`false`|有多個設定組合時顯示作用中組合名稱。|
+|`showProfileIcon`|bool|`true`|有多個設定組合時顯示目前的設定組合圖像。|
+|`showProfileName`|bool|`false`|有多個設定組合時顯示目前的設定組合名稱。|
 
 <a id="settingshud"></a>
 ## `[settings.hud]`
@@ -134,7 +138,7 @@ overlayAwareApps = ["notion.id"]
 |`workspaceSwitch`|bool|`true`|切換時顯示工作空間名稱。|
 |`windowCycle`|bool|`true`|按住視窗切換輔助鍵顯示精簡清單。用快速鍵或方向鍵繼續，Return、放開輔助鍵或點按確認，Escape 取消。輕按不顯示清單。|
 |`profileSwitch`|bool|`true`|手動或自動切換組合時顯示名稱。|
-|`floating`|bool|`true`|顯示工作空間與共用 App 的置頂狀態變化，鍵名為相容而保留。|
+|`floating`|bool|`true`|工作空間的 App 或共用 App 的置頂狀態變更時顯示提示。為了與舊版相容，沿用原本的鍵名。|
 |`appMembership`|bool|`true`|App 加入或移出工作空間、共用 App 時顯示回饋。|
 |`tilingPaused`|bool|`true`|已暫停／繼續並排。|
 |`fullscreen`|bool|`true`|進入或離開工作空間全螢幕放大。|
@@ -277,17 +281,17 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 <a id="settingsmarker"></a>
 ## `[settings.marker]`
 
-視窗角落的標記可區分縮放、置頂、借用視窗與共用 App。共用 App 標記會獨立顯示在狀態圓點旁。
+視窗角落的標記代表視窗目前的狀態。雙人圖示代表共用 App。其他視窗遮住這個角落時，標記也會隱藏，直到這個角落再次露出。
 
 更新時，與舊預設色相同的標記顏色會自動更新為 Catppuccin Mocha 配色，其他已儲存的顏色會保留。
 
 |鍵|型別|預設值|說明|
 | --- | --- | --- | --- |
-|`fullscreenEnabled`|bool|`true`|工作空間放大的視窗在標記角可見時會顯示圓點。|
+|`fullscreenEnabled`|bool|`true`|在放大至填滿工作空間的視窗上顯示圓點。|
 |`fullscreenColorHex`|string|`"#89B4FA"`|全螢幕圓點顏色（`#RRGGBB`）。|
 |`stackEnabled`|bool|`true`|為堆疊群組中共用並排區塊的視窗顯示標記。|
 |`stackColorHex`|string|`"#A6E3A1"`|全 App 堆疊顏色（`#RRGGBB`）。|
-|`floatingEnabled`|bool|`true`|置頂視窗始終顯示圓點，便於一眼辨識狀態。|
+|`floatingEnabled`|bool|`true`|在設為「置頂」的視窗上顯示圓點。|
 |`floatingColorHex`|string|`"#FAB387"`|置頂圓點顏色（`#RRGGBB`）。|
 |`borrowEnabled`|bool|`true`|借用可見時，為每個借來的視窗顯示工作空間圖像。|
 |`borrowColorHex`|string|`"#CBA6F7"`|借用標記顏色（`#RRGGBB`）。|
@@ -295,7 +299,7 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 |`sharedColorHex`|string|`"#94E2D5"`|共用 App 標記顏色（`#RRGGBB`）。|
 |`size`|double|`14`|圓點直徑，單位點。借用標記繪製得更大，確保符號清楚。|
 |`corner`|string|`"bottomTrailing"`|圓點所在視窗角落：`topLeading`、`topTrailing`、`bottomLeading`、`bottomTrailing`。|
-|`hideOnHover`|bool|`true`|游標停在圓點上方時淡化。|
+|`hideOnHover`|bool|`true`|游標停在標記上時，暫時隱藏標記。|
 
 <a id="settingsshortcuts"></a>
 ## `[settings.shortcuts]`
@@ -305,17 +309,17 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 <a id="workspace-keys-switch--assign--borrow"></a>
 ### 工作空間按鍵：切換、指派、借用
 
-不用為每個工作空間綁定三個獨立快速鍵，只需指定一個字元的**按鍵**（`keyEquivalent`），與三種全域輔助鍵組合之一搭配選擇操作。
+用 `keyEquivalent` 為每個工作空間指定一個按鍵。搭配不同的修飾鍵可切換工作空間、指派 App 或借用工作空間。[觀看三種操作](https://tatami.pangmo5.dev/zh-Hant/#demo-workspace-keys)。
 
 |鍵|型別|預設值|操作|
 | --- | --- | --- | --- |
-|`keyEquivalentModifiers`|string[]|`["ctrl", "alt"]`|+ 工作空間按鍵 → **切換**到該工作空間|
-|`assignModifiers`|string[]|`["ctrl", "alt", "shift"]`|+ 工作空間按鍵 → **指派**聚焦 App 並切換過去|
-|`borrowModifiers`|string[]|`["ctrl", "alt", "cmd"]`|+ 工作空間按鍵 → **借用**到目前螢幕|
+|`keyEquivalentModifiers`|string[]|`["ctrl", "alt"]`|切換到這個工作空間。|
+|`assignModifiers`|string[]|`["ctrl", "alt", "shift"]`|將目前的 App 也加入這個工作空間並切換過來，保留原本的指派。|
+|`borrowModifiers`|string[]|`["ctrl", "alt", "cmd"]`|將這個工作空間借到目前的工作空間旁邊。|
 
 輔助鍵代碼為 `ctrl`、`alt`、`shift`、`cmd`。空陣列停用該動作的按鍵組合，避免單獨按鍵攔截輸入。
 
-上表的**預設值**用於*既有*設定缺少鍵時。全新安裝會使用建議組合 `keyEquivalentModifiers = ["ctrl", "alt", "shift"]` 與 `assignModifiers = ["alt", "shift", "cmd"]`，詳見[建議預設值](#recommended-defaults)。
+若原有 TOML 檔案未指定修飾鍵列表，Tatami 會使用**預設值**欄中的組合。新設定則使用 `keyEquivalentModifiers = ["ctrl", "alt", "shift"]` 和 `assignModifiers = ["alt", "shift", "cmd"]`。請參閱[建議的快速鍵](#recommended-defaults)。
 
 同樣三種輔助鍵也用於**最近、下一個、上一個**目標，各目標有自己的按鍵。
 
@@ -325,14 +329,14 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 |`nextWorkspaceKey`|string?|下一個工作空間按鍵。|
 |`previousWorkspaceKey`|string?|上一個工作空間按鍵。|
 
-上述操作都可設定**明確覆寫**快速鍵，優先於輔助鍵加工作空間按鍵組合。
+若只想更改一個操作，請為該操作錄製快速鍵。個別快速鍵會優先於工作空間按鍵與修飾鍵的組合。
 
 - 每個工作空間可指定 `activateShortcut`、`assignAppShortcut`、`borrowShortcut`，見下方工作空間部分。
 - **每個導覽目標：** `switchTo{Recent,Next,Previous}Workspace`、`assign{Recent,Next,Previous}Workspace`、`borrow{Recent,Next,Previous}Workspace`，均使用 skhd 字串。
 
 工作空間按鍵與明確的快速鍵只在所屬組合內生效，不同組合可重複使用。全域快速鍵仍與所有組合檢查衝突，拷貝與複製也會在儲存到目標組合前驗證所選變更。
 
-未設定預設邊緣（`settings.switching.borrowDefaultEdge` 或工作空間的 `borrowEdge`）時，借用會等待 h/j/k/l 或方向鍵。`dismissBorrow` 歸還借用並還原主工作空間佔滿螢幕。
+若已設定 `settings.switching.borrowDefaultEdge` 或工作空間的 `borrowEdge`，借用時會直接在指定位置開啟。否則，請先放開修飾鍵，再按方向鍵或 H、J、K、L。這四個字母也能作為工作空間按鍵，只有在等待選擇位置時才表示方向。使用 `dismissBorrow` 歸還工作空間。
 
 <a id="action-shortcuts"></a>
 ### 操作快速鍵
@@ -351,15 +355,15 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 |`dismissBorrow`|歸還借用工作空間，還原主工作空間佔滿螢幕。|
 |`focusNextDisplay` / `focusPreviousDisplay`|聚焦前後顯示器的作用中工作空間，到邊緣後循環。|
 |`toggleFloating`|讓聚焦 App 在目前工作空間置頂，需要時加入該工作空間。再次執行恢復並排。|
-|`toggleSharedFloating`|讓聚焦 App 在所有地方置頂，需要時加入共用 App。關閉後變為共用*並排*，用 `toggleAppInSharedApps` 移除成員關係。|
-|`toggleFocusedAppInActiveWorkspace`|把聚焦視窗的 App 加入作用中工作空間，已屬於時則移除。|
+|`toggleSharedFloating`|讓目前 App 在所有工作空間置頂，必要時先加入共用 App。關閉後仍會共用，改為並排。使用 `toggleAppInSharedApps` 即可停止共用。|
+|`toggleFocusedAppInActiveWorkspace`|已指派到目前工作空間的 App 會被移除。否則會從目前設定組合的其他工作空間移到這裡。|
 |`toggleAppInSharedApps`|把聚焦 App 加入共用 App，在每個工作空間並排；已共用則移除。|
-|`toggleSpaceActivated`|暫停或恢復並排|
+|`toggleSpaceActivated`|暫停或繼續所有顯示器的自動並排。仍可切換工作空間。|
 
 <a id="recommended-defaults"></a>
 ### 建議預設值
 
-沒有 `config.toml` 的全新設定會提供可立即使用的組合。`⌃⌥` 控制視窗與並排，工作空間**切換**使用 `⌃⌥⇧`，**指派**使用 `⌥⇧⌘`，避免單字元工作空間鍵與 `⌃⌥` 焦點鍵衝突。所有設定都可重新錄製或清除。
+新設定建議使用以下組合。視窗操作使用 `⌃⌥`，切換工作空間使用 `⌃⌥⇧`，指派 App 使用 `⌥⇧⌘`，借用工作空間使用 `⌃⌥⌘`。可在設定中更改或清除。
 
 現有設定會保留平衡快速鍵，重設佈局的快速鍵則留空。若要使用建議的快速鍵，請在**設定 → 並排 → 移動與調整大小**中錄製 `⌃⌥R`，或在 `[settings.shortcuts]` 下加入 `resetLayout = "ctrl + alt - r"`。
 
@@ -409,7 +413,7 @@ layout = "unmanaged"     # left alone as a member, but never tiled or mirrored
 
 置頂不需要關閉 SIP。Tatami 用 ScreenCaptureKit 把視窗鏡像到置頂面板，需要**螢幕錄製**權限（設定 → 一般 → 權限）。App 本身取得焦點時隱藏鏡像並停止擷取。`unmanaged` 不操作實際視窗，不需該權限。
 
-使用多台顯示器時，每個共用 App 的並排視窗都只屬於一台顯示器。Tatami 依照視窗與完整螢幕範圍的重疊面積選擇顯示器；面積相同時，保留原本的歸屬。調整顯示器排列或解析度後，若視窗留在所有螢幕之外，會將它歸到最近的已連接顯示器，讓並排配置能將它移回可用範圍。實際並排配置仍使用避開選單列與 Dock 的工作區域。隱藏視窗的位置仍在已連接螢幕內時，不會只因為能讀取位置就將它加入為新的並排視窗。無法取得位置資訊時，保留原本的歸屬。
+使用多台顯示器時，每個共用 App 的並排視窗都只屬於一台顯示器。Tatami 依照視窗與完整螢幕範圍的重疊面積選擇顯示器；面積相同時，保留原本的歸屬。調整顯示器排列或解析度後，若視窗留在所有螢幕之外，會將它歸到最近的已連接顯示器，讓並排配置能將它移回可用範圍。實際並排配置仍使用避開選單列與 Dock 的工作空間域。隱藏視窗的位置仍在已連接螢幕內時，不會只因為能讀取位置就將它加入為新的並排視窗。無法取得位置資訊時，保留原本的歸屬。
 
 將共用 App 的並排視窗拖到其他顯示器，可將它插入該顯示器主要工作空間中某個視窗的上、下、左或右側。主要工作空間為空時，會成為第一個並排視窗。借用區塊不能作為目標。跨顯示器拖放不會交換位置；同一樹狀配置內拖到中央仍會交換。視窗關閉或該顯示器中斷連線前，會保留選擇的顯示器歸屬，App 還原舊位置也不會撤銷移動。
 
@@ -440,12 +444,12 @@ bundleIdentifiers = ["com.apple.Music", "com.example.Reader"]
 
 Tatami 發布以下事件時，Hook 執行程式：
 
-- `tatamiLaunched`：啟動確定作用中組合後，每個程序傳送一次，傳入該組合，不包含 `previousProfile`、`workspace`、`display`。同一程序中後來新增的 Hook 不會重播此事件。
+- `tatamiLaunched` 在啟動時選定設定組合後觸發，每個 Tatami 行程只會觸發一次。事件會傳送目前的設定組合，省略 `previousProfile`、`workspace` 和 `display`。同一個行程中稍後加入的 Hook 不會收到這個事件。
 - `profileChanged`：作用中設定組合發生變化。啟動時不包含 `previousProfile`。
 - `workspaceActivated`：工作空間啟用已在顯示器上發布可見狀態，失敗或逾時不會傳送。
 - `hud`：已發布簡短操作回饋，包含傳送給 Tatami 的確切在地化標題、SF Symbol、可選副標題、持續時間、位置、大小和可選目標顯示器，供 SketchyBar 等外部介面顯示相同回饋。
 
-啟動時的 `tatamiLaunched` 與 `profileChanged` 相互獨立，依需要選擇程序啟動或組合生命週期變化，也可同時訂閱。
+啟動時的 `tatamiLaunched` 和 `profileChanged` 是兩個獨立的事件。可以只接收 Tatami 啟動或設定組合變更的事件，也能同時接收兩者。
 
 在**設定 → Hook**中管理 Hook。執行檔、各參數、工作目錄、逾時和環境變數分別輸入，寫入下文相同的 `[[hooks]]` 項，因此直接編輯 `config.toml` 仍完整受支援並即時生效。
 
@@ -489,9 +493,15 @@ stdout 與 stderr 各限 64 KiB。非零結束、訊號、啟動錯誤、輸出�
 <a id="profiles-and-workspaces"></a>
 ## `[[profiles]]` 與工作空間
 
-設定組合是一組命名工作空間。可定義多個並切換，為每部顯示器重新並排，也可依連接狀態**自動啟用**。目前組合、逐顯示器記錄與全域最近順序是工作階段狀態，存於 `config.toml` 旁的 `profile-session.json`，不寫入 `config.toml`。啟動時無條件還原最後的手動組合；帶顯示器條件的組合僅在條件仍符合時還原，否則由自動解析器選擇最佳符合項目。
+設定組合將多個工作空間歸為一組。切換設定組合時，Tatami 會重新排列各顯示器上的視窗。也可以在連接或拔除顯示器時自動切換。
 
-各組合的工作空間獨立，App 與設定可能逐漸不同。詳細資料中的**從其他設定拷貝**可展示差異，只拷貝勾選保留的變更，不必手動編輯。
+目前的設定組合、各顯示器的工作空間記錄，以及所有顯示器上工作空間的使用順序都會儲存在 `profile-session.json`。這個檔案和 `config.toml` 位於同一個檔案夾。切換工作空間時不會改寫 `config.toml`。
+
+如果上次使用的設定組合沒有顯示器條件，或條件仍然符合，Tatami 啟動時會恢復這個組合。否則會依目前連接的顯示器選出最合適的設定組合。若沒有符合條件的組合，就會開啟列表中的第一個。
+
+若要從其他設定組合複製設定，請先開啟要套用設定的組合，再點按來源組合名稱旁的「複製自…」。Tatami 會比較同名的工作空間。確認差異後，只勾選要套用的變更。
+
+若只想複製到一個工作空間，請開啟目標工作空間的詳細資訊，選擇「從其他工作空間複製…」。預覽也會列出要固定在哪部顯示器。若要保留原本的顯示器設定，請取消勾選這一項。
 
 ```toml
 [[profiles]]
@@ -554,7 +564,7 @@ dynamicWorkspaceIds = ["00000000-0000-0000-0000-000000000011"]
 |`symbolIconName`|string?|側邊欄、選單列與切換回饋中的組合 SF Symbol，省略時使用 `rectangle.stack`。|
 |`shortcut`|string?|切換到此組合的 skhd 風格快速鍵。|
 |`autoActivation`|table?|顯示器符合下方條件時自動啟用，省略則僅手動。表存在但無條件時符合任何設定。|
-|`workspaceChains`|table[]|跨顯示器一起切換的對等工作空間群組。目標在啟用時解析，不存入鏈；不用時省略。|
+|`workspaceChains`|table[]|將要在不同顯示器上一起開啟的工作空間串連起來。切換時才決定顯示位置。不用工作空間鏈時可省略。|
 
 **`[profiles.autoActivation]`：** 所有鍵均可選，以 AND 組合。多個符合時選最具體的：`exactly` 高於 `contains`，條件越多越優先，相同時選擇排列更前的組合。
 
@@ -565,13 +575,15 @@ dynamicWorkspaceIds = ["00000000-0000-0000-0000-000000000011"]
 |`whenConnectedMatch`|string|預設 `"contains"` 要求清單中的顯示器存在，允許額外顯示器；`"exactly"` 要求連接集合與清單完全相同。|
 |`whenDisconnected`|string[]?|必須中斷連接的顯示器。|
 
-**`[[profiles.workspaceChains]]`：** 鏈是沒有錨點或父層的對等群組，儲存有序的穩定工作空間 UUID，不儲存顯示器槽位。每個工作空間在組合內最多屬於一條鏈；每條鏈至少有兩個不同項目，且都指向同組合的一般工作空間。重新命名是安全的。
+使用 `[[profiles.workspaceChains]]` 串連同一設定組合中至少兩個不同的一般工作空間。選取其中任一個就能啟動工作空間鏈。依優先順序列出 UUID，重新命名後仍可維持連結。每個工作空間只能加入一條鏈。
 
-只有使用者實際切換到的工作空間啟動鏈，鏈還原的工作空間不會遞迴觸發鏈。使用者明確選擇的工作空間必須放置，採用與單獨啟用相同的固定、游標與全域最近規則。先還原夥伴，再還原觸發工作空間，保留使用者選擇的焦點。
+Tatami 先依照固定位置、游標和最近工作空間的一般規則，為選取的工作空間保留顯示器。其他工作空間先開啟，選取的工作空間最後開啟，讓鍵盤焦點留在這裡。自動開啟的工作空間不會觸發其他鏈。
 
-顯示器放置不是靜態設定驗證規則，而依當時連接狀態解析。先保留觸發工作空間，再依 `workspaceIds` 從上到下處理其他成員。固定成員使用已連接且空閒的目標，中斷的固定目標直接略過。動態成員從游標所在顯示器開始使用下一個空位；`dynamicWorkspaceIds` 可讓固定工作空間僅作為鏈夥伴時採用此行為，不改變一般固定設定。被高優先順序佔用或無剩餘顯示器時略過並繼續，因此 `workspaceIds` 決定可預期的優先順序，不需要求每個成員都有顯示器。
+Tatami 會依 `workspaceIds` 的順序安排其餘工作空間。若固定的顯示器未連接或已在使用中，就會略過該工作空間。未固定顯示器時，會從游標所在的螢幕開始尋找空閒螢幕。工作空間可以比顯示器多。
 
-鏈動態夥伴優先佔用空閒顯示器。鏈之外的顯示器依一般順序還原：有效最近記錄、固定到該螢幕的工作空間、未使用的動態工作空間。無效參照與跨鏈衝突保持可見以便修復，對應鏈不執行。
+將已固定的工作空間加入 `dynamicWorkspaceIds`，跟著其他工作空間一起開啟時就能使用空閒螢幕。直接選取時，仍會在原本固定的顯示器上開啟。
+
+安排好工作空間鏈後，若還有空閒螢幕，Tatami 會依序尋找最近使用的工作空間、固定在該螢幕上的工作空間，以及未固定且尚未使用的工作空間。若工作空間不存在或同時屬於兩條鏈，相關的鏈會保留在列表中，修正後才能執行。
 
 工作空間鏈欄位：
 
@@ -579,8 +591,8 @@ dynamicWorkspaceIds = ["00000000-0000-0000-0000-000000000011"]
 | --- | --- | --- |
 |`id`|UUID|穩定鏈識別碼，在設定組合內必須唯一。|
 |`name`|string?|設定中顯示的可選名稱，不影響啟用。|
-|`workspaceIds`|UUID[]|兩個或更多不同的一般工作空間 ID，依確定的衝突解決順序排列。|
-|`dynamicWorkspaceIds`|UUID[]?|`workspaceIds` 的子集合，其中固定工作空間作為鏈夥伴放置時使用下一個空閒顯示器。不使用時省略。|
+|`workspaceIds`|UUID[]|列出至少兩個不同的一般工作空間 ID。若多個工作空間需要同一部顯示器，排在前面的優先。|
+|`dynamicWorkspaceIds`|UUID[]?|從 `workspaceIds` 中選出連動開啟時可使用下一部空閒顯示器的 ID。可省略。|
 
 工作空間欄位：
 
@@ -591,9 +603,9 @@ dynamicWorkspaceIds = ["00000000-0000-0000-0000-000000000011"]
 |`symbolIconName`|string?|選單列與側邊欄使用的 SF Symbol。|
 |`kind`|string|`normal`（預設）或 `scratchpad`。暫存區**僅供借用**，排除一般切換，不單獨啟用，借到其他工作空間旁邊時自動開啟 App。|
 |`excludeFromCycle`|bool|設為 `true` 時，下一個/上一個工作空間切換（以及移動、指派至或借用相鄰工作空間的操作）會略過此工作空間。你仍可透過快速鍵、選單或 CLI 直接啟用它，且它仍可在最近工作空間中使用。預設為 `false`。|
-|`keyEquivalent`|string?|此工作空間的單字元按鍵，與切換、指派、借用輔助鍵組合，見 `[settings.shortcuts]`。省略則停用其按鍵操作。|
+|`keyEquivalent`|string?|填入一個按鍵名稱，例如 `3` 或 `delete`。搭配 `[settings.shortcuts]` 的輔助鍵，就能切換工作空間、加入 App 或借用工作空間。留空即可停用這個工作空間的這些組合鍵。|
 |`activateShortcut`|string?|切換組合的明確覆寫。|
-|`assignAppShortcut`|string?|指派組合的明確覆寫：新增聚焦 App，保留其他成員關係並切換到此處。|
+|`assignAppShortcut`|string?|單獨設定快速鍵，將目前 App 也加入這個工作空間並切換過來。原本的指派會保留。|
 |`borrowShortcut`|string?|借用組合的明確覆寫。|
 |`borrowEdge`|string?|覆寫此工作空間的預設借用邊緣：`top`、`bottom`、`left`、`right`。省略則使用 `settings.switching.borrowDefaultEdge`，其也未設定時選擇方向。|
 |`borrowFraction`|double?|覆寫此工作空間借用區域的大小（0.1…0.9），省略使用 `settings.switching.borrowFraction`。|

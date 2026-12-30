@@ -8,6 +8,14 @@
       "kind" : "clearOverlay"
     },
     {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
       "kind" : "prepareSettings"
     },
     {
@@ -39,18 +47,18 @@
       "kind" : "click"
     },
     {
-      "kind" : "clipboard",
-      "text" : "{\n  \"workspaces\": [\n    {\n      \"name\": \"Design review\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Canvas\",\n        \"dev.PangMo5.DemoLab.Docs\",\n        \"dev.PangMo5.DemoLab.Review\"\n      ],\n      \"stackGroups\": [\n        {\n          \"name\": \"Reference\",\n          \"stackedBundleIdentifiers\": [\n            \"dev.PangMo5.DemoLab.Docs\",\n            \"dev.PangMo5.DemoLab.Review\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"Writing\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Editor\"\n      ]\n    },\n    {\n      \"name\": \"Conversation\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Chat\"\n      ]\n    },\n    {\n      \"name\": \"Quick notes\",\n      \"kind\": \"scratchpad\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Notes\"\n      ]\n    }\n  ]\n}\n"
+      "kind" : "beat",
+      "ms" : 480
     }
   ],
   "steps" : [
     {
       "kind" : "chapter",
-      "text" : "AI による構成 / 提案例"
+      "text" : "AI との会話 · 回答例"
     },
     {
       "kind" : "caption",
-      "text" : "AI 提案を開き、作業タグを選ぶか提案結果を貼り付けます。"
+      "text" : "この作業をすでに AI に相談しているなら？"
     },
     {
       "kind" : "saveLayout",
@@ -64,7 +72,53 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1000
+      "ms" : 1210
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:執筆・リサーチ",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 930
+    },
+    {
+      "kind" : "caption",
+      "text" : "メインのウインドウを広く使いたいと伝えます。"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:メインアプリを画面いっぱいに広く使う",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1580
+    },
+    {
+      "kind" : "caption",
+      "text" : "その会話で使うプロンプトをコピーします。"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:1. プロンプトをコピー",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2040
+    },
+    {
+      "kind" : "clipboard",
+      "text" : "{\n  \"workspaces\" : [\n    {\n      \"bundleIdentifiers\" : [\n        \"dev.PangMo5.DemoLab.Canvas\",\n        \"dev.PangMo5.DemoLab.Docs\",\n        \"dev.PangMo5.DemoLab.Review\"\n      ],\n      \"kind\" : \"workspace\",\n      \"name\" : \"デザイン確認\",\n      \"stackGroups\" : [\n        {\n          \"name\" : \"参考資料\",\n          \"stackedBundleIdentifiers\" : [\n            \"dev.PangMo5.DemoLab.Docs\",\n            \"dev.PangMo5.DemoLab.Review\"\n          ]\n        }\n      ]\n    },\n    {\n      \"bundleIdentifiers\" : [\n        \"dev.PangMo5.DemoLab.Editor\"\n      ],\n      \"kind\" : \"workspace\",\n      \"name\" : \"執筆\"\n    },\n    {\n      \"bundleIdentifiers\" : [\n        \"dev.PangMo5.DemoLab.Chat\"\n      ],\n      \"kind\" : \"workspace\",\n      \"name\" : \"連絡\"\n    },\n    {\n      \"bundleIdentifiers\" : [\n        \"dev.PangMo5.DemoLab.Notes\"\n      ],\n      \"kind\" : \"scratchpad\",\n      \"name\" : \"メモ\"\n    }\n  ]\n}"
+    },
+    {
+      "kind" : "caption",
+      "text" : "ここでは、JSON 形式の回答例を貼り付けます。"
     },
     {
       "activate" : false,
@@ -73,18 +127,22 @@
       "kind" : "click"
     },
     {
+      "kind" : "beat",
+      "ms" : 1040
+    },
+    {
       "app" : "Tatami",
-      "identifier" : "text:Design review",
+      "identifier" : "text:デザイン確認",
       "kind" : "expectValue",
-      "value" : "Design review"
+      "value" : "デザイン確認"
     },
     {
       "kind" : "beat",
-      "ms" : 1500
+      "ms" : 490
     },
     {
       "kind" : "caption",
-      "text" : "提案されたワークスペース、スタックグループ、一時スペースを適用前に確認します。"
+      "text" : "ワークスペース、スタックグループ、一時スペースを確認します。"
     },
     {
       "app" : "Tatami",
@@ -109,7 +167,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "現在の下書きを置き換える前に確認します。"
+      "text" : "下書きを置き換える前に、もう一度確認します。"
     },
     {
       "kind" : "beat",
@@ -123,7 +181,7 @@
     },
     {
       "app" : "Tatami",
-      "identifier" : "text:Design review",
+      "identifier" : "text:デザイン確認",
       "kind" : "hover"
     },
     {
@@ -132,13 +190,13 @@
     },
     {
       "kind" : "caption",
-      "text" : "変わるのは下書きだけ。実際のデスクトップはそのままです。"
+      "text" : "下書きが更新されました。開いているウインドウはそのままです。"
     },
     {
       "kind" : "beat",
       "ms" : 2200
     }
   ],
-  "summary" : "スタックグループと一時スペースを含む AI 案を検証し、デスクトップを変えずに下書きへ反映します。",
-  "title" : "提案された構成を確認する"
+  "summary" : "作業の経緯を共有している会話用にプロンプトをコピーします。動画では外部に送信せず、回答例を貼り付けてスタックグループと一時スペースを確認します。",
+  "title" : "今の会話で AI に相談する"
 }

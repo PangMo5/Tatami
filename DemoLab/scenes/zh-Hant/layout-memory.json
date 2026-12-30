@@ -43,25 +43,41 @@
       ],
       "exact" : true,
       "kind" : "waitWindows"
-    }
-  ],
-  "steps" : [
-    {
-      "kind" : "chapter",
-      "text" : "記住配置"
-    },
-    {
-      "kind" : "caption",
-      "text" : "調整分割比例，為編輯器留出更多空間。"
     },
     {
       "app" : "Editor",
       "kind" : "activateApp"
     },
     {
+      "kind" : "beat",
+      "ms" : 1890
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "before-resize"
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "記住佈局"
+    },
+    {
+      "kind" : "caption",
+      "text" : "回來時，編輯器還會這麼寬嗎？"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 370
+    },
+    {
       "chord" : "ctrl + alt - =",
       "kind" : "key",
       "repeats" : 3
+    },
+    {
+      "kind" : "expectLayoutChanged",
+      "text" : "before-resize"
     },
     {
       "kind" : "saveLayout",
@@ -81,7 +97,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "切換到其他工作空間再回來，比例仍然保持不變。"
+      "text" : "從聊天工作空間回來，分割比例還是一樣。"
     },
     {
       "chord" : "ctrl + alt + shift - 3",
@@ -120,7 +136,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "重新開啟 App，仍會還原相同配置。"
+      "text" : "結束編輯器，再用自動開啟功能重新啟動。"
     },
     {
       "app" : "Editor",
@@ -173,10 +189,14 @@
       "kind" : "assertWindow"
     },
     {
+      "kind" : "caption",
+      "text" : "兩個視窗都恢復到調整後的大小。"
+    },
+    {
       "kind" : "beat",
       "ms" : 1800
     }
   ],
-  "summary" : "調整分割比例後，切換工作空間或重新開啟 App 仍會保留配置。",
-  "title" : "回到調整後的配置"
+  "summary" : "把編輯器拉寬。切換工作或重新開啟 App，看看原本的比例是否保留。",
+  "title" : "記住分割比例"
 }

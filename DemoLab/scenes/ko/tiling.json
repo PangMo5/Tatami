@@ -1,161 +1,174 @@
 {
-  "name": "tiling",
-  "title": "새 창이 제자리를 찾도록 하기",
-  "summary": "새 창을 열면 선택한 창의 영역을 나눠 함께 배치해요.",
-  "requires": {
-    "displays": 1
+  "name" : "tiling",
+  "openingApps" : [
+    "Canvas",
+    "Docs"
+  ],
+  "requires" : {
+    "displays" : 1
   },
-  "setup": [
+  "setup" : [
     {
-      "kind": "clearOverlay"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Editor",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Laptop"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Design"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "activateApp",
-      "app": "Canvas"
+      "app" : "Canvas",
+      "kind" : "activateApp"
     },
     {
-      "kind": "cli",
-      "args": [
+      "args" : [
         "layout",
         "balance"
-      ]
+      ],
+      "kind" : "cli"
     },
     {
-      "kind": "beat",
-      "ms": 1800
+      "kind" : "beat",
+      "ms" : 1800
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt - left"
+      "chord" : "ctrl + alt - left",
+      "kind" : "key"
     },
     {
-      "kind": "beat",
-      "ms": 700
+      "kind" : "beat",
+      "ms" : 700
     },
     {
-      "kind": "expectPlacement",
-      "app": "Docs",
-      "target": "Canvas",
-      "value": "right"
+      "app" : "Docs",
+      "kind" : "expectPlacement",
+      "target" : "Canvas",
+      "value" : "right"
     },
     {
-      "kind": "activateApp",
-      "app": "Docs"
+      "app" : "Docs",
+      "kind" : "activateApp"
     },
     {
-      "kind": "beat",
-      "ms": 700
+      "kind" : "beat",
+      "ms" : 700
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "saveWindow"
     }
   ],
-  "steps": [
+  "steps" : [
     {
-      "kind": "chapter",
-      "text": "자동 타일링"
+      "kind" : "chapter",
+      "text" : "자동 타일링"
     },
     {
-      "kind": "caption",
-      "text": "새 창을 열면 선택한 창의 영역을 나눠 함께 배치해요."
+      "kind" : "caption",
+      "text" : "포스터를 가리지 않고 노트를 하나 더 열려면?"
     },
     {
-      "kind": "beat",
-      "ms": 1300
+      "app" : "Docs",
+      "kind" : "expectFront"
     },
     {
-      "kind": "activateApp",
-      "app": "Docs"
+      "kind" : "beat",
+      "ms" : 420
     },
     {
-      "kind": "expectFront",
-      "app": "Docs"
+      "chord" : "cmd - n",
+      "kind" : "key"
     },
     {
-      "kind": "beat",
-      "ms": 600
-    },
-    {
-      "kind": "key",
-      "chord": "cmd - n"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
         "Docs",
         "Docs"
-      ]
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "expectPlacement",
-      "app": "Docs",
-      "target": "Canvas",
-      "value": "right"
+      "app" : "Docs",
+      "kind" : "expectPlacement",
+      "target" : "Canvas",
+      "value" : "right"
     },
     {
-      "kind": "beat",
-      "ms": 1800
+      "app" : "Canvas",
+      "kind" : "assertWindow"
     },
     {
-      "kind": "caption",
-      "text": "새 창이 들어와도 다른 영역의 창은 제자리를 유지해요."
+      "kind" : "beat",
+      "ms" : 540
     },
     {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.forest"
+      "kind" : "caption",
+      "text" : "노트가 있던 자리만 나뉘고 포스터는 그대로예요."
     },
     {
-      "kind": "beat",
-      "ms": 1000
+      "app" : "Canvas",
+      "identifier" : "canvas.forest",
+      "kind" : "click"
     },
     {
-      "kind": "activateApp",
-      "app": "Docs"
+      "kind" : "beat",
+      "ms" : 1000
     },
     {
-      "kind": "key",
-      "chord": "cmd - w"
+      "app" : "Docs",
+      "kind" : "activateApp"
     },
     {
-      "kind": "caption",
-      "text": "창을 닫으면 남은 창이 빈 공간을 채워요."
+      "kind" : "caption",
+      "text" : "하나를 닫으면 남은 노트가 그 자리를 채워요."
     },
     {
-      "kind": "beat",
-      "ms": 2100
+      "chord" : "cmd - w",
+      "kind" : "key"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "assertWindow"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1920
     }
   ],
-  "openingApps": [
-    "Canvas",
-    "Docs"
-  ]
+  "summary" : "포스터 미리보기 크기는 그대로 두고 문서 하나를 더 열어 보세요.",
+  "title" : "창 하나 더 열기"
 }

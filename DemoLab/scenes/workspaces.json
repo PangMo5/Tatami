@@ -1,7 +1,7 @@
 {
   "name": "workspaces",
-  "title": "Move between tasks",
-  "summary": "A shortcut switches to another workspace and its apps.",
+  "title": "Switch tasks and back",
+  "summary": "Reply in Chat, jump back to the design, or step through workspaces in order.",
   "requires": {
     "displays": 1
   },
@@ -29,6 +29,18 @@
     },
     {
       "kind": "activateWorkspace",
+      "workspace": "Chat",
+      "profile": "Laptop"
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Chat"
+      ],
+      "exact": true
+    },
+    {
+      "kind": "activateWorkspace",
       "workspace": "Design",
       "profile": "Laptop"
     },
@@ -53,16 +65,6 @@
     {
       "kind": "beat",
       "ms": 1800
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "WORKSPACES"
-    },
-    {
-      "kind": "caption",
-      "text": "A shortcut switches to another workspace and its apps."
     },
     {
       "kind": "click",
@@ -71,11 +73,25 @@
     },
     {
       "kind": "beat",
-      "ms": 1000
+      "ms": 460
+    }
+  ],
+  "steps": [
+    {
+      "kind": "chapter",
+      "text": "Workspaces"
+    },
+    {
+      "kind": "caption",
+      "text": "Can I reply without losing my place?"
     },
     {
       "kind": "saveLayout",
       "text": "home"
+    },
+    {
+      "kind": "beat",
+      "ms": 400
     },
     {
       "kind": "key",
@@ -92,6 +108,10 @@
       ]
     },
     {
+      "kind": "caption",
+      "text": "Switch to Chat for a quick reply."
+    },
+    {
       "kind": "click",
       "app": "Chat",
       "identifier": "chat.message"
@@ -99,8 +119,8 @@
     {
       "kind": "typeText",
       "app": "Chat",
-      "text": "I am comparing the color directions.",
-      "ms": 65
+      "text": "See you at three!",
+      "ms": 62
     },
     {
       "kind": "key",
@@ -109,11 +129,15 @@
     {
       "kind": "expectStory",
       "field": "lastMessage",
-      "value": "I am comparing the color directions."
+      "value": "See you at three!"
+    },
+    {
+      "kind": "beat",
+      "ms": 600
     },
     {
       "kind": "caption",
-      "text": "The recent-workspace shortcut returns to the previous task."
+      "text": "Jump back to the last workspace."
     },
     {
       "kind": "key",
@@ -140,7 +164,7 @@
     },
     {
       "kind": "caption",
-      "text": "Or move through your workspaces in order."
+      "text": "You can also step forward and back."
     },
     {
       "kind": "key",

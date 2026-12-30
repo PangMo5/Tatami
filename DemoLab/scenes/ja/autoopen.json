@@ -1,120 +1,120 @@
 {
-  "name": "autoopen",
-  "title": "必要なツールをまとめて開く",
-  "summary": "ワークスペースを開くと、割り当てたアプリが自動で起動します。",
-  "requires": {
-    "displays": 1
+  "name" : "autoopen",
+  "openingApps" : [
+
+  ],
+  "requires" : {
+    "displays" : 1
   },
-  "setup": [
+  "setup" : [
     {
-      "kind": "clearOverlay"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Chat",
-      "profile": "Laptop"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Chat"
     },
     {
-      "kind": "quitApps"
+      "kind" : "quitApps"
     },
     {
-      "kind": "beat",
-      "ms": 500
+      "kind" : "beat",
+      "ms" : 500
     }
   ],
-  "steps": [
+  "steps" : [
     {
-      "kind": "chapter",
-      "text": "自動で開く"
+      "kind" : "chapter",
+      "text" : "自動で開く"
     },
     {
-      "kind": "caption",
-      "text": "ワークスペースを開くと、割り当てたアプリが自動で起動します。"
+      "kind" : "caption",
+      "text" : "毎朝、同じアプリを一つずつ開いていませんか？"
     },
     {
-      "kind": "beat",
-      "ms": 200
+      "kind" : "beat",
+      "ms" : 200
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
+      "chord" : "ctrl + alt + shift - 5",
+      "kind" : "key"
     },
     {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.sand"
+      "kind" : "caption",
+      "text" : "ショートカット1つで両方のアプリが開き、横に並びます。"
     },
     {
-      "kind": "beat",
-      "ms": 1000
+      "app" : "Canvas",
+      "identifier" : "canvas.sand",
+      "kind" : "click"
     },
     {
-      "kind": "caption",
-      "text": "自動起動を有効にすると、戻ったときに閉じたウインドウも開きます。"
+      "kind" : "beat",
+      "ms" : 1000
     },
     {
-      "kind": "activateApp",
-      "app": "Docs"
+      "kind" : "caption",
+      "text" : "メモを閉じても、次にこのワークスペースを開くとまた表示されます。"
     },
     {
-      "kind": "key",
-      "chord": "cmd - w"
+      "app" : "Docs",
+      "kind" : "activateApp"
     },
     {
-      "kind": "beat",
-      "ms": 700
+      "chord" : "cmd - w",
+      "kind" : "key"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 3"
+      "kind" : "beat",
+      "ms" : 700
     },
     {
-      "kind": "waitWorkspace",
-      "workspace": "Chat"
+      "chord" : "ctrl + alt + shift - 3",
+      "kind" : "key"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "kind" : "waitWorkspace",
+      "workspace" : "Chat"
+    },
+    {
+      "apps" : [
         "Chat"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
+      "chord" : "ctrl + alt + shift - 5",
+      "kind" : "key"
     },
     {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
         "Docs"
-      ]
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1700
+      "kind" : "beat",
+      "ms" : 1700
     }
   ],
-  "openingApps": []
+  "summary" : "デザインに切り替えるたびに、プレビューと下見のメモが開くように設定します。",
+  "title" : "アプリをまとめて開く"
 }

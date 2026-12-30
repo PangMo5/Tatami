@@ -1,206 +1,192 @@
 {
-  "name": "focus",
-  "title": "내 의도에 따라 포커스 이동하기",
-  "summary": "단축키로 이웃한 창을 선택하고 포인터도 함께 옮겨요. 마우스를 창 위에 올려 선택하는 방법도 보여줘요.",
-  "requires": {
-    "displays": 1
-  },
-  "setup": [
-    {
-      "kind": "clearOverlay"
-    },
-    {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "cli",
-      "args": [
-        "layout",
-        "balance"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "포커스와 포인터"
-    },
-    {
-      "kind": "caption",
-      "text": "단축키로 창을 선택하면 마우스 포인터도 그 창으로 이동해요."
-    },
-    {
-      "kind": "beat",
-      "ms": 1500
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - h"
-    },
-    {
-      "kind": "expectFront",
-      "app": "Docs"
-    },
-    {
-      "kind": "expectPointer",
-      "app": "Docs"
-    },
-    {
-      "kind": "beat",
-      "ms": 900
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - l"
-    },
-    {
-      "kind": "expectFront",
-      "app": "Canvas"
-    },
-    {
-      "kind": "expectPointer",
-      "app": "Canvas"
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - h"
-    },
-    {
-      "kind": "expectFront",
-      "app": "Docs"
-    },
-    {
-      "kind": "expectPointer",
-      "app": "Docs"
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - l"
-    },
-    {
-      "kind": "expectFront",
-      "app": "Canvas"
-    },
-    {
-      "kind": "expectPointer",
-      "app": "Canvas"
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "caption",
-      "text": "마우스 포인터를 올린 창을 자동으로 선택하도록 설정할 수도 있어요."
-    },
-    {
-      "kind": "hover",
-      "app": "Canvas",
-      "identifier": "canvas.sand"
-    },
-    {
-      "kind": "expectFront",
-      "app": "Canvas"
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "hover",
-      "app": "Docs",
-      "identifier": "docs.search"
-    },
-    {
-      "kind": "expectFront",
-      "app": "Docs"
-    },
-    {
-      "kind": "typeText",
-      "app": "Docs",
-      "text": "제목",
-      "ms": 65
-    },
-    {
-      "kind": "expectValue",
-      "app": "Docs",
-      "identifier": "docs.search",
-      "value": "제목"
-    },
-    {
-      "kind": "beat",
-      "ms": 1300
-    },
-    {
-      "kind": "caption",
-      "text": "창을 닫으면 남아 있는 창이 자동으로 선택돼요."
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "key",
-      "chord": "cmd - w"
-    },
-    {
-      "kind": "expectFront",
-      "app": "Docs"
-    },
-    {
-      "kind": "beat",
-      "ms": 1700
-    }
-  ],
-  "openingApps": [
+  "name" : "focus",
+  "openingApps" : [
     "Canvas",
     "Docs"
-  ]
+  ],
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "args" : [
+        "layout",
+        "balance"
+      ],
+      "kind" : "cli"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    },
+    {
+      "chord" : "ctrl + alt - right",
+      "kind" : "key"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectPlacement",
+      "target" : "Docs",
+      "value" : "right"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1860
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "포커스 옵션"
+    },
+    {
+      "kind" : "caption",
+      "text" : "키보드로 창을 고를 때 포인터도 따라오게 하려면?"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 320
+    },
+    {
+      "chord" : "ctrl + alt - h",
+      "kind" : "key"
+    },
+    {
+      "app" : "Docs",
+      "kind" : "expectFront"
+    },
+    {
+      "app" : "Docs",
+      "kind" : "expectPointer"
+    },
+    {
+      "kind" : "caption",
+      "text" : "MFF를 켜면 선택한 창으로 포인터가 이동해요."
+    },
+    {
+      "kind" : "beat",
+      "ms" : 540
+    },
+    {
+      "chord" : "ctrl + alt - l",
+      "kind" : "key"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectFront"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectPointer"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1000
+    },
+    {
+      "kind" : "caption",
+      "text" : "FFM을 켜면 포인터를 올리기만 해도 바로 입력할 수 있어요."
+    },
+    {
+      "app" : "Canvas",
+      "identifier" : "canvas.sand",
+      "kind" : "hover"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectFront"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1000
+    },
+    {
+      "app" : "Docs",
+      "identifier" : "docs.search",
+      "kind" : "hover"
+    },
+    {
+      "app" : "Docs",
+      "kind" : "expectFront"
+    },
+    {
+      "app" : "Docs",
+      "kind" : "typeText",
+      "ms" : 65,
+      "text" : "제목"
+    },
+    {
+      "app" : "Docs",
+      "identifier" : "docs.search",
+      "kind" : "expectValue",
+      "value" : "제목"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1300
+    },
+    {
+      "kind" : "caption",
+      "text" : "미리보기를 닫으면 노트로 포커스가 돌아와요."
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "chord" : "cmd - w",
+      "kind" : "key"
+    },
+    {
+      "app" : "Docs",
+      "kind" : "expectFront"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1700
+    }
+  ],
+  "summary" : "포커스가 바뀌면 포인터도 따라가요. 반대로 창에 포인터만 올려 바로 입력할 수도 있어요.",
+  "title" : "포커스와 포인터"
 }

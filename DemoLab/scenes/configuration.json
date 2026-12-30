@@ -1,7 +1,7 @@
 {
   "name": "configuration",
-  "title": "Edit plain TOML, see a live change",
-  "summary": "Edit TOML to change window gaps while Tatami is running.",
+  "title": "Edit config.toml",
+  "summary": "A helper edits gapInner in the live configuration. Compare a wide gap with a narrow one.",
   "requires": {
     "displays": 1
   },
@@ -29,18 +29,37 @@
     },
     {
       "kind": "activateWorkspace",
-      "workspace": "Build",
+      "workspace": "Code",
       "profile": "Laptop"
     },
     {
       "kind": "waitWindows",
       "apps": [
-        "Terminal"
-      ]
+        "Terminal",
+        "Editor",
+        "Canvas"
+      ],
+      "exact": true
     },
     {
       "kind": "activateApp",
       "app": "Terminal"
+    },
+    {
+      "kind": "key",
+      "chord": "ctrl + alt - left"
+    },
+    {
+      "kind": "expectPlacement",
+      "app": "Terminal",
+      "target": "Editor",
+      "value": "left"
+    },
+    {
+      "kind": "expectPlacement",
+      "app": "Terminal",
+      "target": "Canvas",
+      "value": "left"
     },
     {
       "kind": "cli",
@@ -51,17 +70,21 @@
     },
     {
       "kind": "beat",
-      "ms": 1800
+      "ms": 1900
+    },
+    {
+      "kind": "saveLayout",
+      "text": "narrow"
     }
   ],
   "steps": [
     {
       "kind": "chapter",
-      "text": "PLAIN TOML / LIVE RELOAD"
+      "text": "Live reload"
     },
     {
       "kind": "caption",
-      "text": "Edit TOML to change window gaps while Tatami is running."
+      "text": "Do I need to restart after editing TOML?"
     },
     {
       "kind": "click",
@@ -75,6 +98,10 @@
       "ms": 65
     },
     {
+      "kind": "caption",
+      "text": "Set the gap between windows to 32."
+    },
+    {
       "kind": "key",
       "chord": "return"
     },
@@ -84,45 +111,29 @@
       "code": 0
     },
     {
-      "kind": "beat",
-      "ms": 1500
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
+      "kind": "expectLayoutChanged",
+      "text": "narrow"
     },
     {
       "kind": "waitWindows",
       "apps": [
-        "Canvas",
-        "Docs"
-      ]
+        "Terminal",
+        "Editor",
+        "Canvas"
+      ],
+      "exact": true
     },
     {
       "kind": "beat",
-      "ms": 1600
+      "ms": 1280
+    },
+    {
+      "kind": "saveLayout",
+      "text": "wide"
     },
     {
       "kind": "caption",
-      "text": "Supported settings reload automatically without restarting."
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 4"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Build"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Terminal"
-      ]
+      "text": "Change it back to 10 while Tatami is running."
     },
     {
       "kind": "click",
@@ -145,26 +156,30 @@
       "code": 0
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
+      "kind": "expectLayoutChanged",
+      "text": "wide"
     },
     {
       "kind": "waitWindows",
       "apps": [
-        "Canvas",
-        "Docs"
-      ]
+        "Terminal",
+        "Editor",
+        "Canvas"
+      ],
+      "exact": true
+    },
+    {
+      "kind": "assertLayout",
+      "text": "narrow"
     },
     {
       "kind": "beat",
-      "ms": 1600
+      "ms": 1530
     }
   ],
   "openingApps": [
-    "Terminal"
+    "Terminal",
+    "Editor",
+    "Canvas"
   ]
 }

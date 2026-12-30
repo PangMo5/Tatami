@@ -1,0 +1,306 @@
+{
+  "name" : "first-workspaces",
+  "openingApps" : [
+    "Editor",
+    "Canvas"
+  ],
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Canvas"
+      ],
+      "kind" : "launch"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Canvas"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "prepareSettings"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "gearshape",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 500
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "description:ガイド設定を開始…",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 400
+    },
+    {
+      "app" : "Tatami",
+      "kind" : "closeWindow"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:ワークスペースを作る",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 552
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:手動で設定する",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 500
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : false,
+      "identifier" : "description:自分の環境で練習",
+      "kind" : "expectEnabled"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "title:アプリを追加",
+      "kind" : "hover",
+      "ms" : 280
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "title:アプリを追加",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "desktop"
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "1つのワークスペースに1つのアプリ"
+    },
+    {
+      "kind" : "caption",
+      "text" : "原稿を書くときは、エディタを画面いっぱいに広げたい？"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 200
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "title:アプリを追加",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1450
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "title:Editor",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 630
+    },
+    {
+      "kind" : "caption",
+      "text" : "Write にエディタを追加します。"
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : true,
+      "identifier" : "description:自分の環境で練習",
+      "kind" : "expectEnabled"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1580
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:ワークスペースを調整",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 710
+    },
+    {
+      "kind" : "caption",
+      "text" : "デザインは Review で見られるようにします。"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:すべてのアプリを管理",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 460
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "description:すべてのアプリを管理",
+      "kind" : "scroll",
+      "pixels" : -425
+    },
+    {
+      "kind" : "beat",
+      "ms" : 630
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "title:Canvas",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "title:Canvas",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1160
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "title:Review",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 800
+    },
+    {
+      "kind" : "caption",
+      "text" : "各ワークスペースにアプリが1つずつ入りました。"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "description:すべてのアプリを管理",
+      "kind" : "scroll",
+      "pixels" : 570
+    },
+    {
+      "kind" : "beat",
+      "ms" : 540
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "title:Editor",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "title:Canvas",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "app" : "Editor",
+      "kind" : "expectAssignment",
+      "present" : false,
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectAssignment",
+      "present" : false,
+      "profile" : "Laptop",
+      "workspace" : "Review"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "desktop"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1380
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:自分の環境で練習",
+      "kind" : "click"
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : true,
+      "identifier" : "sheet:button:開いているウインドウで続ける",
+      "kind" : "expectEnabled"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1560
+    },
+    {
+      "kind" : "caption",
+      "text" : "ウインドウを動かしてもよければ、練習を始めます。"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "sheet:button:開いているウインドウで続ける",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1520
+    },
+    {
+      "app" : "Editor",
+      "kind" : "expectAssignment",
+      "present" : true,
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectAssignment",
+      "present" : true,
+      "profile" : "Laptop",
+      "workspace" : "Review"
+    },
+    {
+      "apps" : [
+        "Editor"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1790
+    }
+  ],
+  "summary" : "まずは1つのワークスペースにアプリを1つ。執筆中はエディタを広く使い、デザインを見るときにレビュー用のワークスペースへ切り替えます。",
+  "title" : "手動で2つのワークスペースを作る"
+}

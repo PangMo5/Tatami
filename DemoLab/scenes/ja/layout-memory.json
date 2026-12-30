@@ -43,25 +43,41 @@
       ],
       "exact" : true,
       "kind" : "waitWindows"
-    }
-  ],
-  "steps" : [
-    {
-      "kind" : "chapter",
-      "text" : "配置を記憶"
-    },
-    {
-      "kind" : "caption",
-      "text" : "エディタを広く使えるように比率を調整します。"
     },
     {
       "app" : "Editor",
       "kind" : "activateApp"
     },
     {
+      "kind" : "beat",
+      "ms" : 1890
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "before-resize"
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "配置の記憶"
+    },
+    {
+      "kind" : "caption",
+      "text" : "広げたエディタ、戻ってもこの幅のまま？"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 370
+    },
+    {
       "chord" : "ctrl + alt - =",
       "kind" : "key",
       "repeats" : 3
+    },
+    {
+      "kind" : "expectLayoutChanged",
+      "text" : "before-resize"
     },
     {
       "kind" : "saveLayout",
@@ -81,7 +97,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "別のワークスペースから戻っても比率はそのままです。"
+      "text" : "チャットから戻っても、分割の比率はそのままです。"
     },
     {
       "chord" : "ctrl + alt + shift - 3",
@@ -120,7 +136,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "アプリを開き直しても同じ配置に戻ります。"
+      "text" : "エディタを終了し、自動で開き直してみます。"
     },
     {
       "app" : "Editor",
@@ -173,10 +189,14 @@
       "kind" : "assertWindow"
     },
     {
+      "kind" : "caption",
+      "text" : "どちらのウインドウも元の大きさに戻ります。"
+    },
+    {
       "kind" : "beat",
       "ms" : 1800
     }
   ],
-  "summary" : "比率を調整し、ワークスペースを切り替えてアプリを開き直しても配置を保ちます。",
-  "title" : "調整した配置に戻る"
+  "summary" : "エディタを広げ、別の作業に切り替えたり、アプリを開き直したりして、比率が保たれることを確かめます。",
+  "title" : "分割の比率を記憶する"
 }

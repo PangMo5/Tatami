@@ -43,6 +43,18 @@
       ],
       "exact" : true,
       "kind" : "waitWindows"
+    },
+    {
+      "app" : "Editor",
+      "kind" : "activateApp"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1890
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "before-resize"
     }
   ],
   "steps" : [
@@ -52,16 +64,20 @@
     },
     {
       "kind" : "caption",
-      "text" : "调整分割比例，为编辑器留出更多空间。"
+      "text" : "回来时编辑器还会这么宽吗？"
     },
     {
-      "app" : "Editor",
-      "kind" : "activateApp"
+      "kind" : "beat",
+      "ms" : 370
     },
     {
       "chord" : "ctrl + alt - =",
       "kind" : "key",
       "repeats" : 3
+    },
+    {
+      "kind" : "expectLayoutChanged",
+      "text" : "before-resize"
     },
     {
       "kind" : "saveLayout",
@@ -81,7 +97,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "切换到其他工作区再回来，比例仍然保持不变。"
+      "text" : "从聊天工作区回来，分割比例保持不变。"
     },
     {
       "chord" : "ctrl + alt + shift - 3",
@@ -120,7 +136,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "重新打开应用，仍会恢复相同布局。"
+      "text" : "退出编辑器，再用自动打开功能重新启动。"
     },
     {
       "app" : "Editor",
@@ -173,10 +189,14 @@
       "kind" : "assertWindow"
     },
     {
+      "kind" : "caption",
+      "text" : "两个窗口都恢复到调整后的大小。"
+    },
+    {
       "kind" : "beat",
       "ms" : 1800
     }
   ],
-  "summary" : "调整分割比例后，切换工作区或重新打开应用仍会保留布局。",
-  "title" : "回到调整后的布局"
+  "summary" : "给编辑器多留些空间。切换任务或重新打开应用，看看比例是否保留。",
+  "title" : "记住分割比例"
 }
