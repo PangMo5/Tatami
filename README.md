@@ -9,33 +9,28 @@
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-blue)
 [![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL%203.0--only-blue)](LICENSE)
 
-A macOS workspace manager with BSP window tiling.
+A native macOS workspace manager with automatic BSP window tiling.
 
-*Tatami* (畳) are traditional Japanese floor mats, fitted together to cover a room.
-Tatami brings that idea to your Mac, fitting windows together into a workspace.
+Bring back your editor, terminal, and preview with one shortcut. Need to check a message? Borrow chat alongside them.
 
-Tatami groups your apps into virtual workspaces you switch between with a
-keystroke or a configurable trackpad gesture, and tiles their windows
-automatically with a binary space partitioning (BSP) engine. No SIP changes and no shell
-scripting required.
+A workspace remembers how its windows fit together. The name comes from *tatami* (畳), the mats that fit together to cover a room. Use keyboard shortcuts or trackpad gestures. Mission Control stays available with System Integrity Protection (SIP) on.
 
 ## See Tatami in action
 
-[![Make room for the whole workflow.](web/tour.jpg)](https://tatami.pangmo5.dev/#demo)
+[![Borrow chat, edit a poster, and return from review](web/tour.jpg)](https://tatami.pangmo5.dev/#demo)
 
-**[Watch the complete workflow](https://tatami.pangmo5.dev/#demo)**: design, write,
-review, borrow a follow-up, automate a focus session, and adapt to a second display.
-Real Tatami window management; demo apps and sample content. The displayed
-shortcuts are this demo's configured bindings.
+New to Tatami? [Set up your first workspace with AI](https://tatami.pangmo5.dev/#demo-ai-start) or [browse demos by task](https://tatami.pangmo5.dev/#workspaces). Open **Steps and shortcuts** under a video to jump to a specific action.
+
+Recorded with Tatami in a macOS VM. The apps, content, and key bindings are examples.
 
 <details>
 <summary>Settings and Guided Setup screenshots</summary>
 
 <p align="center">
-  <img src="Resources/Marketing/screenshots/overview.png" alt="Tatami Guided Setup, profile and workspace settings, and a scratchpad borrowed beside a tiled workspace." width="100%" />
+  <img src="Resources/Marketing/screenshots/overview.png" alt="Tatami settings, a borrowed notepad, and the workspace draft in Guided Setup." width="100%" />
 </p>
 
-<p align="center"><sub>Full size:
+<p align="center"><sub><a href="Resources/Marketing/screenshots/welcome.png">Welcome preview</a> ·
 <a href="Resources/Marketing/screenshots/guided-setup.png">Guided Setup</a> ·
 <a href="Resources/Marketing/screenshots/workspaces.png">Workspaces</a> ·
 <a href="Resources/Marketing/screenshots/borrow.png">Borrow</a></sub></p>
@@ -44,156 +39,162 @@ shortcuts are this demo's configured bindings.
 
 ## Why Tatami?
 
-When a task spans several apps, finding and arranging its windows becomes work of its
-own. Tatami keeps those apps and their layout together in a workspace you can return to.
+Give your editor a workspace of its own. If you switch between two browsers, put them in a Stack Group so each gets the full tile. If you need to see a preview as you write, put it beside the editor.
 
-- Give writing, coding, or reviewing its own workspace. Automatic BSP tiling makes room as windows open. Return to the apps and layout you left, ready to pick up the task.
-- Workspace switching and window focus stay responsive during project builds and other CPU-heavy work.
-- Borrow a reference or conversation workspace beside the current task, or keep a window visible with Always on Top. Borrowed layout changes stay with the workspace when you return it. Shared Apps can keep an always-on-top window with you across workspaces.
-- Configure workspaces and shortcuts in native settings. Go further with display-aware profiles, TOML, the CLI, and hooks. Each gives you another way to control the same workspaces.
+Use the same browser for research and code review? Assign it to both workspaces. If you only need it for a quick check, borrow its workspace and send it back when you’re done.
+
+Give each workspace one key. In the demo, `3` means Chat. The modifiers tell Tatami what to do.
+
+| Action | Demo shortcut | What changes |
+| --- | --- | --- |
+| Switch | `⌃⌥⇧3` | Open Chat and its layout. |
+| Borrow | `⌃⌥⌘3` | Use Chat alongside your editor, then return it. |
+| Assign | `⌥⇧⌘3` | Add the focused app to Chat and switch there. It stays in its other workspaces. |
+
+[Watch all three actions](https://tatami.pangmo5.dev/#demo-workspace-keys). Change the modifiers in **Settings → Workspace Keys**. If Borrow asks where to put a workspace, press an arrow key. [Shortcut reference](docs/CONFIGURATION.md#settingsshortcuts)
+
+> [!NOTE]
+> Tatami manages one macOS Desktop per display. A workspace changes the apps and layout on that Desktop. You can still visit other Desktops and use native fullscreen.
+>
+> When you leave that Desktop, Tatami pauses on that display and remembers its layout. Selecting a workspace explicitly brings its apps and Shared Apps back to the managed Desktop. Those apps may leave native fullscreen on that display. Switching focus automatically won’t do this.
 
 ## Why I built Tatami
 
-Before building Tatami, I went back and forth between yabai, AeroSpace, and FlashSpace +
-Rectangle, looking for a setup that suited me. I loved yabai's speed and capabilities,
-but some features I wanted involved partially disabling SIP. AeroSpace's workspace
-behavior at the time did not fit how heavily I used Mission Control. I liked how
-FlashSpace combined app hiding with virtual workspaces whose apps were assigned in
-advance. I used Rectangle for window arrangement.
+I liked how fast yabai felt, but a few features I wanted required turning off parts of SIP. At the time I used Mission Control too often for AeroSpace to fit. I ended up using FlashSpace to switch groups of apps and Rectangle to arrange their windows.
 
-I [contributed to
-FlashSpace](https://github.com/wojciech-kulik/FlashSpace/pulls?q=is%3Apr+author%3APangMo5)
-and [proposed](https://github.com/wojciech-kulik/FlashSpace/discussions/9) connecting
-window layouts to its workspaces. The maintainer chose to keep workspace management
-focused and leave tiling to other tools. I respected that direction, but kept wanting to
-explore how workspaces and window management could work together in one app.
-
-I wanted powerful workspace and window controls that felt fast and responsive, while
-keeping Mission Control in my daily workflow. Tatami grew from that wish: apps, layouts,
-displays, and automation that work together, with native settings and no SIP changes.
+While [contributing to FlashSpace](https://github.com/wojciech-kulik/FlashSpace/pulls?q=is%3Apr+author%3APangMo5), I [proposed linking window layouts to workspaces](https://github.com/wojciech-kulik/FlashSpace/discussions/9). The maintainer wanted to leave tiling to other tools. I still wanted one shortcut to bring back both the apps and their arrangement. That’s why I built Tatami.
 
 ## Features
 
 ### Workspaces
 
-<a href="https://tatami.pangmo5.dev/#demo-workspaces" title="Watch video"><img align="right" src="web/workspaces.jpg" alt="Move between tasks" width="160" /></a>
+<a href="https://tatami.pangmo5.dev/#demo-workspaces" title="Watch video"><img align="right" src="web/workspaces.jpg" alt="Switch tasks and back" width="160" /></a>
 
-- **Virtual workspaces:** Group apps with per-workspace assignments.
-- **Flexible switching:** Use a hotkey, trackpad gesture, or recent-workspace action.
-- **Configurable gestures:** Bind every direction of a three- or four-finger swipe to any shortcut action, including profile- and workspace-specific commands.
-- **One key per workspace:** Hold the switch, assign, or borrow modifier with a **key equivalent**. The same keys also drive recent, next, and previous targets, while any action can take an explicit override.
-- **Optional switching behaviors:** Enable loop-around, skip-empty, or follow-app-focus.
-- **Auto-open:** Launch assigned apps when a workspace activates and reopen them on re-entry if their window was closed.
-- **Per-display workspaces:** Pin a workspace to a display or have dynamic workspaces open under the mouse. Each display keeps its own active and recent workspace across relaunches, while next/previous and recent navigation can independently stay local or span every display.
-- **Workspace chains:** Link an ordered set of workspaces inside a profile. Switching to any member restores available companions in chain priority, honoring connected display pins and Chain Dynamic placement while focus stays with the workspace you chose.
-- **Cross-display control:** Jump focus between displays or move the focused app to another workspace.
-- **Shared apps:** Add apps that should join every workspace.
-- **Selection priority:** Apps registered in several workspaces follow the workspace you explicitly select, even across displays. Other windows stay in their workspace; an emptied display uses its own history.
+- **Apps for each task** · Use the same editor in both a coding workspace and a writing workspace. Each keeps its own layout.
+- **Switching workspaces** · Use a shortcut or a trackpad gesture to change workspaces. You can also jump back to the one you just left.
+- **Trackpad gestures** · Assign an action to each direction of a three- or four-finger swipe. A swipe can open a specific workspace or profile.
+- **Custom shortcuts** · The same modifiers work with Recent, Next, and Previous. Set a custom shortcut for any action that needs one.
+- **Switching preferences** · Wrap from the last workspace to the first, skip empty workspaces, or switch when you focus an app.
+- **Auto-open** · Choose which apps open with a workspace. If you close an app’s window, Tatami can reopen it the next time you return.
+- **Workspaces on each display** · Pin a workspace to a display or open it wherever the pointer is. Tatami remembers the active and recent workspace on each display after a restart. Choose whether Next and Previous stay on one display or span all of them. Recent has its own setting.
+- **Workspace Chains** · Link workspaces in a profile. The one you choose keeps focus. The rest open in priority order on their pinned displays or the next available display.
+- **Moving across displays** · Move keyboard focus to another display or send the active app to another workspace.
+- **Shared Apps** · Keep apps such as a calendar available in every workspace.
+- **One app on two displays** · If two workspaces use the same app, the one you explicitly select takes its windows. Other apps stay put. A display left empty uses its own workspace history.
 
 <br clear="right" />
 
 ### Window tiling (BSP)
 
-<a href="https://tatami.pangmo5.dev/#demo-tiling" title="Watch video"><img align="right" src="web/tiling.jpg" alt="Let new windows find their place" width="160" /></a>
+<a href="https://tatami.pangmo5.dev/#demo-tiling" title="Watch video"><img align="right" src="web/tiling.jpg" alt="Open one more window" width="160" /></a>
 
-- **Automatic BSP layout:** Insert new windows beside the current insertion target or focused tile. Use the shallowest tile when neither is available.
-- **Stack Groups:** Group related or multi-window apps in a workspace so their tiled windows share a single tile and flip in place without shrinking the layout, with group colors shown in the window switcher ([watch demo](https://tatami.pangmo5.dev/#demo-stack-groups)).
-- **Window corner markers:** Optional corner badges identify stacked, shared, borrowed, always-on-top, and zoomed windows at a glance.
-- **Keyboard operations:** With the recommended bindings, use `ctrl + alt` with `h`, `j`, `k`, or `l` to focus, arrow keys to swap, and `=` or `-` to grow or shrink the focused tile.
-- **Interactive window switching:** Tap the window-switch shortcut for an immediate switch, or hold its modifier for a compact app / window switcher. It stays scoped to the display under the pointer, can include Shared Apps, shows each window's current state, and lets you choose the exact target with the keyboard or pointer.
-- **Zoom and splits:** Fill the workspace with one window or toggle split orientation.
-- Rotate or mirror the layout in the editor. **Balance** evens out rows and columns while keeping your splits. **Reset Layout** rebuilds the splits in the current tile order. Both keep stacks together.
-- **Drag editing:** Swap or re-insert a window with a live placement preview. Manual edge resizing synchronizes back into the tree.
-- **Persistent layouts:** Keep each workspace's tree and ratios across workspace switches, relaunches, and system sleep.
-- **Configurable spacing:** Set inner and outer gaps.
+- **Automatic tiling (BSP)** · A new window splits the tile you marked for insertion or the focused tile. With neither available, Tatami chooses the tile with the fewest splits leading to it.
+- **Stack Groups** · Put related windows in one tile, even across apps. Use the window switcher to flip between them. A shared color identifies the group. [Watch the example](https://tatami.pangmo5.dev/#demo-stack-groups)
+- **Window markers** · Turn on corner badges to identify stacked, shared, borrowed, always-on-top, and zoomed windows.
+- **Keyboard controls** · With the recommended shortcuts, hold `ctrl + alt`. Press `h`, `j`, `k`, or `l` to move focus, an arrow key to swap tiles, or `=` or `-` to resize the focused tile.
+- **Window switcher** · Tap the shortcut to switch immediately. Hold the modifier to see the apps and windows on the display under the pointer. Check their status and choose one with the keyboard or pointer. You can include Shared Apps.
+- **Zoom and split direction** · Enlarge one window to fill the workspace or change the direction of a split.
+- **Layout editing** · Rotate or mirror the layout in the editor. **Balance Layout** evens out rows and columns while keeping your splits. **Reset Layout** rebuilds the splits in the current tile order. Both keep stacks together.
+- **Drag to arrange** · Drop a title bar in the center of another tile to swap or near its edge to insert. Drag the divider to change the proportions.
+- **Saved layouts** · Tatami remembers each workspace’s splits and proportions when you switch tasks, relaunch the app, or wake your Mac.
+- **Spacing** · Set the gaps between tiles and the margins around them.
 
 <br clear="right" />
 
 ### Profiles
 
-<a href="https://tatami.pangmo5.dev/#demo-profiles" title="Watch video"><img align="right" src="web/profiles.jpg" alt="Switch the complete setup" width="160" /></a>
+<a href="https://tatami.pangmo5.dev/#demo-profiles" title="Watch video"><img align="right" src="web/profiles.jpg" alt="Switch profiles" width="160" /></a>
 
-- **Independent profiles:** Group workspaces and switch the whole set at once. Each profile keeps its own workspaces, app assignments, and shortcuts.
-- **Fast profile switching:** Switch by hotkey or from the menu bar. Every display re-tiles for the new profile, and Tatami returns to the right profile after relaunch.
-- **Display-aware activation:** Auto-activate a profile by monitor count or by specific displays being connected or disconnected. Tatami warns when rules overlap at the same priority.
-- **Profile identity:** Give each profile an SF Symbol shown in the sidebar, menu bar, and profile-switch feedback.
-- **Reuse an existing setup:** **Copy from** and **Duplicate** share one preview where you keep or skip each workspace, app, setting, and saved layout before anything changes.
+- **Separate setups** · Keep different workspaces, app assignments, and shortcuts for each profile. Switch the whole set at once.
+- **Switching profiles** · Choose a profile in the menu bar or use its shortcut. Tatami arranges each display and remembers the profile when you relaunch.
+- **Display rules** · Switch automatically based on the number of displays or when you connect or disconnect a particular monitor. Tatami warns you if rules with the same priority overlap.
+- **Profile icons** · Choose an SF Symbol for the sidebar, menu bar, and notification that appears when you switch profiles.
+- **Copy or duplicate** · Choose **Copy from…** or **Duplicate** to preview the result. Pick the workspaces, apps, settings, and saved layouts you want to keep before applying changes.
 
 <br clear="right" />
 
 ### Borrow: compose two workspaces
 
-<a href="https://tatami.pangmo5.dev/#demo-borrow" title="Watch video"><img align="right" src="web/borrow.jpg" alt="Bring a conversation alongside" width="160" /></a>
+<a href="https://tatami.pangmo5.dev/#demo-borrow" title="Watch video"><img align="right" src="web/borrow.jpg" alt="Borrow a conversation" width="160" /></a>
 
-- **Side-by-side composition:** Pull another workspace beside the current one, dock it to any screen edge, and tile both blocks independently. Windows cannot cross the boundary.
-- **Live and bidirectional:** The borrowed block is the real workspace, so edits persist back to it.
-- **Directional placement:** Press the borrow modifier with a workspace key, then use `h`, `j`, `k`, `l`, or an arrow. You can also set a default edge and size globally or per workspace.
-- **Cross-boundary focus and switching:** Directional focus and MFF move between blocks. Host and borrowed tiled windows share one app / window switching order until the borrowed workspace is returned. Activating a borrowed workspace switches to it fully, borrowing it again returns it by default, and `esc` cancels placement.
-- **Visible ownership:** Borrowed windows show the borrowed workspace's icon.
-- **Scratchpads:** Borrow-only workspaces stay out of regular switching, never activate alone, and auto-open their apps when summoned.
-- **Summon here:** By default, calling an open scratchpad from another display moves its existing block to the pointer display and restores its previous host. Turn this off in Settings to keep its current placement.
+Borrow brings over the workspace’s tiled windows. Windows set to Always on Top or Leave As Is stay out. If the workspace is already open on another display, Tatami points you there. A Scratchpad can follow your pointer across displays.
+
+- **Side by side** · Borrow a workspace along any edge of the screen. Each side keeps its own layout and its own windows.
+- **Resizing borrowed windows** · Resize a tile in the borrowed workspace. It keeps the new proportions when you return it.
+- **Placement** · If Borrow asks where to put the windows, release the modifiers. Press `h`, `j`, `k`, `l`, or an arrow key to pick a side. Press `esc` to cancel. You can set a default side and size for all workspaces or just one.
+- **Moving between workspaces** · Use directional focus or pick a tiled window from the combined switcher. With Mouse Follows Focus on, the pointer moves too. Select the borrowed workspace to switch to it. By default, repeating the Borrow shortcut returns it instead.
+- **Borrowed window icons** · Show the workspace icon on borrowed windows so you can tell the two groups apart.
+- **Scratchpads** · Keep a checklist or terminal ready to borrow. Scratchpads stay out of normal workspace switching and only open alongside another workspace. Calling one opens its tiled apps.
+- **Bring a scratchpad here** · By default, calling an open scratchpad from another display moves the same windows to the pointer and restores the previous layout on the first display. Turn this off to keep the scratchpad where it is.
 
 <br clear="right" />
 
 ### Always on Top
 
-<a href="https://tatami.pangmo5.dev/#demo-shared" title="Watch video"><img align="right" src="web/shared.jpg" alt="One status window across tasks" width="160" /></a>
+<a href="https://tatami.pangmo5.dev/#demo-shared" title="Watch video"><img align="right" src="web/shared.jpg" alt="Keep a status window visible" width="160" /></a>
 
-- **Per-workspace or shared:** Keep an app on top in one workspace or add it to Shared Apps to keep it on top everywhere.
-- **No SIP changes:** Tatami uses always-on-top ScreenCaptureKit mirrors, then hands you the real window when you interact with it.
-- **Predictable stacking:** Multiple always-on-top windows stack by focus recency. This requires Screen Recording permission.
-- **Leave As Is:** Keep an app as a workspace member for auto-open, focus, focus-follows-mouse, and window switching while preserving its current position and size. This mode needs no mirroring or Screen Recording.
+- **One workspace or all of them** · Keep a window on top in one workspace, or add the app to Shared Apps and keep it on top in all of them.
+- **Screen Recording permission** · Tatami uses ScreenCaptureKit to show a live view of the window above other apps. Clicks and drags go to the real window. System Integrity Protection (SIP) stays on.
+- **Window order** · If several windows are set to Always on Top, the one you used most recently appears in front.
+- **Leave As Is** · Leave the window where you put it, at its current size. The app can still open with the workspace, take keyboard focus, respond to Focus Follows Mouse, and appear in the window switcher. This mode needs no screen capture.
 
 <br clear="right" />
 
 ### Focus & cursor
 
-<a href="https://tatami.pangmo5.dev/#demo-focus" title="Watch video"><img align="right" src="web/focus.jpg" alt="Focus follows your intent" width="160" /></a>
+<a href="https://tatami.pangmo5.dev/#demo-focus" title="Watch video"><img align="right" src="web/focus.jpg" alt="Focus and pointer" width="160" /></a>
 
-- **Two explicit focus models:** Focus-follows-mouse gives the window under the pointer keyboard focus. Mouse-follows-focus moves the pointer after Tatami changes windows, including switching to Always on Top, Shared Always on Top, or Leave As Is windows.
-- **Close-window refocus:** Return to the most recently used remaining window.
-- **Cursor control:** Optionally hide the cursor during a workspace switch.
+- **Pointer and keyboard focus** · With Focus Follows Mouse (FFM), type in the window under the pointer. Mouse Follows Focus (MFF) moves the pointer when you switch windows, including Always on Top windows, shared or otherwise, and windows set to Leave As Is.
+- **After closing a window** · Return focus to the most recently used window that’s still open.
+- **Hide the pointer** · You can hide the pointer while switching workspaces.
 
 <br clear="right" />
 
 ### Interface & config
 
-<a href="https://tatami.pangmo5.dev/#demo-cli" title="Watch video"><img align="right" src="web/cli.jpg" alt="Build a focus session with the CLI" width="160" /></a>
+<a href="https://tatami.pangmo5.dev/#demo-cli" title="Watch video"><img align="right" src="web/cli.jpg" alt="Start from the terminal" width="160" /></a>
 
-- **Five interface languages:** Use Tatami in English, Korean, Japanese, Simplified Chinese, or Traditional Chinese, following your macOS app-language preference.
-- **Customizable menu bar:** Show the active workspace icon or name and, when relevant, the active profile icon or name.
-- **Adaptive on-screen feedback:** Compact spring feedback confirms workspace, profile, Always on Top, membership, layout, and Borrow actions on the display they affect. Choose one of nine positions and three sizes, or mirror the same localized payload to another surface with a HUD hook.
-- **Workspace icons:** Choose a per-workspace SF Symbol.
-- **Native settings:** Configure Tatami in SwiftUI.
-- **Settings search:** Press Command-F in Settings to find a control by its name, description, configured shortcut, or abbreviations such as FFM and MFF. Select a result to reveal and highlight it.
-- **skhd-style shortcuts:** For example, `ctrl + alt - h`.
-- **Plain TOML:** Edit `~/.config/tatami/config.toml` with XDG support and live reloads.
-- **Native hook editor:** Add, edit, delete, enable, or disable lifecycle and action-feedback hooks in **Settings → Hooks**, including their executable, argv, environment, working directory, and timeout.
-- **Scriptable CLI:** Use domain commands such as `tatami workspace activate <workspace>` and `tatami workspace list`.
-- **Update channels** let you stay on stable releases or opt in to Nightly previews through Sparkle.
+- **Languages** · Tatami follows your macOS language setting for the app. Choose English, Korean, Japanese, Simplified Chinese, or Traditional Chinese.
+- **Menu bar** · Show the current workspace’s name or icon. You can show the profile name or icon alongside it.
+- **On-Screen Feedback** · See the result on the display you changed when you switch workspaces or profiles, assign an app, arrange windows, use Always on Top, or borrow a workspace. Choose from nine positions and three sizes. A hook can send the same message to another tool.
+- **Workspace icons** · Choose a per-workspace SF Symbol.
+- **In-app settings** · Set up shortcuts, display rules, and hooks in the app, even if you never open a configuration file.
+- **Settings search** · Press Command-F in Settings. Search by name, description, assigned shortcut, or abbreviations such as FFM and MFF. Select a result to jump to the highlighted control.
+- **Shortcut syntax** · Write shortcuts in skhd format, such as `ctrl + alt - h`.
+- **TOML configuration** · The default file is `~/.config/tatami/config.toml`. Tatami respects XDG paths and reloads supported settings when you save.
+- **Hook editor** · Manage hooks for app events and on-screen feedback in **Settings → Hooks**. Set the executable, arguments, environment, working directory, and timeout for each hook. You can turn a hook off without deleting it.
+- **CLI automation** · Use commands such as `tatami workspace activate <workspace>` and `tatami workspace list` in your scripts.
+- **Update channels** · Choose stable releases only or opt in to Nightly previews. Sparkle handles updates.
 
 <br clear="right" />
 
 ### Guided setup
 
-<a href="https://tatami.pangmo5.dev/#demo-guided-setup" title="Watch video"><img align="right" src="web/guided-setup.jpg" alt="Learn by doing" width="160" /></a>
+<a href="https://tatami.pangmo5.dev/#demo-guided-setup" title="Watch video"><img align="right" src="web/guided-setup.jpg" alt="Try sample windows" width="160" /></a>
 
-- **Learn with your own apps:** Watch the interactive Welcome walkthrough first, then build workspaces around the tasks you move between. With your permission, Tatami gathers apps onto each display's managed Desktop and guides you through live exercises on your Mac.
-- **Built from this Mac:** Pick your frequent apps and workflow tags, let Guided Setup inspect open windows and connected displays, or group apps by hand.
-- **Optional AI planning:** Generate a task-oriented proposal directly from a local coding agent (Codex, Claude Code, Antigravity), copy and paste a prompt with any external AI, or use on-device Apple Intelligence on supported Macs. AI output remains a proposal until you apply it.
-- **Live practice on your Mac:** Step through animated previews and hands-on lessons for tiling, Stack Groups, drag-to-place and swap, focus and mouse behavior, Borrow, scratchpads, and window rules. Unconfigured features stay non-destructive with animated overviews.
-- **Draft first, apply when ready:** Practice and adjust your draft before saving to `config.toml`, or confirm before switching into live practice. Reopen Guided Setup any time from **Settings → General**.
+Choose **Build Workspaces**. On your first visit the AI options are open. If you already have apps in your workspaces, review them first or expand **Get AI Workspace Suggestions**.
+
+Pick a few apps you use often. Tatami offers more tags as you choose. Use the optional note for details such as “Keep my editor and preview together. I only check chat occasionally.”
+
+With an installed CLI, choose Codex, Claude Code, or Antigravity to request a draft directly. To keep the context of an existing conversation, copy the prompt into that chat and paste the reply back into Tatami.
+
+[See a draft from the Codex CLI](https://tatami.pangmo5.dev/#demo-ai-start). The demo uses a real CLI with a prepared reply from a local test server. You can also [bring back a reply from an existing chat](https://tatami.pangmo5.dev/#demo-ai-draft) or use Apple Intelligence on a supported Mac.
+
+To [set up workspaces by hand](https://tatami.pangmo5.dev/#demo-first-workspaces), expand **Set Up Manually Instead**. If you already have a setup, choose **Customize Workspaces**. Use **Add App** in each workspace. A single app is enough.
+
+Sample windows stay inside Guided Setup. Live practice asks first and needs Accessibility access. Once you start, Tatami can open, hide, and arrange apps. Workspace and shortcut edits save immediately.
+
+The prompt can include app names, bundle IDs, app roles, display names, available screen sizes, window counts and sizes, your tags, and any note you enter. Pick specific apps to limit the list.
+
+Tatami does not capture window titles or screenshots for the prompt. A CLI may send the prompt to its provider. To check the text first, copy it and read it before pasting it into a chat.
 
 <br clear="right" />
 
 ## Requirements
 
 - macOS 14.0 or later
-- Accessibility permission
-  (System Settings → Privacy & Security → Accessibility)
-- Screen Recording permission, only if you use Always on Top. Those windows'
-  always-on-top mirrors are ScreenCaptureKit captures
-  (System Settings → Privacy & Security → Screen Recording)
+- Tatami needs **Accessibility** to move, resize, and focus windows. Open **Settings → General → Permissions** in Tatami to grant access.
+- **Screen Recording** is optional. Allow it in the same section only if you use **Always on Top**. Relaunch Tatami after granting a new permission.
 
 ## Installation
 
@@ -217,8 +218,7 @@ your current build until a newer stable release is available.
 
 ### Build from source
 
-Use Xcode 27.2 with its Swift 6.4 toolchain. The app runs on macOS
-14 or later; its runtime requirement is separate from the tools needed to build it.
+Use Xcode 27.2 with Swift 6.4 to build Tatami. The app itself runs on macOS 14 or later.
 
 ```sh
 mise install
@@ -235,16 +235,9 @@ certificate. Open `Package.swift` in Xcode to browse the package.
 
 ### Configuration
 
-Settings live in `~/.config/tatami/config.toml`, grouped into tables such as
-`[settings.layout]`, `[settings.focus]`, `[settings.gestures]`,
-`[settings.shortcuts]`, and so on. Workspaces, their app assignments, and
-shared apps are stored in the same file. Lifecycle hooks can be managed in
-**Settings → Hooks** or as `[[hooks]]` entries in the file. The GUI keeps the
-executable and each argv value separate rather than treating `command` as a
-shell string. Edits made in the app or by hand are picked up live.
+Tatami saves your settings, profiles, app assignments, and Shared Apps in `~/.config/tatami/config.toml` by default. Manage hooks in **Settings → Hooks** or under `[[hooks]]`. Give each command its executable path and pass arguments separately. Tatami picks up supported changes while running.
 
-See [docs/CONFIGURATION.md](docs/CONFIGURATION.md) for the full reference:
-every key, its default, and the shortcut syntax.
+See the [configuration guide](docs/CONFIGURATION.md) for keys, defaults, and shortcut syntax.
 
 For app-specific window behavior, including floating meeting controls and
 Picture-in-Picture across workspace switches, see
@@ -252,41 +245,31 @@ Picture-in-Picture across workspace switches, see
 
 ### Command line
 
-Tatami ships a `tatami` CLI inside the app bundle. Install it from
-**Settings → General → Command Line → Install**. This symlinks `tatami` into
-`/usr/local/bin` (you'll be asked for your password once). Then:
+Install the included `tatami` command in **Settings → General → Command Line → Install**. Tatami asks for an administrator password to add a link in `/usr/local/bin`. Keep Tatami open and run `tatami workspace list` to find your workspace names.
 
 ```sh
 tatami workspace list
-tatami workspace activate "Browser"
-tatami profile activate "Dual"
-tatami window focus left
+tatami workspace activate "Design"
 tatami layout balance
+tatami workspace borrow from "Notes"
 ```
 
-The CLI covers profile/workspace management, hook inspection, stable JSON
-output, and the same focus, layout, app, tiling, cycling, and Borrow commands
-available to trackpad gestures, organized under domain subcommands. Tatami must
-be running.
+Replace `Design` and `Notes` with your workspace names. To return the borrowed workspace, run `tatami workspace dismiss-borrow`.
 
-Read the [full CLI reference](docs/CLI.md), or view its live web rendering on
-[tatami.pangmo5.dev](https://tatami.pangmo5.dev/cli.html).
-
-> [!NOTE]
-> Tatami manages **one ordinary macOS Desktop per monitor**. Its workspaces switch apps and layouts inside that Desktop. You can still use other macOS Desktops and native fullscreen; explicitly calling a Tatami workspace returns its target monitor to the managed Desktop.
+The [CLI reference](docs/CLI.md) covers JSON output, hooks, exit codes, and scripting. It’s also available [on the website](https://tatami.pangmo5.dev/cli.html).
 
 ## Tech stack
 
-- **Swift Package Manager:** Product builds, dependencies, and tests
-- **The Composable Architecture (TCA):** App architecture
-- **swift-sharing:** Cross-feature state sharing
-- **swift-collections:** Ordered sets, dictionaries, and deques on tiling hot paths
-- **swift-toml:** Config persistence
-- **swift-subprocess:** Cancellable, bounded hook execution
-- **swift-yyjson:** Fast JSON for the layout store and CLI protocol
-- **Magnet:** Carbon-based global hotkeys
-- **SFSafeSymbols:** Type-safe SF Symbol catalog
-- **Sparkle:** App updates
+- **Swift Package Manager** · Product builds, dependencies, and tests
+- **The Composable Architecture (TCA)** · App architecture
+- **swift-sharing** · Cross-feature state sharing
+- **swift-collections** · Ordered sets, dictionaries, and deques on tiling hot paths
+- **swift-toml** · Config persistence
+- **swift-subprocess** · Cancellable, bounded hook execution
+- **swift-yyjson** · Fast JSON for the layout store and CLI protocol
+- **Magnet** · Carbon-based global hotkeys
+- **SFSafeSymbols** · Type-safe SF Symbol catalog
+- **Sparkle** · App updates
 
 ## Acknowledgements
 

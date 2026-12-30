@@ -1,582 +1,264 @@
 {
-  "name": "tour",
-  "title": "仕事の流れに、必要な場所を。",
-  "summary": "デザイン、執筆、レビュー、借りる操作、自動化。広いデスクにも合わせて切り替えます。",
-  "requires": {
-    "displays": 1
-  },
-  "setup": [
-    {
-      "kind": "clearOverlay"
-    },
-    {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "cli",
-      "args": [
-        "layout",
-        "balance"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    }
+  "name" : "tour",
+  "openingApps" : [
+    "Canvas",
+    "Editor",
+    "Terminal"
   ],
-  "steps": [
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
     {
-      "kind": "chapter",
-      "text": "Tatami / デザイン"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "caption",
-      "text": "作業ごとに、使うアプリとウインドウ配置をまとめて管理できます。"
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
     },
     {
-      "kind": "beat",
-      "ms": 1300
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Chat"
     },
     {
-      "kind": "activateApp",
-      "app": "Canvas"
+      "apps" : [
+        "Chat"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt - return"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Review"
     },
     {
-      "kind": "caption",
-      "text": "一つのウインドウをワークスペースいっぱいに広げます。"
-    },
-    {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.sand"
-    },
-    {
-      "kind": "expectStory",
-      "field": "theme",
-      "value": "sand"
-    },
-    {
-      "kind": "beat",
-      "ms": 1400
-    },
-    {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.forest"
-    },
-    {
-      "kind": "beat",
-      "ms": 900
-    },
-    {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.sand"
-    },
-    {
-      "kind": "beat",
-      "ms": 900
-    },
-    {
-      "kind": "caption",
-      "text": "拡大を解除すると、元のウインドウ配置に戻ります。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - return"
-    },
-    {
-      "kind": "click",
-      "app": "Docs",
-      "identifier": "docs.content"
-    },
-    {
-      "kind": "beat",
-      "ms": 1400
-    },
-    {
-      "kind": "chapter",
-      "text": "Tatami / 執筆"
-    },
-    {
-      "kind": "caption",
-      "text": "ワークスペースを切り替えると、次の作業で使うアプリが表示されます。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 1"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Write"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "click",
-      "app": "Editor",
-      "identifier": "editor.headline"
-    },
-    {
-      "kind": "key",
-      "chord": "cmd - a"
-    },
-    {
-      "kind": "typeText",
-      "app": "Editor",
-      "text": "落ち着いて、仕事を進めよう。",
-      "ms": 65
-    },
-    {
-      "kind": "expectValue",
-      "app": "Editor",
-      "identifier": "editor.headline",
-      "value": "落ち着いて、仕事を進めよう。"
-    },
-    {
-      "kind": "click",
-      "app": "Editor",
-      "identifier": "editor.save"
-    },
-    {
-      "kind": "expectStory",
-      "field": "headline",
-      "value": "落ち着いて、仕事を進めよう。"
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "caption",
-      "text": "Design に戻ると、使っていたアプリが元の位置に表示されます。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - =",
-      "repeats": 2
-    },
-    {
-      "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "saveLayout",
-      "text": "design"
-    },
-    {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.export"
-    },
-    {
-      "kind": "expectStory",
-      "field": "exported",
-      "value": "true"
-    },
-    {
-      "kind": "beat",
-      "ms": 1300
-    },
-    {
-      "kind": "chapter",
-      "text": "Tatami / レビュー"
-    },
-    {
-      "kind": "caption",
-      "text": "ショートカット一つで、表示するアプリの組み合わせを切り替えます。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 2"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Review"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Review",
         "Docs"
-      ]
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "click",
-      "app": "Review",
-      "identifier": "review.check"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Code"
     },
     {
-      "kind": "expectStory",
-      "field": "checksPassed",
-      "value": "3"
-    },
-    {
-      "kind": "click",
-      "app": "Review",
-      "identifier": "review.comment"
-    },
-    {
-      "kind": "typeText",
-      "app": "Review",
-      "text": "準備できました。プレビューも書き出しました。",
-      "ms": 65
-    },
-    {
-      "kind": "key",
-      "chord": "return"
-    },
-    {
-      "kind": "click",
-      "app": "Review",
-      "identifier": "review.approve"
-    },
-    {
-      "kind": "expectStory",
-      "field": "approved",
-      "value": "true"
-    },
-    {
-      "kind": "beat",
-      "ms": 1200
-    },
-    {
-      "kind": "caption",
-      "text": "戻ると、ウインドウの位置と大きさが復元されます。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "assertLayout",
-      "text": "design"
-    },
-    {
-      "kind": "beat",
-      "ms": 800
-    },
-    {
-      "kind": "chapter",
-      "text": "Tatami / 借りる"
-    },
-    {
-      "kind": "caption",
-      "text": "借りる機能で、別のワークスペースを今の作業の隣に表示します。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + cmd - n"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Notes"
-      ]
-    },
-    {
-      "kind": "click",
-      "app": "Notes",
-      "identifier": "notes.task.1"
-    },
-    {
-      "kind": "click",
-      "app": "Notes",
-      "identifier": "notes.newTask"
-    },
-    {
-      "kind": "typeText",
-      "app": "Notes",
-      "text": "公開のお知らせを準備します。",
-      "ms": 65
-    },
-    {
-      "kind": "key",
-      "chord": "return"
-    },
-    {
-      "kind": "expectStory",
-      "field": "lastTask",
-      "value": "公開のお知らせを準備します。"
-    },
-    {
-      "kind": "beat",
-      "ms": 900
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + cmd - /"
-    },
-    {
-      "kind": "assertLayout",
-      "text": "design"
-    },
-    {
-      "kind": "chapter",
-      "text": "Tatami / 常に手前"
-    },
-    {
-      "kind": "caption",
-      "text": "最前面表示にすると、ほかのアプリの手前にウインドウを保てます。"
-    },
-    {
-      "kind": "launch",
-      "apps": [
-        "Monitor"
-      ]
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Monitor"
-      ]
-    },
-    {
-      "kind": "click",
-      "app": "Monitor",
-      "identifier": "monitor.mode"
-    },
-    {
-      "kind": "dragWindow",
-      "app": "Monitor",
-      "target": "Docs",
-      "x": 0.3,
-      "y": 0.7
-    },
-    {
-      "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - return"
-    },
-    {
-      "kind": "beat",
-      "ms": 1300
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - return"
-    },
-    {
-      "kind": "chapter",
-      "text": "Tatami / 自動化"
-    },
-    {
-      "kind": "caption",
-      "text": "CLI を使うと、複数のワークスペース操作をスクリプトにまとめられます。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 4"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Build"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
+        "Editor",
         "Terminal"
-      ]
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "click",
-      "app": "Terminal",
-      "identifier": "terminal.command"
+      "app" : "Canvas",
+      "kind" : "activateApp"
     },
     {
-      "kind": "typeText",
-      "app": "Terminal",
-      "text": "focus-session",
-      "ms": 65
+      "chord" : "ctrl + alt - left",
+      "kind" : "key"
     },
     {
-      "kind": "key",
-      "chord": "return"
+      "app" : "Canvas",
+      "kind" : "expectPlacement",
+      "target" : "Editor",
+      "value" : "left"
     },
     {
-      "kind": "expectCommand",
-      "text": "focus-session",
-      "code": 0
+      "app" : "Canvas",
+      "kind" : "expectPlacement",
+      "target" : "Terminal",
+      "value" : "left"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs",
-        "Notes"
-      ]
+      "app" : "Editor",
+      "kind" : "activateApp"
     },
     {
-      "kind": "expectHook",
-      "field": "workspace",
-      "value": "Design"
+      "chord" : "ctrl + alt - up",
+      "kind" : "key"
     },
     {
-      "kind": "beat",
-      "ms": 1600
+      "app" : "Editor",
+      "kind" : "expectPlacement",
+      "target" : "Terminal",
+      "value" : "above"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + cmd - /"
+      "args" : [
+        "layout",
+        "balance"
+      ],
+      "kind" : "cli"
     },
     {
-      "kind": "chapter",
-      "text": "Tatami / 環境に合わせる"
+      "kind" : "beat",
+      "ms" : 1800
     },
     {
-      "kind": "caption",
-      "text": "ディスプレイを接続すると、条件に合うプロファイルへ自動で切り替わります。"
-    },
-    {
-      "kind": "saveWindow",
-      "app": "Canvas"
-    },
-    {
-      "kind": "saveWindow",
-      "app": "Docs"
-    },
-    {
-      "kind": "virtualDisplay",
-      "connected": true
-    },
-    {
-      "kind": "waitProfile",
-      "profile": "Desk",
-      "timeoutMs": 12000
-    },
-    {
-      "kind": "expectHook",
-      "field": "profile",
-      "value": "Desk"
-    },
-    {
-      "kind": "beat",
-      "ms": 2200
-    },
-    {
-      "kind": "caption",
-      "text": "接続を外すと、ノートブック用のプロファイルと配置に戻ります。"
-    },
-    {
-      "kind": "virtualDisplay",
-      "connected": false
-    },
-    {
-      "kind": "waitProfile",
-      "profile": "Laptop",
-      "timeoutMs": 12000
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "assertWindow",
-      "app": "Canvas"
-    },
-    {
-      "kind": "assertWindow",
-      "app": "Docs"
-    },
-    {
-      "kind": "beat",
-      "ms": 1500
-    },
-    {
-      "kind": "chapter",
-      "text": "TATAMI"
-    },
-    {
-      "kind": "caption",
-      "text": "ツールも、作業の場所も、そのまま。 | BSP タイル表示を備えた macOS 用ワークスペースマネージャです。"
-    },
-    {
-      "kind": "beat",
-      "ms": 2600
+      "kind" : "saveLayout",
+      "text" : "code"
     }
   ],
-  "openingApps": [
-    "Canvas",
-    "Docs"
-  ]
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "Tatami"
+    },
+    {
+      "kind" : "caption",
+      "text" : "待ち合わせは何時だっけ？"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 430
+    },
+    {
+      "chord" : "ctrl + alt + cmd - 3",
+      "kind" : "key"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Editor",
+        "Terminal",
+        "Chat"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 900
+    },
+    {
+      "kind" : "caption",
+      "text" : "チャットを隣に借りて、時刻を見ながら編集します。"
+    },
+    {
+      "app" : "Editor",
+      "identifier" : "editor.headline",
+      "kind" : "click"
+    },
+    {
+      "chord" : "cmd - a",
+      "kind" : "key"
+    },
+    {
+      "app" : "Editor",
+      "kind" : "typeText",
+      "ms" : 84,
+      "text" : "土曜の午後3時"
+    },
+    {
+      "chord" : "cmd - s",
+      "kind" : "key"
+    },
+    {
+      "field" : "headline",
+      "kind" : "expectStory",
+      "value" : "土曜の午後3時"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 550
+    },
+    {
+      "kind" : "caption",
+      "text" : "もう一度同じキーを押すと、元の広さに戻ります。"
+    },
+    {
+      "chord" : "ctrl + alt + cmd - 3",
+      "kind" : "key"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Editor",
+        "Terminal"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "code"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1100
+    },
+    {
+      "kind" : "caption",
+      "text" : "確認するときは、ワークスペースごと切り替えます。"
+    },
+    {
+      "chord" : "ctrl + alt + shift - 2",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Review"
+    },
+    {
+      "apps" : [
+        "Review",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Review",
+      "identifier" : "review.check",
+      "kind" : "click"
+    },
+    {
+      "field" : "checksPassed",
+      "kind" : "expectStory",
+      "value" : "3"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1230
+    },
+    {
+      "kind" : "caption",
+      "text" : "先ほどの3つのウインドウが元の位置に戻ります。"
+    },
+    {
+      "chord" : "ctrl + alt + shift - \\",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Code"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Editor",
+        "Terminal"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "code"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1400
+    }
+  ],
+  "summary" : "チャットで集合時刻を確認してポスターを更新。レビューを終えたら編集画面に戻ります。",
+  "title" : "編集の続きに戻る"
 }

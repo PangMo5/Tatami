@@ -1,14 +1,11 @@
 # Multiple displays inside the recording VM
 
-The macOS 26.6.2 Tart guest can create an additional **guest-side CoreGraphics
-virtual display**. This is different from adding a second graphics display to
-the host's `VZMacGraphicsDeviceConfiguration`.
-
-The previous document incorrectly treated the VZ hardware-display limit as a
-limit on every display a guest can create. The guest-side route has now been
-verified: macOS enumerated two active 1920×1200 displays, Tatami placed Review on
-the primary and Chat on the secondary through a workspace chain, and
-ScreenCaptureKit recorded both screens into independent playable movies.
+The Tart guest creates a second **CoreGraphics virtual display** inside macOS.
+This keeps the host's `VZMacGraphicsDeviceConfiguration` unchanged. In `desk`,
+macOS enumerates two active 1920×1200 displays. Tatami places Review on the
+primary and Chat on the secondary through a workspace chain. ScreenCaptureKit
+records each display independently. Returning to Design must restore both
+original window layouts.
 
 ## Reproduce
 

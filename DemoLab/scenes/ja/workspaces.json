@@ -1,174 +1,198 @@
 {
-  "name": "workspaces",
-  "title": "作業を切り替える",
-  "summary": "ショートカットで、ワークスペースと使用するアプリをまとめて切り替えます。",
-  "requires": {
-    "displays": 1
-  },
-  "setup": [
-    {
-      "kind": "clearOverlay"
-    },
-    {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "cli",
-      "args": [
-        "layout",
-        "balance"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "ワークスペース"
-    },
-    {
-      "kind": "caption",
-      "text": "ショートカットで、ワークスペースと使用するアプリをまとめて切り替えます。"
-    },
-    {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.forest"
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "saveLayout",
-      "text": "home"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 3"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Chat"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Chat"
-      ]
-    },
-    {
-      "kind": "click",
-      "app": "Chat",
-      "identifier": "chat.message"
-    },
-    {
-      "kind": "typeText",
-      "app": "Chat",
-      "text": "配色の方向性を比べています。",
-      "ms": 65
-    },
-    {
-      "kind": "key",
-      "chord": "return"
-    },
-    {
-      "kind": "expectStory",
-      "field": "lastMessage",
-      "value": "配色の方向性を比べています。"
-    },
-    {
-      "kind": "caption",
-      "text": "直前のワークスペースに戻るショートカットで、前の作業を再開できます。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - \\"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "assertLayout",
-      "text": "home"
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "caption",
-      "text": "ワークスペースを順番に切り替えることもできます。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - ."
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Focus"
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - ,"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
-    },
-    {
-      "kind": "beat",
-      "ms": 1500
-    }
-  ],
-  "openingApps": [
+  "name" : "workspaces",
+  "openingApps" : [
     "Canvas",
     "Docs"
-  ]
+  ],
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Chat"
+    },
+    {
+      "apps" : [
+        "Chat"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "args" : [
+        "layout",
+        "balance"
+      ],
+      "kind" : "cli"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    },
+    {
+      "app" : "Canvas",
+      "identifier" : "canvas.forest",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 460
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "ワークスペース"
+    },
+    {
+      "kind" : "caption",
+      "text" : "返信して、すぐにここへ戻れる？"
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 400
+    },
+    {
+      "chord" : "ctrl + alt + shift - 3",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Chat"
+    },
+    {
+      "apps" : [
+        "Chat"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "caption",
+      "text" : "チャットに切り替えて返信します。"
+    },
+    {
+      "app" : "Chat",
+      "identifier" : "chat.message",
+      "kind" : "click"
+    },
+    {
+      "app" : "Chat",
+      "kind" : "typeText",
+      "ms" : 62,
+      "text" : "では3時に！"
+    },
+    {
+      "chord" : "return",
+      "kind" : "key"
+    },
+    {
+      "field" : "lastMessage",
+      "kind" : "expectStory",
+      "value" : "では3時に！"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 600
+    },
+    {
+      "kind" : "caption",
+      "text" : "直前のワークスペースに戻ります。"
+    },
+    {
+      "chord" : "ctrl + alt + shift - \\",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1000
+    },
+    {
+      "kind" : "caption",
+      "text" : "一覧の順に、前後に移動することもできます。"
+    },
+    {
+      "chord" : "ctrl + alt + shift - .",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Focus"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1000
+    },
+    {
+      "chord" : "ctrl + alt + shift - ,",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1500
+    }
+  ],
+  "summary" : "チャットで返信してからデザインに戻ります。ワークスペースを順番に開くこともできます。",
+  "title" : "作業を切り替えて戻る"
 }

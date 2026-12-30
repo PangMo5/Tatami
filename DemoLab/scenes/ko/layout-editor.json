@@ -1,131 +1,131 @@
 {
-  "name": "layout-editor",
-  "title": "눈으로 보며 배치 정하기",
-  "requires": {
-    "displays": 1
+  "name" : "layout-editor",
+  "requires" : {
+    "displays" : 1
   },
-  "setup": [
+  "setup" : [
     {
-      "kind": "clearOverlay"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "prepareSettings"
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "text:Design"
+      "kind" : "prepareSettings"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "text:Design",
+      "kind" : "click"
     }
   ],
-  "steps": [
+  "steps" : [
     {
-      "kind": "chapter",
-      "text": "배치 편집기"
+      "kind" : "chapter",
+      "text" : "배치 편집기"
     },
     {
-      "kind": "caption",
-      "text": "작업 공간을 켜기 전에 저장된 창 배치를 편집해요."
+      "kind" : "caption",
+      "text" : "작업 공간을 열기 전에 배치를 바꾸려면?"
     },
     {
-      "kind": "beat",
-      "ms": 1600
+      "kind" : "beat",
+      "ms" : 300
     },
     {
-      "kind": "saveControlFrame",
-      "app": "Tatami",
-      "identifier": "text:Canvas",
-      "text": "canvas-tile"
+      "app" : "Tatami",
+      "identifier" : "text:Canvas",
+      "kind" : "saveControlFrame",
+      "text" : "canvas-tile"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "help:90° 회전"
+      "app" : "Tatami",
+      "identifier" : "help:90° 회전",
+      "kind" : "click"
     },
     {
-      "kind": "expectControlMoved",
-      "app": "Tatami",
-      "identifier": "text:Canvas",
-      "text": "canvas-tile"
+      "app" : "Tatami",
+      "identifier" : "text:Canvas",
+      "kind" : "expectControlMoved",
+      "text" : "canvas-tile"
     },
     {
-      "kind": "beat",
-      "ms": 1400
+      "kind" : "beat",
+      "ms" : 1400
     },
     {
-      "kind": "caption",
-      "text": "배치 미리보기에서 위아래 위치를 뒤집어요."
+      "kind" : "caption",
+      "text" : "미리보기를 돌린 뒤 위아래를 뒤집어요."
     },
     {
-      "kind": "beat",
-      "ms": 1300
+      "app" : "Tatami",
+      "identifier" : "text:Canvas",
+      "kind" : "saveControlFrame",
+      "text" : "before-mirror"
     },
     {
-      "kind": "saveControlFrame",
-      "app": "Tatami",
-      "identifier": "text:Canvas",
-      "text": "before-mirror"
+      "app" : "Tatami",
+      "identifier" : "help:상하 뒤집기",
+      "kind" : "click"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "help:상하 뒤집기"
+      "app" : "Tatami",
+      "identifier" : "text:Canvas",
+      "kind" : "expectControlMoved",
+      "text" : "before-mirror"
     },
     {
-      "kind": "expectControlMoved",
-      "app": "Tatami",
-      "identifier": "text:Canvas",
-      "text": "before-mirror"
+      "kind" : "beat",
+      "ms" : 1760
     },
     {
-      "kind": "beat",
-      "ms": 1300
+      "kind" : "caption",
+      "text" : "작업 공간을 열면 포스터가 노트 위에 놓여요."
     },
     {
-      "kind": "beat",
-      "ms": 1000
+      "app" : "Tatami",
+      "identifier" : "text:Canvas",
+      "kind" : "saveControlFrame",
+      "text" : "final-canvas-tile"
     },
     {
-      "kind": "caption",
-      "text": "작업 공간을 켜면 방금 편집한 배치가 실제 창에 적용돼요."
+      "kind" : "closeSettings"
     },
     {
-      "kind": "saveControlFrame",
-      "app": "Tatami",
-      "identifier": "text:Canvas",
-      "text": "final-canvas-tile"
+      "chord" : "ctrl + alt + shift - 5",
+      "kind" : "key"
     },
     {
-      "kind": "closeSettings"
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "beat",
-      "ms": 2100
+      "kind" : "beat",
+      "ms" : 1310
     },
     {
-      "kind": "expectPlacement",
-      "app": "Canvas",
-      "target": "Docs",
-      "value": "above"
+      "app" : "Canvas",
+      "kind" : "expectPlacement",
+      "target" : "Docs",
+      "value" : "above"
     },
     {
-      "kind": "beat",
-      "ms": 1500
+      "kind" : "beat",
+      "ms" : 980
     }
   ],
-  "summary": "작업 공간을 켜기 전에 저장된 창 배치를 편집해요."
+  "summary" : "설정에서 저장한 배치를 돌리고 뒤집어 보세요. 작업 공간을 열면 편집한 대로 창이 놓여요.",
+  "title" : "열기 전에 배치 편집"
 }

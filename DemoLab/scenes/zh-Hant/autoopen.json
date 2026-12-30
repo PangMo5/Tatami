@@ -1,120 +1,120 @@
 {
-  "name": "autoopen",
-  "title": "一次開啟所需工具",
-  "summary": "啟用工作空間時，自動開啟指派給它的 App。",
-  "requires": {
-    "displays": 1
+  "name" : "autoopen",
+  "openingApps" : [
+
+  ],
+  "requires" : {
+    "displays" : 1
   },
-  "setup": [
+  "setup" : [
     {
-      "kind": "clearOverlay"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Chat",
-      "profile": "Laptop"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Chat"
     },
     {
-      "kind": "quitApps"
+      "kind" : "quitApps"
     },
     {
-      "kind": "beat",
-      "ms": 500
+      "kind" : "beat",
+      "ms" : 500
     }
   ],
-  "steps": [
+  "steps" : [
     {
-      "kind": "chapter",
-      "text": "自動開啟"
+      "kind" : "chapter",
+      "text" : "自動開啟"
     },
     {
-      "kind": "caption",
-      "text": "啟用工作空間時，自動開啟指派給它的 App。"
+      "kind" : "caption",
+      "text" : "每天早上都要逐一開啟同一組 App 嗎？"
     },
     {
-      "kind": "beat",
-      "ms": 200
+      "kind" : "beat",
+      "ms" : 200
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
+      "chord" : "ctrl + alt + shift - 5",
+      "kind" : "key"
     },
     {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.sand"
+      "kind" : "caption",
+      "text" : "按一次快速鍵，就能開啟兩個 App 並排好視窗。"
     },
     {
-      "kind": "beat",
-      "ms": 1000
+      "app" : "Canvas",
+      "identifier" : "canvas.sand",
+      "kind" : "click"
     },
     {
-      "kind": "caption",
-      "text": "啟用自動開啟後，返回工作空間也會重新開啟已關閉的視窗。"
+      "kind" : "beat",
+      "ms" : 1000
     },
     {
-      "kind": "activateApp",
-      "app": "Docs"
+      "kind" : "caption",
+      "text" : "關掉筆記，下次切回這個工作空間時會自動重新開啟。"
     },
     {
-      "kind": "key",
-      "chord": "cmd - w"
+      "app" : "Docs",
+      "kind" : "activateApp"
     },
     {
-      "kind": "beat",
-      "ms": 700
+      "chord" : "cmd - w",
+      "kind" : "key"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 3"
+      "kind" : "beat",
+      "ms" : 700
     },
     {
-      "kind": "waitWorkspace",
-      "workspace": "Chat"
+      "chord" : "ctrl + alt + shift - 3",
+      "kind" : "key"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "kind" : "waitWorkspace",
+      "workspace" : "Chat"
+    },
+    {
+      "apps" : [
         "Chat"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
+      "chord" : "ctrl + alt + shift - 5",
+      "kind" : "key"
     },
     {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
         "Docs"
-      ]
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1700
+      "kind" : "beat",
+      "ms" : 1700
     }
   ],
-  "openingApps": []
+  "summary" : "切換到設計工作空間時，自動開啟預覽和場勘筆記。",
+  "title" : "一次開啟常用 App"
 }

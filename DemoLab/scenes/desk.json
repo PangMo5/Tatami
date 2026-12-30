@@ -1,7 +1,7 @@
 {
   "name": "desk",
-  "title": "Two displays, one workflow",
-  "summary": "Keep design and reference on separate displays; switch a workspace chain with one shortcut.",
+  "title": "Link two displays",
+  "summary": "Link related workspaces in a chain. Move focus between displays or switch both together.",
   "requires": {
     "displays": 2
   },
@@ -39,11 +39,11 @@
   "steps": [
     {
       "kind": "chapter",
-      "text": "MULTIPLE DISPLAYS"
+      "text": "Workspace Chains"
     },
     {
       "kind": "caption",
-      "text": "Pin different workspaces to different displays."
+      "text": "Can one shortcut switch both displays?"
     },
     {
       "kind": "saveLayout",
@@ -56,7 +56,11 @@
     },
     {
       "kind": "beat",
-      "ms": 1200
+      "ms": 820
+    },
+    {
+      "kind": "caption",
+      "text": "First, move focus between the poster and notes."
     },
     {
       "kind": "key",
@@ -78,6 +82,12 @@
       "ms": 65
     },
     {
+      "kind": "expectValue",
+      "app": "Docs",
+      "identifier": "docs.search",
+      "value": "headline"
+    },
+    {
       "kind": "beat",
       "ms": 1000
     },
@@ -91,7 +101,7 @@
     },
     {
       "kind": "caption",
-      "text": "A workspace chain changes both displays."
+      "text": "Switch to Review and Chat opens on the other display."
     },
     {
       "kind": "key",
@@ -114,7 +124,7 @@
     },
     {
       "kind": "caption",
-      "text": "One shortcut restores the previous workspace pair."
+      "text": "One shortcut brings the original pair back."
     },
     {
       "kind": "key",

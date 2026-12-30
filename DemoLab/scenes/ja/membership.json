@@ -30,19 +30,7 @@
       "kind" : "waitWindows"
     },
     {
-      "kind" : "activateWorkspace",
-      "profile" : "Laptop",
-      "workspace" : "Write"
-    },
-    {
-      "apps" : [
-        "Editor",
-        "Docs"
-      ],
-      "kind" : "waitWindows"
-    },
-    {
-      "app" : "Editor",
+      "app" : "Docs",
       "kind" : "activateApp"
     },
     {
@@ -54,21 +42,21 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1800
+      "ms" : 1840
     }
   ],
   "steps" : [
     {
       "kind" : "chapter",
-      "text" : "アプリの割り当て"
+      "text" : "アプリを別の作業に移す"
     },
     {
       "kind" : "caption",
-      "text" : "ショートカットで、選択中のアプリを別のワークスペースへ移します。"
+      "text" : "原稿が書けたら、メモはどこに移す？"
     },
     {
-      "app" : "Docs",
-      "kind" : "activateApp"
+      "kind" : "beat",
+      "ms" : 360
     },
     {
       "chord" : "ctrl + alt + shift - ]",
@@ -82,7 +70,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "キャンセルすると、アプリは元のワークスペースに残ります。"
+      "text" : "移動先を確認します。キャンセルすると元のままです。"
     },
     {
       "kind" : "beat",
@@ -110,7 +98,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "移動先を確認してから、移動を確定します。"
+      "text" : "確定するとメモがレビュー用のワークスペースに移ります。"
     },
     {
       "app" : "Tatami",
@@ -141,11 +129,11 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1400
+      "ms" : 940
     },
     {
       "kind" : "caption",
-      "text" : "移したアプリは、元のワークスペースから外れます。"
+      "text" : "執筆に戻ると、残っているのはエディタだけです。"
     },
     {
       "chord" : "ctrl + alt + shift - 1",
@@ -163,7 +151,7 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1600
+      "ms" : 960
     },
     {
       "app" : "Docs",
@@ -183,6 +171,6 @@
       "ms" : 1200
     }
   ],
-  "summary" : "ショートカットで、選択中のアプリを別のワークスペースへ移します。",
-  "title" : "作業に合わせてアプリを移す"
+  "summary" : "メモの移動先を確認してから移動します。元の場所にはエディタだけが残ります。",
+  "title" : "アプリを別の作業に移す"
 }

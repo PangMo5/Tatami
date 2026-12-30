@@ -1,582 +1,264 @@
 {
-  "name": "tour",
-  "title": "모든 작업에 알맞은 자리를 만들어요.",
-  "summary": "디자인하고, 쓰고, 검토하고, 빌려오고, 자동화해요. 넓은 책상에 맞춰 구성도 바꿔요.",
-  "requires": {
-    "displays": 1
-  },
-  "setup": [
-    {
-      "kind": "clearOverlay"
-    },
-    {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "cli",
-      "args": [
-        "layout",
-        "balance"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    }
+  "name" : "tour",
+  "openingApps" : [
+    "Canvas",
+    "Editor",
+    "Terminal"
   ],
-  "steps": [
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
     {
-      "kind": "chapter",
-      "text": "Tatami / 디자인"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "caption",
-      "text": "작업 공간마다 필요한 앱과 창 배치를 따로 관리해요."
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
     },
     {
-      "kind": "beat",
-      "ms": 1300
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Chat"
     },
     {
-      "kind": "activateApp",
-      "app": "Canvas"
+      "apps" : [
+        "Chat"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt - return"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Review"
     },
     {
-      "kind": "caption",
-      "text": "창 하나를 작업 공간 전체 크기로 확대해요."
-    },
-    {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.sand"
-    },
-    {
-      "kind": "expectStory",
-      "field": "theme",
-      "value": "sand"
-    },
-    {
-      "kind": "beat",
-      "ms": 1400
-    },
-    {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.forest"
-    },
-    {
-      "kind": "beat",
-      "ms": 900
-    },
-    {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.sand"
-    },
-    {
-      "kind": "beat",
-      "ms": 900
-    },
-    {
-      "kind": "caption",
-      "text": "확대를 해제하면 이전 창 배치로 돌아와요."
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - return"
-    },
-    {
-      "kind": "click",
-      "app": "Docs",
-      "identifier": "docs.content"
-    },
-    {
-      "kind": "beat",
-      "ms": 1400
-    },
-    {
-      "kind": "chapter",
-      "text": "Tatami / 글쓰기"
-    },
-    {
-      "kind": "caption",
-      "text": "작업 공간을 바꾸면 다음 작업에 필요한 앱이 함께 나타나요."
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 1"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Write"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "click",
-      "app": "Editor",
-      "identifier": "editor.headline"
-    },
-    {
-      "kind": "key",
-      "chord": "cmd - a"
-    },
-    {
-      "kind": "typeText",
-      "app": "Editor",
-      "text": "더 차분하게 일해요.",
-      "ms": 65
-    },
-    {
-      "kind": "expectValue",
-      "app": "Editor",
-      "identifier": "editor.headline",
-      "value": "더 차분하게 일해요."
-    },
-    {
-      "kind": "click",
-      "app": "Editor",
-      "identifier": "editor.save"
-    },
-    {
-      "kind": "expectStory",
-      "field": "headline",
-      "value": "더 차분하게 일해요."
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "caption",
-      "text": "Design으로 돌아오면 사용하던 앱이 제자리에 나타나요."
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - =",
-      "repeats": 2
-    },
-    {
-      "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "saveLayout",
-      "text": "design"
-    },
-    {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.export"
-    },
-    {
-      "kind": "expectStory",
-      "field": "exported",
-      "value": "true"
-    },
-    {
-      "kind": "beat",
-      "ms": 1300
-    },
-    {
-      "kind": "chapter",
-      "text": "Tatami / 검토"
-    },
-    {
-      "kind": "caption",
-      "text": "작업 공간 단축키로 사용하는 앱 구성을 한 번에 바꿔요."
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 2"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Review"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Review",
         "Docs"
-      ]
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "click",
-      "app": "Review",
-      "identifier": "review.check"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Code"
     },
     {
-      "kind": "expectStory",
-      "field": "checksPassed",
-      "value": "3"
-    },
-    {
-      "kind": "click",
-      "app": "Review",
-      "identifier": "review.comment"
-    },
-    {
-      "kind": "typeText",
-      "app": "Review",
-      "text": "준비됐어요. 미리보기도 내보냈어요.",
-      "ms": 65
-    },
-    {
-      "kind": "key",
-      "chord": "return"
-    },
-    {
-      "kind": "click",
-      "app": "Review",
-      "identifier": "review.approve"
-    },
-    {
-      "kind": "expectStory",
-      "field": "approved",
-      "value": "true"
-    },
-    {
-      "kind": "beat",
-      "ms": 1200
-    },
-    {
-      "kind": "caption",
-      "text": "돌아오면 창의 위치와 크기가 그대로 복원돼요."
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "assertLayout",
-      "text": "design"
-    },
-    {
-      "kind": "beat",
-      "ms": 800
-    },
-    {
-      "kind": "chapter",
-      "text": "Tatami / 빌려오기"
-    },
-    {
-      "kind": "caption",
-      "text": "빌려오기로 다른 작업 공간을 현재 작업 옆에 띄워요."
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + cmd - n"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Notes"
-      ]
-    },
-    {
-      "kind": "click",
-      "app": "Notes",
-      "identifier": "notes.task.1"
-    },
-    {
-      "kind": "click",
-      "app": "Notes",
-      "identifier": "notes.newTask"
-    },
-    {
-      "kind": "typeText",
-      "app": "Notes",
-      "text": "출시 안내를 준비해요.",
-      "ms": 65
-    },
-    {
-      "kind": "key",
-      "chord": "return"
-    },
-    {
-      "kind": "expectStory",
-      "field": "lastTask",
-      "value": "출시 안내를 준비해요."
-    },
-    {
-      "kind": "beat",
-      "ms": 900
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + cmd - /"
-    },
-    {
-      "kind": "assertLayout",
-      "text": "design"
-    },
-    {
-      "kind": "chapter",
-      "text": "Tatami / 항상 위"
-    },
-    {
-      "kind": "caption",
-      "text": "항상 위로 설정한 창은 다른 앱 위에 계속 보여요."
-    },
-    {
-      "kind": "launch",
-      "apps": [
-        "Monitor"
-      ]
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Monitor"
-      ]
-    },
-    {
-      "kind": "click",
-      "app": "Monitor",
-      "identifier": "monitor.mode"
-    },
-    {
-      "kind": "dragWindow",
-      "app": "Monitor",
-      "target": "Docs",
-      "x": 0.3,
-      "y": 0.7
-    },
-    {
-      "kind": "beat",
-      "ms": 700
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - return"
-    },
-    {
-      "kind": "beat",
-      "ms": 1300
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - return"
-    },
-    {
-      "kind": "chapter",
-      "text": "Tatami / 자동화"
-    },
-    {
-      "kind": "caption",
-      "text": "CLI로 작업 공간 동작들을 스크립트에 묶어 실행해요."
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 4"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Build"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
+        "Editor",
         "Terminal"
-      ]
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "click",
-      "app": "Terminal",
-      "identifier": "terminal.command"
+      "app" : "Canvas",
+      "kind" : "activateApp"
     },
     {
-      "kind": "typeText",
-      "app": "Terminal",
-      "text": "focus-session",
-      "ms": 65
+      "chord" : "ctrl + alt - left",
+      "kind" : "key"
     },
     {
-      "kind": "key",
-      "chord": "return"
+      "app" : "Canvas",
+      "kind" : "expectPlacement",
+      "target" : "Editor",
+      "value" : "left"
     },
     {
-      "kind": "expectCommand",
-      "text": "focus-session",
-      "code": 0
+      "app" : "Canvas",
+      "kind" : "expectPlacement",
+      "target" : "Terminal",
+      "value" : "left"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs",
-        "Notes"
-      ]
+      "app" : "Editor",
+      "kind" : "activateApp"
     },
     {
-      "kind": "expectHook",
-      "field": "workspace",
-      "value": "Design"
+      "chord" : "ctrl + alt - up",
+      "kind" : "key"
     },
     {
-      "kind": "beat",
-      "ms": 1600
+      "app" : "Editor",
+      "kind" : "expectPlacement",
+      "target" : "Terminal",
+      "value" : "above"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + cmd - /"
+      "args" : [
+        "layout",
+        "balance"
+      ],
+      "kind" : "cli"
     },
     {
-      "kind": "chapter",
-      "text": "Tatami / 화면에 맞추기"
+      "kind" : "beat",
+      "ms" : 1800
     },
     {
-      "kind": "caption",
-      "text": "화면을 연결하면 조건에 맞는 프로필이 자동으로 켜져요."
-    },
-    {
-      "kind": "saveWindow",
-      "app": "Canvas"
-    },
-    {
-      "kind": "saveWindow",
-      "app": "Docs"
-    },
-    {
-      "kind": "virtualDisplay",
-      "connected": true
-    },
-    {
-      "kind": "waitProfile",
-      "profile": "Desk",
-      "timeoutMs": 12000
-    },
-    {
-      "kind": "expectHook",
-      "field": "profile",
-      "value": "Desk"
-    },
-    {
-      "kind": "beat",
-      "ms": 2200
-    },
-    {
-      "kind": "caption",
-      "text": "화면 연결을 해제하면 노트북용 프로필과 배치로 돌아와요."
-    },
-    {
-      "kind": "virtualDisplay",
-      "connected": false
-    },
-    {
-      "kind": "waitProfile",
-      "profile": "Laptop",
-      "timeoutMs": 12000
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "assertWindow",
-      "app": "Canvas"
-    },
-    {
-      "kind": "assertWindow",
-      "app": "Docs"
-    },
-    {
-      "kind": "beat",
-      "ms": 1500
-    },
-    {
-      "kind": "chapter",
-      "text": "TATAMI"
-    },
-    {
-      "kind": "caption",
-      "text": "도구도, 하던 자리도 그대로예요. | BSP 타일링을 갖춘 macOS 작업 공간 관리자예요."
-    },
-    {
-      "kind": "beat",
-      "ms": 2600
+      "kind" : "saveLayout",
+      "text" : "code"
     }
   ],
-  "openingApps": [
-    "Canvas",
-    "Docs"
-  ]
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "Tatami"
+    },
+    {
+      "kind" : "caption",
+      "text" : "약속 시간이 몇 시였더라?"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 430
+    },
+    {
+      "chord" : "ctrl + alt + cmd - 3",
+      "kind" : "key"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Editor",
+        "Terminal",
+        "Chat"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 900
+    },
+    {
+      "kind" : "caption",
+      "text" : "채팅을 옆에 빌려와 포스터에 시간을 적어요."
+    },
+    {
+      "app" : "Editor",
+      "identifier" : "editor.headline",
+      "kind" : "click"
+    },
+    {
+      "chord" : "cmd - a",
+      "kind" : "key"
+    },
+    {
+      "app" : "Editor",
+      "kind" : "typeText",
+      "ms" : 84,
+      "text" : "토요일 오후 3시"
+    },
+    {
+      "chord" : "cmd - s",
+      "kind" : "key"
+    },
+    {
+      "field" : "headline",
+      "kind" : "expectStory",
+      "value" : "토요일 오후 3시"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 550
+    },
+    {
+      "kind" : "caption",
+      "text" : "같은 단축키로 돌려보내면 편집 화면이 다시 넓어져요."
+    },
+    {
+      "chord" : "ctrl + alt + cmd - 3",
+      "kind" : "key"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Editor",
+        "Terminal"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "code"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1100
+    },
+    {
+      "kind" : "caption",
+      "text" : "검토할 땐 작업 공간을 통째로 바꿔요."
+    },
+    {
+      "chord" : "ctrl + alt + shift - 2",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Review"
+    },
+    {
+      "apps" : [
+        "Review",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Review",
+      "identifier" : "review.check",
+      "kind" : "click"
+    },
+    {
+      "field" : "checksPassed",
+      "kind" : "expectStory",
+      "value" : "3"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1230
+    },
+    {
+      "kind" : "caption",
+      "text" : "방금 쓰던 창 세 개가 원래 자리에 돌아와요."
+    },
+    {
+      "chord" : "ctrl + alt + shift - \\",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Code"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Editor",
+        "Terminal"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "code"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1400
+    }
+  ],
+  "summary" : "채팅에서 약속 시간을 확인해 포스터를 고치고, 검토를 마친 뒤 편집 화면으로 돌아와요.",
+  "title" : "편집하던 화면 그대로"
 }

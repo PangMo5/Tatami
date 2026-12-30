@@ -1,74 +1,74 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "# launch": {
+    "# photo-walk": {
       "comment": "ChatView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "# launch"
+            "value": "# photo-walk"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "# launch"
+            "value": "# 사진산책"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "# launch"
+            "value": "# 写真散歩"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "# launch"
+            "value": "# 摄影漫步"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "# launch"
+            "value": "# 攝影散步"
           }
         }
       }
     },
-    "#launch": {
+    "#photo-walk": {
       "comment": "DemoCatalog.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "#launch"
+            "value": "#photo-walk"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "#launch"
+            "value": "#사진산책"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "#launch"
+            "value": "#写真散歩"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "#launch"
+            "value": "#摄影漫步"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "#launch"
+            "value": "#攝影散步"
           }
         }
       }
@@ -289,6 +289,42 @@
         }
       }
     },
+    "%lld of 3 checks passed.": {
+      "comment": "Local Terminal copy-check result. Command text and machine output remain unchanged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of 3 checks passed."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "검사 3개 중 %lld개를 통과했어요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 件中 %lld 件のチェックに合格しました。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 项检查中 %lld 项通过。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 項檢查中通過 %lld 項。"
+          }
+        }
+      }
+    },
     "/": {
       "comment": "DocsView.stringsdata",
       "extractionState": "manual",
@@ -325,362 +361,144 @@
         }
       }
     },
-    "A better way to manage all the windows on your desktop.": {
+    "3 PM": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 PM"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오후 3시"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "午後3時"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下午3点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下午3點"
+          }
+        }
+      }
+    },
+    "A Saturday afternoon photo walk along the river": {
       "comment": "Story.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A better way to manage all the windows on your desktop."
+            "value": "A Saturday afternoon photo walk along the river"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "데스크톱에 열려 있는 모든 창을 더 편리하게 정리하고 원하는 작업을 이어가는 새로운 방법이에요."
+            "value": "강변에서 만나는 토요일 사진 산책"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "デスクトップに開いたすべてのウインドウをもっと便利に整理して、やりたい作業をそのまま続ける新しい方法です。"
+            "value": "川沿いを歩く土曜の写真散歩"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "用一种更方便的方法整理桌面上打开的所有窗口，把需要的应用放在一起，随时回到刚才的工作继续操作。"
+            "value": "周六河畔摄影漫步"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "用更方便的方式整理桌面上開啟的所有視窗，把需要的 App 放在一起，隨時回到剛才的工作繼續操作。"
+            "value": "週六河畔攝影散步"
           }
         }
       }
     },
-    "A calmer way to work.": {
+    "A photo walk for anyone who wants to see a familiar street in a new light.": {
       "comment": "DocsView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A calmer way to work."
+            "value": "A photo walk for anyone who wants to see a familiar street in a new light."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "더 차분하게 일해요."
+            "value": "매일 걷는 길을 조금 다르게 보고 싶은 분이라면 누구나 환영해요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "落ち着いて、仕事を進めよう。"
+            "value": "いつもの道を違った目で見てみたい方なら、どなたでも参加できます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "让工作更从容。"
+            "value": "欢迎所有想换个角度看看熟悉街道的人。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "讓工作更從容。"
+            "value": "歡迎想換個角度看看熟悉街道的每一個人。"
           }
         }
       }
     },
-    "A good follow-up is small enough to do next.": {
+    "A short list for the team.": {
       "comment": "NotesView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A good follow-up is small enough to do next."
+            "value": "A short list for the team."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "다음에 바로 할 수 있는 작은 일을 적어보세요."
+            "value": "팀과 함께 준비할 일이에요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "次にすぐ取りかかれる、小さな作業を残しましょう。"
+            "value": "チームで準備することをまとめました。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "记下接下来就能完成的一件小事。"
+            "value": "团队的准备清单。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "記下接下來就能完成的一件小事。"
-          }
-        }
-      }
-    },
-    "A place to begin": {
-      "comment": "CanvasView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A place to begin"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "시작할 자리"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "作業を始める場所"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "开始工作的地方"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "開始工作的地方"
-          }
-        }
-      }
-    },
-    "A place to return": {
-      "comment": "CanvasView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A place to return"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "돌아올 자리"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "作業に戻る場所"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "随时回来的地方"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "隨時回來的地方"
-          }
-        }
-      }
-    },
-    "A real piece of work moving from draft to review. Keep the tools visible and let the workflow explain itself.": {
-      "comment": "DocsView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A real piece of work moving from draft to review. Keep the tools visible and let the workflow explain itself."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "초안을 작성하고 검토하는 실제 작업을 보여줘요. 필요한 도구를 나란히 두고 흐름을 자연스럽게 보여주세요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "下書きからレビューまで、実際の作業を見せます。必要なツールを並べて、仕事の流れを伝えましょう。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "展示从草稿到评审的实际工作。把需要的工具放在眼前，让操作过程自然说明用途。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "展示從草稿到審閱的實際工作。把需要的工具放在眼前，讓操作過程自然說明用途。"
-          }
-        }
-      }
-    },
-    "A short headline, followed by a concrete explanation.": {
-      "comment": "DocsView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A short headline, followed by a concrete explanation."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "짧은 제목 뒤에 구체적인 설명을 더해요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "短い見出しに、具体的な説明を添えます。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用简短的标题搭配具体说明。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用簡短的標題搭配具體說明。"
-          }
-        }
-      }
-    },
-    "A short introduction for people meeting the product for the first time.": {
-      "comment": "EditorView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A short introduction for people meeting the product for the first time."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "제품을 처음 만나는 사람을 위한 짧은 소개예요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "初めてこの製品を知る人に向けた、短い紹介です。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "为第一次了解产品的人写一段简短介绍。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "為第一次認識產品的人寫一段簡短介紹。"
-          }
-        }
-      }
-    },
-    "A small change. A clearer idea.": {
-      "comment": "ReviewView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A small change. A clearer idea."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "조금 바꿔도 더 분명해져요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "少し変えて、もっと伝わる文章に。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "小改动，让表达更清楚。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "小改動，讓表達更清楚。"
-          }
-        }
-      }
-    },
-    "A workspace brings together the apps and layout for one task. Switch away, then return to the place you left.": {
-      "comment": "DocsView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A workspace brings together the apps and layout for one task. Switch away, then return to the place you left."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "하나의 작업에 필요한 앱과 배치를 작업 공간에 모아요. 다른 일을 마치면 이전 자리로 돌아올 수 있어요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一つの作業に必要なアプリと配置をワークスペースにまとめます。別の作業を終えたら、元の場所に戻れます。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "工作区把一项任务需要的应用和布局放在一起。切换去做别的事后，还能回到原来的位置。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "工作空間把一項工作需要的 App 和排列放在一起。切換去做別的事後，還能回到原來的位置。"
+            "value": "團隊的準備清單。"
           }
         }
       }
@@ -721,42 +539,6 @@
         }
       }
     },
-    "Add a product screenshot": {
-      "comment": "Story.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add a product screenshot"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "제품 스크린샷 추가"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "製品のスクリーンショットを追加"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "添加产品截图"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新增產品截圖"
-          }
-        }
-      }
-    },
     "Add a task": {
       "comment": "NotesView.stringsdata",
       "extractionState": "manual",
@@ -793,42 +575,6 @@
         }
       }
     },
-    "Add note": {
-      "comment": "ReviewView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add note"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "의견 추가"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "コメントを追加"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "添加意见"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新增意見"
-          }
-        }
-      }
-    },
     "All changes saved": {
       "comment": "EditorView.stringsdata",
       "extractionState": "manual",
@@ -861,6 +607,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "已儲存所有變更。"
+          }
+        }
+      }
+    },
+    "Any camera will do. Bring a phone if you like. We’ll swap our favorite shots over coffee.": {
+      "comment": "DocsView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any camera will do. Bring a phone if you like. We’ll swap our favorite shots over coffee."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대폰도 좋아요. 커피를 마시며 각자 가장 마음에 드는 사진을 한 장씩 보여줘요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマホでも大丈夫です。コーヒーを飲みながら、お気に入りの一枚を見せ合いましょう。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用手机拍也可以。喝咖啡时，大家各自分享一张最喜欢的照片。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用手機拍也可以。喝咖啡時，大家各自分享一張最喜歡的照片。"
           }
         }
       }
@@ -937,290 +719,326 @@
         }
       }
     },
-    "Approved for the launch page": {
+    "Approved for print": {
       "comment": "ReviewView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approved for the launch page"
+            "value": "Approved for print"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "출시 페이지에 사용할 수 있어요."
+            "value": "인쇄 승인 완료"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "公開ページへの掲載を承認しました。"
+            "value": "印刷を承認しました"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已批准用于发布页面。"
+            "value": "已批准印刷"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已核准用於發布頁面。"
+            "value": "已核准印製"
           }
         }
       }
     },
-    "Before we share it.": {
+    "Before we head out, check that everyone has the route.": {
       "comment": "NotesView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Before we share it."
+            "value": "Before we head out, check that everyone has the route."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "공유하기 전에 확인해요."
+            "value": "출발 전에 모두가 지도를 받았는지 확인해요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "共有する前に確認しよう。"
+            "value": "出発前に、全員に地図が届いているか確認しましょう。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "分享前，检查一下。"
+            "value": "出发前，确认大家都收到了路线图。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "分享前，檢查一下。"
+            "value": "出發前，確認大家都收到路線圖了。"
           }
         }
       }
     },
-    "Before you share": {
-      "comment": "DocsView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Before you share"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "공유 전 확인"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "共有前の確認"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "分享前检查"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "分享前檢查"
-          }
-        }
-      }
-    },
-    "Bring the tools for this task together.": {
+    "Bring": {
       "comment": "CanvasView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bring the tools for this task together."
+            "value": "Bring"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 작업에 필요한 도구를 모아요."
+            "value": "준비물"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この作業に必要なツールをまとめます。"
+            "value": "持ち物"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "把这项任务需要的工具放在一起。"
+            "value": "携带物品"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "把這項工作需要的工具放在一起。"
+            "value": "攜帶物品"
           }
         }
       }
     },
-    "CONTENT / DIRECTION": {
-      "comment": "DocsView.stringsdata",
+    "CHANNELS": {
+      "comment": "ChatView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "CONTENT / DIRECTION"
+            "value": "CHANNELS"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "콘텐츠 / 방향"
+            "value": "채널"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "コンテンツ / 方針"
+            "value": "チャンネル"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "内容 / 方向"
+            "value": "频道"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "內容 / 方向"
+            "value": "頻道"
           }
         }
       }
     },
-    "Canvas / Live preview": {
-      "comment": "CanvasView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Canvas / Live preview"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Canvas / 실시간 미리보기"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Canvas / ライブプレビュー"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Canvas / 实时预览"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Canvas / 即時預覽"
-          }
-        }
-      }
-    },
-    "Check copy": {
+    "COMMENTS": {
       "comment": "ReviewView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Check copy"
+            "value": "COMMENTS"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "문구 검사"
+            "value": "댓글"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "文章をチェック"
+            "value": "コメント"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "检查文案"
+            "value": "评论"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "檢查文案"
+            "value": "留言"
           }
         }
       }
     },
-    "Check the copy, request a review, and add one clear product screenshot.": {
+    "Camera or phone": {
+      "comment": "CanvasView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera or phone"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카메라 또는 휴대폰"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラかスマホ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相机或手机"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相機或手機"
+          }
+        }
+      }
+    },
+    "Canvas / Poster": {
+      "comment": "CanvasView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canvas / Poster"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canvas / 포스터"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canvas / ポスター"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canvas / 海报"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canvas / 海報"
+          }
+        }
+      }
+    },
+    "Check the time with Mina, then send the print file to the team.": {
       "comment": "DocsView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Check the copy, request a review, and add one clear product screenshot."
+            "value": "Check the time with Mina, then send the print file to the team."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "문구를 확인하고 검토를 요청해요. 제품이 잘 보이는 스크린샷도 하나 추가해주세요."
+            "value": "미나에게 시간을 확인한 다음 인쇄용 파일을 팀에 보내요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "文章を確認してレビューを依頼し、製品がよくわかるスクリーンショットを 1 枚追加しましょう。"
+            "value": "ミナに時間を確認してから、印刷用データをチームに送ります。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "检查文案，请同事评审，再添加一张能清楚展示产品的截图。"
+            "value": "和米娜确认时间，然后把印刷文件发给团队。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "檢查文案，請同事審閱，再新增一張能清楚展示產品的截圖。"
+            "value": "和米娜確認時間，再把印刷檔傳給團隊。"
+          }
+        }
+      }
+    },
+    "Checks pending": {
+      "comment": "MonitorView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checks pending"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "검사 전"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チェック前"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待检查"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未檢查"
           }
         }
       }
@@ -1257,6 +1075,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "關閉"
+          }
+        }
+      }
+    },
+    "Club chat": {
+      "comment": "ChatView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Club chat"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모임 채팅"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サークルのチャット"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小组聊天"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "社團聊天室"
           }
         }
       }
@@ -1333,74 +1187,110 @@
         }
       }
     },
-    "Content": {
-      "comment": "DocsView.stringsdata",
+    "Comment": {
+      "comment": "ReviewView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Content"
+            "value": "Comment"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "콘텐츠"
+            "value": "댓글 달기"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "コンテンツ"
+            "value": "コメント"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "内容"
+            "value": "评论"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "內容"
+            "value": "留言"
           }
         }
       }
     },
-    "Content direction": {
-      "comment": "DemoCatalog.stringsdata",
+    "Compare the saved invitation with our field notes.": {
+      "comment": "ReviewView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Content direction"
+            "value": "Compare the saved invitation with our field notes."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "콘텐츠 방향"
+            "value": "초대장에 답사 노트의 내용이 잘 반영됐는지 확인해요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "コンテンツの方針"
+            "value": "下見メモと招待状の内容を見比べましょう。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "内容方向"
+            "value": "对照踩点笔记检查邀请函。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "內容方向"
+            "value": "對照場勘筆記檢查邀請函。"
+          }
+        }
+      }
+    },
+    "Confirm the meeting point": {
+      "comment": "Story.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm the meeting point"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모이는 곳 확인하기"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "集合場所を確認する"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确认集合地点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認集合地點"
           }
         }
       }
@@ -1441,74 +1331,38 @@
         }
       }
     },
-    "Copy / Draft": {
-      "comment": "EditorView.stringsdata",
+    "Copy notes": {
+      "comment": "DemoCatalog.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copy / Draft"
+            "value": "Copy notes"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "문구 / 초안"
+            "value": "문구 작성 메모"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "文章 / 下書き"
+            "value": "文面のメモ"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "文案 / 草稿"
+            "value": "文案笔记"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "文案 / 草稿"
-          }
-        }
-      }
-    },
-    "Copy checks pending": {
-      "comment": "MonitorView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copy checks pending"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "문구를 아직 검사하지 않았어요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "文章はまだチェックしていません。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "文案尚未检查。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "尚未檢查文案。"
+            "value": "文案筆記"
           }
         }
       }
@@ -1621,42 +1475,6 @@
         }
       }
     },
-    "Description explains the workflow": {
-      "comment": "Story.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Description explains the workflow"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "설명에 작업 흐름이 담겨 있어요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "説明に作業の流れが書かれています。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "说明介绍了工作流程。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "說明介紹了工作流程。"
-          }
-        }
-      }
-    },
     "Draft · revision %lld": {
       "comment": "MonitorView.stringsdata",
       "extractionState": "manual",
@@ -1725,6 +1543,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "編輯"
+          }
+        }
+      }
+    },
+    "Editor / Draft": {
+      "comment": "EditorView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editor / Draft"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editor / 초안"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editor / 下書き"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editor / 草稿"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editor / 草稿"
           }
         }
       }
@@ -1837,146 +1691,398 @@
         }
       }
     },
-    "FOLLOW-UP": {
-      "comment": "NotesView.stringsdata",
+    "Export the poster": {
+      "comment": "Story.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "FOLLOW-UP"
+            "value": "Export the poster"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "후속 작업"
+            "value": "포스터 내보내기"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "次の作業"
+            "value": "ポスターを書き出す"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "后续任务"
+            "value": "导出海报"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "後續工作"
+            "value": "輸出海報"
           }
         }
       }
     },
-    "FORM / FIELD": {
+    "FIELD CLUB": {
       "comment": "CanvasView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "FORM / FIELD"
+            "value": "FIELD CLUB"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "FORM / FIELD"
+            "value": "필드 클럽"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "FORM / FIELD"
+            "value": "フィールドクラブ"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "FORM / FIELD"
+            "value": "野外俱乐部"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "FORM / FIELD"
+            "value": "戶外俱樂部"
           }
         }
       }
     },
-    "Find in brief": {
+    "FIELD CLUB / INVITATION": {
+      "comment": "EditorView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FIELD CLUB / INVITATION"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "필드 클럽 / 초대장"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フィールドクラブ / 招待状"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "野外俱乐部 / 邀请函"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戶外俱樂部 / 邀請函"
+          }
+        }
+      }
+    },
+    "FIELD CLUB / PRINT": {
+      "comment": "ReviewView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FIELD CLUB / PRINT"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "필드 클럽 / 인쇄"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フィールドクラブ / 印刷"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "野外俱乐部 / 印刷"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戶外俱樂部 / 印刷"
+          }
+        }
+      }
+    },
+    "FIELD CLUB / ROUTE": {
       "comment": "DocsView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Find in brief"
+            "value": "FIELD CLUB / ROUTE"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "안내에서 찾기"
+            "value": "필드 클럽 / 산책 코스"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "資料内を検索"
+            "value": "フィールドクラブ / コース"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在说明中查找"
+            "value": "野外俱乐部 / 路线"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在說明中尋找"
+            "value": "戶外俱樂部 / 路線"
           }
         }
       }
     },
-    "Find your flow": {
-      "comment": "CanvasView.stringsdata",
+    "FIELD CLUB / WEEKEND": {
+      "comment": "ChatView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Find your flow"
+            "value": "FIELD CLUB / WEEKEND"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "내 흐름 찾기"
+            "value": "필드 클럽 / 주말 모임"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "自分のペースで始める"
+            "value": "フィールドクラブ / 週末"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "找到工作节奏"
+            "value": "野外俱乐部 / 周末"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "找到工作節奏"
+            "value": "戶外俱樂部 / 週末"
+          }
+        }
+      }
+    },
+    "Field Club": {
+      "comment": "DemoCatalog.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Field Club"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "필드 클럽"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フィールドクラブ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "野外俱乐部"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戶外俱樂部"
+          }
+        }
+      }
+    },
+    "Field Club\n\n  check copy       Validate the saved draft\n  tatami …         Run the real Tatami CLI\n  focus-session    Run the workspace setup script\n  set-spacing 24   Edit the live TOML configuration\n": {
+      "comment": "TerminalView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Field Club\n\n  check copy       Validate the saved draft\n  tatami …         Run the real Tatami CLI\n  focus-session    Run the workspace setup script\n  set-spacing 24   Edit the live TOML configuration\n"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "필드 클럽\n\n  check copy       저장한 초안 검사\n  tatami …         실제 Tatami CLI 실행\n  focus-session    작업 공간 준비 스크립트 실행\n  set-spacing 24   실제 TOML 설정 수정\n"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フィールドクラブ\n\n  check copy       保存した下書きをチェック\n  tatami …         実際の Tatami CLI を実行\n  focus-session    ワークスペースの準備スクリプトを実行\n  set-spacing 24   実際の TOML 設定を編集\n"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "野外俱乐部\n\n  check copy       检查已保存的草稿\n  tatami …         执行实际的 Tatami CLI\n  focus-session    运行工作区准备脚本\n  set-spacing 24   修改实际的 TOML 配置\n"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戶外俱樂部\n\n  check copy       檢查已儲存的草稿\n  tatami …         執行實際的 Tatami CLI\n  focus-session    執行工作空間準備指令稿\n  set-spacing 24   修改實際的 TOML 設定\n"
+          }
+        }
+      }
+    },
+    "Field Club · second session": {
+      "comment": "DemoCatalog.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Field Club · second session"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "필드 클럽 · 두 번째 세션"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フィールドクラブ · セッション2"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "野外俱乐部 · 第二个会话"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戶外俱樂部 · 第二個工作階段"
+          }
+        }
+      }
+    },
+    "Field notes": {
+      "comment": "DemoCatalog.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Field notes"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "답사 노트"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下見メモ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "踩点笔记"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "場勘筆記"
+          }
+        }
+      }
+    },
+    "Final check": {
+      "comment": "DocsView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final check"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마지막 확인"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最終確認"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最后检查"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最後確認"
           }
         }
       }
@@ -2013,42 +2119,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "森林綠"
-          }
-        }
-      }
-    },
-    "Give every task its own workspace. Bring the apps you need together, keep their layout, and return to your work without rearranging windows.": {
-      "comment": "Story.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Give every task its own workspace. Bring the apps you need together, keep their layout, and return to your work without rearranging windows."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "작업마다 필요한 앱을 작업 공간에 모아두세요. 앱의 배치를 기억하니, 창을 다시 정리하지 않고 하던 일을 이어갈 수 있어요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "作業ごとにワークスペースを用意しましょう。必要なアプリと配置をまとめておけば、ウインドウを並べ直さずに、途中の作業へ戻れます。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "为每项任务准备一个工作区。把需要的应用放在一起，保留它们的布局。再次回来时，不用重新整理窗口，就能接着工作。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "為每項工作準備一個工作空間。把需要的 App 放在一起，保留它們的排列。再次回來時，不用重新整理視窗，就能接著工作。"
           }
         }
       }
@@ -2125,42 +2195,6 @@
         }
       }
     },
-    "Headline is 1–40 characters": {
-      "comment": "Story.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Headline is 1–40 characters"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "제목이 1~40자예요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "見出しが 1〜40 文字です。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "标题为 1 至 40 个字符。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "標題為 1 到 40 個字元。"
-          }
-        }
-      }
-    },
     "Hooks": {
       "comment": "MonitorView.stringsdata",
       "extractionState": "manual",
@@ -2192,763 +2226,295 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "掛鉤"
+            "value": "Hook"
           }
         }
       }
     },
-    "Keep it short": {
+    "I just walked the route. The path along the river is open again!": {
+      "comment": "Story.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I just walked the route. The path along the river is open again!"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "방금 코스를 걷고 왔어요. 강변 산책로가 다시 열렸더라고요!"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下見をしてきました。川沿いの道がまた通れるようになりましたよ！"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我刚去踩了点，河边的小路终于又开放了！"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我剛去場勘，河邊的步道又開放了！"
+          }
+        }
+      }
+    },
+    "Invitation to the photo walk": {
       "comment": "DocsView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keep it short"
+            "value": "Invitation to the photo walk"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "짧게 쓰기"
+            "value": "사진 산책 초대장"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "短く書く"
+            "value": "写真散歩の案内"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "保持简短"
+            "value": "摄影漫步邀请函"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "保持簡短"
+            "value": "攝影散步邀請函"
           }
         }
       }
     },
-    "Keep the arrangement that works for you.": {
+    "Invite the photo club": {
+      "comment": "EditorView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite the photo club"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진 산책 초대장"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真散歩の案内"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摄影小组邀请函"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "攝影社邀請函"
+          }
+        }
+      }
+    },
+    "I’ll update the poster. What time did we agree on?": {
+      "comment": "Story.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I’ll update the poster. What time did we agree on?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "포스터는 제가 고칠게요. 우리 몇 시에 만나기로 했죠?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポスターは私が直します。集合は何時でしたっけ？"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我来改海报。我们定了几点见面？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "海報我來改。我們約幾點見面？"
+          }
+        }
+      }
+    },
+    "Join the walk": {
       "comment": "CanvasView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keep the arrangement that works for you."
+            "value": "Join the walk"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "나에게 맞는 배치를 기억해요."
+            "value": "산책 신청하기"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "使いやすい配置をそのまま残します。"
+            "value": "参加する"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "保留适合你的布局。"
+            "value": "报名参加"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "保留適合你的排列。"
+            "value": "報名參加"
           }
         }
       }
     },
-    "Keep the conversation here.": {
-      "comment": "ChatView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keep the conversation here."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "대화는 여기서 이어가요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "会話は、ここで続けよう。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在这里继续讨论。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在這裡繼續討論。"
-          }
-        }
-      }
-    },
-    "Keep the next small steps beside the work.": {
-      "comment": "NotesView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keep the next small steps beside the work."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다음에 할 작은 일을 작업 옆에 두세요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "次にする小さな作業を、手元に置いておきましょう。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "把接下来要做的小事放在工作旁边。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "把接下來要做的小事放在工作旁邊。"
-          }
-        }
-      }
-    },
-    "LAUNCH / WEBSITE": {
-      "comment": "ChatView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "LAUNCH / WEBSITE"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "출시 / 웹사이트"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公開 / Web サイト"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "发布 / 网站"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "發布 / 網站"
-          }
-        }
-      }
-    },
-    "Launch brief": {
-      "comment": "DemoCatalog.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Launch brief"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "출시 안내"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公開に向けた資料"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "发布说明"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "發布說明"
-          }
-        }
-      }
-    },
-    "Launch brief / Team reference": {
+    "Lead with the time": {
       "comment": "DocsView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Launch brief / Team reference"
+            "value": "Lead with the time"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "출시 안내 / 팀 참고 자료"
+            "value": "시간을 먼저 알려요"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "公開に向けた資料 / チームの参考情報"
+            "value": "時間を目立たせる"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "发布说明 / 团队参考"
+            "value": "突出时间"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "發布說明 / 團隊參考"
+            "value": "凸顯時間"
           }
         }
       }
     },
-    "Launch checklist": {
-      "comment": "DemoCatalog.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Launch checklist"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "출시 체크리스트"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公開前のチェックリスト"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "发布检查清单"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "發布檢查清單"
-          }
-        }
-      }
-    },
-    "Launch checks": {
-      "comment": "DemoCatalog.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Launch checks"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "출시 검사"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公開前のチェック"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "发布检查"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "發布檢查"
-          }
-        }
-      }
-    },
-    "Launch checks — second session": {
-      "comment": "DemoCatalog.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Launch checks · second session"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "출시 검사 · 두 번째 세션"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公開前のチェック · 2 つ目のセッション"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "发布检查 · 第二个会话"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "發布檢查 · 第二個工作階段"
-          }
-        }
-      }
-    },
-    "Launch copy": {
-      "comment": "ReviewView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Launch copy"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "출시 문구"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公開用の文章"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "发布文案"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "發布文案"
-          }
-        }
-      }
-    },
-    "Launch copy — review": {
-      "comment": "DemoCatalog.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Launch copy · review"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "출시 문구 · 검토"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公開用の文章 · レビュー"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "发布文案 · 评审"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "發布文案 · 審閱"
-          }
-        }
-      }
-    },
-    "Launch copy — second review": {
-      "comment": "DemoCatalog.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Launch copy · second review"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "출시 문구 · 두 번째 검토"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公開用の文章 · 2 回目のレビュー"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "发布文案 · 第二次评审"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "發布文案 · 第二次審閱"
-          }
-        }
-      }
-    },
-    "Launch page": {
-      "comment": "DemoCatalog.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Launch page"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "출시 페이지"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公開ページ"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "发布页面"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "發布頁面"
-          }
-        }
-      }
-    },
-    "Launch page — alternate": {
-      "comment": "DemoCatalog.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Launch page · alternate"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "출시 페이지 · 다른 안"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公開ページ · 別案"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "发布页面 · 备选方案"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "發布頁面 · 替代方案"
-          }
-        }
-      }
-    },
-    "Launch page — canvas": {
-      "comment": "DemoCatalog.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Launch page · canvas"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "출시 페이지 · Canvas"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公開ページ · Canvas"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "发布页面 · Canvas"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "發布頁面 · Canvas"
-          }
-        }
-      }
-    },
-    "Launch status": {
-      "comment": "MonitorView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Launch status"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "출시 진행 상황"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公開までの進み具合"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "发布进度"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "發布進度"
-          }
-        }
-      }
-    },
-    "Launch tools\n\n  check copy       Validate the saved draft\n  tatami …         Run the real Tatami CLI\n  focus-session    Run the workspace setup script\n  set-spacing 24   Edit the live TOML configuration\n": {
-      "comment": "TerminalView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Launch tools\n\n  check copy       Validate the saved draft\n  tatami …         Run the real Tatami CLI\n  focus-session    Run the workspace setup script\n  set-spacing 24   Edit the live TOML configuration\n"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "출시 도구\n\n  check copy       저장한 초안 검사\n  tatami …         실제 Tatami CLI 실행\n  focus-session    작업 공간 준비 스크립트 실행\n  set-spacing 24   실제 TOML 설정 수정\n"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公開用ツール\n\n  check copy       保存した下書きをチェック\n  tatami …         実際の Tatami CLI を実行\n  focus-session    ワークスペースの準備スクリプトを実行\n  set-spacing 24   実際の TOML 設定を編集\n"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "发布工具\n\n  check copy       检查已保存的草稿\n  tatami …         执行实际的 Tatami CLI\n  focus-session    运行工作区准备脚本\n  set-spacing 24   修改实际的 TOML 配置\n"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "發布工具\n\n  check copy       檢查已儲存的草稿\n  tatami …         執行實際的 Tatami CLI\n  focus-session    執行工作空間準備指令稿\n  set-spacing 24   修改實際的 TOML 設定\n"
-          }
-        }
-      }
-    },
-    "Leave a review note": {
-      "comment": "ReviewView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leave a review note"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "검토 의견 남기기"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "レビューのコメントを入力"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "留下评审意见"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "留下審閱意見"
-          }
-        }
-      }
-    },
-    "Let readers see the draft, the review and the saved layout. A quiet moment of real work says more than a list of shortcuts.": {
+    "Leave the river and the bridge in the frame. We need room for the title above them.": {
       "comment": "DocsView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Let readers see the draft, the review and the saved layout. A quiet moment of real work says more than a list of shortcuts."
+            "value": "Leave the river and the bridge in the frame. We need room for the title above them."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "초안과 검토 결과, 저장한 배치를 보여주세요. 실제로 작업하는 모습이 단축키 목록보다 더 잘 전달돼요."
+            "value": "강과 다리가 한눈에 들어오게 해요. 위쪽에는 제목이 들어갈 자리를 남겨 두세요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "下書き、レビュー、保存した配置を見せましょう。実際に作業する場面のほうが、ショートカットの一覧より伝わります。"
+            "value": "川と橋が一緒に写る構図に。上にはタイトルの余白を残します。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "让读者看到草稿、评审和保存的布局。实际工作的片刻，比一串快捷键更能说明用途。"
+            "value": "画面要同时看到河流和桥，顶部留出标题的位置。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "讓讀者看到草稿、審閱和儲存的排列。實際工作的片刻，比一串快速鍵更能說明用途。"
+            "value": "讓河流和橋一起入鏡，頂端要留空間放標題。"
           }
         }
       }
     },
-    "Live from the saved draft": {
+    "Linked to the saved draft": {
       "comment": "CanvasView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Live from the saved draft"
+            "value": "Linked to the saved draft"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "저장한 초안을 바로 보여줘요."
+            "value": "저장한 초안과 연결됨"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "保存した下書きをそのまま表示します。"
+            "value": "保存した下書きと連動"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "实时显示已保存的草稿。"
+            "value": "已关联草稿"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "即時顯示已儲存的草稿。"
+            "value": "已連結草稿"
           }
         }
       }
@@ -2989,78 +2555,6 @@
         }
       }
     },
-    "Local demo conversation": {
-      "comment": "ChatView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Local demo conversation"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "로컬 데모 대화"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ローカルのデモ会話"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "本地演示对话"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "本機示範對話"
-          }
-        }
-      }
-    },
-    "Local review": {
-      "comment": "ReviewView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Local review"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "로컬 검토"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ローカルのレビュー"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "本地评审"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "本機審閱"
-          }
-        }
-      }
-    },
     "M": {
       "comment": "ChatView.stringsdata",
       "extractionState": "manual",
@@ -3097,74 +2591,146 @@
         }
       }
     },
-    "Make room for better work.": {
-      "comment": "EditorView.stringsdata",
+    "Meet": {
+      "comment": "CanvasView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Make room for better work."
+            "value": "Meet"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "더 편하게 일할 자리를 만들어요."
+            "value": "모이는 곳"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "仕事が進む場所をつくろう。"
+            "value": "集合場所"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "为更顺手的工作腾出空间。"
+            "value": "集合地点"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "為更順手的工作騰出空間。"
+            "value": "集合地點"
           }
         }
       }
     },
-    "Message #launch": {
+    "Meet at the north footbridge. Bring a camera or your phone and spend an hour chasing the afternoon light.": {
+      "comment": "Story.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meet at the north footbridge. Bring a camera or your phone and spend an hour chasing the afternoon light."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "북쪽 다리에서 만나요. 카메라나 휴대폰을 챙겨 한 시간 동안 오후의 빛을 담아 봐요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "北の歩道橋に集合。カメラやスマホを片手に、午後の光を追いながら1時間ほど歩きます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在北边的步行桥集合。带上相机或手机，沿河散步一小时，记录午后的光影。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在北邊的人行橋集合。帶上相機或手機，沿著河岸散步一小時，捕捉午後的光影。"
+          }
+        }
+      }
+    },
+    "Meeting point included": {
+      "comment": "Story.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meeting point included"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모이는 곳을 적었어요"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "集合場所が入っています"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已注明集合地点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已註明集合地點"
+          }
+        }
+      }
+    },
+    "Message #photo-walk": {
       "comment": "ChatView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Message #launch"
+            "value": "Message #photo-walk"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "#launch에 메시지 보내기"
+            "value": "사진산책 채널에 메시지 보내기"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "#launch にメッセージを入力"
+            "value": "写真散歩にメッセージを送信"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "给 #launch 发消息"
+            "value": "发消息到摄影漫步频道"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "傳送訊息到 #launch"
+            "value": "傳送訊息到攝影散步頻道"
           }
         }
       }
@@ -3313,6 +2879,42 @@
         }
       }
     },
+    "North footbridge": {
+      "comment": "CanvasView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "North footbridge"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "북쪽 다리"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "北の歩道橋"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "北边的步行桥"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "北邊的人行橋"
+          }
+        }
+      }
+    },
     "Notes": {
       "comment": "NotesView.stringsdata",
       "extractionState": "manual",
@@ -3349,74 +2951,74 @@
         }
       }
     },
-    "On it. I’ll send the updated copy here.": {
-      "comment": "Story.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On it. I’ll send the updated copy here."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "좋아요. 수정한 문구를 여기로 보낼게요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "了解です。直した文章をここに送ります。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "好的，修改后我会把文案发到这里。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "好，修改後我會把文案傳到這裡。"
-          }
-        }
-      }
-    },
-    "One clear idea": {
+    "One hour": {
       "comment": "EditorView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "One clear idea"
+            "value": "One hour"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "분명한 생각 하나"
+            "value": "한 시간"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "伝えたいことを一つに"
+            "value": "1時間"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "一个清楚的想法"
+            "value": "一小时"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "一個清楚的想法"
+            "value": "一小時"
+          }
+        }
+      }
+    },
+    "Open to everyone": {
+      "comment": "EditorView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open to everyone"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "누구나 참여 가능"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どなたでも参加できます"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "欢迎参加"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歡迎參加"
           }
         }
       }
@@ -3457,38 +3059,182 @@
         }
       }
     },
-    "PROJECT / LAUNCH": {
+    "PHOTO WALK": {
+      "comment": "CanvasView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PHOTO WALK"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진 산책"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真散歩"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摄影漫步"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "攝影散步"
+          }
+        }
+      }
+    },
+    "POSTER / COPY": {
       "comment": "DocsView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "PROJECT / LAUNCH"
+            "value": "POSTER / COPY"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "프로젝트 / 출시"
+            "value": "포스터 / 문구"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "プロジェクト / 公開"
+            "value": "ポスター / コピー"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "项目 / 发布"
+            "value": "海报 / 文案"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "專案 / 發布"
+            "value": "海報 / 文案"
+          }
+        }
+      }
+    },
+    "POSTER PREVIEW": {
+      "comment": "ReviewView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "POSTER PREVIEW"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "포스터 미리보기"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポスターのプレビュー"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "海报预览"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "海報預覽"
+          }
+        }
+      }
+    },
+    "POSTER TITLE": {
+      "comment": "DocsView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "POSTER TITLE"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "포스터 제목"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポスターのタイトル"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "海报标题"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "海報標題"
+          }
+        }
+      }
+    },
+    "PROJECT": {
+      "comment": "DocsView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PROJECT"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "프로젝트"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プロジェクト"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "项目"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "專案"
           }
         }
       }
@@ -3529,110 +3275,398 @@
         }
       }
     },
-    "People who switch between writing, reviewing and talking to their team. Their tools change with the task.": {
+    "Photo walk": {
+      "comment": "NotesView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo walk"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진 산책"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真散歩"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摄影漫步"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "攝影散步"
+          }
+        }
+      }
+    },
+    "Photo walk poster": {
+      "comment": "DemoCatalog.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo walk poster"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진 산책 포스터"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真散歩のポスター"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摄影漫步海报"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "攝影散步海報"
+          }
+        }
+      }
+    },
+    "Photo walk · alternate": {
+      "comment": "DemoCatalog.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo walk · alternate"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진 산책 · 다른 시안"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真散歩 · 別案"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摄影漫步 · 备选稿"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "攝影散步 · 其他版本"
+          }
+        }
+      }
+    },
+    "Photo walk · canvas": {
+      "comment": "DemoCatalog.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo walk · canvas"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진 산책 · 캔버스"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真散歩 · キャンバス"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摄影漫步 · 画布"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "攝影散步 · 畫布"
+          }
+        }
+      }
+    },
+    "Poster artwork": {
       "comment": "DocsView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "People who switch between writing, reviewing and talking to their team. Their tools change with the task."
+            "value": "Poster artwork"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "글을 쓰고, 검토하고, 팀과 대화하는 사람을 위한 제품이에요. 하는 일에 따라 필요한 도구도 달라져요."
+            "value": "포스터 그림"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "文章を書く、レビューする、チームと話す。作業に合わせて使うツールが変わる人に向けた製品です。"
+            "value": "ポスターの絵柄"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "面向经常在写作、评审和团队沟通之间切换的人。任务变了，需要的工具也会变。"
+            "value": "海报插画"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "提供給經常在撰寫、審閱和團隊溝通之間切換的人。工作變了，需要的工具也會變。"
+            "value": "海報插畫"
           }
         }
       }
     },
-    "Plain language": {
-      "comment": "EditorView.stringsdata",
+    "Poster copy": {
+      "comment": "DocsView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plain language"
+            "value": "Poster copy"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "쉬운 말"
+            "value": "포스터 문구"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "わかりやすい言葉"
+            "value": "ポスターの文面"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "易懂的语言"
+            "value": "海报文案"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "易懂的文字"
+            "value": "海報文案"
           }
         }
       }
     },
-    "Product     Journal": {
-      "comment": "CanvasView.stringsdata",
+    "Poster · Review": {
+      "comment": "DemoCatalog.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Product     Journal"
+            "value": "Poster · Review"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "제품     이야기"
+            "value": "포스터 · 검토"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "製品     ジャーナル"
+            "value": "ポスター · 確認"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "产品     文章"
+            "value": "海报 · 审核"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "產品     文章"
+            "value": "海報 · 審核"
+          }
+        }
+      }
+    },
+    "Poster · Second proof": {
+      "comment": "DemoCatalog.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poster · Second proof"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "포스터 · 2차 교정"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ポスター · 再校"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "海报 · 二校"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "海報 · 二校"
+          }
+        }
+      }
+    },
+    "Print proof": {
+      "comment": "ReviewView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Print proof"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "인쇄 시안"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "印刷見本"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "印刷样稿"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "印刷樣稿"
+          }
+        }
+      }
+    },
+    "Print queue": {
+      "comment": "MonitorView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Print queue"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "인쇄 대기열"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "印刷キュー"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打印队列"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列印佇列"
+          }
+        }
+      }
+    },
+    "Print review": {
+      "comment": "ReviewView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Print review"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "인쇄 검토"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "印刷前の確認"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "印前检查"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "印前檢查"
           }
         }
       }
@@ -3709,146 +3743,74 @@
         }
       }
     },
-    "READY FOR REVIEW": {
-      "comment": "ReviewView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "READY FOR REVIEW"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "검토 준비 완료"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "レビューの準備完了"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "准备评审"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "準備審閱"
-          }
-        }
-      }
-    },
-    "REFERENCE": {
-      "comment": "DocsView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "REFERENCE"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "참고 자료"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "参考資料"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "参考资料"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "參考資料"
-          }
-        }
-      }
-    },
-    "REVIEW NOTE": {
-      "comment": "ReviewView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "REVIEW NOTE"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "검토 의견"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "レビューのコメント"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "评审意见"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "審閱意見"
-          }
-        }
-      }
-    },
-    "ROOM TO THINK": {
+    "RIVER SERIES   /   07": {
       "comment": "CanvasView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "ROOM TO THINK"
+            "value": "RIVER SERIES   /   07"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "생각할 여유"
+            "value": "강변 산책   /   07"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "考える余白"
+            "value": "川辺の散歩   /   07"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "留出思考的空间"
+            "value": "河畔系列   /   07"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "留出思考的空間"
+            "value": "河畔系列   /   07"
+          }
+        }
+      }
+    },
+    "Reading saved revision %lld": {
+      "comment": "Local Terminal copy-check result. Command text and machine output remain unchanged.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading saved revision %lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장한 버전 %lld 읽는 중"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存したリビジョン %lld を読み込み中"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在读取保存的修订版 %lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在讀取儲存的修訂版 %lld"
           }
         }
       }
@@ -3885,6 +3847,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "準備就緒"
+          }
+        }
+      }
+    },
+    "Ready for Saturday?": {
+      "comment": "ReviewView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready for Saturday?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "토요일 준비는 끝났나요?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "土曜日の準備はできましたか？"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "周六的活动准备好了吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週六的活動準備好了嗎？"
           }
         }
       }
@@ -3961,38 +3959,38 @@
         }
       }
     },
-    "Review / Website": {
+    "Review / Poster": {
       "comment": "ReviewView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Review / Website"
+            "value": "Review / Poster"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "검토 / 웹사이트"
+            "value": "검토 / 포스터"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "レビュー / Web サイト"
+            "value": "確認 / ポスター"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "评审 / 网站"
+            "value": "审核 / 海报"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "審閱 / 網站"
+            "value": "審核 / 海報"
           }
         }
       }
@@ -4029,42 +4027,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "已核准審閱。"
-          }
-        }
-      }
-    },
-    "Review the launch copy": {
-      "comment": "Story.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Review the launch copy"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "출시 문구 검토"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公開用の文章をレビュー"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "评审发布文案"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "審閱發布文案"
           }
         }
       }
@@ -4141,6 +4103,42 @@
         }
       }
     },
+    "Run checks": {
+      "comment": "ReviewView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run checks"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "검사하기"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チェックする"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檢查"
+          }
+        }
+      }
+    },
     "Running": {
       "comment": "TerminalView.stringsdata",
       "extractionState": "manual",
@@ -4173,6 +4171,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "執行中"
+          }
+        }
+      }
+    },
+    "SATURDAY": {
+      "comment": "NotesView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SATURDAY"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "토요일"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "土曜日"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "周六"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週六"
           }
         }
       }
@@ -4213,42 +4247,6 @@
         }
       }
     },
-    "SUGGESTED HEADLINE": {
-      "comment": "DocsView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SUGGESTED HEADLINE"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "제안 제목"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "見出しの提案"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "建议标题"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "建議標題"
-          }
-        }
-      }
-    },
     "Sand": {
       "comment": "DemoLocalization.stringsdata",
       "extractionState": "manual",
@@ -4281,6 +4279,114 @@
           "stringUnit": {
             "state": "translated",
             "value": "沙金"
+          }
+        }
+      }
+    },
+    "Saturday at 3 PM": {
+      "comment": "DocsView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saturday at 3 PM"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "토요일 오후 3시"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "土曜の午後3時"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "周六下午3点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週六下午3點"
+          }
+        }
+      }
+    },
+    "Saturday at 3 PM. Let’s meet at the north footbridge.": {
+      "comment": "Story.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saturday at 3 PM. Let’s meet at the north footbridge."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "토요일 오후 3시예요. 북쪽 다리에서 만나요."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "土曜日の午後3時です。北の歩道橋で会いましょう。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "周六下午3点，在北边的步行桥集合。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週六下午3點，在北邊的人行橋集合。"
+          }
+        }
+      }
+    },
+    "Saturday’s walk": {
+      "comment": "ChatView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saturday’s walk"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "토요일 사진 산책"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "土曜の写真散歩"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "周六的摄影漫步"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週六的攝影散步"
           }
         }
       }
@@ -4357,38 +4463,38 @@
         }
       }
     },
-    "Say one thing clearly.": {
+    "Search notes": {
       "comment": "DocsView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Say one thing clearly."
+            "value": "Search notes"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "하나만 분명하게 전해요."
+            "value": "메모 검색"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "一つのことを、はっきり伝えよう。"
+            "value": "メモを検索"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "把一件事说清楚。"
+            "value": "搜索笔记"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "把一件事說清楚。"
+            "value": "搜尋筆記"
           }
         }
       }
@@ -4465,38 +4571,38 @@
         }
       }
     },
-    "Show the result": {
+    "Shared with the photo club": {
       "comment": "DocsView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Show the result"
+            "value": "Shared with the photo club"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "결과 보여주기"
+            "value": "사진 모임과 공유 중"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "結果を見せる"
+            "value": "写真サークルと共有中"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "展示结果"
+            "value": "已与摄影小组共享"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "展示結果"
+            "value": "已與攝影社共享"
           }
         }
       }
@@ -4533,42 +4639,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "已與儲存的草稿同步。"
-          }
-        }
-      }
-    },
-    "TEAM": {
-      "comment": "ChatView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "TEAM"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "팀"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "チーム"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "团队"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "團隊"
           }
         }
       }
@@ -4645,218 +4715,216 @@
         }
       }
     },
-    "Thanks! Let’s keep it calm and easy to understand.": {
+    "The invitation includes a description": {
       "comment": "Story.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thanks! Let’s keep it calm and easy to understand."
+            "value": "The invitation includes a description"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "고마워요! 차분하고 쉽게 이해할 수 있게 써봐요."
+            "value": "소개 문구를 작성했어요"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ありがとうございます。落ち着いた、わかりやすい文章にしましょう。"
+            "value": "紹介文が入っています"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "谢谢！我们写得平实一点，让人容易理解。"
+            "value": "已填写简介"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "謝謝！我們寫得平實一點，讓人容易理解。"
+            "value": "已填寫活動介紹"
           }
         }
       }
     },
-    "The launch brief is ready. Can you make the headline a little shorter?": {
-      "comment": "Story.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The launch brief is ready. Can you make the headline a little shorter?"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "출시 안내를 준비했어요. 제목을 조금 더 짧게 다듬어줄 수 있나요?"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公開に向けた資料ができました。見出しをもう少し短くできますか？"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "发布说明准备好了，可以把标题再写短一点吗？"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "發布說明準備好了，可以把標題再寫短一點嗎？"
-          }
-        }
-      }
-    },
-    "The main idea is workspaces": {
-      "comment": "Story.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The main idea is workspaces"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "작업 공간이 중심 내용이에요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ワークスペースが中心に書かれています。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "文案围绕工作区展开。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "文案圍繞工作空間展開。"
-          }
-        }
-      }
-    },
-    "The product should feel useful before it feels complicated.": {
+    "The poster needs a time, a meeting point and a short invitation.": {
       "comment": "DocsView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The product should feel useful before it feels complicated."
+            "value": "The poster needs a time, a meeting point and a short invitation."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "복잡한 기능보다 쓸모가 먼저 느껴져야 해요."
+            "value": "시간과 모이는 곳을 적고, 짧은 초대 문구를 덧붙여요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "仕組みの複雑さより先に、役立つことが伝わる製品にしましょう。"
+            "value": "集合時間と場所に、短いひと言を添えます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "先让人感到有用，再了解功能。"
+            "value": "写上时间、集合地点和一句简短的邀请。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "先讓人感到實用，再認識功能。"
+            "value": "寫下時間、集合地點，再加上一句簡短的邀請。"
           }
         }
       }
     },
-    "The saved draft from Editor, ready for a second look.": {
-      "comment": "ReviewView.stringsdata",
+    "The title and description appear on the poster as soon as you save.": {
+      "comment": "EditorView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The saved draft from Editor, ready for a second look."
+            "value": "The title and description appear on the poster as soon as you save."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Editor에서 저장한 초안을 한 번 더 살펴봐요."
+            "value": "저장하면 제목과 소개가 포스터에 바로 반영돼요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Editor で保存した下書きを、もう一度確認します。"
+            "value": "保存すると、タイトルと紹介文がポスターに反映されます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "再看一遍 Editor 中保存的草稿。"
+            "value": "保存后，标题和简介会直接显示在海报上。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "再看一遍 Editor 中儲存的草稿。"
+            "value": "儲存後，標題和介紹就會顯示在海報上。"
           }
         }
       }
     },
-    "Try headline, content, or screenshot.": {
+    "Title includes the start time": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title includes the start time"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제목에 시작 시간을 넣었어요"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タイトルに開始時刻が入っています"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标题包含开始时间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標題包含開始時間"
+          }
+        }
+      }
+    },
+    "To-do list": {
+      "comment": "DemoCatalog.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To-do list"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 일"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "やること"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待办事项"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待辦事項"
+          }
+        }
+      }
+    },
+    "Try “title” or “poster”.": {
       "comment": "DocsView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Try headline, content, or screenshot."
+            "value": "Try “title” or “poster”."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "제목, 콘텐츠, 스크린샷으로 찾아보세요."
+            "value": "‘제목’이나 ‘포스터’를 검색해 보세요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "見出し、コンテンツ、スクリーンショットで検索してみてください。"
+            "value": "「タイトル」や「ポスター」で検索してください。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "试试搜索标题、内容或截图。"
+            "value": "试试搜索“标题”或“海报”。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "試著搜尋標題、內容或截圖。"
+            "value": "試著搜尋「標題」或「海報」。"
           }
         }
       }
@@ -4964,115 +5032,43 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "狀態來自實際的 Tatami 掛鉤事件。"
+            "value": "狀態來自實際的 Tatami Hook 事件。"
           }
         }
       }
     },
-    "Use no more than 40 characters. Lead with the benefit, then explain workspaces in the description.": {
+    "Use the meeting time as the title. Keep it under 40 characters.": {
       "comment": "DocsView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Use no more than 40 characters. Lead with the benefit, then explain workspaces in the description."
+            "value": "Use the meeting time as the title. Keep it under 40 characters."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "40자 이내로 써주세요. 좋은 점을 먼저 전하고, 설명에서 작업 공간을 소개해요."
+            "value": "모이는 시간을 제목에 넣어요. 40자 이내면 충분해요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "40 文字以内で書きましょう。よい点を先に伝え、説明でワークスペースを紹介します。"
+            "value": "集合時間をタイトルに入れます。40文字以内が目安です。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请控制在 40 个字符以内。先说明好处，再在说明中介绍工作区。"
+            "value": "标题里写明集合时间，控制在40个字符以内。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "請控制在 40 個字元以內。先說明好處，再在說明中介紹工作空間。"
-          }
-        }
-      }
-    },
-    "WEBSITE / LAUNCH": {
-      "comment": "EditorView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WEBSITE / LAUNCH"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "웹사이트 / 출시"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Web サイト / 公開"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "网站 / 发布"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "網站 / 發布"
-          }
-        }
-      }
-    },
-    "WEBSITE PREVIEW": {
-      "comment": "ReviewView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "WEBSITE PREVIEW"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "웹사이트 미리보기"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Web サイトのプレビュー"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "网站预览"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "網站預覽"
+            "value": "在標題寫明集合時間，控制在 40 個字以內。"
           }
         }
       }
@@ -5149,110 +5145,182 @@
         }
       }
     },
-    "What should they understand?": {
+    "Walk along the river with a camera. Stop for coffee on the way back.": {
       "comment": "DocsView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What should they understand?"
+            "value": "Walk along the river with a camera. Stop for coffee on the way back."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "무엇을 이해하면 좋을까요?"
+            "value": "카메라를 들고 강변을 걸어요. 돌아오는 길엔 커피 한 잔도 함께해요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "何を理解してほしいですか？"
+            "value": "カメラを持って川沿いを歩き、帰りにコーヒーを楽しみます。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "希望他们了解什么？"
+            "value": "带上相机沿河散步，回程时一起喝杯咖啡。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "希望他們了解什麼？"
+            "value": "帶著相機沿河散步，回程一起喝杯咖啡。"
           }
         }
       }
     },
-    "What should we show?": {
+    "Walk downstream past the small bookshop. We’ll finish at the café under the arches.": {
       "comment": "DocsView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What should we show?"
+            "value": "Walk downstream past the small bookshop. We’ll finish at the café under the arches."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "무엇을 보여줄까요?"
+            "value": "작은 책방을 지나 강을 따라 걸어요. 마지막엔 다리 아래 카페에 들러요."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "何を見せますか？"
+            "value": "小さな本屋を過ぎて川下へ。最後に高架下のカフェに寄ります。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "应该展示什么？"
+            "value": "沿河走过小书店，最后在桥下的咖啡馆集合。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "應該展示什麼？"
+            "value": "沿著河岸經過小書店，最後在橋下的咖啡館集合。"
           }
         }
       }
     },
-    "Who is this for?": {
+    "What should I bring?": {
       "comment": "DocsView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Who is this for?"
+            "value": "What should I bring?"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "누구를 위한 제품인가요?"
+            "value": "무엇을 챙길까요?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "誰に向けた製品ですか？"
+            "value": "持ち物は？"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这是为谁准备的？"
+            "value": "需要带什么？"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這是為誰準備的？"
+            "value": "要帶什麼？"
+          }
+        }
+      }
+    },
+    "Which way are we going?": {
+      "comment": "DocsView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which way are we going?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어디로 걷나요?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どこを歩く？"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "路线怎么走？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要走哪條路？"
+          }
+        }
+      }
+    },
+    "Who can join?": {
+      "comment": "DocsView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Who can join?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "누가 참여할 수 있나요?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "参加できる人は？"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "谁可以参加？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "誰可以參加？"
           }
         }
       }
@@ -5361,6 +5429,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "工作空間狀態"
+          }
+        }
+      }
+    },
+    "Write a comment": {
+      "comment": "ReviewView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write a comment"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "댓글 쓰기"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コメントを書く"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发表评论"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撰寫留言"
           }
         }
       }
@@ -5545,6 +5649,42 @@
         }
       }
     },
+    "field ❯": {
+      "comment": "TerminalView.stringsdata",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "field ❯"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "field ❯"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "field ❯"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "field ❯"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "field ❯"
+          }
+        }
+      }
+    },
     "general": {
       "comment": "ChatView.stringsdata",
       "extractionState": "manual",
@@ -5558,205 +5698,97 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "general"
+            "value": "자유대화"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "general"
+            "value": "雑談"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "general"
+            "value": "闲聊"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "general"
+            "value": "閒聊"
           }
         }
       }
     },
-    "headline short content 40 characters calmer work description screenshot": {
-      "comment": "DocsView.stringsdata",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "headline short content 40 characters calmer work description screenshot"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "제목 짧게 콘텐츠 40자 차분하게 작업 설명 스크린샷"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "見出し 短い コンテンツ 40文字 落ち着く 作業 説明 スクリーンショット"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "标题 简短 内容 40个字符 从容 工作 说明 截图"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "標題 簡短 內容 40個字元 從容 工作 說明 截圖"
-          }
-        }
-      }
-    },
-    "launch": {
+    "photo-walk": {
       "comment": "ChatView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "launch"
+            "value": "photo-walk"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "launch"
+            "value": "사진산책"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "launch"
+            "value": "写真散歩"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "launch"
+            "value": "摄影漫步"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "launch"
+            "value": "攝影散步"
           }
         }
       }
     },
-    "launch ❯": {
-      "comment": "TerminalView.stringsdata",
+    "title headline poster content route invitation": {
+      "comment": "DocsView.stringsdata",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "launch ❯"
+            "value": "title headline poster content route invitation"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "launch ❯"
+            "value": "제목 헤드라인 포스터 내용 코스 초대장"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "launch ❯"
+            "value": "タイトル 見出し ポスター 内容 コース 招待状"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "launch ❯"
+            "value": "标题 标题文字 海报 内容 路线 邀请函"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "launch ❯"
-          }
-        }
-      }
-    },
-    "Reading saved revision %lld": {
-      "comment": "Local Terminal copy-check result. Command text and machine output remain unchanged.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reading saved revision %lld"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "저장한 버전 %lld 읽는 중"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保存したリビジョン %lld を読み込み中"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在读取保存的修订版 %lld"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在讀取儲存的修訂版 %lld"
-          }
-        }
-      }
-    },
-    "%lld of 3 checks passed.": {
-      "comment": "Local Terminal copy-check result. Command text and machine output remain unchanged.",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld of 3 checks passed."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "검사 3개 중 %lld개를 통과했어요."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3 件中 %lld 件のチェックに合格しました。"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3 项检查中 %lld 项通过。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3 項檢查中通過 %lld 項。"
+            "value": "標題 標題文字 海報 內容 路線 邀請函"
           }
         }
       }

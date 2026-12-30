@@ -36,6 +36,7 @@ public struct SeedOptions: Sendable, Equatable {
   public var focusFollowsMouse: Bool
   public var mouseFollowsFocus: Bool
   public var debugLogging: Bool
+  public var starterWorkspaces = false
 
   public func validated() throws -> SeedOptions {
     var problems = [String]()
@@ -68,8 +69,11 @@ public struct ConfigRenderer: Sendable {
   public let paths: LabPaths
 
   public func render(_ options: SeedOptions) throws -> String {
-    guard let template = try? String(contentsOf: paths.templateFile, encoding: .utf8) else {
-      throw DemoCtlError.templateMissing(paths.templateFile.path)
+    let source = options.starterWorkspaces
+      ? paths.packageRoot.appendingPathComponent("config/tatami-starter.toml.in")
+      : paths.templateFile
+    guard let template = try? String(contentsOf: source, encoding: .utf8) else {
+      throw DemoCtlError.templateMissing(source.path)
     }
 
     let substitutions = [

@@ -1,7 +1,7 @@
 {
   "name": "hotplug",
-  "title": "Your setup follows the displays",
-  "summary": "Connect a second display to activate the Desk profile. Disconnect it to return to the Laptop arrangement.",
+  "title": "Connect a display",
+  "summary": "A virtual display connects in the test Mac. Tatami matches a profile by display count and switches back when it disconnects.",
   "requires": {
     "displays": 1
   },
@@ -58,15 +58,15 @@
   "steps": [
     {
       "kind": "chapter",
-      "text": "DISPLAY-AWARE PROFILES"
+      "text": "Display rules"
     },
     {
       "kind": "caption",
-      "text": "Connect a second display to trigger the two-display profile rule."
+      "text": "Back at the desk. Do I have to rearrange everything?"
     },
     {
       "kind": "beat",
-      "ms": 1400
+      "ms": 730
     },
     {
       "kind": "saveLayout",
@@ -87,12 +87,24 @@
       "value": "Desk"
     },
     {
+      "kind": "caption",
+      "text": "Two displays activate the Desk profile automatically."
+    },
+    {
       "kind": "beat",
-      "ms": 2500
+      "ms": 3300
+    },
+    {
+      "kind": "expectDisplayTiles",
+      "apps": [
+        "Canvas",
+        "Docs"
+      ],
+      "text": "home"
     },
     {
       "kind": "caption",
-      "text": "Disconnect it to trigger the single-display profile rule."
+      "text": "Disconnect the display to restore the laptop layout."
     },
     {
       "kind": "virtualDisplay",
@@ -116,7 +128,7 @@
     },
     {
       "kind": "beat",
-      "ms": 2000
+      "ms": 2210
     }
   ],
   "openingApps": [

@@ -1,174 +1,198 @@
 {
-  "name": "workspaces",
-  "title": "在任务之间切换",
-  "summary": "用快捷键切换工作区及其中的应用。",
-  "requires": {
-    "displays": 1
-  },
-  "setup": [
-    {
-      "kind": "clearOverlay"
-    },
-    {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "cli",
-      "args": [
-        "layout",
-        "balance"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "工作区"
-    },
-    {
-      "kind": "caption",
-      "text": "用快捷键切换工作区及其中的应用。"
-    },
-    {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.forest"
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "saveLayout",
-      "text": "home"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 3"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Chat"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Chat"
-      ]
-    },
-    {
-      "kind": "click",
-      "app": "Chat",
-      "identifier": "chat.message"
-    },
-    {
-      "kind": "typeText",
-      "app": "Chat",
-      "text": "我正在比较配色方向。",
-      "ms": 65
-    },
-    {
-      "kind": "key",
-      "chord": "return"
-    },
-    {
-      "kind": "expectStory",
-      "field": "lastMessage",
-      "value": "我正在比较配色方向。"
-    },
-    {
-      "kind": "caption",
-      "text": "用最近工作区快捷键，回到刚才的任务。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - \\"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "assertLayout",
-      "text": "home"
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "caption",
-      "text": "也可以按顺序切换工作区。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - ."
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Focus"
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - ,"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
-    },
-    {
-      "kind": "beat",
-      "ms": 1500
-    }
-  ],
-  "openingApps": [
+  "name" : "workspaces",
+  "openingApps" : [
     "Canvas",
     "Docs"
-  ]
+  ],
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Chat"
+    },
+    {
+      "apps" : [
+        "Chat"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "args" : [
+        "layout",
+        "balance"
+      ],
+      "kind" : "cli"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    },
+    {
+      "app" : "Canvas",
+      "identifier" : "canvas.forest",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 460
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "工作区"
+    },
+    {
+      "kind" : "caption",
+      "text" : "回完消息，怎么回到这里？"
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 400
+    },
+    {
+      "chord" : "ctrl + alt + shift - 3",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Chat"
+    },
+    {
+      "apps" : [
+        "Chat"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "caption",
+      "text" : "切换到聊天工作区，回一条消息。"
+    },
+    {
+      "app" : "Chat",
+      "identifier" : "chat.message",
+      "kind" : "click"
+    },
+    {
+      "app" : "Chat",
+      "kind" : "typeText",
+      "ms" : 62,
+      "text" : "三点见！"
+    },
+    {
+      "chord" : "return",
+      "kind" : "key"
+    },
+    {
+      "field" : "lastMessage",
+      "kind" : "expectStory",
+      "value" : "三点见！"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 600
+    },
+    {
+      "kind" : "caption",
+      "text" : "直接回到刚才的工作区。"
+    },
+    {
+      "chord" : "ctrl + alt + shift - \\",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1000
+    },
+    {
+      "kind" : "caption",
+      "text" : "也可以按列表顺序前后切换。"
+    },
+    {
+      "chord" : "ctrl + alt + shift - .",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Focus"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1000
+    },
+    {
+      "chord" : "ctrl + alt + shift - ,",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1500
+    }
+  ],
+  "summary" : "回复消息后，直接回到刚才的设计画面。也可以按顺序浏览各个工作区。",
+  "title" : "切换任务再返回"
 }

@@ -1,161 +1,174 @@
 {
-  "name": "tiling",
-  "title": "讓新視窗找到位置",
-  "summary": "新視窗會分割目前選取視窗的區域，自動排列。",
-  "requires": {
-    "displays": 1
+  "name" : "tiling",
+  "openingApps" : [
+    "Canvas",
+    "Docs"
+  ],
+  "requires" : {
+    "displays" : 1
   },
-  "setup": [
+  "setup" : [
     {
-      "kind": "clearOverlay"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Editor",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Laptop"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Design"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "activateApp",
-      "app": "Canvas"
+      "app" : "Canvas",
+      "kind" : "activateApp"
     },
     {
-      "kind": "cli",
-      "args": [
+      "args" : [
         "layout",
         "balance"
-      ]
+      ],
+      "kind" : "cli"
     },
     {
-      "kind": "beat",
-      "ms": 1800
+      "kind" : "beat",
+      "ms" : 1800
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt - left"
+      "chord" : "ctrl + alt - left",
+      "kind" : "key"
     },
     {
-      "kind": "beat",
-      "ms": 700
+      "kind" : "beat",
+      "ms" : 700
     },
     {
-      "kind": "expectPlacement",
-      "app": "Docs",
-      "target": "Canvas",
-      "value": "right"
+      "app" : "Docs",
+      "kind" : "expectPlacement",
+      "target" : "Canvas",
+      "value" : "right"
     },
     {
-      "kind": "activateApp",
-      "app": "Docs"
+      "app" : "Docs",
+      "kind" : "activateApp"
     },
     {
-      "kind": "beat",
-      "ms": 700
+      "kind" : "beat",
+      "ms" : 700
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "saveWindow"
     }
   ],
-  "steps": [
+  "steps" : [
     {
-      "kind": "chapter",
-      "text": "自動並排"
+      "kind" : "chapter",
+      "text" : "自動並排"
     },
     {
-      "kind": "caption",
-      "text": "新視窗會分割目前選取視窗的區域，自動排列。"
+      "kind" : "caption",
+      "text" : "想再開一份筆記，又不擋住海報？"
     },
     {
-      "kind": "beat",
-      "ms": 1300
+      "app" : "Docs",
+      "kind" : "expectFront"
     },
     {
-      "kind": "activateApp",
-      "app": "Docs"
+      "kind" : "beat",
+      "ms" : 420
     },
     {
-      "kind": "expectFront",
-      "app": "Docs"
+      "chord" : "cmd - n",
+      "kind" : "key"
     },
     {
-      "kind": "beat",
-      "ms": 600
-    },
-    {
-      "kind": "key",
-      "chord": "cmd - n"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
         "Docs",
         "Docs"
-      ]
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "expectPlacement",
-      "app": "Docs",
-      "target": "Canvas",
-      "value": "right"
+      "app" : "Docs",
+      "kind" : "expectPlacement",
+      "target" : "Canvas",
+      "value" : "right"
     },
     {
-      "kind": "beat",
-      "ms": 1800
+      "app" : "Canvas",
+      "kind" : "assertWindow"
     },
     {
-      "kind": "caption",
-      "text": "新視窗加入時，其他區域的視窗保持原位。"
+      "kind" : "beat",
+      "ms" : 540
     },
     {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.forest"
+      "kind" : "caption",
+      "text" : "只有筆記所在的區域一分為二，海報留在原位。"
     },
     {
-      "kind": "beat",
-      "ms": 1000
+      "app" : "Canvas",
+      "identifier" : "canvas.forest",
+      "kind" : "click"
     },
     {
-      "kind": "activateApp",
-      "app": "Docs"
+      "kind" : "beat",
+      "ms" : 1000
     },
     {
-      "kind": "key",
-      "chord": "cmd - w"
+      "app" : "Docs",
+      "kind" : "activateApp"
     },
     {
-      "kind": "caption",
-      "text": "關閉視窗後，其餘視窗會填滿空出的空間。"
+      "kind" : "caption",
+      "text" : "關閉一份筆記，另一份就會恢復原本的大小。"
     },
     {
-      "kind": "beat",
-      "ms": 2100
+      "chord" : "cmd - w",
+      "kind" : "key"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "assertWindow"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1920
     }
   ],
-  "openingApps": [
-    "Canvas",
-    "Docs"
-  ]
+  "summary" : "再開啟一份文件，海報預覽仍留在原位。",
+  "title" : "再開一個視窗"
 }

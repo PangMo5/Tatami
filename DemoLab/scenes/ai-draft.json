@@ -1,13 +1,21 @@
 {
   "name": "ai-draft",
-  "title": "Review a suggested setup",
-  "summary": "Validate an example AI proposal with Stack Groups and a scratchpad, then apply it to the draft without touching your desktop.",
+  "title": "Use an existing AI conversation",
+  "summary": "Copy the prompt into a chat that already knows your project. Paste a sample reply to review stacks and a scratchpad. This demo sends nothing to a service.",
   "requires": {
     "displays": 1
   },
   "setup": [
     {
       "kind": "clearOverlay"
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Editor",
+        "Docs"
+      ],
+      "exact": true
     },
     {
       "kind": "prepareSettings"
@@ -41,18 +49,18 @@
       "activate": false
     },
     {
-      "kind": "clipboard",
-      "text": "{\n  \"workspaces\": [\n    {\n      \"name\": \"Design review\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Canvas\",\n        \"dev.PangMo5.DemoLab.Docs\",\n        \"dev.PangMo5.DemoLab.Review\"\n      ],\n      \"stackGroups\": [\n        {\n          \"name\": \"Reference\",\n          \"stackedBundleIdentifiers\": [\n            \"dev.PangMo5.DemoLab.Docs\",\n            \"dev.PangMo5.DemoLab.Review\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"Writing\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Editor\"\n      ]\n    },\n    {\n      \"name\": \"Conversation\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Chat\"\n      ]\n    },\n    {\n      \"name\": \"Quick notes\",\n      \"kind\": \"scratchpad\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Notes\"\n      ]\n    }\n  ]\n}\n"
+      "kind": "beat",
+      "ms": 480
     }
   ],
   "steps": [
     {
       "kind": "chapter",
-      "text": "AI PLANNING / EXAMPLE PROPOSAL"
+      "text": "AI conversation · Sample reply"
     },
     {
       "kind": "caption",
-      "text": "Open AI planning to pick workflow tags or paste a proposal."
+      "text": "Already talking to AI about this project?"
     },
     {
       "kind": "saveLayout",
@@ -66,13 +74,63 @@
     },
     {
       "kind": "beat",
-      "ms": 1000
+      "ms": 1210
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "button:Writing & Research",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 930
+    },
+    {
+      "kind": "caption",
+      "text": "Ask for more room for your main window."
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "button:Give my main app most of the screen",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 1580
+    },
+    {
+      "kind": "caption",
+      "text": "Copy the prompt for that conversation."
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "button:1. Copy Prompt",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 2040
+    },
+    {
+      "kind": "clipboard",
+      "text": "{\n  \"workspaces\": [\n    {\n      \"name\": \"Design review\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Canvas\",\n        \"dev.PangMo5.DemoLab.Docs\",\n        \"dev.PangMo5.DemoLab.Review\"\n      ],\n      \"stackGroups\": [\n        {\n          \"name\": \"Reference\",\n          \"stackedBundleIdentifiers\": [\n            \"dev.PangMo5.DemoLab.Docs\",\n            \"dev.PangMo5.DemoLab.Review\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"Writing\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Editor\"\n      ]\n    },\n    {\n      \"name\": \"Conversation\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Chat\"\n      ]\n    },\n    {\n      \"name\": \"Quick notes\",\n      \"kind\": \"scratchpad\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Notes\"\n      ]\n    }\n  ]\n}\n"
+    },
+    {
+      "kind": "caption",
+      "text": "Paste a sample JSON response."
     },
     {
       "kind": "click",
       "app": "Tatami",
       "identifier": "button:3. Paste Result",
       "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 1040
     },
     {
       "kind": "expectValue",
@@ -82,11 +140,11 @@
     },
     {
       "kind": "beat",
-      "ms": 1500
+      "ms": 490
     },
     {
       "kind": "caption",
-      "text": "Review proposed workspaces, Stack Groups, and scratchpads first."
+      "text": "Review the workspaces, stacks, and scratchpad."
     },
     {
       "kind": "hover",
@@ -111,7 +169,7 @@
     },
     {
       "kind": "caption",
-      "text": "Confirm before replacing the current draft."
+      "text": "Confirm before replacing your draft."
     },
     {
       "kind": "beat",
@@ -134,7 +192,7 @@
     },
     {
       "kind": "caption",
-      "text": "Only the draft changes. Your desktop stays put."
+      "text": "Your draft is ready. Your windows are still in place."
     },
     {
       "kind": "beat",

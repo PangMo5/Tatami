@@ -1,7 +1,7 @@
 {
   "name": "autoopen",
-  "title": "Open the whole toolset",
-  "summary": "Activating a workspace automatically opens its assigned apps.",
+  "title": "Open apps together",
+  "summary": "Set the preview and field notes to open whenever you switch to Design.",
   "requires": {
     "displays": 1
   },
@@ -25,11 +25,11 @@
   "steps": [
     {
       "kind": "chapter",
-      "text": "AUTO-OPEN"
+      "text": "Auto-open"
     },
     {
       "kind": "caption",
-      "text": "Activating a workspace automatically opens its assigned apps."
+      "text": "Do I have to launch the same apps every morning?"
     },
     {
       "kind": "beat",
@@ -51,6 +51,10 @@
       ]
     },
     {
+      "kind": "caption",
+      "text": "One shortcut opens both apps and arranges them."
+    },
+    {
       "kind": "click",
       "app": "Canvas",
       "identifier": "canvas.sand"
@@ -61,7 +65,7 @@
     },
     {
       "kind": "caption",
-      "text": "With Auto-open enabled, returning also reopens closed windows."
+      "text": "Close the notes. Auto-open brings them back next time."
     },
     {
       "kind": "activateApp",
@@ -102,14 +106,8 @@
       "apps": [
         "Canvas",
         "Docs"
-      ]
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
+      ],
+      "exact": true
     },
     {
       "kind": "beat",

@@ -1,0 +1,306 @@
+{
+  "name" : "first-workspaces",
+  "openingApps" : [
+    "Editor",
+    "Canvas"
+  ],
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Canvas"
+      ],
+      "kind" : "launch"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Canvas"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "prepareSettings"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "gearshape",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 500
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "description:가이드 설정 실행…",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 400
+    },
+    {
+      "app" : "Tatami",
+      "kind" : "closeWindow"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:작업 공간 만들기",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 552
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:직접 수동으로 구성하기",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 500
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : false,
+      "identifier" : "description:내 환경으로 실습",
+      "kind" : "expectEnabled"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "title:앱 추가",
+      "kind" : "hover",
+      "ms" : 280
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "title:앱 추가",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "desktop"
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "한 공간에 앱 하나씩"
+    },
+    {
+      "kind" : "caption",
+      "text" : "글을 쓸 때는 편집기만 크게 보고 싶다면?"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 200
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "title:앱 추가",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1450
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "title:Editor",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 630
+    },
+    {
+      "kind" : "caption",
+      "text" : "Write에는 편집기를 넣어요."
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : true,
+      "identifier" : "description:내 환경으로 실습",
+      "kind" : "expectEnabled"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1580
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:작업 공간 직접 수정",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 710
+    },
+    {
+      "kind" : "caption",
+      "text" : "시안은 따로 볼 수 있게 Review에 넣을게요."
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:모든 앱 관리",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 460
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "description:모든 앱 관리",
+      "kind" : "scroll",
+      "pixels" : -425
+    },
+    {
+      "kind" : "beat",
+      "ms" : 630
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "title:Canvas",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "title:Canvas",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1160
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "title:Review",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 800
+    },
+    {
+      "kind" : "caption",
+      "text" : "두 공간에 앱이 하나씩 들어갔어요."
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "description:모든 앱 관리",
+      "kind" : "scroll",
+      "pixels" : 570
+    },
+    {
+      "kind" : "beat",
+      "ms" : 540
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "title:Editor",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "title:Canvas",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "app" : "Editor",
+      "kind" : "expectAssignment",
+      "present" : false,
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectAssignment",
+      "present" : false,
+      "profile" : "Laptop",
+      "workspace" : "Review"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "desktop"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1380
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:내 환경으로 실습",
+      "kind" : "click"
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : true,
+      "identifier" : "sheet:button:내 창으로 계속",
+      "kind" : "expectEnabled"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1560
+    },
+    {
+      "kind" : "caption",
+      "text" : "실습에 동의하면 선택한 앱의 창을 배치해요."
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "sheet:button:내 창으로 계속",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1520
+    },
+    {
+      "app" : "Editor",
+      "kind" : "expectAssignment",
+      "present" : true,
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectAssignment",
+      "present" : true,
+      "profile" : "Laptop",
+      "workspace" : "Review"
+    },
+    {
+      "apps" : [
+        "Editor"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1790
+    }
+  ],
+  "summary" : "작업 공간마다 앱을 하나씩 넣어 보세요. 글을 쓸 때는 편집기를 넓게 쓰고, 시안을 볼 때는 검토용 공간으로 전환해요.",
+  "title" : "작업 공간 두 개 직접 만들기"
+}

@@ -8,6 +8,14 @@
       "kind" : "clearOverlay"
     },
     {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
       "kind" : "prepareSettings"
     },
     {
@@ -39,18 +47,18 @@
       "kind" : "click"
     },
     {
-      "kind" : "clipboard",
-      "text" : "{\n  \"workspaces\": [\n    {\n      \"name\": \"Design review\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Canvas\",\n        \"dev.PangMo5.DemoLab.Docs\",\n        \"dev.PangMo5.DemoLab.Review\"\n      ],\n      \"stackGroups\": [\n        {\n          \"name\": \"Reference\",\n          \"stackedBundleIdentifiers\": [\n            \"dev.PangMo5.DemoLab.Docs\",\n            \"dev.PangMo5.DemoLab.Review\"\n          ]\n        }\n      ]\n    },\n    {\n      \"name\": \"Writing\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Editor\"\n      ]\n    },\n    {\n      \"name\": \"Conversation\",\n      \"kind\": \"workspace\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Chat\"\n      ]\n    },\n    {\n      \"name\": \"Quick notes\",\n      \"kind\": \"scratchpad\",\n      \"bundleIdentifiers\": [\n        \"dev.PangMo5.DemoLab.Notes\"\n      ]\n    }\n  ]\n}\n"
+      "kind" : "beat",
+      "ms" : 480
     }
   ],
   "steps" : [
     {
       "kind" : "chapter",
-      "text" : "AI 구성 / 예시 제안"
+      "text" : "AI 대화 · 예시 응답"
     },
     {
       "kind" : "caption",
-      "text" : "AI 작업 공간 추천을 열어 태그를 고르거나 제안을 붙여넣어요."
+      "text" : "이미 AI와 이 작업을 의논하고 있다면?"
     },
     {
       "kind" : "saveLayout",
@@ -64,7 +72,53 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1000
+      "ms" : 1210
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:글쓰기 · 리서치",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 930
+    },
+    {
+      "kind" : "caption",
+      "text" : "주로 쓰는 창을 넓게 보고 싶다고 알려 줘요."
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:메인 앱을 화면에 넓게 쓰고 싶어요",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1580
+    },
+    {
+      "kind" : "caption",
+      "text" : "그 대화에 붙여 넣을 프롬프트를 복사해요."
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:1. 프롬프트 복사",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2040
+    },
+    {
+      "kind" : "clipboard",
+      "text" : "{\n  \"workspaces\" : [\n    {\n      \"bundleIdentifiers\" : [\n        \"dev.PangMo5.DemoLab.Canvas\",\n        \"dev.PangMo5.DemoLab.Docs\",\n        \"dev.PangMo5.DemoLab.Review\"\n      ],\n      \"kind\" : \"workspace\",\n      \"name\" : \"디자인 검토\",\n      \"stackGroups\" : [\n        {\n          \"name\" : \"참고 자료\",\n          \"stackedBundleIdentifiers\" : [\n            \"dev.PangMo5.DemoLab.Docs\",\n            \"dev.PangMo5.DemoLab.Review\"\n          ]\n        }\n      ]\n    },\n    {\n      \"bundleIdentifiers\" : [\n        \"dev.PangMo5.DemoLab.Editor\"\n      ],\n      \"kind\" : \"workspace\",\n      \"name\" : \"글쓰기\"\n    },\n    {\n      \"bundleIdentifiers\" : [\n        \"dev.PangMo5.DemoLab.Chat\"\n      ],\n      \"kind\" : \"workspace\",\n      \"name\" : \"대화\"\n    },\n    {\n      \"bundleIdentifiers\" : [\n        \"dev.PangMo5.DemoLab.Notes\"\n      ],\n      \"kind\" : \"scratchpad\",\n      \"name\" : \"빠른 메모\"\n    }\n  ]\n}"
+    },
+    {
+      "kind" : "caption",
+      "text" : "예시로 준비한 JSON 응답을 붙여 넣어요."
     },
     {
       "activate" : false,
@@ -73,18 +127,22 @@
       "kind" : "click"
     },
     {
+      "kind" : "beat",
+      "ms" : 1040
+    },
+    {
       "app" : "Tatami",
-      "identifier" : "text:Design review",
+      "identifier" : "text:디자인 검토",
       "kind" : "expectValue",
-      "value" : "Design review"
+      "value" : "디자인 검토"
     },
     {
       "kind" : "beat",
-      "ms" : 1500
+      "ms" : 490
     },
     {
       "kind" : "caption",
-      "text" : "제안된 작업 공간과 스택 그룹, 임시 공간을 적용 전에 먼저 확인해요."
+      "text" : "작업 공간과 스택 그룹, 임시 공간을 확인해요."
     },
     {
       "app" : "Tatami",
@@ -109,7 +167,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "현재 초안을 교체하기 전에 확인합니다."
+      "text" : "초안을 바꾸기 전에 한 번 더 확인해요."
     },
     {
       "kind" : "beat",
@@ -123,7 +181,7 @@
     },
     {
       "app" : "Tatami",
-      "identifier" : "text:Design review",
+      "identifier" : "text:디자인 검토",
       "kind" : "hover"
     },
     {
@@ -132,13 +190,13 @@
     },
     {
       "kind" : "caption",
-      "text" : "초안만 바뀌고 실제 화면은 그대로예요."
+      "text" : "초안만 바뀌고 지금 쓰는 창은 그대로예요."
     },
     {
       "kind" : "beat",
       "ms" : 2200
     }
   ],
-  "summary" : "스택 그룹과 임시 공간이 담긴 AI 제안을 검증하고, 실제 화면은 건드리지 않은 채 초안에만 반영해요.",
-  "title" : "제안받은 구성 검토하기"
+  "summary" : "작업 내용을 설명해 둔 대화에서 이어갈 수 있도록 프롬프트를 복사해요. 영상에서는 외부에 보내지 않고 예시 답변을 붙여 넣어 스택 그룹과 임시 공간을 확인해요.",
+  "title" : "쓰던 AI 대화에서 제안받기"
 }

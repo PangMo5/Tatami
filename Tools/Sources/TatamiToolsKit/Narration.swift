@@ -4,6 +4,8 @@
 import Foundation
 
 struct Narration {
+  static let fadeMilliseconds = 100
+
   let workspace: Workspace
 
   static func captureContract(_ scene: JSON) -> JSON {
@@ -20,6 +22,27 @@ struct Narration {
       })
     }
     return scene
+  }
+
+  /// Build the accessible walkthrough from the same localized, timed events
+  /// used in the film. Keep shortcut spellings usable in config.toml.
+  static func steps(in timeline: JSON) -> JSON {
+    let events = timeline["events"].array.filter { !$0["text"].str.isEmpty }
+    return .array(events.filter { $0["track"].str == "caption" }.map { cue in
+      let shortcuts = events.compactMap { event -> JSON? in
+        guard
+          event["track"].str == "keys",
+          event["start"].double >= cue["start"].double,
+          event["start"].double < cue["end"].double
+        else { return nil }
+        return event["text"]
+      }
+      return .object([
+        ("start", cue["start"]),
+        ("text", cue["text"]),
+        ("shortcuts", .array(shortcuts)),
+      ])
+    })
   }
 
   static func escaped(_ text: String) -> String {
@@ -50,7 +73,7 @@ struct Narration {
       let text = escaped(event["text"].str).replacing(" | ", with: #"\N"#)
       output
         .append(
-          "Dialogue: 0,\(timestamp(start)),\(timestamp(max(end, start + 0.01))),\(event["track"].str.capitalized),,0,0,0,,{\\fad(100,100)}\(text)"
+          "Dialogue: 0,\(timestamp(start)),\(timestamp(max(end, start + 0.01))),\(event["track"].str.capitalized),,0,0,0,,{\\fad(\(fadeMilliseconds),\(fadeMilliseconds))}\(text)"
         )
     }
     return output.joined(separator: "\n") + "\n"

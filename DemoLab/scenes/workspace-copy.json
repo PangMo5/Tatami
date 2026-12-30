@@ -1,7 +1,7 @@
 {
   "name": "workspace-copy",
-  "title": "Copy settings between workspaces",
-  "summary": "Use Copy from to review another workspace’s apps and settings, then apply the selected changes.",
+  "title": "Copy selected settings",
+  "summary": "Compare two workspaces and bring over just the settings you want.",
   "requires": {
     "displays": 1
   },
@@ -24,6 +24,14 @@
       "autoOpen": false
     },
     {
+      "kind": "waitWindows",
+      "apps": [
+        "Editor",
+        "Docs"
+      ],
+      "exact": true
+    },
+    {
       "kind": "prepareSettings"
     },
     {
@@ -40,15 +48,15 @@
   "steps": [
     {
       "kind": "chapter",
-      "text": "COPY WORKSPACE SETTINGS"
+      "text": "Copy settings"
     },
     {
       "kind": "caption",
-      "text": "Choose the workspace whose settings you want to copy."
+      "text": "Can I reuse just part of another workspace?"
     },
     {
       "kind": "beat",
-      "ms": 1400
+      "ms": 320
     },
     {
       "kind": "click",
@@ -71,7 +79,7 @@
     },
     {
       "kind": "caption",
-      "text": "Review the changes before copying them into this workspace."
+      "text": "Review the differences and select what to copy."
     },
     {
       "kind": "beat",
@@ -90,7 +98,7 @@
     },
     {
       "kind": "caption",
-      "text": "Confirm before overwriting existing workspace settings."
+      "text": "Confirm which settings will change."
     },
     {
       "kind": "beat",
@@ -116,7 +124,7 @@
     },
     {
       "kind": "caption",
-      "text": "The selected apps and settings are now copied."
+      "text": "The preview now reflects your choices."
     },
     {
       "kind": "click",
@@ -129,7 +137,7 @@
     },
     {
       "kind": "caption",
-      "text": "Matching workspaces show No differences and cannot be selected."
+      "text": "Matching workspaces are dimmed in the menu."
     },
     {
       "kind": "click",

@@ -1,147 +1,157 @@
 {
-  "name": "desk",
-  "title": "两个显示器，一套工作流程",
-  "summary": "把设计和参考资料放在不同显示器上，用一个快捷键切换工作区链。",
-  "requires": {
-    "displays": 2
-  },
-  "setup": [
-    {
-      "kind": "clearOverlay"
-    },
-    {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Desk"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "beat",
-      "ms": 1500
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "多个显示器"
-    },
-    {
-      "kind": "caption",
-      "text": "将不同的工作区固定到不同的显示器。"
-    },
-    {
-      "kind": "saveLayout",
-      "text": "home"
-    },
-    {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.sand"
-    },
-    {
-      "kind": "beat",
-      "ms": 1200
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - right"
-    },
-    {
-      "kind": "expectFront",
-      "app": "Docs"
-    },
-    {
-      "kind": "click",
-      "app": "Docs",
-      "identifier": "docs.search"
-    },
-    {
-      "kind": "typeText",
-      "app": "Docs",
-      "text": "标题",
-      "ms": 65
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - left"
-    },
-    {
-      "kind": "expectFront",
-      "app": "Canvas"
-    },
-    {
-      "kind": "caption",
-      "text": "用工作区链一起切换两个显示器。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 2"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Review"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Review",
-        "Chat"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1900
-    },
-    {
-      "kind": "caption",
-      "text": "一个快捷键，恢复之前搭配使用的工作区。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "assertLayout",
-      "text": "home"
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    }
-  ],
-  "openingApps": [
+  "name" : "desk",
+  "openingApps" : [
     "Canvas",
     "Docs"
-  ]
+  ],
+  "requires" : {
+    "displays" : 2
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Desk",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1500
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "工作区链"
+    },
+    {
+      "kind" : "caption",
+      "text" : "一个快捷键能同时切换两个屏幕吗？"
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "home"
+    },
+    {
+      "app" : "Canvas",
+      "identifier" : "canvas.sand",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 820
+    },
+    {
+      "kind" : "caption",
+      "text" : "先在海报和笔记之间移动焦点。"
+    },
+    {
+      "chord" : "ctrl + alt + shift - right",
+      "kind" : "key"
+    },
+    {
+      "app" : "Docs",
+      "kind" : "expectFront"
+    },
+    {
+      "app" : "Docs",
+      "identifier" : "docs.search",
+      "kind" : "click"
+    },
+    {
+      "app" : "Docs",
+      "kind" : "typeText",
+      "ms" : 65,
+      "text" : "标题"
+    },
+    {
+      "app" : "Docs",
+      "identifier" : "docs.search",
+      "kind" : "expectValue",
+      "value" : "标题"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1000
+    },
+    {
+      "chord" : "ctrl + alt + shift - left",
+      "kind" : "key"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectFront"
+    },
+    {
+      "kind" : "caption",
+      "text" : "切换到评审工作区，关联的聊天工作区也会打开。"
+    },
+    {
+      "chord" : "ctrl + alt + shift - 2",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Review"
+    },
+    {
+      "apps" : [
+        "Review",
+        "Chat"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1900
+    },
+    {
+      "kind" : "caption",
+      "text" : "按一次快捷键，同时恢复原来的两个画面。"
+    },
+    {
+      "chord" : "ctrl + alt + shift - 5",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    }
+  ],
+  "summary" : "将关联的工作区组成工作区链。可以只移动焦点，也可以同时切换两台显示器。",
+  "title" : "联动两台显示器"
 }

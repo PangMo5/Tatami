@@ -8,6 +8,14 @@
       "kind" : "clearOverlay"
     },
     {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
       "kind" : "prepareSettings"
     },
     {
@@ -31,24 +39,63 @@
     {
       "app" : "Tatami",
       "kind" : "closeWindow"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "text:範例桌面",
+      "kind" : "scroll",
+      "pixels" : -175
+    },
+    {
+      "kind" : "beat",
+      "ms" : 300
     }
   ],
   "steps" : [
     {
       "kind" : "chapter",
-      "text" : "設定導覽"
+      "text" : "引導設定"
     },
     {
       "kind" : "caption",
-      "text" : "先在互動式歡迎預覽中了解 Tatami 的核心流程。"
+      "text" : "能先試用，不移動我的視窗嗎？"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:選擇示範章節",
+      "kind" : "click"
     },
     {
       "kind" : "beat",
-      "ms" : 3400
+      "ms" : 640
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "button:借用",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:借用",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1160
     },
     {
       "kind" : "caption",
-      "text" : "依已開啟 App、工作流程標籤或可選 AI 規劃來整理工作空間。"
+      "text" : "預覽時只會移動範例視窗。"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2580
+    },
+    {
+      "kind" : "caption",
+      "text" : "確認每個工作空間裡的 App。"
     },
     {
       "activate" : false,
@@ -58,11 +105,11 @@
     },
     {
       "kind" : "beat",
-      "ms" : 2200
+      "ms" : 2740
     },
     {
       "kind" : "caption",
-      "text" : "直接以已開啟視窗練習前，設定導覽會先徵求你的確認。"
+      "text" : "同意後才會用你的視窗練習。這時變更會立即儲存。"
     },
     {
       "activate" : false,
@@ -78,7 +125,7 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1500
+      "ms" : 2650
     },
     {
       "activate" : false,
@@ -88,11 +135,11 @@
     },
     {
       "kind" : "beat",
-      "ms" : 2400
+      "ms" : 1540
     },
     {
       "kind" : "caption",
-      "text" : "在這部 Mac 上執行真實操作，並即時查看前後變化對照。"
+      "text" : "按下提示的快速鍵，調整自己的視窗排列。"
     },
     {
       "app" : "Tatami",
@@ -116,9 +163,9 @@
     },
     {
       "kind" : "beat",
-      "ms" : 2800
+      "ms" : 2030
     }
   ],
-  "summary" : "先瀏覽互動式歡迎預覽，再依自己的 App 建立工作空間，並在這部 Mac 上實作指令。",
-  "title" : "邊用邊學"
+  "summary" : "先預覽借用操作，再檢查工作空間。準備好後再選擇用自己的視窗練習。",
+  "title" : "從範例視窗開始"
 }

@@ -8,12 +8,44 @@
       "kind" : "clearOverlay"
     },
     {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
       "kind" : "prepareSettings"
     },
     {
       "app" : "Tatami",
       "identifier" : "text:Studio",
       "kind" : "click"
+    },
+    {
+      "kind" : "closeSettings"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1850
     }
   ],
   "steps" : [
@@ -23,18 +55,11 @@
     },
     {
       "kind" : "caption",
-      "text" : "将相关应用加入堆叠组，让它们共享同一平铺区域。"
+      "text" : "有三个窗口，只想把屏幕分成两块？"
     },
     {
       "kind" : "beat",
-      "ms" : 2000
-    },
-    {
-      "kind" : "closeSettings"
-    },
-    {
-      "kind" : "caption",
-      "text" : "激活工作区后，Canvas 与 Reference 堆叠区域并排排列。"
+      "ms" : 400
     },
     {
       "chord" : "ctrl + alt + shift - 7",
@@ -53,6 +78,10 @@
       "kind" : "waitWindows"
     },
     {
+      "kind" : "caption",
+      "text" : "编辑器和笔记共用一个平铺区域。"
+    },
+    {
       "kind" : "beat",
       "ms" : 1400
     },
@@ -66,7 +95,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "按住窗口切换快捷键，可按颜色查看同一堆叠组中的窗口。"
+      "text" : "按住快捷键，同一组的窗口会显示相同的颜色。"
     },
     {
       "gapMs" : 850,
@@ -84,7 +113,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "无需继续分割屏幕，在原位置即可切换堆叠中的窗口。"
+      "text" : "轻按即可切换，海报仍留在原位。"
     },
     {
       "chord" : "alt - tab",
@@ -103,6 +132,6 @@
       "ms" : 1800
     }
   ],
-  "summary" : "将相关应用归入堆叠组，共享同一平铺区域并原地切换，不再把屏幕越分越小。",
-  "title" : "用堆叠组共享同一平铺区域"
+  "summary" : "让海报一直显示，在堆叠组中原地切换稿件和笔记。",
+  "title" : "多个窗口共用一个位置"
 }

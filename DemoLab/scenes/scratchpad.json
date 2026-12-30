@@ -1,7 +1,7 @@
 {
   "name": "scratchpad",
-  "title": "Keep a reusable scratchpad",
-  "summary": "Keep a note’s contents and bring it to another display with the same shortcut.",
+  "title": "One notepad, two displays",
+  "summary": "Summon a Scratchpad on the display under the pointer. The task you typed moves with it.",
   "requires": {
     "displays": 2
   },
@@ -33,11 +33,15 @@
   "steps": [
     {
       "kind": "chapter",
-      "text": "SCRATCHPADS"
+      "text": "Scratchpad"
     },
     {
       "kind": "caption",
-      "text": "A scratchpad opens only when you borrow it."
+      "text": "Can I use the same checklist on both displays?"
+    },
+    {
+      "kind": "beat",
+      "ms": 340
     },
     {
       "kind": "key",
@@ -53,6 +57,10 @@
       "exact": true
     },
     {
+      "kind": "caption",
+      "text": "Borrow the notepad here and jot down a task."
+    },
+    {
       "kind": "click",
       "app": "Notes",
       "identifier": "notes.newTask"
@@ -60,7 +68,7 @@
     {
       "kind": "typeText",
       "app": "Notes",
-      "text": "Compare the three color directions.",
+      "text": "Print the route map",
       "ms": 45
     },
     {
@@ -70,11 +78,11 @@
     {
       "kind": "expectStory",
       "field": "lastTask",
-      "value": "Compare the three color directions."
+      "value": "Print the route map"
     },
     {
       "kind": "caption",
-      "text": "Move the pointer to another display, then use the same shortcut."
+      "text": "Move the pointer to the other display and press again."
     },
     {
       "kind": "hover",
@@ -102,12 +110,12 @@
     },
     {
       "kind": "caption",
-      "text": "The same note moves here. Its previous workspace regains the space."
+      "text": "Your note moves over. The first layout expands again."
     },
     {
       "kind": "expectStory",
       "field": "lastTask",
-      "value": "Compare the three color directions."
+      "value": "Print the route map"
     },
     {
       "kind": "beat",
@@ -136,7 +144,7 @@
     {
       "kind": "expectStory",
       "field": "lastTask",
-      "value": "Compare the three color directions."
+      "value": "Print the route map"
     },
     {
       "kind": "beat",

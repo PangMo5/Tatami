@@ -1,126 +1,142 @@
 {
-  "name": "borrow",
-  "title": "대화를 옆으로 가져오기",
-  "summary": "현재 작업을 유지하면서 다른 작업 공간을 옆에 빌려와요.",
-  "requires": {
-    "displays": 1
-  },
-  "setup": [
-    {
-      "kind": "clearOverlay"
-    },
-    {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "cli",
-      "args": [
-        "layout",
-        "balance"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "작업 공간 빌려오기"
-    },
-    {
-      "kind": "caption",
-      "text": "현재 작업을 유지하면서 다른 작업 공간을 옆에 빌려와요."
-    },
-    {
-      "kind": "saveLayout",
-      "text": "home"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + cmd - 3"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Chat"
-      ]
-    },
-    {
-      "kind": "click",
-      "app": "Chat",
-      "identifier": "chat.message"
-    },
-    {
-      "kind": "typeText",
-      "app": "Chat",
-      "text": "샌드 색상 안을 검토할 수 있어요.",
-      "ms": 65
-    },
-    {
-      "kind": "key",
-      "chord": "return"
-    },
-    {
-      "kind": "expectStory",
-      "field": "lastMessage",
-      "value": "샌드 색상 안을 검토할 수 있어요."
-    },
-    {
-      "kind": "beat",
-      "ms": 1300
-    },
-    {
-      "kind": "caption",
-      "text": "빌려온 작업 공간을 돌려보내면 원래 영역을 다시 채워요."
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + cmd - /"
-    },
-    {
-      "kind": "assertLayout",
-      "text": "home"
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    }
-  ],
-  "openingApps": [
+  "name" : "borrow",
+  "openingApps" : [
     "Canvas",
     "Docs"
-  ]
+  ],
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "args" : [
+        "layout",
+        "balance"
+      ],
+      "kind" : "cli"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "빌려오기"
+    },
+    {
+      "kind" : "caption",
+      "text" : "포스터를 보면서 답장하려면?"
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 430
+    },
+    {
+      "chord" : "ctrl + alt + cmd - 3",
+      "kind" : "key"
+    },
+    {
+      "apps" : [
+        "Chat"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "caption",
+      "text" : "채팅을 빌려오면 포스터와 노트가 자리를 내줘요."
+    },
+    {
+      "app" : "Chat",
+      "identifier" : "chat.message",
+      "kind" : "click"
+    },
+    {
+      "app" : "Chat",
+      "kind" : "typeText",
+      "ms" : 65,
+      "text" : "이 파란색 어때요?"
+    },
+    {
+      "chord" : "return",
+      "kind" : "key"
+    },
+    {
+      "field" : "lastMessage",
+      "kind" : "expectStory",
+      "value" : "이 파란색 어때요?"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1300
+    },
+    {
+      "kind" : "caption",
+      "text" : "채팅을 돌려보내면 두 창이 원래 크기로 돌아와요."
+    },
+    {
+      "chord" : "ctrl + alt + cmd - /",
+      "kind" : "key"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    }
+  ],
+  "summary" : "포스터를 보면서 답장을 보내세요. 채팅을 돌려보내면 포스터와 노트가 이전 크기로 돌아와요.",
+  "title" : "채팅 잠깐 빌려오기"
 }

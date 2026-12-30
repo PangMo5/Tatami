@@ -4,6 +4,22 @@
 
 # Troubleshooting
 
+## A shortcut in a demo does something else on my Mac
+
+The films use a sample configuration. In Settings, press Command-F and search for the action or its shortcut. Check **Workspace Keys**, then look at the workspace itself. A shortcut set there overrides the modifier combination for that action.
+
+## Borrow waits for another key
+
+Release the shortcut, then press an arrow key or H, J, K, or L. Set `settings.switching.borrowDefaultEdge` to skip this choice next time. A workspace’s `borrowEdge` takes priority. If the same workspace is already visible on a different display, check [the display rules](CONFIGURATION.md#settingsswitching) too.
+
+## A window moved when I switched tasks
+
+Check the app’s assignments first. If two workspaces use the same app, selecting one explicitly can bring that app’s windows over from the other display. Tatami assigns apps, so two documents from one app can move together.
+
+If you only need a quick look, try [Borrow](https://tatami.pangmo5.dev/#demo-borrow-placement). To keep an app available everywhere, add it to Shared Apps. To leave its window size and position alone, choose Leave As Is. These are separate choices.
+
+When you leave that Desktop, Tatami pauses on that display and remembers its layout. Selecting a workspace explicitly brings its apps and Shared Apps back to the managed Desktop. Those apps may leave native fullscreen on that display. Switching focus automatically won’t do this.
+
 ## A floating control disappears or brings its app back
 
 Some apps keep a meeting recorder or Picture-in-Picture surface in the same

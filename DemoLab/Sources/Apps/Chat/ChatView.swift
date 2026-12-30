@@ -14,25 +14,40 @@ struct ChatView: View {
 
   var body: some View {
     DemoWindow {
-      DemoTitle("# launch", symbol: "bubble.left.and.bubble.right", accent: .indigo, subtitle: "Team / 2 members")
+      DemoTitle("# photo-walk", symbol: "bubble.left.and.bubble.right", accent: .indigo, subtitle: "Team / 2 members")
       Spacer()
     } content: {
       HStack(spacing: 0) {
         VStack(alignment: .leading, spacing: 20) {
-          Text("TEAM").font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
-          Label("launch", systemImage: "number").font(.system(size: 15, weight: .semibold))
+          Text("CHANNELS").font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
+          Label("photo-walk", systemImage: "number").font(.system(size: 15, weight: .semibold))
+            .frame(maxWidth: .infinity, alignment: .leading).padding(9)
+            .background(.white.opacity(0.16), in: .rect(cornerRadius: 8))
           Label("general", systemImage: "number").foregroundStyle(.secondary)
           Spacer()
           Label("Mina", systemImage: "circle.fill").font(.system(size: 13)).foregroundStyle(.green)
-        }.padding(24).frame(width: 160).background(.quaternary.opacity(0.4))
+        }
+        .padding(.horizontal, 14).padding(.vertical, 23).frame(width: 156)
+        .foregroundStyle(.white).environment(\.colorScheme, .dark)
+        .background(Color(red: 0.16, green: 0.12, blue: 0.25))
         Divider()
         VStack(spacing: 0) {
           ScrollViewReader { proxy in
             ScrollView {
               VStack(alignment: .leading, spacing: 30) {
-                StoryHeading("LAUNCH / WEBSITE", "Keep the conversation here.")
+                StoryHeading("FIELD CLUB / WEEKEND", "Saturday’s walk")
+                HStack(spacing: 12) {
+                  RiverPrint().frame(width: 100, height: 66).clipShape(.rect(cornerRadius: 7))
+                  VStack(alignment: .leading, spacing: 6) {
+                    Text("North footbridge").font(.headline)
+                    Text("One hour").font(.callout).foregroundStyle(.secondary)
+                  }
+                }
+                .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.indigo.opacity(0.065), in: .rect(cornerRadius: 12))
+                Divider()
                 ForEach(session.story.messages) { item in ChatMessageRow(message: item).id(item.id) }
-              }.padding(32).frame(maxWidth: 860, alignment: .leading).frame(maxWidth: .infinity)
+              }.padding(24).frame(maxWidth: 860, alignment: .leading).frame(maxWidth: .infinity)
             }.onChange(of: session.story.messages.count) { _, _ in
               if let id = session.story.messages.last?.id {
                 proxy.scrollTo(id, anchor: .bottom)
@@ -41,17 +56,17 @@ struct ChatView: View {
           }
           Divider()
           HStack {
-            TextField("Message #launch", text: $message).textFieldStyle(.plain)
+            TextField("Message #photo-walk", text: $message).textFieldStyle(.plain)
               .font(.system(size: 18)).accessibilityIdentifier("chat.message")
               .onSubmit { send() }
             Button("Send", systemImage: "arrow.up") { send() }
               .disabled(message.trimmingCharacters(in: .whitespaces).isEmpty)
               .accessibilityIdentifier("chat.send")
-          }.padding(18).background(Color.indigo.opacity(0.035))
+          }.padding(18).overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Color.indigo.opacity(0.35)) }.padding(14)
         }.background(Color(nsColor: .textBackgroundColor))
       }
     } status: {
-      StoryStatus("Local demo conversation", error: session.error)
+      StoryStatus("Club chat", error: session.error)
       Spacer()
       Text("\(session.story.messages.count) messages")
     }.onAppear { session.start() }
@@ -81,13 +96,14 @@ private struct ChatMessageRow: View {
   var body: some View {
     HStack(alignment: .top, spacing: 14) {
       Text(message.author == "You" ? "Y" : "M").font(.system(size: 15, weight: .semibold))
-        .frame(width: 38, height: 38).background(
-          message.author == "You" ? Color.blue.opacity(0.12) : Color.purple.opacity(0.12),
+        .foregroundStyle(.white).frame(width: 38, height: 38).background(
+          message.author == "You" ? Color.indigo : Color(red: 0.89, green: 0.38, blue: 0.28),
           in: .rect(cornerRadius: 12),
         )
       VStack(alignment: .leading, spacing: 8) {
         Text(message.author == "You" ? String(localized: "You") : message.author).font(.system(size: 15, weight: .semibold))
-        Text(message.text).font(.system(size: 18)).lineSpacing(5)
+        Text(message.text).font(.system(size: 19, weight: message.id == 3 ? .medium : .regular)).lineSpacing(5)
+          .fixedSize(horizontal: false, vertical: true)
       }
     }.frame(maxWidth: .infinity, alignment: .leading)
   }

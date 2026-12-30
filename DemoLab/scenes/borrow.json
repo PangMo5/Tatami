@@ -1,7 +1,7 @@
 {
   "name": "borrow",
-  "title": "Bring a conversation alongside",
-  "summary": "Borrow another workspace without leaving the current task.",
+  "title": "Borrow a conversation",
+  "summary": "Send a reply with the design still in view. Return Chat to give the poster its space back.",
   "requires": {
     "displays": 1
   },
@@ -58,15 +58,19 @@
   "steps": [
     {
       "kind": "chapter",
-      "text": "BORROW A WORKSPACE"
+      "text": "Borrow"
     },
     {
       "kind": "caption",
-      "text": "Borrow another workspace without leaving the current task."
+      "text": "Can I reply while looking at the poster?"
     },
     {
       "kind": "saveLayout",
       "text": "home"
+    },
+    {
+      "kind": "beat",
+      "ms": 430
     },
     {
       "kind": "key",
@@ -79,6 +83,10 @@
       ]
     },
     {
+      "kind": "caption",
+      "text": "Borrow Chat. The poster and notes make room."
+    },
+    {
       "kind": "click",
       "app": "Chat",
       "identifier": "chat.message"
@@ -86,7 +94,7 @@
     {
       "kind": "typeText",
       "app": "Chat",
-      "text": "The sand direction is ready to review.",
+      "text": "How about this blue?",
       "ms": 65
     },
     {
@@ -96,7 +104,7 @@
     {
       "kind": "expectStory",
       "field": "lastMessage",
-      "value": "The sand direction is ready to review."
+      "value": "How about this blue?"
     },
     {
       "kind": "beat",
@@ -104,11 +112,19 @@
     },
     {
       "kind": "caption",
-      "text": "Dismiss the borrowed workspace to restore the full layout."
+      "text": "Return Chat. The windows expand to their original sizes."
     },
     {
       "kind": "key",
       "chord": "ctrl + alt + cmd - /"
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Canvas",
+        "Docs"
+      ],
+      "exact": true
     },
     {
       "kind": "assertLayout",

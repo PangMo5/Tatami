@@ -1,206 +1,192 @@
 {
-  "name": "focus",
-  "title": "意図に合わせてフォーカスを移す",
-  "summary": "ショートカットで隣のウインドウを選び、ポインタも移動します。マウスを重ねて選ぶ方法も紹介します。",
-  "requires": {
-    "displays": 1
-  },
-  "setup": [
-    {
-      "kind": "clearOverlay"
-    },
-    {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "cli",
-      "args": [
-        "layout",
-        "balance"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "フォーカスとポインタ"
-    },
-    {
-      "kind": "caption",
-      "text": "ショートカットでウインドウを選ぶと、ポインタもそのウインドウへ移動します。"
-    },
-    {
-      "kind": "beat",
-      "ms": 1500
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - h"
-    },
-    {
-      "kind": "expectFront",
-      "app": "Docs"
-    },
-    {
-      "kind": "expectPointer",
-      "app": "Docs"
-    },
-    {
-      "kind": "beat",
-      "ms": 900
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - l"
-    },
-    {
-      "kind": "expectFront",
-      "app": "Canvas"
-    },
-    {
-      "kind": "expectPointer",
-      "app": "Canvas"
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - h"
-    },
-    {
-      "kind": "expectFront",
-      "app": "Docs"
-    },
-    {
-      "kind": "expectPointer",
-      "app": "Docs"
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - l"
-    },
-    {
-      "kind": "expectFront",
-      "app": "Canvas"
-    },
-    {
-      "kind": "expectPointer",
-      "app": "Canvas"
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "caption",
-      "text": "ポインタを重ねたウインドウが自動で選ばれる設定もあります。"
-    },
-    {
-      "kind": "hover",
-      "app": "Canvas",
-      "identifier": "canvas.sand"
-    },
-    {
-      "kind": "expectFront",
-      "app": "Canvas"
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "hover",
-      "app": "Docs",
-      "identifier": "docs.search"
-    },
-    {
-      "kind": "expectFront",
-      "app": "Docs"
-    },
-    {
-      "kind": "typeText",
-      "app": "Docs",
-      "text": "見出し",
-      "ms": 65
-    },
-    {
-      "kind": "expectValue",
-      "app": "Docs",
-      "identifier": "docs.search",
-      "value": "見出し"
-    },
-    {
-      "kind": "beat",
-      "ms": 1300
-    },
-    {
-      "kind": "caption",
-      "text": "ウインドウを閉じると、残っているウインドウへフォーカスが移ります。"
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "key",
-      "chord": "cmd - w"
-    },
-    {
-      "kind": "expectFront",
-      "app": "Docs"
-    },
-    {
-      "kind": "beat",
-      "ms": 1700
-    }
-  ],
-  "openingApps": [
+  "name" : "focus",
+  "openingApps" : [
     "Canvas",
     "Docs"
-  ]
+  ],
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "args" : [
+        "layout",
+        "balance"
+      ],
+      "kind" : "cli"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    },
+    {
+      "chord" : "ctrl + alt - right",
+      "kind" : "key"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectPlacement",
+      "target" : "Docs",
+      "value" : "right"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1860
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "フォーカスの設定"
+    },
+    {
+      "kind" : "caption",
+      "text" : "キーボードで選んだ先にポインタも移せる？"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 320
+    },
+    {
+      "chord" : "ctrl + alt - h",
+      "kind" : "key"
+    },
+    {
+      "app" : "Docs",
+      "kind" : "expectFront"
+    },
+    {
+      "app" : "Docs",
+      "kind" : "expectPointer"
+    },
+    {
+      "kind" : "caption",
+      "text" : "MFFをオンにすると、選んだウインドウにポインタが移ります。"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 540
+    },
+    {
+      "chord" : "ctrl + alt - l",
+      "kind" : "key"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectFront"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectPointer"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1000
+    },
+    {
+      "kind" : "caption",
+      "text" : "FFMをオンにすると、ポインタを置くだけで入力できます。"
+    },
+    {
+      "app" : "Canvas",
+      "identifier" : "canvas.sand",
+      "kind" : "hover"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectFront"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1000
+    },
+    {
+      "app" : "Docs",
+      "identifier" : "docs.search",
+      "kind" : "hover"
+    },
+    {
+      "app" : "Docs",
+      "kind" : "expectFront"
+    },
+    {
+      "app" : "Docs",
+      "kind" : "typeText",
+      "ms" : 65,
+      "text" : "見出し"
+    },
+    {
+      "app" : "Docs",
+      "identifier" : "docs.search",
+      "kind" : "expectValue",
+      "value" : "見出し"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1300
+    },
+    {
+      "kind" : "caption",
+      "text" : "プレビューを閉じると、メモにフォーカスが戻ります。"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "chord" : "cmd - w",
+      "kind" : "key"
+    },
+    {
+      "app" : "Docs",
+      "kind" : "expectFront"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1700
+    }
+  ],
+  "summary" : "キーボードでフォーカスを移してポインタを追従させたり、ポインタを置いたウインドウに入力したりできます。",
+  "title" : "フォーカスとポインタ"
 }

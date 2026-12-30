@@ -20,15 +20,19 @@ public enum DemoCtl {
 
   // MARK: Public
 
-  /// App sets that mirror the workspaces in `config/tatami-demo.toml.in`.
-  /// Workspace apps have `autoOpen = true`, so activating a workspace already
-  /// opens them; these sets exist for staging a shot by hand.
+  /// Stage a laptop workspace by hand, preserving launch order for the BSP tree.
+  /// Also offer the individual references and shared monitor as well as the full cast.
   public static let appSets: [String: [DemoAppID]] = [
-    "code": [.editor, .terminal, .docs],
+    "write": [.editor, .docs],
     "review": [.review, .docs],
     "chat": [.chat],
-    "docs": [.docs],
+    "build": [.terminal],
     "notes": [.notes],
+    "design": [.canvas, .docs],
+    "focus": [.canvas, .notes],
+    "studio": [.canvas, .docs, .editor],
+    "code": [.canvas, .editor, .terminal],
+    "docs": [.docs],
     "monitor": [.monitor],
     "all": DemoAppID.allCases,
   ]
@@ -173,6 +177,8 @@ public enum DemoCtl {
       --focus-follows-mouse              Turn FFM on (off by default: it is hard to film)
       --no-mouse-follows-focus           Turn MFF off (on by default)
       --debug-logging                    Ask Tatami to write its debug log into the lab directory
+      --starter-workspaces               Start with empty Write and Review workspaces for Guided Setup
+      --keep-window                      Leave the main window open for Settings scenes
       --no-launch                        Render and verify the config without starting Tatami
 
     take options
@@ -382,7 +388,7 @@ public enum DemoCtl {
   /// to restore.
   ///
   /// The domain comes from the stamp `seed` wrote, never from `locate()`:
-  /// `defaults import` replaces whichever domain it is handed, this repo ships
+  /// restoration replaces the whole preferences domain, this repo ships
   /// two bundle ids on purpose, and a second source of truth for "which Tatami"
   /// is how a snapshot ends up in the wrong one. `--tatami-app` is accepted only
   /// as a cross-check.
@@ -423,21 +429,7 @@ public enum DemoCtl {
     if restoreDefaults {
       guardian = try restoreGuard(paths: paths, explicit: explicit)
     }
-    let apps = DemoAppsController(paths: paths)
-
-    // `quitAll` covers the narration overlay as well as the demo apps: one left
-    // running would caption the next take with the last one's words.
-    let quitApps = apps.quitAllIncludingOverlay()
-    if quitApps.isEmpty {
-      print("demo apps: none running")
-    } else {
-      print("demo apps: quit \(quitApps.count) (\(quitApps.joined(separator: ", ")))")
-    }
-
-    // Every Tatami, not only one the lab started: two instances would both tile
-    // the same windows. Their configuration is untouched — it lives elsewhere.
-    let quitTatami = TatamiProcess.quitAll()
-    print(quitTatami.isEmpty ? "Tatami: none running" : "Tatami: quit \(quitTatami.joined(separator: ", "))")
+    stopSession(paths: paths)
 
     if restoreDefaults {
       if let guardian {
@@ -491,6 +483,7 @@ public enum DemoCtl {
     if takeFlag(&arguments, "--debug-logging") {
       options.debugLogging = true
     }
+    options.starterWorkspaces = takeFlag(&arguments, "--starter-workspaces")
     let skipLaunch = takeFlag(&arguments, "--no-launch")
     let keepWindow = takeFlag(&arguments, "--keep-window")
     try rejectUnknown(arguments, command: "seed")
@@ -555,16 +548,15 @@ public enum DemoCtl {
     ) { $0.event == "tatamiLaunched" }
     print("hooks: tatamiLaunched received — the scene barrier works")
 
-    // Tatami's own window opens itself at launch (its `Window` scene is first,
-    // and macOS 14 has no way to suppress that). Closing it here keeps it out of
-    // every take; `scenes/settings.json` opens it again on purpose.
+    // Settings scenes keep the main window. Close it before other takes so it
+    // cannot reappear behind a fixture as the workspace changes.
     switch keepWindow ? 0 : TatamiProcess.closeOwnWindows() {
     case -1:
       print("Tatami window: still open — this process is not trusted for Accessibility, close it by hand")
     case 0:
       break
     case let count:
-      print("Tatami window: closed \(count) (scenes/settings.json reopens it with Command-comma)")
+      print("Tatami window: closed \(count) (settings scenes reopen it from the menu bar)")
     }
 
     // Tatami rewrites config.toml on every launch. Re-validating what is now on
@@ -723,9 +715,14 @@ public enum DemoCtl {
   }
 
   private static func quit() throws {
-    let paths = try resolvePaths()
-    let apps = DemoAppsController(paths: paths).quitAllIncludingOverlay()
+    try stopSession(paths: resolvePaths())
+  }
+
+  private static func stopSession(paths: LabPaths) {
+    // Stop auto-open and app-focus reactions before closing any fixture.
+    // Otherwise a workspace can relaunch an app during teardown.
     let tatami = TatamiProcess.quitAll()
+    let apps = DemoAppsController(paths: paths).quitAllIncludingOverlay()
     print("quit demo apps and overlay: \(apps.isEmpty ? "none" : apps.joined(separator: ", "))")
     print("quit Tatami: \(tatami.isEmpty ? "none" : tatami.joined(separator: ", "))")
   }
@@ -1409,7 +1406,7 @@ public enum DemoCtl {
       return
     }
     // Tatami holds its own image of the domain and writes it back on change, so
-    // the import has to land on a stopped app.
+    // restore only while the app is stopped.
     TatamiProcess.quitAll()
     try guardian.restore()
     print("restored the \(guardian.domain) defaults domain")

@@ -60,7 +60,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "設為保持最上層的視窗，會持續顯示在工作空間上方。"
+      "text" : "怎麼讓清單一直留在眼前？"
     },
     {
       "activate" : false,
@@ -72,7 +72,7 @@
       "app" : "Notes",
       "kind" : "typeText",
       "ms" : 65,
-      "text" : "檢查較小尺寸下的預覽。"
+      "text" : "確認列印尺寸"
     },
     {
       "chord" : "return",
@@ -81,7 +81,7 @@
     {
       "field" : "lastTask",
       "kind" : "expectStory",
-      "value" : "檢查較小尺寸下的預覽。"
+      "value" : "確認列印尺寸"
     },
     {
       "app" : "Notes",
@@ -93,7 +93,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "切換為並排，讓視窗加入自動排列。"
+      "text" : "切換成「並排」，讓清單有自己的位置。"
     },
     {
       "app" : "Notes",
@@ -132,7 +132,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "需要時，可以再次切換為保持最上層。"
+      "text" : "切回「置頂」，再把清單移到方便的位置。"
     },
     {
       "chord" : "alt + cmd - return",
@@ -178,6 +178,10 @@
       "ms" : 1100
     },
     {
+      "kind" : "caption",
+      "text" : "選取海報，清單依然在最上方。"
+    },
+    {
       "app" : "Canvas",
       "kind" : "activateApp"
     },
@@ -188,8 +192,12 @@
     {
       "app" : "Notes",
       "kind" : "assertWindow"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1360
     }
   ],
-  "summary" : "在置頂和參與並排之間切換便箋，並使用其實際控制項。",
-  "title" : "把便箋放在工作空間上方"
+  "summary" : "在海報上方編輯清單。需要更多空間時，切換成並排，之後再恢復置頂。",
+  "title" : "讓清單置頂"
 }

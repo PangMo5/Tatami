@@ -1,42 +1,162 @@
 {
   "assets": [
     {
-      "bytes": 3232910,
-      "capturedSceneSHA256": "0cd3cae5557eb54717d6646e799374b49fb27896f8da1ce36f21496b83250956",
-      "description": "디자인하고, 쓰고, 검토하고, 빌려오고, 자동화해요. 넓은 책상에 맞춰 구성도 바꿔요.",
-      "durationSeconds": 80.62,
+      "bytes": 1383783,
+      "capturedSceneSHA256": "96ebdbeabbd12aa6710d39401c40e7f7c65179e1bb3ea328715d109d466724c4",
+      "description": "채팅에서 약속 시간을 확인해 포스터를 고치고, 검토를 마친 뒤 편집 화면으로 돌아와요.",
+      "durationSeconds": 22.17,
+      "height": 1368,
       "locale": "ko",
-      "maxMB": 30,
-      "maxSeconds": 150,
+      "maxMB": 12,
+      "maxSeconds": 33,
       "poster": "tour.jpg",
+      "posterSeconds": 0.39,
       "relatedSettings": [
         {
-          "anchor": "profiles-and-workspaces",
-          "key": "profiles.workspaces"
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.borrowModifiers"
         },
         {
-          "anchor": "settingslayout",
-          "key": "settings.layout"
+          "anchor": "settingsswitching",
+          "key": "settings.switching.toggleBorrowOnRepeat"
+        },
+        {
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.recentWorkspaceKey"
         }
       ],
       "scene": "tour",
-      "sceneSHA256": "1f991e1c717650c89f8845ae392458d99e943256094bf6e9edea464993852af9",
+      "sceneSHA256": "96ebdbeabbd12aa6710d39401c40e7f7c65179e1bb3ea328715d109d466724c4",
       "section": "demo",
-      "sha256": "f9b78a63684a3b11c7b3fe0f9b6d408ba21c4683283bcb001bc5214c9294798d",
-      "sourceSHA256": "e047cc4df66e4ad7f071e005ef6301820ba66224cd3eef292d0fc5385bd00fb5",
-      "tatamiVersion": "1.13.0",
-      "title": "모든 작업에 알맞은 자리를 만들어요.",
-      "video": "tour.mp4"
+      "sha256": "9a106f1e4d0e5c8b258d74b8a2e0edf854ce765bbb1c2c75911ffbc1bf37b705",
+      "sourceSHA256": "655e0229f8a2b91606abf6918628728ddb1ba705354d117ce2ea7ab4d172364c",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3"
+          ],
+          "start": 0.08,
+          "text": "약속 시간이 몇 시였더라?"
+        },
+        {
+          "shortcuts": [
+            "cmd - a",
+            "cmd - s"
+          ],
+          "start": 3.44,
+          "text": "채팅을 옆에 빌려와 포스터에 시간을 적어요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3"
+          ],
+          "start": 10.26,
+          "text": "같은 단축키로 돌려보내면 편집 화면이 다시 넓어져요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 2"
+          ],
+          "start": 13.22,
+          "text": "검토할 땐 작업 공간을 통째로 바꿔요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - \\"
+          ],
+          "start": 18.54,
+          "text": "방금 쓰던 창 세 개가 원래 자리에 돌아와요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "편집하던 화면 그대로",
+      "video": "tour.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1013672,
-      "capturedSceneSHA256": "d1661f6fe175c34003aa0525cc8814373135809742e822c30f39561750dd3651",
-      "description": "단축키로 작업 공간과 그 안의 앱을 함께 전환해요.",
-      "durationSeconds": 16.8,
+      "bytes": 1273836,
+      "capturedSceneSHA256": "407a78ae75c6175f55f76ff6da483e0fbd9ed67018777cce6db3bac521a5932c",
+      "description": "채팅에 3을 지정해요. 보조 키만 바꿔 전환하고, 옆에 빌려오고, 앱을 추가해 보세요.",
+      "durationSeconds": 19.7,
+      "height": 1368,
+      "locale": "ko",
+      "maxMB": 16,
+      "maxSeconds": 31,
+      "poster": "workspace-keys.jpg",
+      "posterSeconds": 6.42,
+      "relatedSettings": [
+        {
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.keyEquivalentModifiers"
+        },
+        {
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.borrowModifiers"
+        },
+        {
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.assignModifiers"
+        }
+      ],
+      "scene": "workspace-keys",
+      "sceneSHA256": "407a78ae75c6175f55f76ff6da483e0fbd9ed67018777cce6db3bac521a5932c",
+      "section": "workspaces",
+      "sha256": "07fbeb601f34b8bafc473eb40a3e0cf9481dc59878d65eeab33e909aa3e4c325",
+      "sourceSHA256": "8431515f1ec17f53d58e8607fc4043ea4454bad92b290fe41ecd2c0e97f8ec34",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3"
+          ],
+          "start": 0.08,
+          "text": "숫자 3 하나로 뭘 할 수 있을까요?"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 1"
+          ],
+          "start": 2.37,
+          "text": "채팅으로 전환했다가 돌아와요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3",
+            "ctrl + alt + cmd - 3"
+          ],
+          "start": 5.49,
+          "text": "보조 키를 바꾸면 원고 옆에 채팅을 빌려와요."
+        },
+        {
+          "shortcuts": [
+            "alt + shift + cmd - 3"
+          ],
+          "start": 10.41,
+          "text": "다른 조합으로 편집기를 채팅에도 추가해요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 1"
+          ],
+          "start": 16,
+          "text": "원래 작업 공간에서도 편집기를 계속 쓸 수 있어요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "키 하나로 세 가지 동작",
+      "video": "workspace-keys.mp4",
+      "width": 1920
+    },
+    {
+      "bytes": 875376,
+      "capturedSceneSHA256": "3ba09e8872277fd01e3104f3abe18477ec4c698616474ccf239b69cfc4bc2eb5",
+      "description": "답장을 보내고 방금 작업하던 디자인 화면으로 돌아와요. 작업 공간을 순서대로 넘길 수도 있어요.",
+      "durationSeconds": 15.43,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 32,
       "poster": "workspaces.jpg",
+      "posterSeconds": 3.25,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -48,24 +168,57 @@
         }
       ],
       "scene": "workspaces",
-      "sceneSHA256": "b43655b08390eb3d545eda288de41a5bacf64e519850842a50615c18cb951734",
+      "sceneSHA256": "39a04f2bf17f1b576664b77cf67a013186e2812a19ef2493ff756fa1a0254711",
       "section": "workspaces",
-      "sha256": "478918cc982468299dcd3e8f03a3aebe14a6775b7491c9a0bdf51a03312aecaa",
-      "sourceSHA256": "9b1379f0fb17a9a2bcde45b4bf11f257b15bc4251b05694333580983ce85940c",
-      "tatamiVersion": "1.13.0",
-      "title": "작업 사이를 오가기",
-      "video": "workspaces.mp4"
+      "sha256": "bce6a816e6acb307a909ffe04a9dfe65676fd0cc8f74dc1bc90ca5ace16c5820",
+      "sourceSHA256": "252327cc4dcc167355e8a8733a2e20c67c57eb60cbf9f73a28c91c77eba8301f",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3"
+          ],
+          "start": 0.14,
+          "text": "답장하고 바로 여기로 돌아오려면?"
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 2.6,
+          "text": "채팅으로 전환해 짧게 답장해요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - \\"
+          ],
+          "start": 6.47,
+          "text": "방금 쓰던 작업 공간으로 돌아와요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - .",
+            "ctrl + alt + shift - ,"
+          ],
+          "start": 9.47,
+          "text": "목록 순서대로 앞뒤로 이동할 수도 있어요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "작업 전환과 복귀",
+      "video": "workspaces.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1255398,
-      "capturedSceneSHA256": "a90574c61fb3390239d590752edcce25cadc00dcde44269b869df9f3831433b7",
-      "description": "작업 공간을 켜면 배정한 앱들이 자동으로 열려요.",
-      "durationSeconds": 14.53,
+      "bytes": 1951479,
+      "capturedSceneSHA256": "0c3bef5b391332e63a1e62b15f514621f64b74f17eb99d95ed6445a9a902fa8a",
+      "description": "디자인 작업을 시작할 때마다 미리보기와 답사 노트를 함께 열도록 설정해요.",
+      "durationSeconds": 14.6,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 25,
       "poster": "autoopen.jpg",
-      "posterCaptionIndex": 1,
+      "posterSeconds": 3.1,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -77,51 +230,108 @@
         }
       ],
       "scene": "autoopen",
-      "sceneSHA256": "5e4656e3c7d48f19637f35ada2e2e08c3d75a42a2804d933935abd8c78241800",
+      "sceneSHA256": "0c3bef5b391332e63a1e62b15f514621f64b74f17eb99d95ed6445a9a902fa8a",
       "section": "workspaces",
-      "sha256": "ab7edf13713dc2954a7d938d69b9bf74b1dee80af6b91a099e0afcdc3cac7bbe",
-      "sourceSHA256": "3ab0db3a2a02cfc2d1b95f44e7a6d512a71506525f3daea6878263c308557189",
-      "tatamiVersion": "1.13.0",
-      "title": "필요한 도구 한 번에 열기",
-      "video": "autoopen.mp4"
+      "sha256": "db9f9c7df55a255ae78366dfee96a335b0056c83c51967b7ebce6baca60690bd",
+      "sourceSHA256": "be68dc67af895db73f02394c473543b2a4afa2b5f9a123cffcc2106848d3613a",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 0.15,
+          "text": "매일 아침 같은 앱을 하나씩 열고 있나요?"
+        },
+        {
+          "shortcuts": [],
+          "start": 2.39,
+          "text": "단축키 한 번으로 두 앱을 열고 나란히 배치해요."
+        },
+        {
+          "shortcuts": [
+            "cmd - w",
+            "ctrl + alt + shift - 3",
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 5.4,
+          "text": "노트를 닫아도 다음에 이 공간을 열면 다시 나타나요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "필요한 앱 한 번에 열기",
+      "video": "autoopen.mp4",
+      "width": 1920
     },
     {
-      "bytes": 771129,
-      "capturedSceneSHA256": "3e910d92b6dabce4c4f736e80f2fb283c37b8f884965397f3fcd55575b2eb252",
-      "description": "단축키로 현재 앱을 다른 작업 공간에 옮겨요.",
-      "durationSeconds": 16.6,
+      "bytes": 1022905,
+      "capturedSceneSHA256": "539ecbf36d7772fcc1be4732b4fa4bad9292eba6a0ce41c184810fd2ce83e213",
+      "description": "노트를 옮길 곳을 먼저 확인하세요. 옮긴 뒤 돌아오면 편집기만 남아요.",
+      "durationSeconds": 15.33,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 28,
       "poster": "membership.jpg",
+      "posterSeconds": 2.68,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
-          "key": "settings.shortcuts.assignModifiers"
+          "key": "settings.shortcuts.moveToNextWorkspace"
         },
         {
           "anchor": "settingsshortcuts",
-          "key": "settings.shortcuts.moveToNextWorkspace"
+          "key": "settings.shortcuts.moveToPreviousWorkspace"
         }
       ],
       "scene": "membership",
-      "sceneSHA256": "3e910d92b6dabce4c4f736e80f2fb283c37b8f884965397f3fcd55575b2eb252",
+      "sceneSHA256": "539ecbf36d7772fcc1be4732b4fa4bad9292eba6a0ce41c184810fd2ce83e213",
       "section": "workspaces",
-      "sha256": "ca1794d2d3cc9086363562a020e9fca9c5de28e89667d46cab07fb56a8c659df",
-      "sourceSHA256": "84f41bd6212eaa511bf8529b39aa62ae5bee41ceda116fe5fc5be1b7f434b0ed",
-      "tatamiVersion": "1.14.0",
-      "title": "작업에 맞춰 앱 옮기기",
-      "video": "membership.mp4"
+      "sha256": "287f599be9ae3939671421f9d26fc239b06ba2436fdd2b8333b75ec939e5146c",
+      "sourceSHA256": "ab1721398885743042a5500de278f64b635b507e07cbd21951e3e6a83a541c91",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - ]"
+          ],
+          "start": 0.06,
+          "text": "글을 다 썼다면 노트는 어디에 둘까요?"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - ]"
+          ],
+          "start": 2,
+          "text": "옮길 곳을 확인해요. 취소하면 아무것도 바뀌지 않아요."
+        },
+        {
+          "shortcuts": [],
+          "start": 5.94,
+          "text": "확인하면 노트를 검토용 작업 공간으로 옮겨요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 1"
+          ],
+          "start": 10.39,
+          "text": "글쓰기로 돌아오면 편집기만 남아요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "앱을 다른 공간으로 옮기기",
+      "video": "membership.mp4",
+      "width": 1920
     },
     {
-      "bytes": 486304,
-      "capturedSceneSHA256": "4971464beb24e0d31e8eafaa87a5fcc7c25877d2040b935f6a64adcd7d54bcd4",
-      "description": "프로필을 전환하면 작업 공간 구성이 통째로 바뀌어요.",
-      "durationSeconds": 7.8,
+      "bytes": 558727,
+      "capturedSceneSHA256": "904b1d7a3f70f6313bafb0d38286eae30520788d1f053ad6da688b4057e16b2e",
+      "description": "노트북과 책상에서 서로 다른 작업 공간 구성을 쓰고, 단축키로 오가요.",
+      "durationSeconds": 8.83,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 22,
       "poster": "profiles.jpg",
+      "posterCaptionIndex": 1,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -133,23 +343,47 @@
         }
       ],
       "scene": "profiles",
-      "sceneSHA256": "9a0a3ea1a54f2dfea734773ae38715ba9f6482c8a773bbe2d823630e008169f3",
+      "sceneSHA256": "b56fd54d9dc901a8a7bab1b828626a542770c6d22095b60be3ae4aaa1894506f",
       "section": "profiles",
-      "sha256": "481b0c647564ca348928159d696ec4d1067f1db6d91380f2c8e86541897abadc",
-      "sourceSHA256": "ec598d5d030a8915f0e652a2a73be696cc137ee0fd41121ead55d34bc7b988d8",
-      "tatamiVersion": "1.13.0",
-      "title": "전체 구성 전환하기",
-      "video": "profiles.mp4"
+      "sha256": "b4715566be6ec4234829eb048adbc01faf2045462cb91fb966ee9e383dea2bc2",
+      "sourceSHA256": "e2b5c7a7fa0ab24d191c420b00a31c596c39b3809c817a53aebfc9de6c6f7c17",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift + cmd - 2"
+          ],
+          "start": 0.14,
+          "text": "책상에선 창을 다르게 배치하고 싶다면?"
+        },
+        {
+          "shortcuts": [],
+          "start": 2.6,
+          "text": "책상용 프로필에 묶어 둔 작업 공간을 한 번에 불러와요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift + cmd - 1"
+          ],
+          "start": 4.65,
+          "text": "노트북 프로필로 바꾸면 창이 원래 자리로 돌아와요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "환경별 프로필 전환",
+      "video": "profiles.mp4",
+      "width": 1920
     },
     {
-      "bytes": 420343,
-      "capturedSceneSHA256": "76990e1efa1df293c1bcdca0992168e1c5f263f8c3ced216443490f90c100648",
-      "description": "설정 창에서 프로필을 복제하고 포함할 작업 공간을 검토해요.",
-      "durationSeconds": 11.87,
+      "bytes": 582732,
+      "capturedSceneSHA256": "1be43107a26d4f7c2f55be6bddfabffdc81a01319b30f0a66ce6dec89e623e6e",
+      "description": "잘 쓰고 있는 프로필에서 필요한 것만 복사해 새 구성을 시험해 보세요.",
+      "durationSeconds": 12.23,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 35,
       "poster": "profile-copy.jpg",
+      "posterCaptionIndex": 2,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -157,26 +391,51 @@
         }
       ],
       "scene": "profile-copy",
-      "sceneSHA256": "76990e1efa1df293c1bcdca0992168e1c5f263f8c3ced216443490f90c100648",
+      "sceneSHA256": "1be43107a26d4f7c2f55be6bddfabffdc81a01319b30f0a66ce6dec89e623e6e",
       "section": "profiles",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "db898eeedd10b90a8ec798a3d9aaa3bb0690be1adb3e21e2db604c692e9ccd04",
-      "sourceSHA256": "019fdce6c46d829edead18ce02dad29c60acb94c31a282cd6e3c25569266fcc5",
-      "tatamiVersion": "1.13.0",
-      "title": "기존 구성 재사용하기",
-      "video": "profile-copy.mp4"
+      "sha256": "b592ea0bb426e37a01e72c34589a7156a07624ae4abac0f0462b1e824cb68e9c",
+      "sourceSHA256": "bf48452a479588c5da64284f00081a3acc65924a99f974d1cf7bb4b93632a821",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.11,
+          "text": "지금 설정을 유지하면서 새 조합을 시험하려면?"
+        },
+        {
+          "shortcuts": [],
+          "start": 2.12,
+          "text": "프로필을 오른쪽 클릭하고 ‘복제’를 선택하세요."
+        },
+        {
+          "shortcuts": [],
+          "start": 5.31,
+          "text": "가져올 작업 공간과 설정을 고르세요."
+        },
+        {
+          "shortcuts": [],
+          "start": 9.67,
+          "text": "원본은 그대로 두고 복사본을 편집할 수 있어요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "프로필 복제",
+      "video": "profile-copy.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1136168,
-      "capturedSceneSHA256": "9b621ea6b2b641916cd29dba406f07d10f5899ad1158def0011431a592a03d1d",
-      "description": "다른 작업 공간에서 복사할 앱과 설정을 검토한 뒤 선택한 변경을 적용해요.",
-      "durationSeconds": 33.17,
+      "bytes": 1385476,
+      "capturedSceneSHA256": "82bd32a76ed6d3e9b99765cfed3effc86b1437c4ac050a780ecfdfa538f0119b",
+      "description": "두 작업 공간의 차이를 확인하고 원하는 설정만 가져오세요.",
+      "durationSeconds": 33.23,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 40,
       "poster": "workspace-copy.jpg",
+      "posterSeconds": 5.8,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -188,26 +447,58 @@
         }
       ],
       "scene": "workspace-copy",
-      "sceneSHA256": "9b621ea6b2b641916cd29dba406f07d10f5899ad1158def0011431a592a03d1d",
+      "sceneSHA256": "82bd32a76ed6d3e9b99765cfed3effc86b1437c4ac050a780ecfdfa538f0119b",
       "section": "profiles",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "3771f5feafc64bce779fde0a1dcc880c86d546610ff3be2df31aba79fd3eea84",
-      "sourceSHA256": "97d9d44641bf6ca814341cab08c945e9dc36fc77c71d488156d5f20134599d49",
-      "tatamiVersion": "1.14.0",
-      "title": "작업 공간 간 설정 복사하기",
-      "video": "workspace-copy.mp4"
+      "sha256": "16a30bc7bc2210039da43d67a4360a675cb0f3945480f4210147a5fb1d2d56bb",
+      "sourceSHA256": "417d803c6aad10a630666d56e18fc25cf13800ccfc3f13ae4015b592059da3d2",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.07,
+          "text": "다른 작업 공간에서 설정 몇 개만 가져오려면?"
+        },
+        {
+          "shortcuts": [],
+          "start": 8.41,
+          "text": "두 설정을 비교하고 복사할 항목을 고르세요."
+        },
+        {
+          "shortcuts": [],
+          "start": 12.14,
+          "text": "기존 설정이 어떻게 바뀔지 확인해요."
+        },
+        {
+          "shortcuts": [],
+          "start": 16.18,
+          "text": "미리보기에서 바뀐 배치를 확인해요."
+        },
+        {
+          "shortcuts": [
+            "esc"
+          ],
+          "start": 22.71,
+          "text": "설정이 같아진 작업 공간은 메뉴에서 흐리게 표시돼요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "필요한 설정만 복사",
+      "video": "workspace-copy.mp4",
+      "width": 1920
     },
     {
-      "bytes": 504341,
-      "capturedSceneSHA256": "78ffc58da3e99e8bd2013a1d468a82e2d9af76891854355466db1a7ac07dd85f",
-      "description": "새 창을 열면 선택한 창의 영역을 나눠 함께 배치해요.",
-      "durationSeconds": 13.97,
+      "bytes": 810151,
+      "capturedSceneSHA256": "6522ee5e16922ee02d98cfc8e1a9041d3e1fd20fe9f10a8157df60b43cc22f4c",
+      "description": "포스터 미리보기 크기는 그대로 두고 문서 하나를 더 열어 보세요.",
+      "durationSeconds": 11.7,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 20,
       "poster": "tiling.jpg",
+      "posterSeconds": 4.1,
       "relatedSettings": [
         {
           "anchor": "settingslayout",
@@ -223,23 +514,47 @@
         }
       ],
       "scene": "tiling",
-      "sceneSHA256": "4cde93f33c44a519132567d0ba4bcfdfa0562113ac6d7adb39ca0d07365645e3",
+      "sceneSHA256": "6522ee5e16922ee02d98cfc8e1a9041d3e1fd20fe9f10a8157df60b43cc22f4c",
       "section": "tiling",
-      "sha256": "2354a0ea80856bb6b4c6c4e11b7ea146e461ca682caf1c48ee144db471b9c116",
-      "sourceSHA256": "f3bd186b6828f710cdc7c66543a5728f3e6ec813c214327dc43d356788df6621",
-      "tatamiVersion": "1.13.0",
-      "title": "새 창이 제자리를 찾도록 하기",
-      "video": "tiling.mp4"
+      "sha256": "4c65309d917c29cf33441339d38399f5398b6d3372b3db4ab47cf036b631c435",
+      "sourceSHA256": "fe29308442df5a47321651cde123d3040a91f9fb3bb90940c41007f486e59342",
+      "steps": [
+        {
+          "shortcuts": [
+            "cmd - n"
+          ],
+          "start": 0.04,
+          "text": "포스터를 가리지 않고 노트를 하나 더 열려면?"
+        },
+        {
+          "shortcuts": [],
+          "start": 3.12,
+          "text": "노트가 있던 자리만 나뉘고 포스터는 그대로예요."
+        },
+        {
+          "shortcuts": [
+            "cmd - w"
+          ],
+          "start": 7.57,
+          "text": "하나를 닫으면 남은 노트가 그 자리를 채워요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "창 하나 더 열기",
+      "video": "tiling.mp4",
+      "width": 1920
     },
     {
-      "bytes": 678171,
-      "capturedSceneSHA256": "04d47684c7d67758a5fe8ed618c48dfa4d20e9a014ee7cfbc83670abbaed79a7",
-      "description": "단축키로 현재 배치를 고르게 맞추거나 기본 배치로 되돌려요.",
-      "durationSeconds": 17.07,
+      "bytes": 1314826,
+      "capturedSceneSHA256": "4893640baaae61bdcdea92675ba7ddbca4f79a26596956be27174c69e280f100",
+      "description": "두 창의 자리를 바꾸고 위아래로 나눠 보면 ‘배치 균등’과 ‘배치 초기화’의 차이가 보여요.",
+      "durationSeconds": 15.17,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 27,
       "poster": "layouts.jpg",
+      "posterSeconds": 4.07,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -255,23 +570,63 @@
         }
       ],
       "scene": "layouts",
-      "sceneSHA256": "04d47684c7d67758a5fe8ed618c48dfa4d20e9a014ee7cfbc83670abbaed79a7",
+      "sceneSHA256": "4893640baaae61bdcdea92675ba7ddbca4f79a26596956be27174c69e280f100",
       "section": "tiling",
-      "sha256": "6314e7a82a32e05e314839569183a8470c54ac258c43aff17a3a036ae7533457",
-      "sourceSHA256": "37dfabba4b1c5057fb0eb5bc42649b793c4d8bd316c29cbd6870e38862e3b972",
-      "tatamiVersion": "1.16.1",
-      "title": "키보드로 배치 다듬기",
-      "video": "layouts.mp4"
+      "sha256": "760ad25cfb605c47eb5942fa1e9c0c99dee4faa2361d213fc6d62a69814b7178",
+      "sourceSHA256": "caf880ec490893793a325f4420a2f7ab8d3c76bb41df27364dcc8c85030b454b",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt - left"
+          ],
+          "start": 0.08,
+          "text": "나눈 방향은 그대로 두고 크기만 맞추려면?"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - s"
+          ],
+          "start": 3.02,
+          "text": "두 창을 맞바꾼 뒤 위아래로 놓아요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - ="
+          ],
+          "start": 5.96,
+          "text": "한쪽 창을 조금 더 넓혀요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - e"
+          ],
+          "start": 9.07,
+          "text": "‘배치 균등’은 위아래 배치를 유지하고 높이만 맞춰요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - r"
+          ],
+          "start": 11.75,
+          "text": "‘배치 초기화’는 현재 순서대로 화면을 다시 나눠요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "균등 배치와 초기화",
+      "video": "layouts.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1117220,
-      "capturedSceneSHA256": "12bb18663246b1daf4a7fbd5a04eb9cb42863aa78da51fcff72ae021370570a0",
-      "description": "관련 앱을 묶어 한 타일을 공유하고, 화면을 더 쪼개지 않고 제자리에서 번갈아 봐요.",
-      "durationSeconds": 20.3,
+      "bytes": 970176,
+      "capturedSceneSHA256": "e04e3ed78d3fddbb4ddd6543d84fe5c6afdefcbb0bccd95bb7b5e7ff8ae402ba",
+      "description": "포스터를 펼쳐 둔 채 스택 그룹에 묶은 원고와 노트를 같은 자리에서 번갈아 봐요.",
+      "durationSeconds": 17.7,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 32,
       "poster": "stack-groups.jpg",
+      "posterSeconds": 7.5,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -283,26 +638,60 @@
         }
       ],
       "scene": "stack-groups",
-      "sceneSHA256": "12bb18663246b1daf4a7fbd5a04eb9cb42863aa78da51fcff72ae021370570a0",
+      "sceneSHA256": "e04e3ed78d3fddbb4ddd6543d84fe5c6afdefcbb0bccd95bb7b5e7ff8ae402ba",
       "section": "tiling",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "1453320c3256da644b37a4fa1f82603bbd8c90ba036f07bbd5ac73286b45ba3d",
-      "sourceSHA256": "62cd5ea5f94396ee1cc3619ed1e81dab53d2185b149dc58ef37b11fcfb0d04bd",
-      "tatamiVersion": "1.15.2",
-      "title": "스택 그룹으로 한 타일 공유하기",
-      "video": "stack-groups.mp4"
+      "sha256": "e4fc5d2f6b4c3c79ab04a2b211d4ba2d459e6c57337ecab698e2460f29841372",
+      "sourceSHA256": "7bdd8da11c4d265910425ed6793075a27a7f91152c6da307def679ffdcc127ea",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 7"
+          ],
+          "start": 0.07,
+          "text": "창은 세 개인데 두 칸만 쓰고 싶다면?"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - h"
+          ],
+          "start": 2.4,
+          "text": "편집기와 노트가 한 타일을 함께 써요."
+        },
+        {
+          "shortcuts": [
+            "alt - tab"
+          ],
+          "start": 6,
+          "text": "단축키를 길게 누르면 같은 그룹의 창이 같은 색으로 표시돼요."
+        },
+        {
+          "shortcuts": [
+            "alt - tab",
+            "alt - tab"
+          ],
+          "start": 11.14,
+          "text": "짧게 눌러 바꿔 보세요. 포스터는 그대로예요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "여러 창을 한 타일에",
+      "video": "stack-groups.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1077886,
-      "capturedSceneSHA256": "504b89f0935f6bb0ff6df949a1f6044985e040af2a6e9d480d0081c5161db1aa",
-      "description": "비율을 바꾼 뒤 작업 공간을 오가고 앱을 다시 열어도 배치를 유지해요.",
-      "durationSeconds": 20.71,
+      "bytes": 1131711,
+      "capturedSceneSHA256": "01f042841c4c493b5b844055ec779e47f6f476ff4751555cd803a42ca0ba3d05",
+      "description": "편집기를 넓혀 두세요. 다른 작업을 하거나 앱을 닫았다 돌아와도 조절한 비율이 남아요.",
+      "durationSeconds": 20.47,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 20,
       "maxSeconds": 38,
       "poster": "layout-memory.jpg",
+      "posterSeconds": 3.32,
       "relatedSettings": [
         {
           "anchor": "settingslayout",
@@ -310,23 +699,57 @@
         }
       ],
       "scene": "layout-memory",
-      "sceneSHA256": "504b89f0935f6bb0ff6df949a1f6044985e040af2a6e9d480d0081c5161db1aa",
+      "sceneSHA256": "01f042841c4c493b5b844055ec779e47f6f476ff4751555cd803a42ca0ba3d05",
       "section": "tiling",
-      "sha256": "22062191a01eb281cb5f5166556748f2a6cab32a8d240234f9f8f88a745fd785",
-      "sourceSHA256": "897ef6c3efad4f031c480dadf54675098cd6920725e7f88d13aea25645591dbf",
-      "tatamiVersion": "1.15.0",
-      "title": "조절한 배치로 돌아와요",
-      "video": "layout-memory.mp4"
+      "sha256": "538e5eea42991e2383f310059aabc346d51da70b215fa9210ac1ec6b9c4e5b00",
+      "sourceSHA256": "e38d926b79e196ce4f9f2e9b2ca4f3a9125657392bd2896f0f4dfe0dac5c7558",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt - ="
+          ],
+          "start": 0.1,
+          "text": "넓혀 둔 편집기, 돌아와도 이 크기일까요?"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3",
+            "ctrl + alt + shift - 1"
+          ],
+          "start": 3.94,
+          "text": "채팅에 다녀와도 조절한 비율이 그대로예요."
+        },
+        {
+          "shortcuts": [
+            "cmd - q",
+            "ctrl + alt + shift - 3",
+            "ctrl + alt + shift - 1"
+          ],
+          "start": 10.53,
+          "text": "편집기를 종료한 뒤 작업 공간을 다시 열어 봐요."
+        },
+        {
+          "shortcuts": [],
+          "start": 18.39,
+          "text": "두 창 모두 아까 맞춰 둔 크기로 돌아와요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "조절한 창 비율 기억하기",
+      "video": "layout-memory.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1299206,
-      "capturedSceneSHA256": "fa40c998b20af73794fabd492a7320e7f0a91e4a5c6a235cca426daeae499fd2",
-      "description": "창을 다른 창 위로 옮기고 가장자리를 조절해요. 그런 다음 저장한 배치로 돌아와요.",
-      "durationSeconds": 17.4,
+      "bytes": 1728853,
+      "capturedSceneSHA256": "7c4bbb8817d6bcd10d5324b8e15b607b713dfe4f437177f5d7fd24cd1cd5c03c",
+      "description": "제목 막대를 끌어 자리를 바꾸고 창 사이 경계를 조절해 보세요. 돌아올 때도 그 비율이에요.",
+      "durationSeconds": 16.77,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 32,
       "poster": "drag.jpg",
+      "posterSeconds": 6.7,
       "relatedSettings": [
         {
           "anchor": "settingslayout",
@@ -338,23 +761,46 @@
         }
       ],
       "scene": "drag",
-      "sceneSHA256": "4468629d307bc5519508c3efdb9b712faceeb8d6b1e41b8e4d8fe58d9ce1ef58",
+      "sceneSHA256": "b43e62f509f55c73330e112481759649ce0912878552218375eb678d6eb55e45",
       "section": "tiling",
-      "sha256": "f062a40dee3691c6bd541d48dbce69e8214da4b9fb50bfe2a3f5f9ccab786e64",
-      "sourceSHA256": "9ef46cab179ec40a729351c65e9b3a3c51ad9d8c4758dd0a89745c78636e6f5f",
-      "tatamiVersion": "1.13.0",
-      "title": "마우스로 배치하기",
-      "video": "drag.mp4"
+      "sha256": "b368f0fc96eb9c779586f0212e72daea0ae7f0f0d0dc1764c0a65e16898b4dbb",
+      "sourceSHA256": "f01d85c3e82fc0ca348a22cdd0471dca064f85484aba0aeb0d4c6a399767c2f2",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.04,
+          "text": "창을 맞바꾸려면 제목 막대를 옆 창 가운데로 끌어요."
+        },
+        {
+          "shortcuts": [],
+          "start": 5.65,
+          "text": "창 사이의 경계를 끌어 크기를 조절해요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3",
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 11.01,
+          "text": "돌아오면 조절한 너비가 그대로예요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "마우스로 창 배치하기",
+      "video": "drag.mp4",
+      "width": 1920
     },
     {
-      "bytes": 327942,
-      "capturedSceneSHA256": "53394ad6f476d4417d41632b7a05b93756049fe0b7e3f5d511c241f36acf6b08",
-      "description": "창 하나를 작업 공간 크기로 펼쳐서 확인한 뒤 정확히 이전 배치로 돌아와요.",
-      "durationSeconds": 7.37,
+      "bytes": 547067,
+      "capturedSceneSHA256": "07b3f4835c86980127830f498cb05b386dc923871ae3e168b6a3dc3794b088bf",
+      "description": "같은 데스크탑에서 포스터를 크게 봤다가 다시 노트와 나란히 놓아요.",
+      "durationSeconds": 8.73,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 30,
       "poster": "fullscreen.jpg",
+      "posterSeconds": 3.5,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -362,23 +808,47 @@
         }
       ],
       "scene": "fullscreen",
-      "sceneSHA256": "ed00bea594490f0b0a40132c418b7f350d15f88ca000453d4f0eea0861a36676",
+      "sceneSHA256": "07b3f4835c86980127830f498cb05b386dc923871ae3e168b6a3dc3794b088bf",
       "section": "tiling",
-      "sha256": "7adc33c2bad691a572ec3f7ba0ad7c2b4ca7b0279dfd788428d3f73cd09bb4fe",
-      "sourceSHA256": "68b4292916b61812da1e5f375d27a12cdff2b075a318562f8709c1cbf12ef807",
-      "tatamiVersion": "1.13.0",
-      "title": "작업 공간 확대해서 집중하기",
-      "video": "fullscreen.mp4"
+      "sha256": "28060737977cbffebe83eb0329a66d79b239f43abb18993efa542187f40aea68",
+      "sourceSHA256": "9141d49edefe65ac166ce24a38c2290d9735929b8560ff29101deab10c517fdb",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt - return"
+          ],
+          "start": 0.09,
+          "text": "그림을 잠깐 크게 보고 싶다면?"
+        },
+        {
+          "shortcuts": [],
+          "start": 2,
+          "text": "지금 데스크탑에서 확대하고 다른 색을 골라 봐요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - return"
+          ],
+          "start": 5.07,
+          "text": "한 번 더 누르면 노트가 옆에 돌아와요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "창 하나만 확대",
+      "video": "fullscreen.mp4",
+      "width": 1920
     },
     {
-      "bytes": 640570,
-      "capturedSceneSHA256": "67fa7064afd95dd56103176e61f433d806e5b3ed41d44272272eb6b0b06b2268",
-      "description": "단축키로 이웃한 창을 선택하고 포인터도 함께 옮겨요. 마우스를 창 위에 올려 선택하는 방법도 보여줘요.",
-      "durationSeconds": 20,
+      "bytes": 844234,
+      "capturedSceneSHA256": "afd787b34e79592ab36df878e127e9e10cac1d16dcffada39dfc893e8984dc20",
+      "description": "포커스가 바뀌면 포인터도 따라가요. 반대로 창에 포인터만 올려 바로 입력할 수도 있어요.",
+      "durationSeconds": 13.57,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 38,
       "poster": "focus.jpg",
+      "posterSeconds": 5.6,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -398,26 +868,57 @@
         }
       ],
       "scene": "focus",
-      "sceneSHA256": "302b71c14f49eece442baa802c32622d6b02d95557f156cbe87e1c0e2bcdc2c8",
+      "sceneSHA256": "afd787b34e79592ab36df878e127e9e10cac1d16dcffada39dfc893e8984dc20",
       "section": "tiling",
       "seedOptions": [
         "--focus-follows-mouse"
       ],
-      "sha256": "e373fb261ca7dfcc3e5f33f10027ee06d14f4483a7ce6c4100ef35999e3bb291",
-      "sourceSHA256": "76f0a658ad47ec08d4c46b1558304bc6e420e4bd85cc9b0ff2aa69885c981b2f",
-      "tatamiVersion": "1.13.0",
-      "title": "내 의도에 따라 포커스 이동하기",
-      "video": "focus.mp4"
+      "sha256": "f05ef1222589ec168d633690742d5ecb1f9403a9025eac095ab1a2363c9183f5",
+      "sourceSHA256": "5e1b4dbe0d8aac2f98e2200ba2c76a3bf865071a60026d817d23ffe3707927a5",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt - h"
+          ],
+          "start": 0.03,
+          "text": "키보드로 창을 고를 때 포인터도 따라오게 하려면?"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - l"
+          ],
+          "start": 1.92,
+          "text": "MFF를 켜면 선택한 창으로 포인터가 이동해요."
+        },
+        {
+          "shortcuts": [],
+          "start": 5.08,
+          "text": "FFM을 켜면 포인터를 올리기만 해도 바로 입력할 수 있어요."
+        },
+        {
+          "shortcuts": [
+            "cmd - w"
+          ],
+          "start": 9.11,
+          "text": "미리보기를 닫으면 노트로 포커스가 돌아와요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "포커스와 포인터",
+      "video": "focus.mp4",
+      "width": 1920
     },
     {
-      "bytes": 406168,
-      "capturedSceneSHA256": "0fa52119a45e92ed9b6c512944439b32a672b20fe81ca3857209f38fbad6767a",
-      "description": "전환 단축키를 길게 눌러 현재 창들을 확인해요. 짧게 누르면 바로 돌아갈 수 있어요.",
-      "durationSeconds": 9.83,
+      "bytes": 665430,
+      "capturedSceneSHA256": "7df34a17c7f0ff7a01046c2dc113cfcf1874fb4baaf5927f02960ac0718122a1",
+      "description": "한 앱에 문서가 여러 개 열려 있어도 원하는 창을 바로 골라요.",
+      "durationSeconds": 11.83,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 20,
       "poster": "switching.jpg",
+      "posterSeconds": 2.3,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -429,23 +930,48 @@
         }
       ],
       "scene": "switching",
-      "sceneSHA256": "c618a7eea03cd566b054d6d543c11871ccce6ad8a4d588dc3340b3fe6f5629f9",
+      "sceneSHA256": "7df34a17c7f0ff7a01046c2dc113cfcf1874fb4baaf5927f02960ac0718122a1",
       "section": "tiling",
-      "sha256": "39b4c336ea5260938edd502ebea1df2a3ac4dd0da8c59e174d270841e54fe7dc",
-      "sourceSHA256": "3914697c16c63db55611184592f32d4dbf99a1e6639fb8587f79639f3c72544b",
-      "tatamiVersion": "1.13.0",
-      "title": "필요한 창 고르기",
-      "video": "switching.mp4"
+      "sha256": "786e5ed0308c66a97956b201e094d5150a297319081a61b53f204d0e5c8e054c",
+      "sourceSHA256": "a6812c4bbd67902754166d2fc688ffa40a8e53492ef59b11e28aeb8cb62046b6",
+      "steps": [
+        {
+          "shortcuts": [
+            "alt - tab"
+          ],
+          "start": 0.12,
+          "text": "지금 쓰는 창만 골라서 전환하려면?"
+        },
+        {
+          "shortcuts": [],
+          "start": 4.64,
+          "text": "길게 누르면 현재 작업 공간의 창만 보여요."
+        },
+        {
+          "shortcuts": [
+            "alt - tab",
+            "alt - tab"
+          ],
+          "start": 5.91,
+          "text": "짧게 누르면 방금 쓴 두 창을 번갈아 볼 수 있어요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "지금 쓰는 창끼리 전환",
+      "video": "switching.mp4",
+      "width": 1920
     },
     {
-      "bytes": 581256,
-      "capturedSceneSHA256": "32b7b5bc4fc5464a6af96236ee506abc232ce5cea680378e98bb09993903408f",
-      "description": "현재 작업을 유지하면서 다른 작업 공간을 옆에 빌려와요.",
-      "durationSeconds": 11.6,
+      "bytes": 956897,
+      "capturedSceneSHA256": "bbef1dc28763be6b80fddd02e9c8a948dffd725885e63226a1bde8e9334dd1cf",
+      "description": "포스터를 보면서 답장을 보내세요. 채팅을 돌려보내면 포스터와 노트가 이전 크기로 돌아와요.",
+      "durationSeconds": 11.8,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 24,
       "poster": "borrow.jpg",
+      "posterSeconds": 3.83,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -457,24 +983,49 @@
         }
       ],
       "scene": "borrow",
-      "sceneSHA256": "1ee05e93e0e7b1e2059c45be3c11798d414f3b64892eb680824c29d96ca687ef",
+      "sceneSHA256": "bbef1dc28763be6b80fddd02e9c8a948dffd725885e63226a1bde8e9334dd1cf",
       "section": "borrow",
-      "sha256": "0b1aa3105e53c5ee44526f8dd416c9ba66b810904c8e90e635f8a54b6a77f961",
-      "sourceSHA256": "c05a2fa79f89f784cf9e206a2394f10899434d8d339f5449c934c77ea972f2e0",
-      "tatamiVersion": "1.13.0",
-      "title": "대화를 옆으로 가져오기",
-      "video": "borrow.mp4"
+      "sha256": "b189430c2c10f74a5811e68e105e6570fe423ab6d88925a2d43ba115acc6e71a",
+      "sourceSHA256": "f7217c5178e52d3762bc4e3d204a563a424d116fd10ec64befb4448f244b987f",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3"
+          ],
+          "start": 0.1,
+          "text": "포스터를 보면서 답장하려면?"
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 2.53,
+          "text": "채팅을 빌려오면 포스터와 노트가 자리를 내줘요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - /"
+          ],
+          "start": 7.52,
+          "text": "채팅을 돌려보내면 두 창이 원래 크기로 돌아와요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "채팅 잠깐 빌려오기",
+      "video": "borrow.mp4",
+      "width": 1920
     },
     {
-      "bytes": 541032,
-      "capturedSceneSHA256": "819a326e14a8efbb9a6300387bdc2ad016a1aaf01d2294b2512e5e10f0e43753",
-      "description": "같은 단축키로 메모 내용을 유지한 채 다른 화면으로 가져와요.",
-      "durationSeconds": 26.88,
+      "bytes": 697638,
+      "capturedSceneSHA256": "451fbc588992a7108a785d18ed9e870d93037e199a5e0cff1f6ae0a33fbda076",
+      "description": "포인터가 있는 화면에서 임시 공간을 불러 보세요. 방금 적은 할 일도 함께 옮겨와요.",
+      "durationSeconds": 26.83,
+      "height": 768,
       "locale": "ko",
       "maxMB": 24,
       "maxSeconds": 45,
       "poster": "scratchpad.jpg",
-      "posterCaptionIndex": 2,
+      "posterSeconds": 3.4,
       "presentation": "dual",
       "relatedSettings": [
         {
@@ -487,23 +1038,57 @@
         }
       ],
       "scene": "scratchpad",
-      "sceneSHA256": "819a326e14a8efbb9a6300387bdc2ad016a1aaf01d2294b2512e5e10f0e43753",
+      "sceneSHA256": "5d418e2dacab892991f90f533515670081b52827264ee153c13a112badc7f58d",
       "section": "borrow",
-      "sha256": "22c1e5ea0daf9080d1b1f25b45ce1d101f46b7a6058960a7dd7f1bc74562847d",
-      "sourceSHA256": "1c784fbcbef4ecb6dcdf27196e8b22c2b08520b335c7c2394add8c820f7642fe",
-      "tatamiVersion": "1.15.0",
-      "title": "다시 꺼내 쓰는 임시 공간",
-      "video": "scratchpad.mp4"
+      "sha256": "7bc634701bf45190539c1bd7969d42d00224a3b4c45537a8941ada8360a878fc",
+      "sourceSHA256": "36ac19e0541e969a11299711989c01ee4f457888928b734649ef627b6ac77a98",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - n"
+          ],
+          "start": 0.14,
+          "text": "옆 화면에서도 같은 체크리스트를 볼 수 있을까요?"
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 2.54,
+          "text": "임시 공간을 열어 할 일을 하나 적어 둬요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - n"
+          ],
+          "start": 5.75,
+          "text": "다른 화면에 포인터를 옮기고 같은 단축키를 누르세요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - n",
+            "ctrl + alt + cmd - /"
+          ],
+          "start": 13.26,
+          "text": "메모가 옆 화면으로 옮겨 가고, 첫 화면은 다시 넓어져요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "두 화면에서 메모 하나 쓰기",
+      "video": "scratchpad.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1081446,
-      "capturedSceneSHA256": "e3ab8eb90ce5dee9d75194040bbb86259d6e66c3b92681422167b81034a88f8b",
-      "description": "왼쪽이나 아래로 작업 공간을 빌려와요. 경계를 넘어 포커스를 옮긴 뒤 해당 작업 공간으로 전환해요.",
-      "durationSeconds": 17.23,
+      "bytes": 1501344,
+      "capturedSceneSHA256": "8e57aa215c9a8d1f97c26d339547dbbdd3ef8955427baf703b0f63474e36640c",
+      "description": "채팅을 왼쪽이나 아래에 붙여 두세요. 대화에 집중할 땐 채팅 작업 공간으로 전환하면 돼요.",
+      "durationSeconds": 18.2,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 30,
       "poster": "borrow-placement.jpg",
+      "posterSeconds": 3.9,
       "relatedSettings": [
         {
           "anchor": "settingsswitching",
@@ -515,23 +1100,59 @@
         }
       ],
       "scene": "borrow-placement",
-      "sceneSHA256": "840063caa560be77899d545af4fd07abab84ad9dac5f00abfa47c11251d2f698",
+      "sceneSHA256": "8e57aa215c9a8d1f97c26d339547dbbdd3ef8955427baf703b0f63474e36640c",
       "section": "borrow",
-      "sha256": "4b553775d4b8b9c33c47697bbe5e1446406c6329b7aad9ce8c64a4fb13f087da",
-      "sourceSHA256": "13cfc315140d32058d89d237b804ed2cd5f987c23c823b8c716b48d77a96d45f",
-      "tatamiVersion": "1.13.0",
-      "title": "위치와 작업 맥락 고르기",
-      "video": "borrow-placement.mp4"
+      "sha256": "b199a4eaacec22dba86934f96e8dddb2306776acfb59bcdeebda1c7cfee99a33",
+      "sourceSHA256": "ec20644ccb0b55b8af800ca01601e09521b549bbc513d86caf3b7ab81e5513a8",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3"
+          ],
+          "start": 0.07,
+          "text": "채팅을 어느 쪽에 두는 게 편할까요?"
+        },
+        {
+          "shortcuts": [
+            "left",
+            "ctrl + alt + cmd - /"
+          ],
+          "start": 2.15,
+          "text": "‘물어보기’로 설정했다면 단축키에 이어 왼쪽 방향키를 눌러 보세요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3",
+            "down"
+          ],
+          "start": 6.81,
+          "text": "이번엔 아래에 놓아 봐요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3",
+            "ctrl + alt + shift - \\"
+          ],
+          "start": 11.33,
+          "text": "채팅으로 전환해 넓게 보고 다시 돌아와요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "빌려올 위치 고르기",
+      "video": "borrow-placement.mp4",
+      "width": 1920
     },
     {
-      "bytes": 879828,
-      "capturedSceneSHA256": "006ae9a238fbfc511f918605d5c37c2aa581adadf19e7bc8cdb54f8728c5a3b3",
-      "description": "메모를 항상 위에 두거나 타일링에 포함하고 실제 버튼과 입력창을 사용해요.",
-      "durationSeconds": 27.87,
+      "bytes": 1217791,
+      "capturedSceneSHA256": "8c01acb398e0612441de42da2eb3093a49060ba4941a8583270b37a7c27caada",
+      "description": "포스터 위에 체크리스트를 띄워 두고 쓰다가, 필요하면 타일로 바꿔 넓게 써 보세요.",
+      "durationSeconds": 28.27,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 32,
       "poster": "floating.jpg",
+      "posterSeconds": 1.15,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -543,23 +1164,54 @@
         }
       ],
       "scene": "floating",
-      "sceneSHA256": "006ae9a238fbfc511f918605d5c37c2aa581adadf19e7bc8cdb54f8728c5a3b3",
+      "sceneSHA256": "8c01acb398e0612441de42da2eb3093a49060ba4941a8583270b37a7c27caada",
       "section": "floating",
-      "sha256": "1c09f5342756eaa97dcba73b517bbaa37db559c1522f8d7bbc39e0fb1bbb33e7",
-      "sourceSHA256": "b15e9bd6636111734fc7b8161af44a594b0a9aece6f310b67536fef14d4f1ae6",
-      "tatamiVersion": "1.14.0",
-      "title": "작업 공간 위에 메모 두기",
-      "video": "floating.mp4"
+      "sha256": "e4d7bb915de7054fbe8fc3fa65e03db85e6f2a95d45b49c2a04eb6432d4d8e70",
+      "sourceSHA256": "fda8be5fdd928e6f1799573330dfbb8db108a042930a38545879c91b640b6649",
+      "steps": [
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 0.06,
+          "text": "체크리스트를 보면서 작업하려면?"
+        },
+        {
+          "shortcuts": [
+            "alt + cmd - return"
+          ],
+          "start": 4.64,
+          "text": "‘타일링’으로 바꾸면 체크리스트가 한 칸을 차지해요."
+        },
+        {
+          "shortcuts": [
+            "alt + cmd - return"
+          ],
+          "start": 10.48,
+          "text": "다시 ‘항상 위’로 바꾸고 원하는 곳에 놓으세요."
+        },
+        {
+          "shortcuts": [],
+          "start": 24.29,
+          "text": "포스터를 클릭해도 체크리스트는 계속 보여요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "체크리스트를 항상 위에",
+      "video": "floating.mp4",
+      "width": 1920
     },
     {
-      "bytes": 581638,
-      "capturedSceneSHA256": "51845d601a1380e546a98b95f2966dabc1c39dc6b3dec19bdf9dbcaf54df1fd2",
-      "description": "공용 앱을 항상 위로 두면 어느 작업 공간에서도 보여요.",
-      "durationSeconds": 13.47,
+      "bytes": 1040367,
+      "capturedSceneSHA256": "513f6b5820ecf5c4d8e7f63652c139868689ff5ac94b3996a9bd8a89ff9bb7f0",
+      "description": "상태 창을 공용 앱으로 지정하고 항상 위에 두면 작업을 바꾸거나 창을 확대해도 보여요.",
+      "durationSeconds": 13.7,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 28,
       "poster": "shared.jpg",
+      "posterSeconds": 4.8,
       "relatedSettings": [
         {
           "anchor": "sharedapps",
@@ -571,23 +1223,49 @@
         }
       ],
       "scene": "shared",
-      "sceneSHA256": "abbc1586337d18ac5ae09486aece459c26a6e7681f512fca195c2830bd5c586a",
+      "sceneSHA256": "513f6b5820ecf5c4d8e7f63652c139868689ff5ac94b3996a9bd8a89ff9bb7f0",
       "section": "floating",
-      "sha256": "af52bb1f1b12f0518a775ea88f51b4870b0ead83e0ae5cc498317e95a565a2c3",
-      "sourceSHA256": "afb6a3bce7c6f31e51452d5efdc0a523798e714b722a18877dbccf7bfe8406a3",
-      "tatamiVersion": "1.13.0",
-      "title": "여러 작업에서 같은 상태 창 보기",
-      "video": "shared.mp4"
+      "sha256": "cff98d3927cc6fa7ec323eb2a08c72cef826a90a771af926f9f75772bca4f5e2",
+      "sourceSHA256": "de100895b3c0194d26b7b200da54a82e5affd469b5018bffc1e9c3c3eb6f3b49",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.07,
+          "text": "작업을 바꿔도 상태 창을 계속 보려면?"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 2"
+          ],
+          "start": 2.34,
+          "text": "검토 화면으로 전환해도 공용 앱은 남아요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - return",
+            "ctrl + alt - return",
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 5.58,
+          "text": "‘항상 위’로 두면 다른 창을 확대해도 보여요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "상태 창을 여러 공간에서 보기",
+      "video": "shared.mp4",
+      "width": 1920
     },
     {
-      "bytes": 725441,
-      "capturedSceneSHA256": "12194b934ea74260d44b512790b1cb5ec1f4b9ea4a518c7f3a5bf4cfe2982e70",
-      "description": "공용 앱을 일반 창으로 두면 작업을 바꿔도 위치와 크기가 유지돼요.",
-      "durationSeconds": 17.6,
+      "bytes": 825904,
+      "capturedSceneSHA256": "41771b282c21b1ddc48900f1e88d70ab4b32f18bc14caa3e8c03f79355dad5be",
+      "description": "공용 창은 위치와 크기가 그대로 유지돼요. 다른 창에 가리면 창 전환 목록에서 골라 다시 앞으로 가져올 수 있어요.",
+      "durationSeconds": 18.47,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 27,
       "poster": "unmanaged.jpg",
+      "posterCaptionIndex": 1,
       "relatedSettings": [
         {
           "anchor": "sharedapps",
@@ -595,27 +1273,53 @@
         }
       ],
       "scene": "unmanaged",
-      "sceneSHA256": "f48a35659645efed2a3296ced9d70e51d22f3774a3262649435d1af3b5afc174",
+      "sceneSHA256": "41771b282c21b1ddc48900f1e88d70ab4b32f18bc14caa3e8c03f79355dad5be",
       "section": "floating",
       "seedOptions": [
         "--pulse",
         "unmanaged"
       ],
-      "sha256": "0be8f056656036e45241e159ca16c3bd4ca3c5bf456933002196e937ebf51a3b",
-      "sourceSHA256": "f67b25c891533fbf52f210869ea9a3f335d1578cb8dc12dffba4124ab1411f6d",
-      "tatamiVersion": "1.13.0",
-      "title": "놓아둔 자리에 창 유지하기",
-      "video": "unmanaged.mp4"
+      "sha256": "0075f854e0363e07dc027c6a9bf96b34668d257d7d1168866076497898839ced",
+      "sourceSHA256": "3ca2bf384836123380cdd8f0cc468374820dff982843e36105fc866db3561884",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.16,
+          "text": "이 창만은 내가 놓은 자리에 두려면?"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3"
+          ],
+          "start": 4.45,
+          "text": "‘그대로 두기’는 창을 옮기거나 크기를 바꾸지 않아요."
+        },
+        {
+          "shortcuts": [
+            "alt - tab",
+            "ctrl + alt + shift - 4",
+            "alt - tab"
+          ],
+          "start": 7.97,
+          "text": "가려진 공용 창을 창 전환 목록에서 다시 선택해요."
+        }
+      ],
+      "tatamiVersion": "1.17.1",
+      "title": "창 위치 그대로 두기",
+      "video": "unmanaged.mp4",
+      "width": 1920
     },
     {
-      "bytes": 544334,
-      "capturedSceneSHA256": "17917256ee611f6e5e6cd9e12caf065acd640617616faa17a568baba744a0e7a",
-      "description": "실제 작업 공간 목록을 확인한 뒤 활성화·균등 배치·빌려오기를 묶은 스크립트를 실행해요.",
-      "durationSeconds": 12.8,
+      "bytes": 683978,
+      "capturedSceneSHA256": "8529f8ba7a6738676c3aaa5cd8c1b0f9b13c4696e7f8c784cc113e1da161bbf9",
+      "description": "Tatami CLI로 목록을 확인한 뒤 스크립트 하나로 디자인 작업 공간을 열고, 창 크기를 맞추고, 메모를 빌려와요.",
+      "durationSeconds": 13.93,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 34,
       "poster": "cli.jpg",
+      "posterSeconds": 5.4,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -627,23 +1331,47 @@
         }
       ],
       "scene": "cli",
-      "sceneSHA256": "786e0249c9996dbf782f1e6628cf668bd50c36c1ab47fe54efcfe7a2fc984e23",
+      "sceneSHA256": "8529f8ba7a6738676c3aaa5cd8c1b0f9b13c4696e7f8c784cc113e1da161bbf9",
       "section": "automation",
-      "sha256": "9a3ab6101f0ea2a7384b3f2f5f2c207ea695c7267431d5cebec633bab1cfb2c7",
-      "sourceSHA256": "e61bf5287a3c5594619c8d1d0bb1ed717d4b931ac9ebdb997c156fab2680ce31",
-      "tatamiVersion": "1.13.0",
-      "title": "CLI로 집중할 환경 준비하기",
-      "video": "cli.mp4"
+      "sha256": "d2db8b7b35998f947d3ab51a19dfd5e7b8525cdcf8e2fa8de0104d3e6e31b73f",
+      "sourceSHA256": "212b6c9947f965d45d76a9f764aea745c7bd6f778f5488a25a59fd06bf3dce6f",
+      "steps": [
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 0.11,
+          "text": "아침마다 실행하는 스크립트에 창 배치까지 넣으려면?"
+        },
+        {
+          "shortcuts": [],
+          "start": 4.63,
+          "text": "먼저 Tatami CLI로 작업 공간 목록을 확인해요."
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 6.67,
+          "text": "준비한 스크립트로 디자인을 열고 창 크기를 맞춘 뒤 메모를 빌려와요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "터미널에서 작업 시작하기",
+      "video": "cli.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1132630,
-      "capturedSceneSHA256": "0ab5c1caf11c1905adc0346d7f175e9b532c06c60ef4c72e38127248bc4a5e66",
-      "description": "작업 공간이 바뀌면 훅으로 외부 도구에 알려요.",
-      "durationSeconds": 17.93,
+      "bytes": 1752573,
+      "capturedSceneSHA256": "9c61f66728fb1616b5dd6a2bed77d2ee4616cedbccd88a7055b83bcfd65171d9",
+      "description": "작업 공간을 바꾸거나 창을 확대할 때 상태 창에 어떤 이벤트가 들어오는지 보세요.",
+      "durationSeconds": 18.47,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 30,
       "poster": "hooks.jpg",
+      "posterSeconds": 5.2,
       "relatedSettings": [
         {
           "anchor": "hooks",
@@ -651,23 +1379,52 @@
         }
       ],
       "scene": "hooks",
-      "sceneSHA256": "b29f86c7673f6c69abea2e6b4bfd56cc9f450c0019d93fe7c6b7c3d4c77aa4b1",
+      "sceneSHA256": "9c61f66728fb1616b5dd6a2bed77d2ee4616cedbccd88a7055b83bcfd65171d9",
       "section": "automation",
-      "sha256": "5be88aaf186f06a6536d56fe7d0f47affe37f8d85957a0826d517cb7571bbf50",
-      "sourceSHA256": "f648ad1f166e8b420774d9861a928c952749d1b0d3d5d094cc73f759f14082c7",
-      "tatamiVersion": "1.13.0",
-      "title": "작업 공간 변경을 다른 도구에 연결하기",
-      "video": "hooks.mp4"
+      "sha256": "e935ef3185dcc476253ce4ccceb48e2d82f70ee45440c3ab2344a0fde280ac9c",
+      "sourceSHA256": "45e06ae67b059656f74a022ead1e797a2ab2bfcf94be15c5f3e5f60b4feb39e8",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3"
+          ],
+          "start": 0.15,
+          "text": "지금 작업 공간 이름을 내 상태 막대에 표시하려면?"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 2.65,
+          "text": "작업 공간을 바꾸면 훅이 새 이름을 상태 창에 전달해요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - return",
+            "ctrl + alt - return",
+            "ctrl + alt + cmd - n",
+            "ctrl + alt + cmd - /"
+          ],
+          "start": 6.43,
+          "text": "창 확대나 빌려오기 알림도 훅으로 받을 수 있어요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "작업 전환을 훅으로 받기",
+      "video": "hooks.mp4",
+      "width": 1920
     },
     {
-      "bytes": 604295,
-      "capturedSceneSHA256": "7dbf27a3e836b9d0059b19de0f81ce90381fbdbdac344e1023f2a9787feae18a",
-      "description": "실행 중에 TOML 파일을 수정해 창 사이 간격을 바꿔요.",
-      "durationSeconds": 19.03,
+      "bytes": 632612,
+      "capturedSceneSHA256": "831d45aa02fa4a69ce7267a22b345795c9c4946afdbdb220fab625fcf1ed7cce",
+      "description": "스크립트로 config.toml의 gapInner를 바꿔서 창 사이 간격을 비교해 보세요.",
+      "durationSeconds": 12.53,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 33,
       "poster": "configuration.jpg",
+      "posterSeconds": 5.17,
       "relatedSettings": [
         {
           "anchor": "settingslayout",
@@ -679,23 +1436,47 @@
         }
       ],
       "scene": "configuration",
-      "sceneSHA256": "9bbd5f3e739a83668ae9961306ce852f8089118ed37687b51cb708f12ab102b2",
+      "sceneSHA256": "831d45aa02fa4a69ce7267a22b345795c9c4946afdbdb220fab625fcf1ed7cce",
       "section": "automation",
-      "sha256": "1e4deb520a791eacb06bd1ce990cd339142fa8cef09eaf8790f166adafadb092",
-      "sourceSHA256": "ee9407c5e9eedaf9f54d4a9c8ffb52b2c9bfc0d4f7cf48285a7eee7ce9c3d11d",
-      "tatamiVersion": "1.13.0",
-      "title": "TOML을 수정하고 바로 확인하기",
-      "video": "configuration.mp4"
+      "sha256": "a379d98c5237a0da3922851c3ba64b00e107d3ca41ac60a2717e61e939fff649",
+      "sourceSHA256": "4c3ae9ad0c685e500d0c8c2486e87a2bd360632c8fbdf8910530850a0689c549",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.06,
+          "text": "TOML을 고칠 때마다 다시 실행해야 할까요?"
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 2.84,
+          "text": "창 사이 간격을 32로 넓혀 봐요."
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 6.24,
+          "text": "Tatami를 켜 둔 채 다시 10으로 줄여요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "config.toml 직접 편집",
+      "video": "configuration.mp4",
+      "width": 1920
     },
     {
-      "bytes": 461182,
-      "capturedSceneSHA256": "699de003887207230f7d004237ecc1e5481e596fb59f59b38f03b5795b8149f8",
-      "description": "디자인과 참고 자료를 다른 화면에 두고, 단축키 하나로 작업 공간 체인을 전환해요.",
-      "durationSeconds": 15.03,
+      "bytes": 704001,
+      "capturedSceneSHA256": "6486ffb443bbdd717beb23b19448a720e682361b733422e50118443404a81d4a",
+      "description": "함께 쓰는 작업 공간을 체인으로 묶어 두세요. 포커스만 오가거나 두 화면을 함께 바꿀 수 있어요.",
+      "durationSeconds": 15.33,
+      "height": 768,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 34,
       "poster": "desk.jpg",
+      "posterSeconds": 4.9,
       "presentation": "dual",
       "relatedSettings": [
         {
@@ -708,23 +1489,55 @@
         }
       ],
       "scene": "desk",
-      "sceneSHA256": "9c39720401524ee87db4722944e57ead0ef4c8997c71d5b9c83d121d3db3f78e",
+      "sceneSHA256": "73f93b6777c1d7acecc05f34a285aef7addd96a225e7b7093693b904e066b04d",
       "section": "profiles",
-      "sha256": "7c8dbca8df6c95ad0616b5ec3943dba53df3cf4652052f90ad21f84ebfb6e68c",
-      "sourceSHA256": "df8aa35c4a241303282a3199cdb4f5b00935ec3dfb94da022a856a2fdd19f8f0",
-      "tatamiVersion": "1.13.0",
-      "title": "두 화면으로 이어지는 작업",
-      "video": "desk.mp4"
+      "sha256": "b9029e7bf070236df0d9af48a425522b50be8177157e414840b1c4d9ee49b0e9",
+      "sourceSHA256": "37b6d1b6d59ae81b58140d1e9a7fca9519d895dd5962b121ece986a2ce457ec2",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.18,
+          "text": "단축키 하나로 두 화면을 함께 바꾸려면?"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - right",
+            "ctrl + alt + shift - left"
+          ],
+          "start": 2.14,
+          "text": "먼저 포스터와 노트 사이에서 포커스만 옮겨요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 2"
+          ],
+          "start": 7.28,
+          "text": "검토 화면을 열면 연결해 둔 채팅이 옆 화면에 떠요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 11.2,
+          "text": "단축키 한 번으로 두 화면이 원래대로 돌아와요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "두 화면을 한 번에 전환",
+      "video": "desk.mp4",
+      "width": 1920
     },
     {
-      "bytes": 329345,
-      "capturedSceneSHA256": "c30fef90ba640a948821f01d2ff75f432d6a719462c6f77ed82f79859d88ac16",
-      "description": "두 번째 화면을 연결하면 Desk 프로필이 활성화돼요. 연결을 해제하면 Laptop 배치로 돌아와요.",
-      "durationSeconds": 8.13,
+      "bytes": 567974,
+      "capturedSceneSHA256": "f2126606653604645dc316283a2ea4f44ddd7c71fcbfe8ba569f5dd0747c31cc",
+      "description": "테스트용 Mac에 가상 디스플레이를 연결해요. 화면 수에 맞춰 프로필이 바뀌고, 분리하면 원래 배치로 돌아와요.",
+      "durationSeconds": 8.37,
+      "height": 768,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 36,
       "poster": "hotplug.jpg",
+      "posterSeconds": 3.52,
       "presentation": "dynamic-dual",
       "relatedSettings": [
         {
@@ -733,23 +1546,43 @@
         }
       ],
       "scene": "hotplug",
-      "sceneSHA256": "c30fef90ba640a948821f01d2ff75f432d6a719462c6f77ed82f79859d88ac16",
+      "sceneSHA256": "ad8f981742f401c838f744b46e925d9d4d5560890b9d9c4ac46c54063e218264",
       "section": "profiles",
-      "sha256": "281cc36b886986dea3138575d0ab54d29b103b7043f18bb325079090eed5ad33",
-      "sourceSHA256": "680008979fd9544590829c3f611634b3d191d441cf670b22b254e5d75ff77b2b",
-      "tatamiVersion": "1.13.0",
-      "title": "화면 구성에 맞춰 자동으로 바꾸기",
-      "video": "hotplug.mp4"
+      "sha256": "7951250002b68792312c99656305cc3d8e59c10e3c8f0c952cbb5c062d80c894",
+      "sourceSHA256": "f53ddde962942116f85334dfb550bc27e80f4886d716e61dd4f84a6b25677644",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.06,
+          "text": "모니터를 연결할 때마다 다시 정리해야 할까요?"
+        },
+        {
+          "shortcuts": [],
+          "start": 1.41,
+          "text": "화면이 두 개가 되면 책상용 프로필로 자동 전환해요."
+        },
+        {
+          "shortcuts": [],
+          "start": 4.79,
+          "text": "모니터를 분리하면 두 창이 다시 나란히 놓여요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "모니터 연결과 분리",
+      "video": "hotplug.mp4",
+      "width": 1920
     },
     {
-      "bytes": 612652,
-      "capturedSceneSHA256": "cf3265f2ba9e40bd71f682d08517516aac633484b0d754b37c5246e9e81eb21d",
-      "description": "작업 공간을 켜기 전에 저장된 창 배치를 편집해요.",
-      "durationSeconds": 15.5,
+      "bytes": 761998,
+      "capturedSceneSHA256": "00a9da9dadb140e610eacd7ebab992b20457f9c4e5e732b13bc450b818d387c8",
+      "description": "설정에서 저장한 배치를 돌리고 뒤집어 보세요. 작업 공간을 열면 편집한 대로 창이 놓여요.",
+      "durationSeconds": 11.13,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 35,
       "poster": "layout-editor.jpg",
+      "posterSeconds": 3.4,
       "relatedSettings": [
         {
           "anchor": "settingslayout",
@@ -761,26 +1594,116 @@
         }
       ],
       "scene": "layout-editor",
-      "sceneSHA256": "cf3265f2ba9e40bd71f682d08517516aac633484b0d754b37c5246e9e81eb21d",
+      "sceneSHA256": "00a9da9dadb140e610eacd7ebab992b20457f9c4e5e732b13bc450b818d387c8",
       "section": "tiling",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "67e6f4b0855f43bbf8ec073e3e2232715450260b22f5f352ced44887dc8680b8",
-      "sourceSHA256": "e337bcf5db41b34a229337a8f4f1de2ea8942dc1dabc1eb342dbe461231fb649",
-      "tatamiVersion": "1.16.1",
-      "title": "눈으로 보며 배치 정하기",
-      "video": "layout-editor.mp4"
+      "sha256": "7fe162464663b3c2a2675509152355c94a4f9515778c54d718783a7a3b6decfc",
+      "sourceSHA256": "4f5fed35009cde3f9f86897f0bde2c5b49fdbf3faa04a53ec4fe933a7a4f5c6d",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.03,
+          "text": "작업 공간을 열기 전에 배치를 바꾸려면?"
+        },
+        {
+          "shortcuts": [],
+          "start": 3.11,
+          "text": "미리보기를 돌린 뒤 위아래를 뒤집어요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 6.03,
+          "text": "작업 공간을 열면 포스터가 노트 위에 놓여요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "열기 전에 배치 편집",
+      "video": "layout-editor.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1102589,
-      "capturedSceneSHA256": "ccdbdac8598251d57b9714d06106c976d9a959950804ca04e4c6f409bb342588",
-      "description": "대화형 환영 미리보기로 흐름을 익히고, 내 앱으로 작업 공간을 만든 뒤 Mac에서 바로 실습해요.",
-      "durationSeconds": 19.47,
+      "bytes": 1901256,
+      "capturedSceneSHA256": "e50026abc4dc9cf4276b062d903ee57fe5256db1bd63354cf6ae03535756beed",
+      "description": "자주 쓰는 앱 세 개를 골라 두 공간을 만들어요. 글을 쓸 때는 자료를 옆에 두고, 디자인을 볼 때는 화면을 넓게 써요. 영상에서는 외부 AI 서비스에 연결하지 않고 Codex CLI가 로컬 테스트 서버에서 예시 답변을 받아요.",
+      "durationSeconds": 35.13,
+      "height": 1368,
+      "locale": "ko",
+      "maxMB": 14,
+      "maxSeconds": 39,
+      "poster": "ai-start.jpg",
+      "posterCaptionIndex": 1,
+      "relatedSettings": [
+        {
+          "anchor": "profiles-and-workspaces",
+          "key": "profiles.workspaces.apps"
+        }
+      ],
+      "scene": "ai-start",
+      "sceneSHA256": "e50026abc4dc9cf4276b062d903ee57fe5256db1bd63354cf6ae03535756beed",
+      "section": "guided-setup",
+      "seedOptions": [
+        "--starter-workspaces",
+        "--keep-window"
+      ],
+      "sha256": "44244dffb41062ddaa86dea8d5184a7af7b17b023daacaa32d15d4a9422aaea6",
+      "sourceSHA256": "51a162b3bb7eba4c6e0a039378cb25e90ce5085ef135f58be32414072c7aad44",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.06,
+          "text": "자주 쓰는 앱 세 개로 시작해 볼까요?"
+        },
+        {
+          "shortcuts": [],
+          "start": 4.66,
+          "text": "주로 하는 일에 맞춰 ‘글쓰기 · 리서치’를 골라요."
+        },
+        {
+          "shortcuts": [],
+          "start": 9.87,
+          "text": "Codex에 작업 공간 초안을 요청해요."
+        },
+        {
+          "shortcuts": [],
+          "start": 15.06,
+          "text": "원고 옆에 참고 자료를 놓아요."
+        },
+        {
+          "shortcuts": [],
+          "start": 16.7,
+          "text": "디자인은 별도 공간에서 넓게 봐요."
+        },
+        {
+          "shortcuts": [],
+          "start": 23.15,
+          "text": "초안을 적용해도 아직 창은 움직이지 않아요."
+        },
+        {
+          "shortcuts": [],
+          "start": 29.55,
+          "text": "실습에 동의하면 글쓰기에 쓸 창이 나란히 열려요."
+        }
+      ],
+      "tatamiVersion": "1.17.1",
+      "title": "내 AI 도구로 시작하기",
+      "video": "ai-start.mp4",
+      "width": 1920
+    },
+    {
+      "bytes": 1541502,
+      "capturedSceneSHA256": "3e6c8e2cbe762bb9b6cfe827d83ca8e5e186938dc5e3e8c7b65922ad7c2ca47b",
+      "description": "작업 공간을 옆에 잠깐 빌려오는 모습을 예시 창으로 살펴보세요. 실습에 동의하면 그때부터 내 창이 움직여요.",
+      "durationSeconds": 22.2,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 45,
       "poster": "guided-setup.jpg",
+      "posterSeconds": 4,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -792,26 +1715,116 @@
         }
       ],
       "scene": "guided-setup",
-      "sceneSHA256": "ccdbdac8598251d57b9714d06106c976d9a959950804ca04e4c6f409bb342588",
+      "sceneSHA256": "3e6c8e2cbe762bb9b6cfe827d83ca8e5e186938dc5e3e8c7b65922ad7c2ca47b",
       "section": "guided-setup",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "d4d787b8c6dd3512c9527c4e7320bf79a9f83d015f864dc55141c3747d72858a",
-      "sourceSHA256": "7e7d3223a430827d25d9822ee25107d2d8542bed8074f0915683afae22f9a535",
-      "tatamiVersion": "1.16.1",
-      "title": "직접 사용하며 익히기",
-      "video": "guided-setup.mp4"
+      "sha256": "2257f0550822ca087261336dfae367dbc4f7a3b48eeccfcc4b957ecd2a86640b",
+      "sourceSHA256": "8f02c594041387fbdee6cf44c32d6fb6be25b72d2d6757723a3472a60b537ba7",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.04,
+          "text": "내 창을 움직이지 않고 먼저 볼 수 있을까요?"
+        },
+        {
+          "shortcuts": [],
+          "start": 3.73,
+          "text": "미리보기에서는 예시 창만 움직여요."
+        },
+        {
+          "shortcuts": [],
+          "start": 6.37,
+          "text": "함께 쓸 앱이 잘 묶였는지 확인해요."
+        },
+        {
+          "shortcuts": [],
+          "start": 10.11,
+          "text": "동의하면 내 창으로 실습해요. 이때부터 바꾼 설정이 바로 저장돼요."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - s"
+          ],
+          "start": 16.59,
+          "text": "안내에 나온 단축키로 실제 창 배치를 바꿔 보세요."
+        }
+      ],
+      "tatamiVersion": "1.17.1",
+      "title": "예시 창으로 시작하기",
+      "video": "guided-setup.mp4",
+      "width": 1920
     },
     {
-      "bytes": 766187,
-      "capturedSceneSHA256": "c7018cc7002175f44036a0de9df93f2b82fa24f67fb170dcc9637b342d04190e",
-      "description": "설정을 검색하고 해당 항목으로 바로 이동해요.",
-      "durationSeconds": 18.08,
+      "bytes": 1357997,
+      "capturedSceneSHA256": "5fcb6152842a1daf22d2bce8b101087ed8cd1edaa1f512ff728334e86d7e8aca",
+      "description": "작업 공간마다 앱을 하나씩 넣어 보세요. 글을 쓸 때는 편집기를 넓게 쓰고, 시안을 볼 때는 검토용 공간으로 전환해요.",
+      "durationSeconds": 29.73,
+      "height": 1368,
+      "locale": "ko",
+      "maxMB": 14,
+      "maxSeconds": 34,
+      "poster": "first-workspaces.jpg",
+      "posterCaptionIndex": 3,
+      "relatedSettings": [
+        {
+          "anchor": "profiles-and-workspaces",
+          "key": "profiles.workspaces.apps"
+        }
+      ],
+      "scene": "first-workspaces",
+      "sceneSHA256": "5fcb6152842a1daf22d2bce8b101087ed8cd1edaa1f512ff728334e86d7e8aca",
+      "section": "guided-setup",
+      "seedOptions": [
+        "--starter-workspaces",
+        "--keep-window"
+      ],
+      "sha256": "da778f356741461b18abdf583baf2527e5372e8f3749c92bc1394a95d5c925ba",
+      "sourceSHA256": "788b8d2d5cfb1009bed2bc5d720f33c37a442607def5b6f3a404b082c1bc1243",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.06,
+          "text": "글을 쓸 때는 편집기만 크게 보고 싶다면?"
+        },
+        {
+          "shortcuts": [],
+          "start": 5.25,
+          "text": "Write에는 편집기를 넣어요."
+        },
+        {
+          "shortcuts": [],
+          "start": 8.91,
+          "text": "시안은 따로 볼 수 있게 Review에 넣을게요."
+        },
+        {
+          "shortcuts": [],
+          "start": 17.76,
+          "text": "두 공간에 앱이 하나씩 들어갔어요."
+        },
+        {
+          "shortcuts": [],
+          "start": 24.22,
+          "text": "실습에 동의하면 선택한 앱의 창을 배치해요."
+        }
+      ],
+      "tatamiVersion": "1.17.1",
+      "title": "작업 공간 두 개 직접 만들기",
+      "video": "first-workspaces.mp4",
+      "width": 1920
+    },
+    {
+      "bytes": 536188,
+      "capturedSceneSHA256": "e0d5e24767fc4417e8acdf541f0bb0729f0ec4d805f00f30855b41c19d461c52",
+      "description": "MFF 같은 약어나 작업 공간 동작을 검색하고 해당 설정으로 바로 이동해요.",
+      "durationSeconds": 12.3,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 20,
       "maxSeconds": 30,
       "poster": "settings-search.jpg",
+      "posterSeconds": 2.6,
       "relatedSettings": [
         {
           "anchor": "settingsfocus",
@@ -819,26 +1832,51 @@
         }
       ],
       "scene": "settings-search",
-      "sceneSHA256": "c7018cc7002175f44036a0de9df93f2b82fa24f67fb170dcc9637b342d04190e",
+      "sceneSHA256": "e0d5e24767fc4417e8acdf541f0bb0729f0ec4d805f00f30855b41c19d461c52",
       "section": "guided-setup",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "e258149a46167f19406c106a142a81823e348c565b7e65fc930e7821104c2d26",
-      "sourceSHA256": "39992195d1023f4672f62bb8230d33916ab43f51510fae75aa5203190526d5c5",
-      "tatamiVersion": "1.15.0",
-      "title": "필요한 설정을 찾아요",
-      "video": "settings-search.mp4"
+      "sha256": "dabd52b589e09662cb1ef34cbc875fc4660aba06e14be69edf4369cca9ba2baf",
+      "sourceSHA256": "a0dcfe7fd275dc7d376fa8b54ccd811b541db8e569cb2ccb4b1f3880b6ab5d88",
+      "steps": [
+        {
+          "shortcuts": [
+            "cmd - f"
+          ],
+          "start": 0.07,
+          "text": "바꾸려는 단축키가 어디 있는지 모르겠다면?"
+        },
+        {
+          "shortcuts": [],
+          "start": 1.88,
+          "text": "MFF로 검색하면 포커스를 따라가는 마우스 설정이 나와요."
+        },
+        {
+          "shortcuts": [
+            "cmd - f",
+            "cmd - a"
+          ],
+          "start": 4.76,
+          "text": "검색 결과를 누르면 해당 단축키로 바로 이동해요."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "설정 바로 찾기",
+      "video": "settings-search.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1013453,
-      "capturedSceneSHA256": "d960ef1739af7ea4ce140d85a2a1f84ffc84ae9027e34d159eef0334759d193a",
-      "description": "스택 그룹과 임시 공간이 담긴 AI 제안을 검증하고, 실제 화면은 건드리지 않은 채 초안에만 반영해요.",
-      "durationSeconds": 18.9,
+      "bytes": 1605013,
+      "capturedSceneSHA256": "d776a24e441ebcc7c89d6641cefcb862faadf0ffd0d693f149211d2b780694d9",
+      "description": "작업 내용을 설명해 둔 대화에서 이어갈 수 있도록 프롬프트를 복사해요. 영상에서는 외부에 보내지 않고 예시 답변을 붙여 넣어 스택 그룹과 임시 공간을 확인해요.",
+      "durationSeconds": 31.1,
+      "height": 1368,
       "locale": "ko",
       "maxMB": 16,
       "maxSeconds": 32,
       "poster": "ai-draft.jpg",
+      "posterCaptionIndex": 4,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -850,16 +1888,54 @@
         }
       ],
       "scene": "ai-draft",
-      "sceneSHA256": "d960ef1739af7ea4ce140d85a2a1f84ffc84ae9027e34d159eef0334759d193a",
+      "sceneSHA256": "d776a24e441ebcc7c89d6641cefcb862faadf0ffd0d693f149211d2b780694d9",
       "section": "guided-setup",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "7e1f6142ba299cca22b2ac8f5cb4fad0f6baa0cb870bf449ecbd693ba13b1185",
-      "sourceSHA256": "12617bd26cdc892f8cad7ffd5a8098a148c0d9c9840ac1faedd8d1515676acd8",
-      "tatamiVersion": "1.15.2",
-      "title": "제안받은 구성 검토하기",
-      "video": "ai-draft.mp4"
+      "sha256": "a250aa42d217009c07401f67199807b50da04773a0cdec0490fd5f4684def6f3",
+      "sourceSHA256": "ccbd4d63f52ebae025df29333bccea84ffe385cefe7cdc3628c9ee16b7fd0c49",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.06,
+          "text": "이미 AI와 이 작업을 의논하고 있다면?"
+        },
+        {
+          "shortcuts": [],
+          "start": 7.69,
+          "text": "주로 쓰는 창을 넓게 보고 싶다고 알려 줘요."
+        },
+        {
+          "shortcuts": [],
+          "start": 11.74,
+          "text": "그 대화에 붙여 넣을 프롬프트를 복사해요."
+        },
+        {
+          "shortcuts": [],
+          "start": 16.56,
+          "text": "예시로 준비한 JSON 응답을 붙여 넣어요."
+        },
+        {
+          "shortcuts": [],
+          "start": 19.31,
+          "text": "작업 공간과 스택 그룹, 임시 공간을 확인해요."
+        },
+        {
+          "shortcuts": [],
+          "start": 23.45,
+          "text": "초안을 바꾸기 전에 한 번 더 확인해요."
+        },
+        {
+          "shortcuts": [],
+          "start": 28.57,
+          "text": "초안만 바뀌고 지금 쓰는 창은 그대로예요."
+        }
+      ],
+      "tatamiVersion": "1.17.1",
+      "title": "쓰던 AI 대화에서 제안받기",
+      "video": "ai-draft.mp4",
+      "width": 1920
     }
   ],
   "locale": "ko",

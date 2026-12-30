@@ -1,121 +1,144 @@
 {
-  "name": "profiles",
-  "title": "切換整套設定",
-  "summary": "切換設定組合會更換整套工作空間設定。",
-  "requires": {
-    "displays": 1
-  },
-  "setup": [
-    {
-      "kind": "clearOverlay"
-    },
-    {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Editor"
-    },
-    {
-      "kind": "cli",
-      "args": [
-        "layout",
-        "balance"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "設定組合"
-    },
-    {
-      "kind": "caption",
-      "text": "切換設定組合會更換整套工作空間設定。"
-    },
-    {
-      "kind": "saveLayout",
-      "text": "home"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift + cmd - 2"
-    },
-    {
-      "kind": "waitProfile",
-      "profile": "Desk"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1700
-    },
-    {
-      "kind": "caption",
-      "text": "每個設定組合都會恢復各自儲存的視窗排列。"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift + cmd - 1"
-    },
-    {
-      "kind": "waitProfile",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "assertLayout",
-      "text": "home"
-    },
-    {
-      "kind": "beat",
-      "ms": 1900
-    }
-  ],
-  "openingApps": [
+  "name" : "profiles",
+  "openingApps" : [
     "Editor",
     "Docs"
-  ]
+  ],
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Desk",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectFront"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Editor",
+      "kind" : "activateApp"
+    },
+    {
+      "args" : [
+        "layout",
+        "balance"
+      ],
+      "kind" : "cli"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "設定組合"
+    },
+    {
+      "kind" : "caption",
+      "text" : "坐回辦公桌，想換一組視窗排列？"
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 410
+    },
+    {
+      "chord" : "ctrl + alt + shift + cmd - 2",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitProfile",
+      "profile" : "Desk"
+    },
+    {
+      "apps" : [
+        "Canvas"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectFront"
+    },
+    {
+      "kind" : "caption",
+      "text" : "切換到辦公桌的設定組合，一次叫出整組工作空間。"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2030
+    },
+    {
+      "kind" : "caption",
+      "text" : "切回筆電的設定組合，恢復剛才的排列。"
+    },
+    {
+      "chord" : "ctrl + alt + shift + cmd - 1",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitProfile",
+      "profile" : "Laptop"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "home"
+    },
+    {
+      "app" : "Editor",
+      "kind" : "expectFront"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1900
+    }
+  ],
+  "summary" : "為筆電和辦公桌各準備一組工作空間，用快速鍵切換。",
+  "title" : "切換設定組合"
 }

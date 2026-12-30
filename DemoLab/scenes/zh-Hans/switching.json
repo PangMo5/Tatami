@@ -1,130 +1,135 @@
 {
-  "name": "switching",
-  "title": "选择需要的窗口",
-  "summary": "按住切换快捷键查看当前窗口，轻按即可快速返回。",
-  "requires": {
-    "displays": 1
-  },
-  "setup": [
-    {
-      "kind": "clearOverlay"
-    },
-    {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "cli",
-      "args": [
-        "layout",
-        "balance"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    },
-    {
-      "kind": "appWindows",
-      "app": "Docs",
-      "count": 2
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "beat",
-      "ms": 600
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "窗口切换"
-    },
-    {
-      "kind": "caption",
-      "text": "按住快捷键，选择当前工作区中的窗口。"
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "hold",
-      "modifiers": "alt",
-      "keys": [
-        "tab"
-      ],
-      "gapMs": 900,
-      "releaseAfterMs": 1600
-    },
-    {
-      "kind": "beat",
-      "ms": 800
-    },
-    {
-      "kind": "caption",
-      "text": "轻按快捷键，返回上一个使用的窗口。"
-    },
-    {
-      "kind": "key",
-      "chord": "alt - tab"
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "key",
-      "chord": "alt - tab"
-    },
-    {
-      "kind": "beat",
-      "ms": 1500
-    }
-  ],
-  "openingApps": [
+  "name" : "switching",
+  "openingApps" : [
     "Canvas",
     "Docs",
     "Docs"
-  ]
+  ],
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "args" : [
+        "layout",
+        "balance"
+      ],
+      "kind" : "cli"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    },
+    {
+      "app" : "Docs",
+      "count" : 2,
+      "kind" : "appWindows"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 600
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "窗口切换"
+    },
+    {
+      "kind" : "caption",
+      "text" : "窗口切换列表太长？"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 320
+    },
+    {
+      "gapMs" : 1070,
+      "keys" : [
+        "tab",
+        "tab"
+      ],
+      "kind" : "hold",
+      "modifiers" : "alt",
+      "releaseAfterMs" : 1600
+    },
+    {
+      "kind" : "caption",
+      "text" : "按住快捷键，只查看当前工作区的窗口。"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1230
+    },
+    {
+      "kind" : "caption",
+      "text" : "轻按即可在最近使用的两个窗口之间切换。"
+    },
+    {
+      "chord" : "alt - tab",
+      "kind" : "key"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1000
+    },
+    {
+      "chord" : "alt - tab",
+      "kind" : "key"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1500
+    }
+  ],
+  "summary" : "同一个应用打开了多份文档，也能直接选中想要的窗口。",
+  "title" : "只切换当前任务的窗口"
 }

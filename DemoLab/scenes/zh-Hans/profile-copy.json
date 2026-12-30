@@ -1,74 +1,90 @@
 {
-  "name": "profile-copy",
-  "title": "复用现有配置",
-  "summary": "在设置窗口中复制配置方案，并检查要包含的工作区。",
-  "requires": {
-    "displays": 1
+  "name" : "profile-copy",
+  "requires" : {
+    "displays" : 1
   },
-  "setup": [
+  "setup" : [
     {
-      "kind": "clearOverlay"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "prepareSettings"
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "text:Laptop"
+      "kind" : "prepareSettings"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "text:Laptop",
+      "kind" : "click"
     }
   ],
-  "steps": [
+  "steps" : [
     {
-      "kind": "chapter",
-      "text": "复用现有配置"
+      "kind" : "chapter",
+      "text" : "创建副本"
     },
     {
-      "kind": "caption",
-      "text": "右键单击配置方案，选择复制。"
+      "kind" : "caption",
+      "text" : "想试试新设置，又想保留现在这套？"
     },
     {
-      "kind": "beat",
-      "ms": 1400
+      "kind" : "beat",
+      "ms" : 240
     },
     {
-      "kind": "rightClick",
-      "app": "Tatami",
-      "identifier": "text:Laptop"
+      "app" : "Tatami",
+      "identifier" : "text:Laptop",
+      "kind" : "rightClick"
     },
     {
-      "kind": "beat",
-      "ms": 1100
+      "kind" : "beat",
+      "ms" : 680
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "title:复制"
+      "kind" : "caption",
+      "text" : "右键点按配置方案，选择“复制”。"
     },
     {
-      "kind": "caption",
-      "text": "选择要复制的工作区和设置。"
+      "app" : "Tatami",
+      "identifier" : "title:复制",
+      "kind" : "click"
     },
     {
-      "kind": "beat",
-      "ms": 2600
+      "kind" : "beat",
+      "ms" : 1410
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "button:复制"
+      "kind" : "caption",
+      "text" : "选择要保留的工作区和设置。"
     },
     {
-      "kind": "expectProfileCount",
-      "count": 3
+      "kind" : "beat",
+      "ms" : 2600
     },
     {
-      "kind": "caption",
-      "text": "新配置方案可以独立于原方案进行编辑。"
+      "app" : "Tatami",
+      "identifier" : "button:复制",
+      "kind" : "click"
     },
     {
-      "kind": "beat",
-      "ms": 2300
+      "count" : 3,
+      "kind" : "expectProfileCount"
+    },
+    {
+      "kind" : "caption",
+      "text" : "现在可以单独编辑副本。"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2300
     }
-  ]
+  ],
+  "summary" : "从现有配置方案中挑选需要的内容，在副本上尝试新设置。",
+  "title" : "复制配置方案"
 }

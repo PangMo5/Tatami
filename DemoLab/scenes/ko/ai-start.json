@@ -1,0 +1,368 @@
+{
+  "exampleRecommendation" : {
+    "workspaces" : [
+      {
+        "bundleIdentifiers" : [
+          "dev.PangMo5.DemoLab.Editor",
+          "dev.PangMo5.DemoLab.Docs"
+        ],
+        "kind" : "workspace",
+        "name" : "글쓰기",
+        "symbolIconName" : "doc.text"
+      },
+      {
+        "bundleIdentifiers" : [
+          "dev.PangMo5.DemoLab.Canvas"
+        ],
+        "kind" : "workspace",
+        "name" : "디자인 검토",
+        "symbolIconName" : "paintbrush"
+      }
+    ]
+  },
+  "name" : "ai-start",
+  "openingApps" : [
+    "Editor",
+    "Docs",
+    "Canvas"
+  ],
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs",
+        "Canvas"
+      ],
+      "kind" : "launch"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs",
+        "Canvas"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "prepareSettings"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "gearshape",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 500
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "description:가이드 설정 실행…",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 400
+    },
+    {
+      "app" : "Tatami",
+      "kind" : "closeWindow"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:작업 공간 만들기",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 552
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "button:Editor",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "button:글쓰기 · 리서치",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : false,
+      "identifier" : "workspaces.ai.ask.codex",
+      "kind" : "expectEnabled"
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : false,
+      "identifier" : "description:내 환경으로 실습",
+      "kind" : "expectEnabled"
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "desktop"
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "Codex CLI · 예시 응답"
+    },
+    {
+      "kind" : "caption",
+      "text" : "자주 쓰는 앱 세 개로 시작해 볼까요?"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 160
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:Editor",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 405
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:Docs",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 405
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:Canvas",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 550
+    },
+    {
+      "kind" : "caption",
+      "text" : "주로 하는 일에 맞춰 ‘글쓰기 · 리서치’를 골라요."
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:글쓰기 · 리서치",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1670
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "workspaces.ai.ask.codex",
+      "kind" : "hover",
+      "ms" : 620
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "workspaces.ai.ask.codex",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 230
+    },
+    {
+      "kind" : "caption",
+      "text" : "Codex에 작업 공간 초안을 요청해요."
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "workspaces.ai.ask.codex",
+      "kind" : "click"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "text:글쓰기",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1200
+    },
+    {
+      "kind" : "caption",
+      "text" : "원고 옆에 참고 자료를 놓아요."
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "text:글쓰기",
+      "kind" : "expectValue",
+      "value" : "글쓰기"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1590
+    },
+    {
+      "kind" : "caption",
+      "text" : "디자인은 별도 공간에서 넓게 봐요."
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "text:디자인 검토",
+      "kind" : "expectValue",
+      "value" : "디자인 검토"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1860
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : true,
+      "identifier" : "button:닫기",
+      "kind" : "expectEnabled"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "button:이 작업 공간 구성 사용",
+      "kind" : "hover",
+      "ms" : 515
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "button:이 작업 공간 구성 사용",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:이 작업 공간 구성 사용",
+      "kind" : "click"
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : true,
+      "identifier" : "sheet:button:계속",
+      "kind" : "expectEnabled"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1280
+    },
+    {
+      "kind" : "caption",
+      "text" : "초안을 적용해도 아직 창은 움직이지 않아요."
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "sheet:button:계속",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1100
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : true,
+      "identifier" : "description:내 환경으로 실습",
+      "kind" : "expectEnabled"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "desktop"
+    },
+    {
+      "app" : "Editor",
+      "kind" : "expectAssignment",
+      "present" : false,
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1360
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:내 환경으로 실습",
+      "kind" : "click"
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : true,
+      "identifier" : "sheet:button:내 창으로 계속",
+      "kind" : "expectEnabled"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1430
+    },
+    {
+      "kind" : "caption",
+      "text" : "실습에 동의하면 글쓰기에 쓸 창이 나란히 열려요."
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "sheet:button:내 창으로 계속",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1000
+    },
+    {
+      "app" : "Editor",
+      "kind" : "expectAssignment",
+      "present" : true,
+      "profile" : "Laptop",
+      "workspace" : "글쓰기"
+    },
+    {
+      "app" : "Docs",
+      "kind" : "expectAssignment",
+      "present" : true,
+      "profile" : "Laptop",
+      "workspace" : "글쓰기"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectAssignment",
+      "present" : true,
+      "profile" : "Laptop",
+      "workspace" : "디자인 검토"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2180
+    }
+  ],
+  "summary" : "자주 쓰는 앱 세 개를 골라 두 공간을 만들어요. 글을 쓸 때는 자료를 옆에 두고, 디자인을 볼 때는 화면을 넓게 써요. 영상에서는 외부 AI 서비스에 연결하지 않고 Codex CLI가 로컬 테스트 서버에서 예시 답변을 받아요.",
+  "title" : "내 AI 도구로 시작하기"
+}

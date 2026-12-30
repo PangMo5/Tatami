@@ -1,174 +1,178 @@
 {
-  "name": "hooks",
-  "title": "把工作区变化连接到其他工具",
-  "summary": "工作区变化时，通过钩子通知外部工具。",
-  "requires": {
-    "displays": 1
+  "name" : "hooks",
+  "requires" : {
+    "displays" : 1
   },
-  "setup": [
+  "setup" : [
     {
-      "kind": "clearOverlay"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Editor",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Laptop"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Design"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "activateApp",
-      "app": "Canvas"
+      "app" : "Canvas",
+      "kind" : "activateApp"
     },
     {
-      "kind": "cli",
-      "args": [
+      "args" : [
         "layout",
         "balance"
-      ]
+      ],
+      "kind" : "cli"
     },
     {
-      "kind": "beat",
-      "ms": 1800
+      "kind" : "beat",
+      "ms" : 1800
     },
     {
-      "kind": "launch",
-      "apps": [
+      "apps" : [
         "Monitor"
-      ]
+      ],
+      "kind" : "launch"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Monitor"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "beat",
-      "ms": 700
+      "kind" : "beat",
+      "ms" : 700
     }
   ],
-  "steps": [
+  "steps" : [
     {
-      "kind": "chapter",
-      "text": "工作区与操作反馈钩子"
+      "kind" : "chapter",
+      "text" : "钩子"
     },
     {
-      "kind": "caption",
-      "text": "工作区变化时，通过钩子通知外部工具。"
+      "kind" : "caption",
+      "text" : "怎样让状态栏知道当前打开了哪个工作区？"
     },
     {
-      "kind": "click",
-      "app": "Monitor",
-      "identifier": "monitor.mode"
+      "app" : "Monitor",
+      "identifier" : "monitor.mode",
+      "kind" : "click"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 3"
+      "chord" : "ctrl + alt + shift - 3",
+      "kind" : "key"
     },
     {
-      "kind": "waitWorkspace",
-      "workspace": "Chat"
+      "kind" : "waitWorkspace",
+      "workspace" : "Chat"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "kind" : "caption",
+      "text" : "切换时，钩子会把新工作区的名称传给面板。"
+    },
+    {
+      "apps" : [
         "Chat"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "expectHook",
-      "field": "workspace",
-      "value": "Chat"
+      "field" : "workspace",
+      "kind" : "expectHook",
+      "value" : "Chat"
     },
     {
-      "kind": "beat",
-      "ms": 1200
+      "kind" : "beat",
+      "ms" : 1200
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
+      "chord" : "ctrl + alt + shift - 5",
+      "kind" : "key"
     },
     {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "expectHook",
-      "field": "workspace",
-      "value": "Design"
+      "field" : "workspace",
+      "kind" : "expectHook",
+      "value" : "Design"
     },
     {
-      "kind": "caption",
-      "text": "HUD 钩子还能把操作提示发送给外部工具。"
+      "kind" : "caption",
+      "text" : "面板还可以收到放大窗口和借用工作区的操作反馈。"
     },
     {
-      "kind": "activateApp",
-      "app": "Canvas"
+      "app" : "Canvas",
+      "kind" : "activateApp"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt - return"
+      "chord" : "ctrl + alt - return",
+      "kind" : "key"
     },
     {
-      "kind": "beat",
-      "ms": 1700
+      "kind" : "beat",
+      "ms" : 1700
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt - return"
+      "chord" : "ctrl + alt - return",
+      "kind" : "key"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + cmd - n"
+      "chord" : "ctrl + alt + cmd - n",
+      "kind" : "key"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Notes"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "beat",
-      "ms": 1500
+      "kind" : "beat",
+      "ms" : 1500
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + cmd - /"
+      "chord" : "ctrl + alt + cmd - /",
+      "kind" : "key"
     },
     {
-      "kind": "beat",
-      "ms": 1200
+      "kind" : "beat",
+      "ms" : 1200
     }
-  ]
+  ],
+  "summary" : "切换工作区或放大窗口，在状态面板中查看收到的事件。",
+  "title" : "用钩子接收切换事件"
 }

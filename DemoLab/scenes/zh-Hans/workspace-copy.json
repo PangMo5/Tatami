@@ -22,6 +22,14 @@
       "workspace" : "Design"
     },
     {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
       "kind" : "prepareSettings"
     },
     {
@@ -38,15 +46,15 @@
   "steps" : [
     {
       "kind" : "chapter",
-      "text" : "复制工作区设置"
+      "text" : "复制设置"
     },
     {
       "kind" : "caption",
-      "text" : "选择要从中复制设置的工作区。"
+      "text" : "只想借用另一个工作区的部分设置？"
     },
     {
       "kind" : "beat",
-      "ms" : 1400
+      "ms" : 320
     },
     {
       "app" : "Tatami",
@@ -69,7 +77,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "复制到当前工作区前，先检查更改内容。"
+      "text" : "查看差异，选择要复制的项目。"
     },
     {
       "kind" : "beat",
@@ -88,7 +96,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "覆盖现有工作区设置前先确认。"
+      "text" : "确认哪些设置会被覆盖。"
     },
     {
       "kind" : "beat",
@@ -114,7 +122,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "所选应用和设置已复制到当前工作区。"
+      "text" : "在预览中查看更改后的布局。"
     },
     {
       "app" : "Tatami",
@@ -127,7 +135,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "设置相同的工作区显示“无差异”，无法选择。"
+      "text" : "设置相同的工作区会在菜单中变灰。"
     },
     {
       "app" : "Tatami",
@@ -154,6 +162,6 @@
       "kind" : "key"
     }
   ],
-  "summary" : "检查另一个工作区的应用和设置，然后应用所选更改。",
-  "title" : "在工作区之间复制设置"
+  "summary" : "比较两个工作区，只复制需要的设置。",
+  "title" : "只复制选中的设置"
 }

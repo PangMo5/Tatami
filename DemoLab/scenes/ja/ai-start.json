@@ -1,0 +1,368 @@
+{
+  "exampleRecommendation" : {
+    "workspaces" : [
+      {
+        "bundleIdentifiers" : [
+          "dev.PangMo5.DemoLab.Editor",
+          "dev.PangMo5.DemoLab.Docs"
+        ],
+        "kind" : "workspace",
+        "name" : "執筆",
+        "symbolIconName" : "doc.text"
+      },
+      {
+        "bundleIdentifiers" : [
+          "dev.PangMo5.DemoLab.Canvas"
+        ],
+        "kind" : "workspace",
+        "name" : "デザイン確認",
+        "symbolIconName" : "paintbrush"
+      }
+    ]
+  },
+  "name" : "ai-start",
+  "openingApps" : [
+    "Editor",
+    "Docs",
+    "Canvas"
+  ],
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs",
+        "Canvas"
+      ],
+      "kind" : "launch"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs",
+        "Canvas"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "prepareSettings"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "gearshape",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 500
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "description:ガイド設定を開始…",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 400
+    },
+    {
+      "app" : "Tatami",
+      "kind" : "closeWindow"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:ワークスペースを作る",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 552
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "button:Editor",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "button:執筆・リサーチ",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : false,
+      "identifier" : "workspaces.ai.ask.codex",
+      "kind" : "expectEnabled"
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : false,
+      "identifier" : "description:自分の環境で練習",
+      "kind" : "expectEnabled"
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "desktop"
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "Codex CLI · 回答例"
+    },
+    {
+      "kind" : "caption",
+      "text" : "よく使うアプリを3つ選んでみましょう。"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 160
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:Editor",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 405
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:Docs",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 405
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:Canvas",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 550
+    },
+    {
+      "kind" : "caption",
+      "text" : "「執筆・リサーチ」を選びます。"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:執筆・リサーチ",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1670
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "workspaces.ai.ask.codex",
+      "kind" : "hover",
+      "ms" : 620
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "workspaces.ai.ask.codex",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 230
+    },
+    {
+      "kind" : "caption",
+      "text" : "Codex にワークスペースの構成案を依頼します。"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "workspaces.ai.ask.codex",
+      "kind" : "click"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "text:執筆",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1200
+    },
+    {
+      "kind" : "caption",
+      "text" : "原稿と資料は左右に並べます。"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "text:執筆",
+      "kind" : "expectValue",
+      "value" : "執筆"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1590
+    },
+    {
+      "kind" : "caption",
+      "text" : "デザインは専用のワークスペースで広く見られます。"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "text:デザイン確認",
+      "kind" : "expectValue",
+      "value" : "デザイン確認"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1860
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : true,
+      "identifier" : "button:閉じる",
+      "kind" : "expectEnabled"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "button:このワークスペース構成を使う",
+      "kind" : "hover",
+      "ms" : 515
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "button:このワークスペース構成を使う",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:このワークスペース構成を使う",
+      "kind" : "click"
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : true,
+      "identifier" : "sheet:button:続ける",
+      "kind" : "expectEnabled"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1280
+    },
+    {
+      "kind" : "caption",
+      "text" : "下書きを反映しても、ウインドウはまだ動きません。"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "sheet:button:続ける",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1100
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : true,
+      "identifier" : "description:自分の環境で練習",
+      "kind" : "expectEnabled"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "desktop"
+    },
+    {
+      "app" : "Editor",
+      "kind" : "expectAssignment",
+      "present" : false,
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1360
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:自分の環境で練習",
+      "kind" : "click"
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : true,
+      "identifier" : "sheet:button:開いているウインドウで続ける",
+      "kind" : "expectEnabled"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1430
+    },
+    {
+      "kind" : "caption",
+      "text" : "練習を始めると、執筆用のウインドウが並びます。"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "sheet:button:開いているウインドウで続ける",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1000
+    },
+    {
+      "app" : "Editor",
+      "kind" : "expectAssignment",
+      "present" : true,
+      "profile" : "Laptop",
+      "workspace" : "執筆"
+    },
+    {
+      "app" : "Docs",
+      "kind" : "expectAssignment",
+      "present" : true,
+      "profile" : "Laptop",
+      "workspace" : "執筆"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectAssignment",
+      "present" : true,
+      "profile" : "Laptop",
+      "workspace" : "デザイン確認"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2180
+    }
+  ],
+  "summary" : "よく使うアプリを3つ選び、2つのワークスペースに分けます。執筆中は原稿の横に資料を並べ、デザインは画面を広く使って確認します。動画ではAIサービスに接続せず、Codex CLIがローカルのテストサーバーから回答例を受け取ります。",
+  "title" : "いつもの AI ツールで始める"
+}

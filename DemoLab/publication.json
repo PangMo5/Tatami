@@ -7,26 +7,54 @@
   "assets": [
     {
       "scene": "tour",
-      "title": "Make room for the whole workflow.",
-      "description": "Design, write, review, borrow, automate, and adapt to a bigger desk.",
+      "title": "Back to the edit",
+      "description": "Check a time in chat, update a poster, then switch to review and back.",
       "section": "demo",
-      "maxSeconds": 150,
-      "maxMB": 30,
+      "maxSeconds": 33,
+      "maxMB": 12,
       "relatedSettings": [
         {
-          "key": "profiles.workspaces",
-          "anchor": "profiles-and-workspaces"
+          "key": "settings.shortcuts.borrowModifiers",
+          "anchor": "settingsshortcuts"
         },
         {
-          "key": "settings.layout",
-          "anchor": "settingslayout"
+          "key": "settings.switching.toggleBorrowOnRepeat",
+          "anchor": "settingsswitching"
+        },
+        {
+          "key": "settings.shortcuts.recentWorkspaceKey",
+          "anchor": "settingsshortcuts"
         }
-      ]
+      ],
+      "posterSeconds": 0.39
+    },
+    {
+      "scene": "workspace-keys",
+      "title": "One key, three actions",
+      "description": "Give Chat the 3 key. Change the modifiers to switch, borrow, or add an app.",
+      "section": "workspaces",
+      "maxSeconds": 31,
+      "maxMB": 16,
+      "relatedSettings": [
+        {
+          "key": "settings.shortcuts.keyEquivalentModifiers",
+          "anchor": "settingsshortcuts"
+        },
+        {
+          "key": "settings.shortcuts.borrowModifiers",
+          "anchor": "settingsshortcuts"
+        },
+        {
+          "key": "settings.shortcuts.assignModifiers",
+          "anchor": "settingsshortcuts"
+        }
+      ],
+      "posterSeconds": 6.42
     },
     {
       "scene": "workspaces",
-      "title": "Move between tasks",
-      "description": "A shortcut switches to another workspace and its apps.",
+      "title": "Switch tasks and back",
+      "description": "Reply in Chat, jump back to the design, or step through workspaces in order.",
       "section": "workspaces",
       "maxSeconds": 32,
       "maxMB": 16,
@@ -39,16 +67,16 @@
           "key": "settings.switching.recentAcrossDisplays",
           "anchor": "settingsswitching"
         }
-      ]
+      ],
+      "posterSeconds": 3.25
     },
     {
       "scene": "autoopen",
-      "title": "Open the whole toolset",
-      "description": "Activating a workspace automatically opens its assigned apps.",
+      "title": "Open apps together",
+      "description": "Set the preview and field notes to open whenever you switch to Design.",
       "section": "workspaces",
       "maxSeconds": 25,
       "maxMB": 16,
-      "posterCaptionIndex": 1,
       "relatedSettings": [
         {
           "key": "profiles.workspaces.apps.autoOpen",
@@ -58,30 +86,32 @@
           "key": "profiles.workspaces.keyEquivalent",
           "anchor": "profiles-and-workspaces"
         }
-      ]
+      ],
+      "posterSeconds": 3.1
     },
     {
       "scene": "membership",
-      "title": "Move an app with the task",
-      "description": "Move the focused app to a different workspace with a shortcut.",
+      "title": "Move an app",
+      "description": "Check the destination, move your notes, then see what stays behind.",
       "section": "workspaces",
       "maxSeconds": 28,
       "maxMB": 16,
       "relatedSettings": [
         {
-          "key": "settings.shortcuts.assignModifiers",
+          "key": "settings.shortcuts.moveToNextWorkspace",
           "anchor": "settingsshortcuts"
         },
         {
-          "key": "settings.shortcuts.moveToNextWorkspace",
+          "key": "settings.shortcuts.moveToPreviousWorkspace",
           "anchor": "settingsshortcuts"
         }
-      ]
+      ],
+      "posterSeconds": 2.68
     },
     {
       "scene": "profiles",
-      "title": "Switch the complete setup",
-      "description": "Switching profiles changes the complete workspace configuration.",
+      "title": "Switch profiles",
+      "description": "Use one set of workspaces on the laptop and another at your desk. Switch between them from the keyboard.",
       "section": "profiles",
       "maxSeconds": 22,
       "maxMB": 16,
@@ -94,12 +124,13 @@
           "key": "profiles.workspaces",
           "anchor": "profiles-and-workspaces"
         }
-      ]
+      ],
+      "posterCaptionIndex": 1
     },
     {
       "scene": "profile-copy",
-      "title": "Reuse an existing setup",
-      "description": "Duplicate a profile in the settings window and review the workspaces to include.",
+      "title": "Duplicate a profile",
+      "description": "Start from a working profile, choose what to copy, and experiment on the copy.",
       "section": "profiles",
       "maxSeconds": 35,
       "maxMB": 16,
@@ -111,12 +142,13 @@
           "key": "profiles",
           "anchor": "profiles-and-workspaces"
         }
-      ]
+      ],
+      "posterCaptionIndex": 2
     },
     {
       "scene": "workspace-copy",
-      "title": "Copy settings between workspaces",
-      "description": "Use Copy from to review another workspace’s apps and settings, then apply the selected changes.",
+      "title": "Copy selected settings",
+      "description": "Compare two workspaces and bring over just the settings you want.",
       "section": "profiles",
       "maxSeconds": 40,
       "maxMB": 16,
@@ -132,12 +164,13 @@
           "key": "profiles.workspaces",
           "anchor": "profiles-and-workspaces"
         }
-      ]
+      ],
+      "posterSeconds": 5.8
     },
     {
       "scene": "tiling",
-      "title": "Let new windows find their place",
-      "description": "A new window splits the space beside the focused window.",
+      "title": "Open one more window",
+      "description": "Read a second document while the poster preview stays put.",
       "section": "tiling",
       "maxSeconds": 20,
       "maxMB": 16,
@@ -154,12 +187,13 @@
           "key": "settings.layout.autoBalance",
           "anchor": "settingslayout"
         }
-      ]
+      ],
+      "posterSeconds": 4.1
     },
     {
       "scene": "layouts",
-      "title": "Shape the layout from the keyboard",
-      "description": "Balance the current arrangement or reset the layout from the keyboard.",
+      "title": "Balance or reset?",
+      "description": "Swap two windows, change the split, then compare Balance with Reset Layout.",
       "section": "tiling",
       "maxSeconds": 27,
       "maxMB": 16,
@@ -176,12 +210,13 @@
           "key": "settings.shortcuts.resetLayout",
           "anchor": "settingsshortcuts"
         }
-      ]
+      ],
+      "posterSeconds": 4.07
     },
     {
       "scene": "stack-groups",
-      "title": "Share one tile with Stack Groups",
-      "description": "Group related apps so their tiled windows share a single tile and flip in place without shrinking the layout.",
+      "title": "Share one tile",
+      "description": "Keep the poster visible while you flip between the draft and notes in a Stack Group.",
       "section": "tiling",
       "maxSeconds": 32,
       "maxMB": 16,
@@ -197,12 +232,13 @@
           "key": "settings.marker",
           "anchor": "settingsmarker"
         }
-      ]
+      ],
+      "posterSeconds": 7.5
     },
     {
       "scene": "layout-memory",
-      "title": "Return to your adjusted layout",
-      "description": "Resize a split, switch workspaces, and reopen an app without losing the proportions.",
+      "title": "Remember the split",
+      "description": "Give the editor more space. Switch tasks and reopen it to check the proportions.",
       "section": "tiling",
       "maxSeconds": 38,
       "maxMB": 20,
@@ -211,12 +247,13 @@
           "key": "settings.layout.autoBalance",
           "anchor": "settingslayout"
         }
-      ]
+      ],
+      "posterSeconds": 3.32
     },
     {
       "scene": "drag",
-      "title": "Arrange it by hand",
-      "description": "Drag one window onto another, resize an edge, and return to the saved arrangement.",
+      "title": "Drag and resize",
+      "description": "Drop a title bar on another window and drag the divider. Come back to the split you chose.",
       "section": "tiling",
       "maxSeconds": 32,
       "maxMB": 16,
@@ -229,12 +266,13 @@
           "key": "settings.gestures",
           "anchor": "settingsgestures"
         }
-      ]
+      ],
+      "posterSeconds": 6.7
     },
     {
       "scene": "fullscreen",
-      "title": "Focus with workspace zoom",
-      "description": "Inspect one tile at full workspace size, then return to the exact arrangement.",
+      "title": "Zoom one window",
+      "description": "Check the full poster, then bring your notes back without leaving the macOS Desktop.",
       "section": "tiling",
       "maxSeconds": 30,
       "maxMB": 16,
@@ -243,12 +281,13 @@
           "key": "settings.shortcuts.toggleFullscreen",
           "anchor": "settingsshortcuts"
         }
-      ]
+      ],
+      "posterSeconds": 3.5
     },
     {
       "scene": "focus",
-      "title": "Focus follows your intent",
-      "description": "Use shortcuts to select neighboring windows and move the pointer, or select windows by hovering.",
+      "title": "Focus and pointer",
+      "description": "Move the pointer with keyboard focus, or hover over a window and start typing.",
       "section": "tiling",
       "maxSeconds": 38,
       "maxMB": 16,
@@ -272,12 +311,13 @@
           "key": "settings.focus.focusFollowsMouse",
           "anchor": "settingsfocus"
         }
-      ]
+      ],
+      "posterSeconds": 5.6
     },
     {
       "scene": "switching",
-      "title": "Choose the window you need",
-      "description": "Hold the switcher shortcut to inspect the windows in this workspace, then switch back with a quick tap.",
+      "title": "Stay within the task",
+      "description": "Choose a specific window, even when two documents belong to the same app.",
       "section": "tiling",
       "maxSeconds": 20,
       "maxMB": 16,
@@ -290,12 +330,13 @@
           "key": "settings.switching.cycleSameAppWindows",
           "anchor": "settingsswitching"
         }
-      ]
+      ],
+      "posterSeconds": 2.3
     },
     {
       "scene": "borrow",
-      "title": "Bring a conversation alongside",
-      "description": "Borrow another workspace without leaving the current task.",
+      "title": "Borrow a conversation",
+      "description": "Send a reply with the design still in view. Return Chat to give the poster its space back.",
       "section": "borrow",
       "maxSeconds": 24,
       "maxMB": 16,
@@ -309,12 +350,12 @@
           "anchor": "settingsswitching"
         }
       ],
-      "posterSeconds": 5
+      "posterSeconds": 3.83
     },
     {
       "scene": "scratchpad",
-      "title": "Keep a reusable scratchpad",
-      "description": "Keep a note’s contents and bring it to another display with the same shortcut.",
+      "title": "One notepad, two displays",
+      "description": "Summon a Scratchpad on the display under the pointer. The task you typed moves with it.",
       "section": "borrow",
       "maxSeconds": 45,
       "maxMB": 24,
@@ -329,12 +370,12 @@
         }
       ],
       "presentation": "dual",
-      "posterCaptionIndex": 2
+      "posterSeconds": 3.4
     },
     {
       "scene": "borrow-placement",
-      "title": "Choose the edge and the context",
-      "description": "Dock a workspace left or below, cross the boundary with focus, then activate it fully.",
+      "title": "Pick a side",
+      "description": "Place Chat on the left or below the work. Switch to it when the conversation needs your full attention.",
       "section": "borrow",
       "maxSeconds": 30,
       "maxMB": 16,
@@ -347,12 +388,13 @@
           "key": "settings.switching.borrowFraction",
           "anchor": "settingsswitching"
         }
-      ]
+      ],
+      "posterSeconds": 3.9
     },
     {
       "scene": "floating",
-      "title": "Keep a note above this workspace",
-      "description": "Switch a note between Always on Top and tiled placement, and interact with its real controls.",
+      "title": "Keep a checklist on top",
+      "description": "Edit a checklist over the poster, tile it for more room, then put it back on top.",
       "section": "floating",
       "maxSeconds": 32,
       "maxMB": 16,
@@ -365,12 +407,13 @@
           "key": "settings.shortcuts.toggleFloating",
           "anchor": "settingsshortcuts"
         }
-      ]
+      ],
+      "posterSeconds": 1.15
     },
     {
       "scene": "shared",
-      "title": "One status window across tasks",
-      "description": "A shared Always on Top window stays visible across workspaces.",
+      "title": "Keep a status window visible",
+      "description": "A shared status panel stays above the design, the review, and a zoomed window.",
       "section": "floating",
       "maxSeconds": 28,
       "maxMB": 16,
@@ -383,12 +426,13 @@
           "key": "settings.shortcuts.toggleSharedFloating",
           "anchor": "settingsshortcuts"
         }
-      ]
+      ],
+      "posterSeconds": 4.8
     },
     {
       "scene": "unmanaged",
-      "title": "Leave a window where you put it",
-      "description": "Shared membership with normal stacking: the window keeps its position and size across tasks.",
+      "title": "Leave a window in place",
+      "description": "The shared panel stays where you put it. If another window covers it, use the window switcher to bring it forward.",
       "section": "floating",
       "maxSeconds": 27,
       "maxMB": 16,
@@ -401,12 +445,13 @@
           "key": "sharedApps.layout",
           "anchor": "sharedapps"
         }
-      ]
+      ],
+      "posterCaptionIndex": 1
     },
     {
       "scene": "cli",
-      "title": "Build a focus session with the CLI",
-      "description": "Inspect the real workspace list, then run a short script that activates, balances and borrows.",
+      "title": "Start from the terminal",
+      "description": "List your workspaces with the Tatami CLI. Run a script to open Design, balance the tiles, and borrow Notes.",
       "section": "automation",
       "maxSeconds": 34,
       "maxMB": 16,
@@ -419,12 +464,13 @@
           "key": "profiles.workspaces",
           "anchor": "profiles-and-workspaces"
         }
-      ]
+      ],
+      "posterSeconds": 5.4
     },
     {
       "scene": "hooks",
-      "title": "Make workspace changes useful elsewhere",
-      "description": "Hooks notify external tools when the workspace changes.",
+      "title": "React to workspace changes",
+      "description": "Follow live workspace and on-screen feedback events in a small status panel.",
       "section": "automation",
       "maxSeconds": 30,
       "maxMB": 16,
@@ -433,12 +479,13 @@
           "key": "hooks",
           "anchor": "hooks"
         }
-      ]
+      ],
+      "posterSeconds": 5.2
     },
     {
       "scene": "configuration",
-      "title": "Edit plain TOML, see a live change",
-      "description": "Edit TOML to change window gaps while Tatami is running.",
+      "title": "Edit config.toml",
+      "description": "A helper edits gapInner in the live configuration. Compare a wide gap with a narrow one.",
       "section": "automation",
       "maxSeconds": 33,
       "maxMB": 16,
@@ -451,12 +498,13 @@
           "key": "settings.layout.gapOuter",
           "anchor": "settingslayout"
         }
-      ]
+      ],
+      "posterSeconds": 5.17
     },
     {
       "scene": "desk",
-      "title": "Two displays, one workflow",
-      "description": "Keep design and reference on separate displays; switch a workspace chain with one shortcut.",
+      "title": "Link two displays",
+      "description": "Link related workspaces in a chain. Move focus between displays or switch both together.",
       "section": "profiles",
       "maxSeconds": 34,
       "maxMB": 16,
@@ -470,12 +518,13 @@
           "key": "profiles.workspaces.displayHint",
           "anchor": "profiles-and-workspaces"
         }
-      ]
+      ],
+      "posterSeconds": 4.9
     },
     {
       "scene": "hotplug",
-      "title": "Your setup follows the displays",
-      "description": "Connect a second display to activate the Desk profile. Disconnect it to return to the Laptop arrangement.",
+      "title": "Connect a display",
+      "description": "A virtual display connects in the test Mac. Tatami matches a profile by display count and switches back when it disconnects.",
       "section": "profiles",
       "maxSeconds": 36,
       "maxMB": 16,
@@ -485,12 +534,13 @@
           "key": "profiles.autoActivation.displayCount",
           "anchor": "profiles-and-workspaces"
         }
-      ]
+      ],
+      "posterSeconds": 3.52
     },
     {
       "scene": "layout-editor",
-      "title": "Plan the layout visually",
-      "description": "Edit the saved layout before activating the workspace.",
+      "title": "Plan the next layout",
+      "description": "Rotate and flip the saved layout in Settings. Open the workspace to see the result.",
       "section": "tiling",
       "maxSeconds": 35,
       "maxMB": 16,
@@ -506,12 +556,32 @@
           "key": "profiles.workspaces.apps.layout",
           "anchor": "profiles-and-workspaces"
         }
-      ]
+      ],
+      "posterSeconds": 3.4
+    },
+    {
+      "scene": "ai-start",
+      "section": "guided-setup",
+      "maxSeconds": 39,
+      "maxMB": 14,
+      "seedOptions": [
+        "--starter-workspaces",
+        "--keep-window"
+      ],
+      "relatedSettings": [
+        {
+          "key": "profiles.workspaces.apps",
+          "anchor": "profiles-and-workspaces"
+        }
+      ],
+      "posterCaptionIndex": 1,
+      "title": "Start with your AI tool",
+      "description": "Pick three apps to plan two workspaces. Keep your references beside your draft and give the design its own space. The Codex CLI uses a sample reply from a local test server. No AI service is contacted."
     },
     {
       "scene": "guided-setup",
-      "title": "Learn by doing",
-      "description": "Explore the interactive Welcome preview, build workspaces from your apps, and practice live commands on your Mac.",
+      "title": "Try sample windows",
+      "description": "Preview Borrow, review your workspaces, and decide when to practice with your open windows.",
       "section": "guided-setup",
       "maxSeconds": 45,
       "maxMB": 16,
@@ -527,12 +597,32 @@
           "key": "settings.gestures",
           "anchor": "settingsgestures"
         }
-      ]
+      ],
+      "posterCaptionIndex": 1
+    },
+    {
+      "scene": "first-workspaces",
+      "title": "Set up two workspaces by hand",
+      "description": "Start with one app per workspace. Give your editor the whole screen when you write and switch to a separate workspace for design review.",
+      "section": "guided-setup",
+      "maxSeconds": 34,
+      "maxMB": 14,
+      "seedOptions": [
+        "--starter-workspaces",
+        "--keep-window"
+      ],
+      "relatedSettings": [
+        {
+          "key": "profiles.workspaces.apps",
+          "anchor": "profiles-and-workspaces"
+        }
+      ],
+      "posterCaptionIndex": 3
     },
     {
       "scene": "settings-search",
-      "title": "Find the setting you need",
-      "description": "Search Settings, then jump straight to the matching control.",
+      "title": "Find a setting",
+      "description": "Search for MFF or a workspace action and jump to the control you need.",
       "section": "guided-setup",
       "maxSeconds": 30,
       "maxMB": 20,
@@ -544,12 +634,13 @@
           "key": "settings.focus",
           "anchor": "settingsfocus"
         }
-      ]
+      ],
+      "posterSeconds": 2.6
     },
     {
       "scene": "ai-draft",
-      "title": "Review a suggested setup",
-      "description": "Validate an example AI proposal with Stack Groups and a scratchpad, then apply it to the draft without touching your desktop.",
+      "title": "Use an existing AI conversation",
+      "description": "Copy the prompt into a chat that already knows your project. Paste a sample reply to review stacks and a scratchpad. This demo sends nothing to a service.",
       "section": "guided-setup",
       "maxSeconds": 32,
       "maxMB": 16,
@@ -565,7 +656,8 @@
           "key": "profiles.workspaces",
           "anchor": "profiles-and-workspaces"
         }
-      ]
+      ],
+      "posterCaptionIndex": 4
     }
   ]
 }

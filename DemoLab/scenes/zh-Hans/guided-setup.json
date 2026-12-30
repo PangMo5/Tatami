@@ -8,6 +8,14 @@
       "kind" : "clearOverlay"
     },
     {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
       "kind" : "prepareSettings"
     },
     {
@@ -31,24 +39,63 @@
     {
       "app" : "Tatami",
       "kind" : "closeWindow"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "text:示例桌面",
+      "kind" : "scroll",
+      "pixels" : -175
+    },
+    {
+      "kind" : "beat",
+      "ms" : 300
     }
   ],
   "steps" : [
     {
       "kind" : "chapter",
-      "text" : "设置向导"
+      "text" : "引导设置"
     },
     {
       "kind" : "caption",
-      "text" : "先在交互式欢迎预览中了解 Tatami 的核心流程。"
+      "text" : "能先试试，不移动我的窗口吗？"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:选择演示章节",
+      "kind" : "click"
     },
     {
       "kind" : "beat",
-      "ms" : 3400
+      "ms" : 640
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "button:借用",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:借用",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1160
     },
     {
       "kind" : "caption",
-      "text" : "基于已打开应用、工作流标签或可选 AI 规划来组织工作区。"
+      "text" : "预览时，只有示例窗口会移动。"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2580
+    },
+    {
+      "kind" : "caption",
+      "text" : "检查每个工作区里的应用。"
     },
     {
       "activate" : false,
@@ -58,11 +105,11 @@
     },
     {
       "kind" : "beat",
-      "ms" : 2200
+      "ms" : 2740
     },
     {
       "kind" : "caption",
-      "text" : "直接用已打开窗口练习前，设置向导会先征求你的确认。"
+      "text" : "同意后才会用你的窗口练习。此时更改会即时保存。"
     },
     {
       "activate" : false,
@@ -78,7 +125,7 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1500
+      "ms" : 2650
     },
     {
       "activate" : false,
@@ -88,11 +135,11 @@
     },
     {
       "kind" : "beat",
-      "ms" : 2400
+      "ms" : 1540
     },
     {
       "kind" : "caption",
-      "text" : "在这台 Mac 上执行真实操作，并即时查看前后变化对比。"
+      "text" : "按提示的快捷键，调整自己的窗口布局。"
     },
     {
       "app" : "Tatami",
@@ -116,9 +163,9 @@
     },
     {
       "kind" : "beat",
-      "ms" : 2800
+      "ms" : 2030
     }
   ],
-  "summary" : "先浏览交互式欢迎预览，再基于自己的应用建立工作区，并在这台 Mac 上实操命令。",
-  "title" : "边用边学"
+  "summary" : "先预览借用操作，再检查工作区。准备好后再选择用自己的窗口练习。",
+  "title" : "用示例窗口试一试"
 }

@@ -39,7 +39,11 @@
     },
     {
       "kind" : "caption",
-      "text" : "スクラッチパッドは、借りる操作でのみ表示できます。"
+      "text" : "どちらの画面でも同じチェックリストを使える？"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 340
     },
     {
       "chord" : "ctrl + alt + cmd - n",
@@ -55,6 +59,10 @@
       "kind" : "waitWindows"
     },
     {
+      "kind" : "caption",
+      "text" : "一時スペースを開いて、タスクを書き留めます。"
+    },
+    {
       "app" : "Notes",
       "identifier" : "notes.newTask",
       "kind" : "click"
@@ -63,7 +71,7 @@
       "app" : "Notes",
       "kind" : "typeText",
       "ms" : 45,
-      "text" : "3 つの配色を比べます。"
+      "text" : "地図を印刷する"
     },
     {
       "chord" : "return",
@@ -72,11 +80,11 @@
     {
       "field" : "lastTask",
       "kind" : "expectStory",
-      "value" : "3 つの配色を比べます。"
+      "value" : "地図を印刷する"
     },
     {
       "kind" : "caption",
-      "text" : "ポインタを別の画面へ動かし、同じショートカットを押します。"
+      "text" : "別の画面にポインタを移し、同じキーを押します。"
     },
     {
       "app" : "Docs",
@@ -104,12 +112,12 @@
     },
     {
       "kind" : "caption",
-      "text" : "同じメモがこちらへ移動し、元のワークスペースは配置が戻ります。"
+      "text" : "同じメモが移動し、最初の画面が元の広さに戻ります。"
     },
     {
       "field" : "lastTask",
       "kind" : "expectStory",
-      "value" : "3 つの配色を比べます。"
+      "value" : "地図を印刷する"
     },
     {
       "kind" : "beat",
@@ -138,7 +146,7 @@
     {
       "field" : "lastTask",
       "kind" : "expectStory",
-      "value" : "3 つの配色を比べます。"
+      "value" : "地図を印刷する"
     },
     {
       "kind" : "beat",
@@ -165,6 +173,6 @@
       "ms" : 1000
     }
   ],
-  "summary" : "同じショートカットで、メモの内容を保ったまま別の画面へ移せます。",
-  "title" : "何度でも呼び出せる一時スペース"
+  "summary" : "ポインタのある画面に一時スペースを呼び出します。書き込んだタスクも一緒に移動します。",
+  "title" : "2画面で同じメモを使う"
 }

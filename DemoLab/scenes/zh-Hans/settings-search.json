@@ -5,6 +5,14 @@
   },
   "setup" : [
     {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
       "kind" : "prepareSettings"
     },
     {
@@ -20,7 +28,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "按名称、快捷键或 MFF 等缩写查找设置。"
+      "text" : "想改快捷键，忘了设置在哪儿？"
     },
     {
       "chord" : "cmd - f",
@@ -31,6 +39,10 @@
       "kind" : "typeText",
       "ms" : 100,
       "text" : "MFF"
+    },
+    {
+      "kind" : "caption",
+      "text" : "搜索 MFF，找到让鼠标跟随焦点的设置。"
     },
     {
       "app" : "Tatami",
@@ -48,7 +60,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "选择结果，即可显示页面下方的对应设置。"
+      "text" : "点按搜索结果，直接跳到对应的快捷键。"
     },
     {
       "chord" : "cmd - f",
@@ -79,6 +91,6 @@
       "ms" : 2000
     }
   ],
-  "summary" : "搜索设置，直接跳转到对应选项。",
-  "title" : "找到所需设置"
+  "summary" : "搜索 MFF 等缩写或工作区操作，直接跳到对应设置。",
+  "title" : "查找设置"
 }

@@ -1,42 +1,162 @@
 {
   "assets": [
     {
-      "bytes": 3621490,
-      "capturedSceneSHA256": "5b26b73b8e1ddd5b86fc4a87a362e68d2f3e8066dad5a9ebc83ae876808a414d",
-      "description": "デザイン、執筆、レビュー、借りる操作、自動化。広いデスクにも合わせて切り替えます。",
-      "durationSeconds": 81.8,
+      "bytes": 1481927,
+      "capturedSceneSHA256": "c16524541a37ec6546f57b55aa40c02c1a97c1d75af71bb838977bee59f22555",
+      "description": "チャットで集合時刻を確認してポスターを更新。レビューを終えたら編集画面に戻ります。",
+      "durationSeconds": 22.63,
+      "height": 1368,
       "locale": "ja",
-      "maxMB": 30,
-      "maxSeconds": 150,
+      "maxMB": 12,
+      "maxSeconds": 33,
       "poster": "tour.jpg",
+      "posterSeconds": 0.39,
       "relatedSettings": [
         {
-          "anchor": "profiles-and-workspaces",
-          "key": "profiles.workspaces"
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.borrowModifiers"
         },
         {
-          "anchor": "settingslayout",
-          "key": "settings.layout"
+          "anchor": "settingsswitching",
+          "key": "settings.switching.toggleBorrowOnRepeat"
+        },
+        {
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.recentWorkspaceKey"
         }
       ],
       "scene": "tour",
-      "sceneSHA256": "8b05014eb5dd7f838016eab561be6225b0d8d016a7dfd561e2b5eaac6feecd57",
+      "sceneSHA256": "c16524541a37ec6546f57b55aa40c02c1a97c1d75af71bb838977bee59f22555",
       "section": "demo",
-      "sha256": "f808676b43253158e75fee4243d6ebbc379da325724fe88f56d3d379c9e03ef6",
-      "sourceSHA256": "6560261ce13853203248dbb234db4aa8efabf60feb37e7882ed3cde2c6656a3c",
-      "tatamiVersion": "1.13.0",
-      "title": "仕事の流れに、必要な場所を。",
-      "video": "tour.mp4"
+      "sha256": "448aa817c94b1040580bfb68829754735709bd625d003800d7743de8f06e22b4",
+      "sourceSHA256": "1f925fd9976b570b2c58fd4a3409cb20e02844130fcdbf6b0ba627415b09a35f",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3"
+          ],
+          "start": 0.05,
+          "text": "待ち合わせは何時だっけ？"
+        },
+        {
+          "shortcuts": [
+            "cmd - a",
+            "cmd - s"
+          ],
+          "start": 3.49,
+          "text": "チャットを隣に借りて、時刻を見ながら編集します。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3"
+          ],
+          "start": 10.53,
+          "text": "もう一度同じキーを押すと、元の広さに戻ります。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 2"
+          ],
+          "start": 13.78,
+          "text": "確認するときは、ワークスペースごと切り替えます。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - \\"
+          ],
+          "start": 19.09,
+          "text": "先ほどの3つのウインドウが元の位置に戻ります。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "編集の続きに戻る",
+      "video": "tour.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1024457,
-      "capturedSceneSHA256": "f084660a9487f62920b5cb18e5ea5f44d57738f6a98d2264f52b7cdb90877cac",
-      "description": "ショートカットで、ワークスペースと使用するアプリをまとめて切り替えます。",
-      "durationSeconds": 16.7,
+      "bytes": 1294518,
+      "capturedSceneSHA256": "d37aed1ed4f7598569be26ac9322f9d7acb8eb8eef557a7af8750af27a0ab68d",
+      "description": "チャットに3を割り当て、修飾キーを変えて切り替え、借りる操作、アプリの追加を試します。",
+      "durationSeconds": 19.77,
+      "height": 1368,
+      "locale": "ja",
+      "maxMB": 16,
+      "maxSeconds": 31,
+      "poster": "workspace-keys.jpg",
+      "posterSeconds": 6.42,
+      "relatedSettings": [
+        {
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.keyEquivalentModifiers"
+        },
+        {
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.borrowModifiers"
+        },
+        {
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.assignModifiers"
+        }
+      ],
+      "scene": "workspace-keys",
+      "sceneSHA256": "d37aed1ed4f7598569be26ac9322f9d7acb8eb8eef557a7af8750af27a0ab68d",
+      "section": "workspaces",
+      "sha256": "f3bdf5d2dcc3cd04255bbc985abf6e79e602c1aaec8adbd4269920f76d16df7f",
+      "sourceSHA256": "82405e0f515238d981a4d1cea74676c95a6cb2dc0ebfac7b68f78c6387042382",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3"
+          ],
+          "start": 0.04,
+          "text": "「3」だけで何ができる？"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 1"
+          ],
+          "start": 2.45,
+          "text": "チャットに切り替えてから戻ります。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3",
+            "ctrl + alt + cmd - 3"
+          ],
+          "start": 5.64,
+          "text": "修飾キーを変えると、原稿の隣にチャットを借りられます。"
+        },
+        {
+          "shortcuts": [
+            "alt + shift + cmd - 3"
+          ],
+          "start": 10.74,
+          "text": "別の組み合わせで、エディタをチャットにも追加します。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 1"
+          ],
+          "start": 16.08,
+          "text": "戻ると、こちらでもエディタを使えます。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "1つのキーで3つの操作",
+      "video": "workspace-keys.mp4",
+      "width": 1920
+    },
+    {
+      "bytes": 891747,
+      "capturedSceneSHA256": "c6f9baccc2044a71af162ebcafe3af49ab8a7513feb3e48a0456076b2b5bf5ed",
+      "description": "チャットで返信してからデザインに戻ります。ワークスペースを順番に開くこともできます。",
+      "durationSeconds": 15.4,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 32,
       "poster": "workspaces.jpg",
+      "posterSeconds": 3.25,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -48,24 +168,57 @@
         }
       ],
       "scene": "workspaces",
-      "sceneSHA256": "cd7e2083e83b1ef6bd3c319b023d5be32ed989df16063b5282f1ac3bd00f06fc",
+      "sceneSHA256": "f5673de0b3865e8fcd383c2d8c288040ecbf481aecb256bdeadc2d15064f0e6b",
       "section": "workspaces",
-      "sha256": "cfddb84e43d52ae8262be26a4c8074452af1320ebdd05110be5c88d7bb7302f2",
-      "sourceSHA256": "6d4839072e8ebb5ca499e49075c2feccbbec925a5fe245ebb5b9da42373c226d",
-      "tatamiVersion": "1.13.0",
-      "title": "作業を切り替える",
-      "video": "workspaces.mp4"
+      "sha256": "39a70a749ba08a9d2a4c6af75a0c315db2b4e23b52f71e9b33935cc83e9538af",
+      "sourceSHA256": "df8a7e681f7075a6e8646be6e46fba61923ab03607595a943ce3bd6f1572da8d",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3"
+          ],
+          "start": 0.1,
+          "text": "返信して、すぐにここへ戻れる？"
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 2.62,
+          "text": "チャットに切り替えて返信します。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - \\"
+          ],
+          "start": 6.55,
+          "text": "直前のワークスペースに戻ります。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - .",
+            "ctrl + alt + shift - ,"
+          ],
+          "start": 9.47,
+          "text": "一覧の順に、前後に移動することもできます。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "作業を切り替えて戻る",
+      "video": "workspaces.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1406969,
-      "capturedSceneSHA256": "51d04a619d1d0cbbf08b17fe384704d6fa8e255f7bd4c294f9cd4df75cce6390",
-      "description": "ワークスペースを開くと、割り当てたアプリが自動で起動します。",
-      "durationSeconds": 14.9,
+      "bytes": 1907752,
+      "capturedSceneSHA256": "a001f2be62e967399a871386c39c2bcc825a76b3186938fa7638109de4f71ce2",
+      "description": "デザインに切り替えるたびに、プレビューと下見のメモが開くように設定します。",
+      "durationSeconds": 14.93,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 25,
       "poster": "autoopen.jpg",
-      "posterCaptionIndex": 1,
+      "posterSeconds": 3.1,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -77,51 +230,108 @@
         }
       ],
       "scene": "autoopen",
-      "sceneSHA256": "a26380229436b7210810b2959551aa1ce200a0c1981f85ec5a839dada52cc70b",
+      "sceneSHA256": "a001f2be62e967399a871386c39c2bcc825a76b3186938fa7638109de4f71ce2",
       "section": "workspaces",
-      "sha256": "f83ee85a5ec5af8346e3a25e7d51b84a5e0b40fdf505f3e67fdea36d84b94d13",
-      "sourceSHA256": "269ee1f52d51041b2074cd584f657420f85b87d6cf2d5474b083cad05d535c6d",
-      "tatamiVersion": "1.13.0",
-      "title": "必要なツールをまとめて開く",
-      "video": "autoopen.mp4"
+      "sha256": "55647bdf32439ce367bf8d596f11a83c0727e5ae04b7a2a46a347a4a7d6670fa",
+      "sourceSHA256": "96c33a368be84c5da4733abd96f8461fa2cf7d899d32bef5f1f236a6c9c87205",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 0.12,
+          "text": "毎朝、同じアプリを一つずつ開いていませんか？"
+        },
+        {
+          "shortcuts": [],
+          "start": 2.29,
+          "text": "ショートカット1つで両方のアプリが開き、横に並びます。"
+        },
+        {
+          "shortcuts": [
+            "cmd - w",
+            "ctrl + alt + shift - 3",
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 5.49,
+          "text": "メモを閉じても、次にこのワークスペースを開くとまた表示されます。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "アプリをまとめて開く",
+      "video": "autoopen.mp4",
+      "width": 1920
     },
     {
-      "bytes": 853141,
-      "capturedSceneSHA256": "8e9fdc4e63250799901a9dd2dbb38984f327e7ab6ab3b3b8aca5203098dd8067",
-      "description": "ショートカットで、選択中のアプリを別のワークスペースへ移します。",
-      "durationSeconds": 16.87,
+      "bytes": 1076336,
+      "capturedSceneSHA256": "814603c8f74161ce8c7a5c3398e70138bcf3bd48e6c8f4fd9e288c9289ccf659",
+      "description": "メモの移動先を確認してから移動します。元の場所にはエディタだけが残ります。",
+      "durationSeconds": 15.37,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 28,
       "poster": "membership.jpg",
+      "posterSeconds": 2.68,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
-          "key": "settings.shortcuts.assignModifiers"
+          "key": "settings.shortcuts.moveToNextWorkspace"
         },
         {
           "anchor": "settingsshortcuts",
-          "key": "settings.shortcuts.moveToNextWorkspace"
+          "key": "settings.shortcuts.moveToPreviousWorkspace"
         }
       ],
       "scene": "membership",
-      "sceneSHA256": "8e9fdc4e63250799901a9dd2dbb38984f327e7ab6ab3b3b8aca5203098dd8067",
+      "sceneSHA256": "814603c8f74161ce8c7a5c3398e70138bcf3bd48e6c8f4fd9e288c9289ccf659",
       "section": "workspaces",
-      "sha256": "61e33ac68e57930c16c7502c2e4fd8800a5c54a0f3670732ccb09511e179c4d6",
-      "sourceSHA256": "9bae85af0fad12c99072bb77e7ecec9910a965ec5c6faf770f7ff9ef823abd89",
-      "tatamiVersion": "1.14.0",
-      "title": "作業に合わせてアプリを移す",
-      "video": "membership.mp4"
+      "sha256": "8db21472ebc6681eb4962dea46e0e26ab562c9eecf867e6323970b71683c8b36",
+      "sourceSHA256": "ab32626b06e30d73510d0d308a247804e49b3f41c78713efa83814968f8be0cb",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - ]"
+          ],
+          "start": 0.07,
+          "text": "原稿が書けたら、メモはどこに移す？"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - ]"
+          ],
+          "start": 2.07,
+          "text": "移動先を確認します。キャンセルすると元のままです。"
+        },
+        {
+          "shortcuts": [],
+          "start": 6.19,
+          "text": "確定するとメモがレビュー用のワークスペースに移ります。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 1"
+          ],
+          "start": 10.61,
+          "text": "執筆に戻ると、残っているのはエディタだけです。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "アプリを別の作業に移す",
+      "video": "membership.mp4",
+      "width": 1920
     },
     {
-      "bytes": 481744,
-      "capturedSceneSHA256": "ec95b57cd9f2675ba7aa5d3cbca98683b30ca4ad5ddd841b5c94f231e103c38a",
-      "description": "プロファイルを切り替えると、ワークスペースの構成全体が変わります。",
-      "durationSeconds": 7.63,
+      "bytes": 606554,
+      "capturedSceneSHA256": "5ba6d59646c605d70f36b33dcbfb157946c68e44815571e3d8e76bff9d8f63bf",
+      "description": "外出先とデスクで使うワークスペースを分け、ショートカットで切り替えます。",
+      "durationSeconds": 8.87,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 22,
       "poster": "profiles.jpg",
+      "posterCaptionIndex": 1,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -133,23 +343,47 @@
         }
       ],
       "scene": "profiles",
-      "sceneSHA256": "6242e1d7092875b3d201df251de70984fd731c30aedceb4523fb77fb9885fdaf",
+      "sceneSHA256": "6c3460c2802dc91754604ed886af97983b1a115acbe0ab970f70707966828793",
       "section": "profiles",
-      "sha256": "e495668a60f29f8380b27c897c36aab3aef227f2c83b831c1bc71cc65d6c8a81",
-      "sourceSHA256": "acce8a10623628e51ef0496bd96b4da86e7c630297243edbeaf02f40838402c2",
-      "tatamiVersion": "1.13.0",
-      "title": "作業環境ごと切り替える",
-      "video": "profiles.mp4"
+      "sha256": "fe20d0aee44675f17fa683e65cca288064b1743db24e344b0c62ead4b0fe88bd",
+      "sourceSHA256": "95e1a8afbc2cac082595f90f75eab1dcd9e2a62250347f676fdb9a15f7b3542c",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift + cmd - 2"
+          ],
+          "start": 0.04,
+          "text": "デスクでは別の配置で作業したい？"
+        },
+        {
+          "shortcuts": [],
+          "start": 2.55,
+          "text": "デスク用のプロファイルに切り替えると、使えるワークスペースも変わります。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift + cmd - 1"
+          ],
+          "start": 4.59,
+          "text": "ノートパソコン用に切り替えると、元の配置に戻ります。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "プロファイルを切り替える",
+      "video": "profiles.mp4",
+      "width": 1920
     },
     {
-      "bytes": 471497,
-      "capturedSceneSHA256": "58e3750eb2b03a2b016edd827cb8dcc406604ebd73fa8cdaead3a57252bf9066",
-      "description": "設定画面でプロファイルを複製し、含めるワークスペースを確認します。",
-      "durationSeconds": 11.9,
+      "bytes": 654467,
+      "capturedSceneSHA256": "3486bb790a3166c28627a4f96fddfd33a78d3d26a396832cf06a7056bc457e58",
+      "description": "使い慣れたプロファイルから必要な項目だけを複製し、コピーで新しい設定を試します。",
+      "durationSeconds": 12.5,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 35,
       "poster": "profile-copy.jpg",
+      "posterCaptionIndex": 2,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -157,26 +391,51 @@
         }
       ],
       "scene": "profile-copy",
-      "sceneSHA256": "58e3750eb2b03a2b016edd827cb8dcc406604ebd73fa8cdaead3a57252bf9066",
+      "sceneSHA256": "3486bb790a3166c28627a4f96fddfd33a78d3d26a396832cf06a7056bc457e58",
       "section": "profiles",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "d031e596686dff05dfca0951a6d234503665c2a089ca152b2f0df521ad455269",
-      "sourceSHA256": "b3b84c688052239fcf884946dc6e930543b61feeba5cc51418040065e727cced",
-      "tatamiVersion": "1.13.0",
-      "title": "今ある構成を再利用する",
-      "video": "profile-copy.mp4"
+      "sha256": "1e2e9feea345feb7e41d407d0f60da6de58d03327bf3df0986c7424155801560",
+      "sourceSHA256": "d1d55883f3eac530c163c685bf99d7a3fffaae09312072483f8e7ac97b3092ba",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.11,
+          "text": "今の設定を残して、別の使い方を試すには？"
+        },
+        {
+          "shortcuts": [],
+          "start": 2.36,
+          "text": "プロファイルを右クリックして「複製」を選びます。"
+        },
+        {
+          "shortcuts": [],
+          "start": 5.55,
+          "text": "引き継ぐワークスペースと設定を選びます。"
+        },
+        {
+          "shortcuts": [],
+          "start": 9.94,
+          "text": "複製したプロファイルだけを編集できます。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "プロファイルを複製する",
+      "video": "profile-copy.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1188375,
-      "capturedSceneSHA256": "0a103b09ee14675ecd914c9ea29d4f7111556f0143fd0f46ed41d6640f97e5ac",
-      "description": "別のワークスペースのアプリと設定を確認し、選んだ変更を適用します。",
-      "durationSeconds": 32.7,
+      "bytes": 1469725,
+      "capturedSceneSHA256": "a4cec2525437f7ba2a2c57c216067737974475d23fdbfe117bcdfb4e2464e7d4",
+      "description": "2つのワークスペースを比較して、必要な設定だけをコピーします。",
+      "durationSeconds": 31.73,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 40,
       "poster": "workspace-copy.jpg",
+      "posterSeconds": 5.8,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -188,26 +447,58 @@
         }
       ],
       "scene": "workspace-copy",
-      "sceneSHA256": "0a103b09ee14675ecd914c9ea29d4f7111556f0143fd0f46ed41d6640f97e5ac",
+      "sceneSHA256": "a4cec2525437f7ba2a2c57c216067737974475d23fdbfe117bcdfb4e2464e7d4",
       "section": "profiles",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "c939d78da2b061546b6ea2765ec2628cc464b92d1671e38746e4af129224570e",
-      "sourceSHA256": "737cb021efb2e4eb0b0ef75780427b690a2b28c6e50a6680e2c89f28e5d5b8aa",
-      "tatamiVersion": "1.14.0",
-      "title": "ワークスペース間で設定をコピー",
-      "video": "workspace-copy.mp4"
+      "sha256": "05d92d178d6271aa038effa6cc7e4e72e79b05251d858aa5c6fef8569b05d8b4",
+      "sourceSHA256": "d3f3a4c5be15c8278224b1c9c6f0b45351104551bba1c41b8b942248228d536a",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.11,
+          "text": "別のワークスペースから一部だけ引き継ぐには？"
+        },
+        {
+          "shortcuts": [],
+          "start": 7.98,
+          "text": "違いを確認して、コピーしたい項目を選びます。"
+        },
+        {
+          "shortcuts": [],
+          "start": 11.71,
+          "text": "上書きする設定を確認します。"
+        },
+        {
+          "shortcuts": [],
+          "start": 15.32,
+          "text": "変更後の配置がプレビューに反映されます。"
+        },
+        {
+          "shortcuts": [
+            "esc"
+          ],
+          "start": 21.91,
+          "text": "同じ設定になったワークスペースはメニューで薄く表示されます。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "設定を選んでコピーする",
+      "video": "workspace-copy.mp4",
+      "width": 1920
     },
     {
-      "bytes": 613202,
-      "capturedSceneSHA256": "70cedbbc5f5634421b60feb0e6b65686a1f6cd22b09bfe2fe5f82d93520fe44e",
-      "description": "新しいウインドウは、選択中のウインドウの領域を分割して配置されます。",
-      "durationSeconds": 14.2,
+      "bytes": 848259,
+      "capturedSceneSHA256": "4b33ec0a98ca3a938d768ccdc126e115398ea778a773c5fb579e307344287045",
+      "description": "ポスターの大きさを変えずに、もう1つ資料を開きます。",
+      "durationSeconds": 11.43,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 20,
       "poster": "tiling.jpg",
+      "posterSeconds": 4.1,
       "relatedSettings": [
         {
           "anchor": "settingslayout",
@@ -223,23 +514,47 @@
         }
       ],
       "scene": "tiling",
-      "sceneSHA256": "0d2bf011114e7c525d409ff4d56bda0731870e516b6c01c00e257e73793d139f",
+      "sceneSHA256": "4b33ec0a98ca3a938d768ccdc126e115398ea778a773c5fb579e307344287045",
       "section": "tiling",
-      "sha256": "bed5ff4a29e17cea6b799ee48e306e0db0679dff407c6ddfe67a08291e7c262b",
-      "sourceSHA256": "9b04683455090e391f6c2543cbcf043a74464777bb0818fe9fdb0a9655839ffb",
-      "tatamiVersion": "1.13.0",
-      "title": "新しいウインドウが自然に収まる",
-      "video": "tiling.mp4"
+      "sha256": "d49cddac1e4264f3ef5be8a9019818c3b50442dccc05caeb9cf33aeada1304cb",
+      "sourceSHA256": "77dd45a827ad465a2823a290c4fd37604fe92e40f8ab4b086f630ff5ccb50c9a",
+      "steps": [
+        {
+          "shortcuts": [
+            "cmd - n"
+          ],
+          "start": 0.11,
+          "text": "ポスターを隠さずに、もう1つメモを開くには？"
+        },
+        {
+          "shortcuts": [],
+          "start": 3.26,
+          "text": "メモの場所だけが分かれ、ポスターはそのままです。"
+        },
+        {
+          "shortcuts": [
+            "cmd - w"
+          ],
+          "start": 7.21,
+          "text": "片方を閉じると、残ったメモが元の広さに戻ります。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "もう1つ開く",
+      "video": "tiling.mp4",
+      "width": 1920
     },
     {
-      "bytes": 904101,
-      "capturedSceneSHA256": "663680b5a3712241132ed422a5ab8f115cb94202b40779cc5414a07b605a56ab",
-      "description": "キー操作で今の配置のままサイズをそろえたり、レイアウトをリセットしたりできます。",
-      "durationSeconds": 17.13,
+      "bytes": 1317629,
+      "capturedSceneSHA256": "3ef73d481ce3f2b0927ccb72ebb8de3386007a40a60ea3709755fad8c774afd2",
+      "description": "2つのウインドウを入れ替えて上下に並べ、均等化とリセットの違いを確かめます。",
+      "durationSeconds": 14.87,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 27,
       "poster": "layouts.jpg",
+      "posterSeconds": 4.07,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -255,23 +570,63 @@
         }
       ],
       "scene": "layouts",
-      "sceneSHA256": "663680b5a3712241132ed422a5ab8f115cb94202b40779cc5414a07b605a56ab",
+      "sceneSHA256": "3ef73d481ce3f2b0927ccb72ebb8de3386007a40a60ea3709755fad8c774afd2",
       "section": "tiling",
-      "sha256": "d8fbf7a2966803f89d5e747906d99d6e713f8e655a7936d100f94338c5e9a68a",
-      "sourceSHA256": "b9f20a29777fd503023646b7b23d6aa771a08570c21a10314620163ac9099aa8",
-      "tatamiVersion": "1.16.1",
-      "title": "キーボードで配置を整える",
-      "video": "layouts.mp4"
+      "sha256": "efed466c7c685006546bf78d425f8f2e9c883787cb23a2113c124e95e5896bfe",
+      "sourceSHA256": "8a239cb4b32a98d191fb60ec81844dc369985e05b589e71903013853224ddfcf",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt - left"
+          ],
+          "start": 0.04,
+          "text": "並ぶ向きを変えずに大きさをそろえるには？"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - s"
+          ],
+          "start": 2.97,
+          "text": "位置を入れ替えてから、上下に並べます。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - ="
+          ],
+          "start": 5.97,
+          "text": "片方のウインドウを広げます。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - e"
+          ],
+          "start": 8.78,
+          "text": "均等化すると、上下の並びを保ったまま高さがそろいます。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - r"
+          ],
+          "start": 11.44,
+          "text": "リセットすると、今のタイルの順番で並べ直します。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "均等化とリセット",
+      "video": "layouts.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1302246,
-      "capturedSceneSHA256": "9334969fb37ec5cb2969c7c0508f1955376c0c7eff580efbab35be0e196d5a5e",
-      "description": "関連するアプリをまとめて同じタイルを共有し、画面を狭めずにその場で切り替えます。",
-      "durationSeconds": 19.73,
+      "bytes": 1051646,
+      "capturedSceneSHA256": "b3e81566eadf1a1a47f6df069592cd9d192c80ec5e4f78232288103ec9155624",
+      "description": "ポスターを表示したまま、スタックグループにまとめた原稿とメモを同じ場所で切り替えます。",
+      "durationSeconds": 17.73,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 32,
       "poster": "stack-groups.jpg",
+      "posterSeconds": 7.5,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -283,26 +638,60 @@
         }
       ],
       "scene": "stack-groups",
-      "sceneSHA256": "9334969fb37ec5cb2969c7c0508f1955376c0c7eff580efbab35be0e196d5a5e",
+      "sceneSHA256": "b3e81566eadf1a1a47f6df069592cd9d192c80ec5e4f78232288103ec9155624",
       "section": "tiling",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "8672a03aa730a58a3a3e8f03c7fc60170273c88c8c0cdd07b18a1e3dcef8d27e",
-      "sourceSHA256": "35756632e7dad26d1ebdceeb3e041d921be7f8dee60f30c1debbf197992b3ad8",
-      "tatamiVersion": "1.15.2",
-      "title": "スタックグループでタイルを共有",
-      "video": "stack-groups.mp4"
+      "sha256": "ebdf816f8ca81f6e757c06a444e4a1bcd828ecfacadf97b4c491f0106292e292",
+      "sourceSHA256": "3f0ff4f7d26f521d4631501958dc9b3cc9e7447727377dd695f20c3c8f804375",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 7"
+          ],
+          "start": 0.06,
+          "text": "ウインドウは3つ。画面は2分割にしたい？"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - h"
+          ],
+          "start": 2.46,
+          "text": "エディタとメモでタイルを1つ共有します。"
+        },
+        {
+          "shortcuts": [
+            "alt - tab"
+          ],
+          "start": 5.97,
+          "text": "長押しすると、同じグループが同じ色で表示されます。"
+        },
+        {
+          "shortcuts": [
+            "alt - tab",
+            "alt - tab"
+          ],
+          "start": 10.99,
+          "text": "短く押すたびに切り替わります。ポスターはそのままです。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "1つのタイルを共有する",
+      "video": "stack-groups.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1028307,
-      "capturedSceneSHA256": "af7652c5f03cc88a91180800e57a7155e6ce51c4d7f72daca38a478efbfcf25a",
-      "description": "比率を調整し、ワークスペースを切り替えてアプリを開き直しても配置を保ちます。",
-      "durationSeconds": 20.75,
+      "bytes": 1270052,
+      "capturedSceneSHA256": "c2b5bf9da7fc99c8912731a998c551c3926a8c3e345f1dbfe1865b9dcc481146",
+      "description": "エディタを広げ、別の作業に切り替えたり、アプリを開き直したりして、比率が保たれることを確かめます。",
+      "durationSeconds": 20,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 20,
       "maxSeconds": 38,
       "poster": "layout-memory.jpg",
+      "posterSeconds": 3.32,
       "relatedSettings": [
         {
           "anchor": "settingslayout",
@@ -310,23 +699,57 @@
         }
       ],
       "scene": "layout-memory",
-      "sceneSHA256": "af7652c5f03cc88a91180800e57a7155e6ce51c4d7f72daca38a478efbfcf25a",
+      "sceneSHA256": "c2b5bf9da7fc99c8912731a998c551c3926a8c3e345f1dbfe1865b9dcc481146",
       "section": "tiling",
-      "sha256": "1d93838248fa4de53de482fbb9b2f40cd0d270d80560dd2fbc543176007a858d",
-      "sourceSHA256": "1b9fc2e28d9e71ffaa39cf75473ac897af48c2a4a286b3baafaca459bcb819bd",
-      "tatamiVersion": "1.15.0",
-      "title": "調整した配置に戻る",
-      "video": "layout-memory.mp4"
+      "sha256": "8b2c0691307412719bcf22beec7ab860f62eba4b476a0eb0854b71b7fdc0ddfd",
+      "sourceSHA256": "893ee22005c7f34559a3eb74fae344349ff164aac2d29794bf5e7b6f971f1eba",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt - ="
+          ],
+          "start": 0.1,
+          "text": "広げたエディタ、戻ってもこの幅のまま？"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3",
+            "ctrl + alt + shift - 1"
+          ],
+          "start": 3.89,
+          "text": "チャットから戻っても、分割の比率はそのままです。"
+        },
+        {
+          "shortcuts": [
+            "cmd - q",
+            "ctrl + alt + shift - 3",
+            "ctrl + alt + shift - 1"
+          ],
+          "start": 10.37,
+          "text": "エディタを終了し、自動で開き直してみます。"
+        },
+        {
+          "shortcuts": [],
+          "start": 17.9,
+          "text": "どちらのウインドウも元の大きさに戻ります。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "分割の比率を記憶する",
+      "video": "layout-memory.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1598837,
-      "capturedSceneSHA256": "8458b21d5a61a3d2eb0ce9d979922fb8ff497efdd69748b966d1087c4c7f009f",
-      "description": "ウインドウを重ねるようにドラッグして端を調整し、保存した配置に戻ります。",
-      "durationSeconds": 16.97,
+      "bytes": 1806809,
+      "capturedSceneSHA256": "9ad4faa077dceeb72b2afbdc8571e39804c74da815b11c012900bab2f95a4a70",
+      "description": "タイトルバーをドラッグして位置を入れ替え、境界を動かします。戻っても比率は変わりません。",
+      "durationSeconds": 17.27,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 32,
       "poster": "drag.jpg",
+      "posterSeconds": 6.7,
       "relatedSettings": [
         {
           "anchor": "settingslayout",
@@ -338,23 +761,46 @@
         }
       ],
       "scene": "drag",
-      "sceneSHA256": "2eff2ec31a3c1e6a1a9b953534c80eac3aeef51e8f6f6ef456f13a6575e9c0af",
+      "sceneSHA256": "6c08bc16d051d63dd7b5b50d54a2953540d456f00a4c859eb833de4148718f35",
       "section": "tiling",
-      "sha256": "8a521339d499ed8844b93999be835eb1898c5c8b6f252397ddf19e412092bd76",
-      "sourceSHA256": "e53f481ebf8165a90420aea21a50016ead44c691bde67f241a57aabc5a774c0b",
-      "tatamiVersion": "1.13.0",
-      "title": "マウスで並べる",
-      "video": "drag.mp4"
+      "sha256": "e238a77c4156bb431b8eda1dbe46db1788672a3e0e186d79458dda7a807fd5af",
+      "sourceSHA256": "2ec946ece78c1b50ab2cb5fe346b3ddd980c7d1b680c0876ef2adcde6f0e6d5c",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.04,
+          "text": "入れ替えたいウインドウの中央にタイトルバーをドラッグします。"
+        },
+        {
+          "shortcuts": [],
+          "start": 5.91,
+          "text": "境界をドラッグして幅を調整します。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3",
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 11.4,
+          "text": "戻っても、調整した幅はそのままです。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "ドラッグで入れ替えとサイズ調整",
+      "video": "drag.mp4",
+      "width": 1920
     },
     {
-      "bytes": 464990,
-      "capturedSceneSHA256": "b445521b89af6aa8cabfe7701de9fedc4fd69dc7e0bcb50b813a31ebcfc22064",
-      "description": "一つのウインドウをワークスペースいっぱいに広げ、元の配置に戻します。",
-      "durationSeconds": 7.03,
+      "bytes": 637456,
+      "capturedSceneSHA256": "af3a0d4243bae8d32f69f5ae626cd4ed070090cf231bf88ee1e68227d69f8c80",
+      "description": "同じデスクトップでポスターを大きく表示し、メモと並べた状態に戻します。",
+      "durationSeconds": 8.9,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 30,
       "poster": "fullscreen.jpg",
+      "posterSeconds": 3.5,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -362,23 +808,47 @@
         }
       ],
       "scene": "fullscreen",
-      "sceneSHA256": "712d65c4f101a69cd2d1052a09c4d64a32077a0a5211ecddb905c80dd10d23da",
+      "sceneSHA256": "af3a0d4243bae8d32f69f5ae626cd4ed070090cf231bf88ee1e68227d69f8c80",
       "section": "tiling",
-      "sha256": "053b413dbff628b30678bd298653eaa10ec2c174861dad65a261f99b1ed69fc9",
-      "sourceSHA256": "7573b777e91abb8178cca86b7c3c28c430ec612faeae329cb4870b4c73ef3460",
-      "tatamiVersion": "1.13.0",
-      "title": "ワークスペースを広げて集中する",
-      "video": "fullscreen.mp4"
+      "sha256": "c5c05a657f2a998e81900303ce2af5c7dfdbd6c2028b26e22484fd6d12e48dad",
+      "sourceSHA256": "b250c524de36a0978055259049189955ac56846a8ce3b5243225f3b4d9d718ec",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt - return"
+          ],
+          "start": 0.12,
+          "text": "イラストを大きく見たいときは？"
+        },
+        {
+          "shortcuts": [],
+          "start": 2.08,
+          "text": "今のデスクトップで拡大し、別の色を試します。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - return"
+          ],
+          "start": 5.24,
+          "text": "もう一度押すと、隣にメモが戻ります。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "1つのウインドウを拡大する",
+      "video": "fullscreen.mp4",
+      "width": 1920
     },
     {
-      "bytes": 683448,
-      "capturedSceneSHA256": "62f2c0c38eaaa9278f5761a4d4ec38e415618c6f5f6447b74094dfc199d6d140",
-      "description": "ショートカットで隣のウインドウを選び、ポインタも移動します。マウスを重ねて選ぶ方法も紹介します。",
-      "durationSeconds": 20.47,
+      "bytes": 910464,
+      "capturedSceneSHA256": "dd6399ef56259563fb8bb8faca22b984ac1db71ac01b85ca9c7a1c7d9ae1e9de",
+      "description": "キーボードでフォーカスを移してポインタを追従させたり、ポインタを置いたウインドウに入力したりできます。",
+      "durationSeconds": 14.4,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 38,
       "poster": "focus.jpg",
+      "posterSeconds": 5.6,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -398,26 +868,57 @@
         }
       ],
       "scene": "focus",
-      "sceneSHA256": "4d28e5c21357adda0590c91155112175c166499327bf2ab0e549334d0b5e4b14",
+      "sceneSHA256": "dd6399ef56259563fb8bb8faca22b984ac1db71ac01b85ca9c7a1c7d9ae1e9de",
       "section": "tiling",
       "seedOptions": [
         "--focus-follows-mouse"
       ],
-      "sha256": "a54b4cd1f5cf7fc6d488801b5041f0efa14c8ea91425e1c6eefc63aed00d7625",
-      "sourceSHA256": "b5a2df64bab1efa51f5c0bcf5b59b3f37b2ce22507be3e9f0aa8cb9a7c9fc58e",
-      "tatamiVersion": "1.13.0",
-      "title": "意図に合わせてフォーカスを移す",
-      "video": "focus.mp4"
+      "sha256": "ffa2029c8a4d5dfc08badb3fd3e69e87417b4fe7cec906776f59ed7d4877828d",
+      "sourceSHA256": "20e964b733c691e37a8f6f0a4299f37f2411fe537648fbf3de7464d0fa9dc962",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt - h"
+          ],
+          "start": 0.03,
+          "text": "キーボードで選んだ先にポインタも移せる？"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - l"
+          ],
+          "start": 1.92,
+          "text": "MFFをオンにすると、選んだウインドウにポインタが移ります。"
+        },
+        {
+          "shortcuts": [],
+          "start": 5.17,
+          "text": "FFMをオンにすると、ポインタを置くだけで入力できます。"
+        },
+        {
+          "shortcuts": [
+            "cmd - w"
+          ],
+          "start": 9.7,
+          "text": "プレビューを閉じると、メモにフォーカスが戻ります。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "フォーカスとポインタ",
+      "video": "focus.mp4",
+      "width": 1920
     },
     {
-      "bytes": 469363,
-      "capturedSceneSHA256": "ff5ab415f192acf9c4bbefaffbad47b346c938140520b19cb374bbc903318eea",
-      "description": "切り替えキーを長く押してウインドウを確認し、短く押して戻れます。",
-      "durationSeconds": 9.6,
+      "bytes": 716999,
+      "capturedSceneSHA256": "5f4348ae0fbd05e5fac60a6fcecaa252649581071a8c7ba04511c2e5cebb3110",
+      "description": "同じアプリで複数の書類を開いていても、必要なウインドウを選べます。",
+      "durationSeconds": 12.03,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 20,
       "poster": "switching.jpg",
+      "posterSeconds": 2.3,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -429,23 +930,48 @@
         }
       ],
       "scene": "switching",
-      "sceneSHA256": "96816b35d2dec26025c9662c041fc270b7b81477d7c2994de6eb23b2ca798cb2",
+      "sceneSHA256": "5f4348ae0fbd05e5fac60a6fcecaa252649581071a8c7ba04511c2e5cebb3110",
       "section": "tiling",
-      "sha256": "74116548137ddbe341eecac86b1e8202344b06150653aa81179b58a96c8c9721",
-      "sourceSHA256": "6c3ad486363113a1951cb47d0fa16084019fafb1b4ae9af99ba9703a1e076aea",
-      "tatamiVersion": "1.13.0",
-      "title": "必要なウインドウを選ぶ",
-      "video": "switching.mp4"
+      "sha256": "5a2693ed68c3acc4e41f5b0f56d919bc1c83c95744e486948f5b41429575607b",
+      "sourceSHA256": "6a2b3a2441b5bc26c716c94569df5847f0a6cc5a0a631412080ebb7d518e4195",
+      "steps": [
+        {
+          "shortcuts": [
+            "alt - tab"
+          ],
+          "start": 0.08,
+          "text": "切り替え先の候補が多すぎる？"
+        },
+        {
+          "shortcuts": [],
+          "start": 4.76,
+          "text": "長押しすると、今のワークスペースのウインドウだけが表示されます。"
+        },
+        {
+          "shortcuts": [
+            "alt - tab",
+            "alt - tab"
+          ],
+          "start": 6.02,
+          "text": "短く押すと、直前に使った2つのウインドウが切り替わります。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "今の作業内で切り替える",
+      "video": "switching.mp4",
+      "width": 1920
     },
     {
-      "bytes": 648982,
-      "capturedSceneSHA256": "7bb113a997954f3a562bed98fc8abb2322dbb6d27f5e5522e0d8275979eb1e42",
-      "description": "今の作業を続けながら、別のワークスペースを隣へ借りられます。",
-      "durationSeconds": 10.73,
+      "bytes": 1020812,
+      "capturedSceneSHA256": "ae5eebd8a620bd119447cd5d5932e48a13408517cf28c0c3b4f689f10505b9b3",
+      "description": "ポスターを見ながら返信し、チャットを返すと元の広さに戻ります。",
+      "durationSeconds": 11.6,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 24,
       "poster": "borrow.jpg",
+      "posterSeconds": 3.83,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -457,24 +983,49 @@
         }
       ],
       "scene": "borrow",
-      "sceneSHA256": "4ef5d7317d908eba1aaccaaef0b0a6b804030cfbf79b65b3a471bb67703a3952",
+      "sceneSHA256": "ae5eebd8a620bd119447cd5d5932e48a13408517cf28c0c3b4f689f10505b9b3",
       "section": "borrow",
-      "sha256": "780e87499f2bc5442656f4c2cdd0a057061b5986a013560bd1651f42bff485d1",
-      "sourceSHA256": "15b5483766175821c4cfd6787acd4471641dc17139888c0854309ca2c5aeb9b3",
-      "tatamiVersion": "1.13.0",
-      "title": "会話を横に呼び出す",
-      "video": "borrow.mp4"
+      "sha256": "9f20c5b638d0801bd4efc18228bfec5784860de5812753f500699371d915c20b",
+      "sourceSHA256": "bd326200b8b6733f589719c6f43800cc727bd2effa0dc33dcef71ee764d9affd",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3"
+          ],
+          "start": 0.13,
+          "text": "ポスターを見ながら返信するには？"
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 2.69,
+          "text": "チャットを借りると、ポスターとメモの隣に収まります。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - /"
+          ],
+          "start": 7.57,
+          "text": "チャットを返すと、2つのウインドウが元の大きさに戻ります。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "チャットを少しだけ借りる",
+      "video": "borrow.mp4",
+      "width": 1920
     },
     {
-      "bytes": 591898,
-      "capturedSceneSHA256": "ad7d96fc340a60e81ce0309e374a1c1997b6f5b8e5334f6257c75edfb803e450",
-      "description": "同じショートカットで、メモの内容を保ったまま別の画面へ移せます。",
+      "bytes": 773762,
+      "capturedSceneSHA256": "739b868572aba382e1007a75b99c81cd8ea8098c9a45c4f4dbd90232637422af",
+      "description": "ポインタのある画面に一時スペースを呼び出します。書き込んだタスクも一緒に移動します。",
       "durationSeconds": 27.17,
+      "height": 768,
       "locale": "ja",
       "maxMB": 24,
       "maxSeconds": 45,
       "poster": "scratchpad.jpg",
-      "posterCaptionIndex": 2,
+      "posterSeconds": 3.4,
       "presentation": "dual",
       "relatedSettings": [
         {
@@ -487,23 +1038,57 @@
         }
       ],
       "scene": "scratchpad",
-      "sceneSHA256": "ad7d96fc340a60e81ce0309e374a1c1997b6f5b8e5334f6257c75edfb803e450",
+      "sceneSHA256": "6868278b8d0cec15d014ae4e65c6be8c6801ebe72ddd326da8af9854e5018ae2",
       "section": "borrow",
-      "sha256": "3d43ea368d409f9db968eb1eef8de7206a9fa7483af2360917ef0941d3323626",
-      "sourceSHA256": "685f7b1407ac01271cac0996bc4b6fb0d6a83a3e779ab6374047d81143fd18cc",
-      "tatamiVersion": "1.15.0",
-      "title": "何度でも呼び出せる一時スペース",
-      "video": "scratchpad.mp4"
+      "sha256": "fe376ac889f7fdc9b294da5fa4efaf7e4d0142c8e91bd69911eec4706ff497eb",
+      "sourceSHA256": "5cb9f4e189b292de9ca197b9cb1a0f3be7677a81da16d11f97ff7a62ad536c94",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - n"
+          ],
+          "start": 0.21,
+          "text": "どちらの画面でも同じチェックリストを使える？"
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 2.56,
+          "text": "一時スペースを開いて、タスクを書き留めます。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - n"
+          ],
+          "start": 5.55,
+          "text": "別の画面にポインタを移し、同じキーを押します。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - n",
+            "ctrl + alt + cmd - /"
+          ],
+          "start": 12.92,
+          "text": "同じメモが移動し、最初の画面が元の広さに戻ります。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "2画面で同じメモを使う",
+      "video": "scratchpad.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1405346,
-      "capturedSceneSHA256": "c9e6f191481d3ae0e0dd91352f9a8daa9448b0908dd223308c6aaebe50e1383a",
-      "description": "ワークスペースを左や下に借りて、境界を越えてフォーカスを移し、その作業に切り替えます。",
-      "durationSeconds": 17.1,
+      "bytes": 1546553,
+      "capturedSceneSHA256": "eca574277f8b083438e898a9b0c8af3484736555b76f9a0bc7b4b7c1c61e0094",
+      "description": "チャットを左や下に置きます。会話に集中したいときは、チャットのワークスペースに切り替えます。",
+      "durationSeconds": 17.93,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 30,
       "poster": "borrow-placement.jpg",
+      "posterSeconds": 3.9,
       "relatedSettings": [
         {
           "anchor": "settingsswitching",
@@ -515,23 +1100,59 @@
         }
       ],
       "scene": "borrow-placement",
-      "sceneSHA256": "584bd818055d6b971838119855c5c300ab71b272c260a2b08609be4e387eb4df",
+      "sceneSHA256": "eca574277f8b083438e898a9b0c8af3484736555b76f9a0bc7b4b7c1c61e0094",
       "section": "borrow",
-      "sha256": "da4f58cbf4b767eeb39c2627ec949e1256f10434b878c4a438157dc7c0b6fed3",
-      "sourceSHA256": "f32fd61338b04cc022e901bbc0bea1bd04117e5b8f19627dd9d463a8fa10c4fa",
-      "tatamiVersion": "1.13.0",
-      "title": "位置と作業の場を選ぶ",
-      "video": "borrow-placement.mp4"
+      "sha256": "bd7a48e059a9ed8705abe008ba28f93e9e8e6b952ddecd3cd388209f592421ee",
+      "sourceSHA256": "61e91ff5207f86070198f4b34e3d634712c41a3c9173d1fc5924394da95915b6",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3"
+          ],
+          "start": 0.04,
+          "text": "チャットをどこに置くと話しやすい？"
+        },
+        {
+          "shortcuts": [
+            "left",
+            "ctrl + alt + cmd - /"
+          ],
+          "start": 2.04,
+          "text": "位置を尋ねられたら、左矢印キーを押します。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3",
+            "down"
+          ],
+          "start": 6.77,
+          "text": "今度はポスターの下に置きます。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3",
+            "ctrl + alt + shift - \\"
+          ],
+          "start": 11.29,
+          "text": "チャットに切り替えて広く使い、元の作業に戻ります。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "借りる位置を選ぶ",
+      "video": "borrow-placement.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1030769,
-      "capturedSceneSHA256": "d17361c20aefde564e5ab1aecfa78df8dd1e56920aabf338ecf2bc00ab8d102e",
-      "description": "メモを常に手前に置いたりタイル表示に戻したりしながら、実際のボタンや入力欄を使います。",
+      "bytes": 1229662,
+      "capturedSceneSHA256": "744721cb32860c4005feb904237e21c4c222247bc53a794fc4b4fffa114d2cbf",
+      "description": "ポスターの手前にチェックリストを置き、広く使うときはタイル表示に切り替えます。",
       "durationSeconds": 27.87,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 32,
       "poster": "floating.jpg",
+      "posterSeconds": 1.15,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -543,23 +1164,54 @@
         }
       ],
       "scene": "floating",
-      "sceneSHA256": "d17361c20aefde564e5ab1aecfa78df8dd1e56920aabf338ecf2bc00ab8d102e",
+      "sceneSHA256": "744721cb32860c4005feb904237e21c4c222247bc53a794fc4b4fffa114d2cbf",
       "section": "floating",
-      "sha256": "3d05bbe32f48f6867f3883b31475c06ac9ee37fdbfb899063e7b0a83acc5645d",
-      "sourceSHA256": "7957a65d81e8e8c537f6e016aad9af063b2584e755f1332b148b3d3c7486f388",
-      "tatamiVersion": "1.14.0",
-      "title": "ワークスペースの手前にメモを置く",
-      "video": "floating.mp4"
+      "sha256": "c90f40c39f439744b168749c27aae60329650d62ab93375b06e46d0eb7f9c278",
+      "sourceSHA256": "32d2e58abb27fccd13185c623f4ebeacc0d5d001a93ad5eaa7e775b51204da82",
+      "steps": [
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 0.06,
+          "text": "チェックリストを見ながら作業するには？"
+        },
+        {
+          "shortcuts": [
+            "alt + cmd - return"
+          ],
+          "start": 4.71,
+          "text": "「タイル表示」に切り替えて、チェックリストの場所を作ります。"
+        },
+        {
+          "shortcuts": [
+            "alt + cmd - return"
+          ],
+          "start": 10.46,
+          "text": "「常に手前」に戻して、好きな位置に置きます。"
+        },
+        {
+          "shortcuts": [],
+          "start": 24.04,
+          "text": "ポスターを選んでもチェックリストは手前に残ります。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "チェックリストを常に手前に",
+      "video": "floating.mp4",
+      "width": 1920
     },
     {
-      "bytes": 792210,
-      "capturedSceneSHA256": "0cd9a012c0c920a0c0ebc50256179dbfde942abee5d6212ce0f64df8e0480582",
-      "description": "共有アプリを最前面表示にすると、どのワークスペースでも表示されます。",
-      "durationSeconds": 13.5,
+      "bytes": 1045245,
+      "capturedSceneSHA256": "efa51efaf57a53d2623b453a901fc145c12bbf71ef7b6fa0a6531cfc6538b58f",
+      "description": "共有アプリを常に手前に表示しておけば、作業を切り替えても拡大しても状況を確認できます。",
+      "durationSeconds": 14.17,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 28,
       "poster": "shared.jpg",
+      "posterSeconds": 4.8,
       "relatedSettings": [
         {
           "anchor": "sharedapps",
@@ -571,23 +1223,49 @@
         }
       ],
       "scene": "shared",
-      "sceneSHA256": "32c517bc3492b9020713a2b8a4e7513a2eb16f578401ae8e01d79cce403658d4",
+      "sceneSHA256": "efa51efaf57a53d2623b453a901fc145c12bbf71ef7b6fa0a6531cfc6538b58f",
       "section": "floating",
-      "sha256": "e6a8d2a5ef7162aea41681e9430e59dd9877e78497fcd042dd5f1c32609e3847",
-      "sourceSHA256": "71f95e2c3dda228e72140370ea43cd29fb63e65c60cb4c0dd03e94777350d691",
-      "tatamiVersion": "1.13.0",
-      "title": "作業が変わっても同じ状態ウインドウを使う",
-      "video": "shared.mp4"
+      "sha256": "390a4d4893b17d7507df4502112fd66f847e1a5b4f5e087dfc430a570efd81a1",
+      "sourceSHA256": "005196ce9bab7b48f4eb4e0c555a5dd208a893af08279111fcabf9898caf0ab1",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.07,
+          "text": "作業を切り替えても同じパネルを見たい？"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 2"
+          ],
+          "start": 2.44,
+          "text": "レビューに切り替えても共有パネルは残ります。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - return",
+            "ctrl + alt - return",
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 5.8,
+          "text": "「常に手前」なら、ほかのウインドウを拡大しても見えます。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "作業が変わっても状況を確認する",
+      "video": "shared.mp4",
+      "width": 1920
     },
     {
-      "bytes": 816454,
-      "capturedSceneSHA256": "db10b9eb5df7b820424487bc5cb276cec4155bcb579e3e0b86d1511b5c6be8a0",
-      "description": "共有アプリを通常の重なり順にすると、作業が変わっても位置と大きさが保たれます。",
-      "durationSeconds": 17.67,
+      "bytes": 861921,
+      "capturedSceneSHA256": "b7b18f86548268cba386bec54ebc0b4b5b2c80edf50b29b93112bbf631600d88",
+      "description": "共有パネルの位置と大きさは変わりません。ほかのウインドウに隠れたら、切り替え一覧から選んで手前に戻せます。",
+      "durationSeconds": 18.47,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 27,
       "poster": "unmanaged.jpg",
+      "posterCaptionIndex": 1,
       "relatedSettings": [
         {
           "anchor": "sharedapps",
@@ -595,27 +1273,53 @@
         }
       ],
       "scene": "unmanaged",
-      "sceneSHA256": "e0c31dcf10324ee07a6c2100c948bff8116237cc9a3a319489543e67516a1684",
+      "sceneSHA256": "b7b18f86548268cba386bec54ebc0b4b5b2c80edf50b29b93112bbf631600d88",
       "section": "floating",
       "seedOptions": [
         "--pulse",
         "unmanaged"
       ],
-      "sha256": "15aa2e601e7a83e8eb45ce566ed2c51b867ce137244534378d5bca95eacdcc03",
-      "sourceSHA256": "d46b9ca117e583f57af01790fc43ade89836aefd058390e803fd9c692f13a96c",
-      "tatamiVersion": "1.13.0",
-      "title": "置いた場所にウインドウを残す",
-      "video": "unmanaged.mp4"
+      "sha256": "1b16291a7598b301455aa883d68338158030bffbee4e568b2f4f9a910e0f6813",
+      "sourceSHA256": "2d7a890a0790e67066b3ad6659b4828fb519a7b24b88e40e60883365bde2a4ba",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.16,
+          "text": "このパネルだけは置いた場所に残したい？"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3"
+          ],
+          "start": 4.3,
+          "text": "「そのまま」なら、位置も大きさも変わりません。"
+        },
+        {
+          "shortcuts": [
+            "alt - tab",
+            "ctrl + alt + shift - 4",
+            "alt - tab"
+          ],
+          "start": 7.89,
+          "text": "切り替え一覧で共有パネルを選び、手前に戻します。"
+        }
+      ],
+      "tatamiVersion": "1.17.1",
+      "title": "ウインドウの位置を保つ",
+      "video": "unmanaged.mp4",
+      "width": 1920
     },
     {
-      "bytes": 639681,
-      "capturedSceneSHA256": "45f10e6f60185082c742359ede8312cf13c7882926969504a8a8481791fa76d3",
-      "description": "実際のワークスペース一覧を確認し、切り替え・均等配置・借りる操作をまとめたスクリプトを実行します。",
-      "durationSeconds": 14.03,
+      "bytes": 684394,
+      "capturedSceneSHA256": "4a050b8fc410f962a11f1503da27c532dfe80a8272edd807e3cac4a1a282ff03",
+      "description": "Tatami CLIで一覧を確認します。スクリプトでデザインを開き、配置を均等にして、メモを借ります。",
+      "durationSeconds": 14.17,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 34,
       "poster": "cli.jpg",
+      "posterSeconds": 5.4,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -627,23 +1331,47 @@
         }
       ],
       "scene": "cli",
-      "sceneSHA256": "5aead0451f79504381ce9498fe7acd406f688c3492c1d6d8303d01fd889dc858",
+      "sceneSHA256": "4a050b8fc410f962a11f1503da27c532dfe80a8272edd807e3cac4a1a282ff03",
       "section": "automation",
-      "sha256": "51af62e1d49fc2a07c457518cfd48b36948cd2aa35d5be64c9c60cdbd24525bf",
-      "sourceSHA256": "9184ef959ad572544e80b2a7008ed699aa5d5765a79d9747f9a7fae42acf4847",
-      "tatamiVersion": "1.13.0",
-      "title": "CLI で集中できる環境を用意する",
-      "video": "cli.mp4"
+      "sha256": "69d8878c7f548f9dd331a6d1f439bf0c4d4f458735dc5b1e3f8c5df63c578386",
+      "sourceSHA256": "bf9cc3b0145ab2e4ba65c11190dd2d56c9cdea2affd48770b735eec045860a47",
+      "steps": [
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 0.06,
+          "text": "いつもの起動スクリプトでウインドウも並べられる？"
+        },
+        {
+          "shortcuts": [],
+          "start": 5.03,
+          "text": "まずTatami CLIでワークスペースの一覧を確認します。"
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 7.1,
+          "text": "このスクリプトでデザインを開き、幅をそろえてメモを借ります。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "ターミナルから作業を始める",
+      "video": "cli.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1237585,
-      "capturedSceneSHA256": "ffaa1acf3b59f4a1caae77f471a243e9d5fa1ecec25cb09b892214ee655e68d4",
-      "description": "ワークスペースが変わると、フックで外部ツールに通知できます。",
-      "durationSeconds": 18.3,
+      "bytes": 1677519,
+      "capturedSceneSHA256": "ff6da7983a72055ec280304255ea066aae5ff73441b2f53a7fd3726be3b5fe9b",
+      "description": "ワークスペースの切り替えやウインドウの拡大に合わせて、パネルに届くイベントを確認します。",
+      "durationSeconds": 18.57,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 30,
       "poster": "hooks.jpg",
+      "posterSeconds": 5.2,
       "relatedSettings": [
         {
           "anchor": "hooks",
@@ -651,23 +1379,52 @@
         }
       ],
       "scene": "hooks",
-      "sceneSHA256": "f7f05b73dd10d46f5372c203d45acc21b3955771f7e21f18e9e97d7133b5428f",
+      "sceneSHA256": "ff6da7983a72055ec280304255ea066aae5ff73441b2f53a7fd3726be3b5fe9b",
       "section": "automation",
-      "sha256": "99ce366dac3feccc439c3012aa012e92d3aeb0c465edb951e678a53eddfd91de",
-      "sourceSHA256": "be98767379501b5726838d0260b105c6d5c5b0e5ac41cd9f4bd7af90ddc14b3d",
-      "tatamiVersion": "1.13.0",
-      "title": "ワークスペースの切り替えをほかのツールに届ける",
-      "video": "hooks.mp4"
+      "sha256": "405532b24430068e0072e1517b816ee3c98dcc5cfbe2628a8f598a0878589eeb",
+      "sourceSHA256": "d34e9fa50bf539f40bbb8ec758aa981e21e6bd3cad83fb1ef57498fb6ecc2f82",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3"
+          ],
+          "start": 0.05,
+          "text": "今のワークスペース名をステータスバーに表示するには？"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 2.7,
+          "text": "切り替えると、フックが新しいワークスペース名をパネルに渡します。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - return",
+            "ctrl + alt - return",
+            "ctrl + alt + cmd - n",
+            "ctrl + alt + cmd - /"
+          ],
+          "start": 6.4,
+          "text": "拡大や「借りる」の操作フィードバックも受け取れます。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "切り替えをフックで受け取る",
+      "video": "hooks.mp4",
+      "width": 1920
     },
     {
-      "bytes": 721603,
-      "capturedSceneSHA256": "784c59e8dace78760a9d4343d28f9f13a6bc717479424a40b347bd4e9ac445ac",
-      "description": "Tatami の起動中に TOML を編集して、ウインドウの間隔を変えられます。",
-      "durationSeconds": 18.87,
+      "bytes": 684738,
+      "capturedSceneSHA256": "e9564d99d1beb6065808e31e62822a8ce23b61c732a41e687958b784c7ba4d52",
+      "description": "スクリプトでconfig.tomlのgapInnerを書き換え、ウインドウの間隔を比較します。",
+      "durationSeconds": 12.57,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 33,
       "poster": "configuration.jpg",
+      "posterSeconds": 5.17,
       "relatedSettings": [
         {
           "anchor": "settingslayout",
@@ -679,23 +1436,47 @@
         }
       ],
       "scene": "configuration",
-      "sceneSHA256": "86c742c47891e350d6ff3a55d9ef7c28dd91c1cdbd0bb54c7fa3c0d76ac8eb73",
+      "sceneSHA256": "e9564d99d1beb6065808e31e62822a8ce23b61c732a41e687958b784c7ba4d52",
       "section": "automation",
-      "sha256": "5442f962551d27992c214efcf54505755fdb6def6cfd6953f45256482f37d8c5",
-      "sourceSHA256": "ba3772668b122fa5fa2ae7e231d5a01539ce7b5261eef0aea5afa6f97922d545",
-      "tatamiVersion": "1.13.0",
-      "title": "TOML を編集して、その場で確認する",
-      "video": "configuration.mp4"
+      "sha256": "064657a16be1a4aec2866ba34979877be2b30ded5b2b6ebd7cd9186b0c34ded9",
+      "sourceSHA256": "a3ff58edc938e875207b4671c97776a584b1ce700661bfb2fb703bdc08726141",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.11,
+          "text": "TOMLを編集するたびに再起動が必要？"
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 2.95,
+          "text": "ウインドウの間隔を32に広げます。"
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 6.21,
+          "text": "Tatamiを起動したまま10に戻します。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "config.toml を編集する",
+      "video": "configuration.mp4",
+      "width": 1920
     },
     {
-      "bytes": 654861,
-      "capturedSceneSHA256": "0d5b945e1463b8f8bc44555e6a831d5371d6440d58653dbe67fa952e6eedb824",
-      "description": "デザインと資料を別々の画面に置き、一つのショートカットでチェーンを切り替えます。",
-      "durationSeconds": 15.67,
+      "bytes": 720429,
+      "capturedSceneSHA256": "d4b4d541ac70acc375a3ca78a6de966202612a7fb70f769fe69697101228d198",
+      "description": "よく一緒に使うワークスペースをチェーンにまとめます。画面間でフォーカスだけを移したり、両方を同時に切り替えたりできます。",
+      "durationSeconds": 15.5,
+      "height": 768,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 34,
       "poster": "desk.jpg",
+      "posterSeconds": 4.9,
       "presentation": "dual",
       "relatedSettings": [
         {
@@ -708,23 +1489,55 @@
         }
       ],
       "scene": "desk",
-      "sceneSHA256": "c7d472b323f2d6e48ec4be3810156684fe6c5cc73587e5ca66c200bfd1f23c00",
+      "sceneSHA256": "d4b4d541ac70acc375a3ca78a6de966202612a7fb70f769fe69697101228d198",
       "section": "profiles",
-      "sha256": "cde5fe6a76dba137cdec0c021e54f1fdaf75d35c355f77633da071342d1ab4d8",
-      "sourceSHA256": "986d97f7cb0941d37931c3aeffce86bf676b77db46654167450bb122049dff30",
-      "tatamiVersion": "1.13.0",
-      "title": "二つの画面で、一つの作業",
-      "video": "desk.mp4"
+      "sha256": "e1df94bce1da9e22911ed761b17437d60a98d109fac04bdac367687949c628c0",
+      "sourceSHA256": "15b36af8612d8f5b9faabbd4684ac4376d4fb9eb31f72cd217cd28e17b2ef079",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.12,
+          "text": "1つのショートカットで両方の画面を切り替えるには？"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - right",
+            "ctrl + alt + shift - left"
+          ],
+          "start": 1.93,
+          "text": "まずはポスターとメモの間でフォーカスだけを移します。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 2"
+          ],
+          "start": 7.54,
+          "text": "レビューに切り替えると、連動するチャットも開きます。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 11.52,
+          "text": "ショートカット1つで両方とも元に戻ります。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "2画面を連動させる",
+      "video": "desk.mp4",
+      "width": 1920
     },
     {
-      "bytes": 396976,
-      "capturedSceneSHA256": "b3dcc5f4affa60330eec4008cc7784379e8fea85a22e23f1e92977609eaa8530",
-      "description": "2 台目を接続すると Desk プロファイルに切り替わります。外すと Laptop の配置に戻ります。",
-      "durationSeconds": 7.83,
+      "bytes": 540542,
+      "capturedSceneSHA256": "48cee6e8e5109892019e522dd03bda7907426538cde29a539667c05cf0a206cd",
+      "description": "テスト用Macに仮想ディスプレイを接続します。画面の数に応じてプロファイルが切り替わり、外すと元の配置に戻ります。",
+      "durationSeconds": 8.4,
+      "height": 768,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 36,
       "poster": "hotplug.jpg",
+      "posterSeconds": 3.52,
       "presentation": "dynamic-dual",
       "relatedSettings": [
         {
@@ -733,23 +1546,43 @@
         }
       ],
       "scene": "hotplug",
-      "sceneSHA256": "b3dcc5f4affa60330eec4008cc7784379e8fea85a22e23f1e92977609eaa8530",
+      "sceneSHA256": "48cee6e8e5109892019e522dd03bda7907426538cde29a539667c05cf0a206cd",
       "section": "profiles",
-      "sha256": "907ed00cb1b9fe3ea21af72f54b75eadd9992afad5d4fc640a530049744be34d",
-      "sourceSHA256": "907b44e31cd6422805af92725613ef38e937e1e1c214396fc2123b4a0b0b8c5b",
-      "tatamiVersion": "1.13.0",
-      "title": "画面に合わせて環境を切り替える",
-      "video": "hotplug.mp4"
+      "sha256": "db2746d962dcdbf3bf4bc895ee5293e7dc8a883559dde81032c25da22d629ec7",
+      "sourceSHA256": "fb8fe07dde83e76ae721ccecb7da23562fcc58dfc8a620f6b16f031f6f55da84",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.13,
+          "text": "デスクに戻るたびに、また並べ直す？"
+        },
+        {
+          "shortcuts": [],
+          "start": 1.44,
+          "text": "2画面になるとデスク用のプロファイルに切り替わります。"
+        },
+        {
+          "shortcuts": [],
+          "start": 4.81,
+          "text": "ディスプレイを外すと、ノートパソコンの配置に戻ります。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "ディスプレイの接続と取り外し",
+      "video": "hotplug.mp4",
+      "width": 1920
     },
     {
-      "bytes": 695307,
-      "capturedSceneSHA256": "dd1c68fd7ff78622925fad052b3aabb9691f54ff646a47af626196356e2aaf1e",
-      "description": "ワークスペースを開く前に、保存するウインドウ配置を編集できます。",
-      "durationSeconds": 15.63,
+      "bytes": 798215,
+      "capturedSceneSHA256": "6a90e96c545d5148d1151b5f09c69fcbe344c002bb93079236be015e05c13a78",
+      "description": "設定画面で保存済みの配置を回転、反転します。次に開いたときに変更が反映されます。",
+      "durationSeconds": 10.93,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 35,
       "poster": "layout-editor.jpg",
+      "posterSeconds": 3.4,
       "relatedSettings": [
         {
           "anchor": "settingslayout",
@@ -761,26 +1594,116 @@
         }
       ],
       "scene": "layout-editor",
-      "sceneSHA256": "dd1c68fd7ff78622925fad052b3aabb9691f54ff646a47af626196356e2aaf1e",
+      "sceneSHA256": "6a90e96c545d5148d1151b5f09c69fcbe344c002bb93079236be015e05c13a78",
       "section": "tiling",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "65bb421d1071d3593c5fff9bd9f6542b1c11f638e396433a751da1c53c168977",
-      "sourceSHA256": "0675f0963dcdae761c27864d996fc4547db0a3121ff28771774141aa30f2ded6",
-      "tatamiVersion": "1.16.1",
-      "title": "見ながら配置を決める",
-      "video": "layout-editor.mp4"
+      "sha256": "1568c3eb1ef8a82e1b83d8f82c56002b5169651a391d84e623fc09c94114f560",
+      "sourceSHA256": "b9ec4acef50899e13c66f08a1edf119fe07afda9e606eead9a1c5d5776db0edb",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.03,
+          "text": "切り替える前に配置を変えられる？"
+        },
+        {
+          "shortcuts": [],
+          "start": 3,
+          "text": "プレビューを回転してから上下を入れ替えます。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 5.89,
+          "text": "ワークスペースを開くと、ポスターがメモの上に並びます。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "開く前に配置を編集する",
+      "video": "layout-editor.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1273684,
-      "capturedSceneSHA256": "357deca95065336266b475788ab83bdafe96cfb39feb90b97060ebd04de1ad2d",
-      "description": "対話式のようこそプレビューで流れをつかみ、自分のアプリでワークスペースを作って Mac で実践できます。",
-      "durationSeconds": 20.03,
+      "bytes": 2032030,
+      "capturedSceneSHA256": "6242a9db6410db74bc13d311318a82b27f57603fa8aac3ba304c142f1d8a32cc",
+      "description": "よく使うアプリを3つ選び、2つのワークスペースに分けます。執筆中は原稿の横に資料を並べ、デザインは画面を広く使って確認します。動画ではAIサービスに接続せず、Codex CLIがローカルのテストサーバーから回答例を受け取ります。",
+      "durationSeconds": 32.87,
+      "height": 1368,
+      "locale": "ja",
+      "maxMB": 14,
+      "maxSeconds": 39,
+      "poster": "ai-start.jpg",
+      "posterCaptionIndex": 1,
+      "relatedSettings": [
+        {
+          "anchor": "profiles-and-workspaces",
+          "key": "profiles.workspaces.apps"
+        }
+      ],
+      "scene": "ai-start",
+      "sceneSHA256": "d46ad66f94083ae3234c0a16943082e79f100a5e88d8fe902fbb439aa47e2360",
+      "section": "guided-setup",
+      "seedOptions": [
+        "--starter-workspaces",
+        "--keep-window"
+      ],
+      "sha256": "94581b90ef6c15cad71c9660f44236a566d7e76431fe1cb63a62b4139b19601a",
+      "sourceSHA256": "1cfcc16b13ba81c24e542833c8c3e9c9af31476dcbe1414ff505c854e8f8a12d",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.04,
+          "text": "よく使うアプリを3つ選んでみましょう。"
+        },
+        {
+          "shortcuts": [],
+          "start": 4.46,
+          "text": "「執筆・リサーチ」を選びます。"
+        },
+        {
+          "shortcuts": [],
+          "start": 9.81,
+          "text": "Codex にワークスペースの構成案を依頼します。"
+        },
+        {
+          "shortcuts": [],
+          "start": 12.66,
+          "text": "原稿と資料は左右に並べます。"
+        },
+        {
+          "shortcuts": [],
+          "start": 14.33,
+          "text": "デザインは専用のワークスペースで広く見られます。"
+        },
+        {
+          "shortcuts": [],
+          "start": 20.94,
+          "text": "下書きを反映しても、ウインドウはまだ動きません。"
+        },
+        {
+          "shortcuts": [],
+          "start": 27.33,
+          "text": "練習を始めると、執筆用のウインドウが並びます。"
+        }
+      ],
+      "tatamiVersion": "1.17.1",
+      "title": "いつもの AI ツールで始める",
+      "video": "ai-start.mp4",
+      "width": 1920
+    },
+    {
+      "bytes": 1562046,
+      "capturedSceneSHA256": "438683a1d9a60ae5e2116c3a4f8effd9549a64fccb7da94731890333cd71cfc3",
+      "description": "サンプルで「借りる」を確認します。ワークスペースを見直してから、自分のウインドウで練習するか選べます。",
+      "durationSeconds": 23.33,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 45,
       "poster": "guided-setup.jpg",
+      "posterCaptionIndex": 1,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -792,26 +1715,116 @@
         }
       ],
       "scene": "guided-setup",
-      "sceneSHA256": "357deca95065336266b475788ab83bdafe96cfb39feb90b97060ebd04de1ad2d",
+      "sceneSHA256": "c1b2edbb7616c3b473249c2f5f27dc7b429c30b7233969329b07981e690e9717",
       "section": "guided-setup",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "8885987e6e0fa064f37bbbd7b923041f4c66bbf9309241b968890c09d02f7244",
-      "sourceSHA256": "89026dd6bdca947d082da8b6d28beb1260fe999cb69908aaccf2ca8c7caa210c",
-      "tatamiVersion": "1.16.1",
-      "title": "使いながら覚える",
-      "video": "guided-setup.mp4"
+      "sha256": "dfa263e1b9dc689b8c2d04d7eaecceaea179c2742c8b9edf604a607508659fe4",
+      "sourceSHA256": "2eff8678f2efe82321592e10ec52a182d69b7bce4730af3bdb5997dd58d36590",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.08,
+          "text": "自分のウインドウを動かさずに試せる？"
+        },
+        {
+          "shortcuts": [],
+          "start": 4.3,
+          "text": "プレビューで動くのはサンプルだけです。"
+        },
+        {
+          "shortcuts": [],
+          "start": 6.91,
+          "text": "一緒に使うアプリがまとまっているか確認します。"
+        },
+        {
+          "shortcuts": [],
+          "start": 10.77,
+          "text": "同意して練習を始めると、変更はその都度保存されます。"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - s"
+          ],
+          "start": 17.67,
+          "text": "表示されたショートカットで実際のウインドウを並べ替えます。"
+        }
+      ],
+      "tatamiVersion": "1.17.1",
+      "title": "サンプルで試す",
+      "video": "guided-setup.mp4",
+      "width": 1920
     },
     {
-      "bytes": 871652,
-      "capturedSceneSHA256": "8a3d1472025e298597c44125ac407562c6e324177b06821b5e6da49089fcca11",
-      "description": "設定を検索し、該当する項目へ直接移動します。",
-      "durationSeconds": 18.04,
+      "bytes": 1451929,
+      "capturedSceneSHA256": "32f840398cf9ac06fab640ce9c3d669059a9d189a1de7f9d5ecb33ea3612f58f",
+      "description": "まずは1つのワークスペースにアプリを1つ。執筆中はエディタを広く使い、デザインを見るときにレビュー用のワークスペースへ切り替えます。",
+      "durationSeconds": 28.87,
+      "height": 1368,
+      "locale": "ja",
+      "maxMB": 14,
+      "maxSeconds": 34,
+      "poster": "first-workspaces.jpg",
+      "posterCaptionIndex": 3,
+      "relatedSettings": [
+        {
+          "anchor": "profiles-and-workspaces",
+          "key": "profiles.workspaces.apps"
+        }
+      ],
+      "scene": "first-workspaces",
+      "sceneSHA256": "d9df8498e098ecc4b150f43c04c137c3d7f2b159329caf6ff26c3b1468d941b9",
+      "section": "guided-setup",
+      "seedOptions": [
+        "--starter-workspaces",
+        "--keep-window"
+      ],
+      "sha256": "12f3e901bded0aa3ac60976d4d0a25c63a0de61f46cd6179e5e7aa5f88a86342",
+      "sourceSHA256": "9757630ff06792b38fce4855bb57f9b793d2eba4ca7b9df8876fb7be0ace96a7",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.07,
+          "text": "原稿を書くときは、エディタを画面いっぱいに広げたい？"
+        },
+        {
+          "shortcuts": [],
+          "start": 5.07,
+          "text": "Write にエディタを追加します。"
+        },
+        {
+          "shortcuts": [],
+          "start": 8.47,
+          "text": "デザインは Review で見られるようにします。"
+        },
+        {
+          "shortcuts": [],
+          "start": 16.98,
+          "text": "各ワークスペースにアプリが1つずつ入りました。"
+        },
+        {
+          "shortcuts": [],
+          "start": 23.64,
+          "text": "ウインドウを動かしてもよければ、練習を始めます。"
+        }
+      ],
+      "tatamiVersion": "1.17.1",
+      "title": "手動で2つのワークスペースを作る",
+      "video": "first-workspaces.mp4",
+      "width": 1920
+    },
+    {
+      "bytes": 640181,
+      "capturedSceneSHA256": "f51abd16923bf6139412dd8b4107d332b88aec55ce9fd731c3267ef8c129cd53",
+      "description": "MFFなどの略称やワークスペースの操作を検索し、該当する設定に直接移動します。",
+      "durationSeconds": 12.53,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 20,
       "maxSeconds": 30,
       "poster": "settings-search.jpg",
+      "posterSeconds": 2.6,
       "relatedSettings": [
         {
           "anchor": "settingsfocus",
@@ -819,26 +1832,51 @@
         }
       ],
       "scene": "settings-search",
-      "sceneSHA256": "8a3d1472025e298597c44125ac407562c6e324177b06821b5e6da49089fcca11",
+      "sceneSHA256": "f51abd16923bf6139412dd8b4107d332b88aec55ce9fd731c3267ef8c129cd53",
       "section": "guided-setup",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "83ac11c9945987cfab9289c693950a882099dfa05cb4eb6cd3c3a1ea6b2be899",
-      "sourceSHA256": "34e9cfb66ae35cda0bd8259585725abdf57c4887901ffa686560a9f02d79d301",
-      "tatamiVersion": "1.15.0",
-      "title": "必要な設定を探す",
-      "video": "settings-search.mp4"
+      "sha256": "ed03303e890c9be185df68021734c300c00ebc265b7b683ba56202ada12a79b6",
+      "sourceSHA256": "69b8be1594b3fa58b1867ff83263d591c1bbe6fb692c7815dc18e11792fe62e1",
+      "steps": [
+        {
+          "shortcuts": [
+            "cmd - f"
+          ],
+          "start": 0.04,
+          "text": "ショートカットの変更場所が見つからない？"
+        },
+        {
+          "shortcuts": [],
+          "start": 2.1,
+          "text": "MFFで検索し、ポインタがフォーカスに追従する設定を開きます。"
+        },
+        {
+          "shortcuts": [
+            "cmd - f",
+            "cmd - a"
+          ],
+          "start": 5.01,
+          "text": "検索結果を選ぶと、該当するショートカットに移動します。"
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "設定を探す",
+      "video": "settings-search.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1069740,
-      "capturedSceneSHA256": "4440946caffa89e6c0949a2d19ba37bdadbd89d42b6f20d0dd763cff80ca2c89",
-      "description": "スタックグループと一時スペースを含む AI 案を検証し、デスクトップを変えずに下書きへ反映します。",
-      "durationSeconds": 19.9,
+      "bytes": 1665736,
+      "capturedSceneSHA256": "2615e27fa35297a3bf5a6607ec1a194b40f473f56178d4baf99c6289939c8314",
+      "description": "作業の経緯を共有している会話用にプロンプトをコピーします。動画では外部に送信せず、回答例を貼り付けてスタックグループと一時スペースを確認します。",
+      "durationSeconds": 29.9,
+      "height": 1368,
       "locale": "ja",
       "maxMB": 16,
       "maxSeconds": 32,
       "poster": "ai-draft.jpg",
+      "posterCaptionIndex": 4,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -850,16 +1888,54 @@
         }
       ],
       "scene": "ai-draft",
-      "sceneSHA256": "4440946caffa89e6c0949a2d19ba37bdadbd89d42b6f20d0dd763cff80ca2c89",
+      "sceneSHA256": "5a59aa2055f562dbfb92e57be2c55084cd1e90879550d7c56a4df4374d29ed62",
       "section": "guided-setup",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "ddccbf0aa665f0ece7e1f3107e88b4dec117313df726c6587064ae8b36fb5306",
-      "sourceSHA256": "407a43917f8ecdeabc58fea0915020b8aa51e6418cc221e5e9726a39affc4bf3",
-      "tatamiVersion": "1.15.2",
-      "title": "提案された構成を確認する",
-      "video": "ai-draft.mp4"
+      "sha256": "5407b7183a3a29384786bee02b75a44ed34d67d94eb375bdc868fe3fa1c187fc",
+      "sourceSHA256": "e20856f8a6efec3f3ab943005306d469991a035534371fb7e68a7000c1859899",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.11,
+          "text": "この作業をすでに AI に相談しているなら？"
+        },
+        {
+          "shortcuts": [],
+          "start": 7.6,
+          "text": "メインのウインドウを広く使いたいと伝えます。"
+        },
+        {
+          "shortcuts": [],
+          "start": 11.61,
+          "text": "その会話で使うプロンプトをコピーします。"
+        },
+        {
+          "shortcuts": [],
+          "start": 16.11,
+          "text": "ここでは、JSON 形式の回答例を貼り付けます。"
+        },
+        {
+          "shortcuts": [],
+          "start": 18.54,
+          "text": "ワークスペース、スタックグループ、一時スペースを確認します。"
+        },
+        {
+          "shortcuts": [],
+          "start": 22.23,
+          "text": "下書きを置き換える前に、もう一度確認します。"
+        },
+        {
+          "shortcuts": [],
+          "start": 27.39,
+          "text": "下書きが更新されました。開いているウインドウはそのままです。"
+        }
+      ],
+      "tatamiVersion": "1.17.1",
+      "title": "今の会話で AI に相談する",
+      "video": "ai-draft.mp4",
+      "width": 1920
     }
   ],
   "locale": "ja",

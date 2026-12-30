@@ -30,19 +30,7 @@
       "kind" : "waitWindows"
     },
     {
-      "kind" : "activateWorkspace",
-      "profile" : "Laptop",
-      "workspace" : "Write"
-    },
-    {
-      "apps" : [
-        "Editor",
-        "Docs"
-      ],
-      "kind" : "waitWindows"
-    },
-    {
-      "app" : "Editor",
+      "app" : "Docs",
       "kind" : "activateApp"
     },
     {
@@ -54,21 +42,21 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1800
+      "ms" : 1840
     }
   ],
   "steps" : [
     {
       "kind" : "chapter",
-      "text" : "App 指派"
+      "text" : "將 App 移到另一個工作空間"
     },
     {
       "kind" : "caption",
-      "text" : "用快速鍵將目前的 App 移至另一個工作空間。"
+      "text" : "稿子寫好了，筆記要移到哪裡？"
     },
     {
-      "app" : "Docs",
-      "kind" : "activateApp"
+      "kind" : "beat",
+      "ms" : 360
     },
     {
       "chord" : "ctrl + alt + shift - ]",
@@ -82,7 +70,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "取消後，App 仍留在原工作區。"
+      "text" : "確認目的地。取消後會維持原狀。"
     },
     {
       "kind" : "beat",
@@ -110,7 +98,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "檢查目標工作區，然後確認移動。"
+      "text" : "確認後，將筆記移到審閱用的工作空間。"
     },
     {
       "app" : "Tatami",
@@ -141,11 +129,11 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1400
+      "ms" : 940
     },
     {
       "kind" : "caption",
-      "text" : "移動後，該 App 不再屬於原本的工作空間。"
+      "text" : "回到寫作工作空間，只剩編輯器。"
     },
     {
       "chord" : "ctrl + alt + shift - 1",
@@ -163,7 +151,7 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1600
+      "ms" : 960
     },
     {
       "app" : "Docs",
@@ -183,6 +171,6 @@
       "ms" : 1200
     }
   ],
-  "summary" : "用快速鍵將目前的 App 移至另一個工作空間。",
-  "title" : "隨工作移動 App"
+  "summary" : "先確認筆記要移到哪裡。移動後再回來，這裡只剩下編輯器。",
+  "title" : "將 App 移到另一個工作空間"
 }

@@ -48,23 +48,23 @@ public struct LaunchStory: Codable, Equatable, Sendable {
 
   public init(locale: DemoLocale = .selected) {
     self.locale = locale
-    headline = locale.string("A better way to manage all the windows on your desktop.")
+    headline = locale.string("A Saturday afternoon photo walk along the river")
     body = locale
       .string(
-        "Give every task its own workspace. Bring the apps you need together, keep their layout, and return to your work without rearranging windows."
+        "Meet at the north footbridge. Bring a camera or your phone and spend an hour chasing the afternoon light."
       )
     tasks = [
-      StoryTask(id: 1, text: locale.string("Review the launch copy"), done: false),
-      StoryTask(id: 2, text: locale.string("Add a product screenshot"), done: false),
+      StoryTask(id: 1, text: locale.string("Confirm the meeting point"), done: false),
+      StoryTask(id: 2, text: locale.string("Export the poster"), done: false),
     ]
     messages = [
       StoryMessage(
         id: 1,
         author: "Mina",
-        text: locale.string("The launch brief is ready. Can you make the headline a little shorter?"),
+        text: locale.string("I just walked the route. The path along the river is open again!"),
       ),
-      StoryMessage(id: 2, author: "You", text: locale.string("On it. I’ll send the updated copy here.")),
-      StoryMessage(id: 3, author: "Mina", text: locale.string("Thanks! Let’s keep it calm and easy to understand.")),
+      StoryMessage(id: 2, author: "You", text: locale.string("I’ll update the poster. What time did we agree on?")),
+      StoryMessage(id: 3, author: "Mina", text: locale.string("Saturday at 3 PM. Let’s meet at the north footbridge.")),
     ]
   }
 
@@ -84,12 +84,16 @@ public struct LaunchStory: Codable, Equatable, Sendable {
 
   public func evaluateCopy() -> [CopyCheck] {
     [
-      CopyCheck(id: "headline", title: locale.string("Headline is 1–40 characters"), passed: (1...40).contains(headline.count)),
-      CopyCheck(id: "body", title: locale.string("Description explains the workflow"), passed: body.count >= 40),
       CopyCheck(
-        id: "workspace",
-        title: locale.string("The main idea is workspaces"),
-        passed: body.localizedCaseInsensitiveContains(locale.workspaceTerm),
+        id: "headline",
+        title: locale.string("Title includes the start time"),
+        passed: headline.contains(locale.string("3 PM")),
+      ),
+      CopyCheck(id: "body", title: locale.string("The invitation includes a description"), passed: body.count >= 20),
+      CopyCheck(
+        id: "meetingPoint",
+        title: locale.string("Meeting point included"),
+        passed: body.localizedCaseInsensitiveContains(locale.string("North footbridge")),
       ),
     ]
   }

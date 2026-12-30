@@ -89,6 +89,14 @@ struct DocumentBuilder {
     let known = Set(documents)
     func url(_ value: String) -> String {
       guard var parts = URLComponents(string: value) else { return value }
+      let repository = "/PangMo5/Tatami/blob/main/"
+      if parts.host == "github.com", parts.path.hasPrefix(repository) {
+        let path = String(parts.path.dropFirst(repository.count))
+        if known.contains(path), path != "THIRD_PARTY_NOTICES.md" {
+          parts.path = repository + relativePath(destination(path, locale), from: workspace.root)
+          return parts.string ?? value
+        }
+      }
       let legacySite = parts.host == "pangmo5.dev" && (parts.path == "/Tatami" || parts.path.hasPrefix("/Tatami/"))
       if parts.host == "tatami.pangmo5.dev" || legacySite {
         let path = legacySite ? String(parts.path.dropFirst("/Tatami".count)) : parts.path
@@ -109,6 +117,11 @@ struct DocumentBuilder {
         absolute.pathExtension == "jpg"
       {
         localized = workspace.root.at("web/media").at(locale).at(absolute.lastPathComponent)
+      } else if
+        absolute.deletingLastPathComponent() == workspace.root.at("Resources/Marketing/screenshots"),
+        absolute.pathExtension == "png"
+      {
+        localized = absolute.deletingLastPathComponent().at(locale).at(absolute.lastPathComponent)
       }
       // Preserve the original query and fragment; code fences never enter this path.
       let suffix = (value.contains("?") ? "?" + (parts.percentEncodedQuery ?? "") : "") + (value.contains("#")

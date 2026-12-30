@@ -1,12 +1,20 @@
 {
   "name": "layout-editor",
-  "title": "Plan a layout visually",
+  "title": "Plan the next layout",
   "requires": {
     "displays": 1
   },
   "setup": [
     {
       "kind": "clearOverlay"
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Editor",
+        "Docs"
+      ],
+      "exact": true
     },
     {
       "kind": "prepareSettings"
@@ -20,15 +28,15 @@
   "steps": [
     {
       "kind": "chapter",
-      "text": "LAYOUT EDITOR"
+      "text": "Layout editor"
     },
     {
       "kind": "caption",
-      "text": "Edit the saved layout before activating the workspace."
+      "text": "Can I arrange a workspace before I switch to it?"
     },
     {
       "kind": "beat",
-      "ms": 1600
+      "ms": 300
     },
     {
       "kind": "saveControlFrame",
@@ -53,11 +61,7 @@
     },
     {
       "kind": "caption",
-      "text": "Flip the top and bottom positions in the layout preview."
-    },
-    {
-      "kind": "beat",
-      "ms": 1300
+      "text": "Rotate the preview, then swap the top and bottom."
     },
     {
       "kind": "saveControlFrame",
@@ -78,15 +82,11 @@
     },
     {
       "kind": "beat",
-      "ms": 1300
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
+      "ms": 1760
     },
     {
       "kind": "caption",
-      "text": "Activating the workspace applies the layout you just edited."
+      "text": "Open the workspace. The poster is now above the notes."
     },
     {
       "kind": "saveControlFrame",
@@ -114,7 +114,7 @@
     },
     {
       "kind": "beat",
-      "ms": 2100
+      "ms": 1310
     },
     {
       "kind": "expectPlacement",
@@ -124,8 +124,8 @@
     },
     {
       "kind": "beat",
-      "ms": 1500
+      "ms": 980
     }
   ],
-  "summary": "Edit the saved layout before activating the workspace."
+  "summary": "Rotate and flip the saved layout in Settings. Open the workspace to see the result."
 }

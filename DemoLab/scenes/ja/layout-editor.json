@@ -1,131 +1,131 @@
 {
-  "name": "layout-editor",
-  "title": "見ながら配置を決める",
-  "requires": {
-    "displays": 1
+  "name" : "layout-editor",
+  "requires" : {
+    "displays" : 1
   },
-  "setup": [
+  "setup" : [
     {
-      "kind": "clearOverlay"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "prepareSettings"
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "text:Design"
+      "kind" : "prepareSettings"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "text:Design",
+      "kind" : "click"
     }
   ],
-  "steps": [
+  "steps" : [
     {
-      "kind": "chapter",
-      "text": "レイアウトエディタ"
+      "kind" : "chapter",
+      "text" : "レイアウトエディタ"
     },
     {
-      "kind": "caption",
-      "text": "ワークスペースを開く前に、保存するウインドウ配置を編集できます。"
+      "kind" : "caption",
+      "text" : "切り替える前に配置を変えられる？"
     },
     {
-      "kind": "beat",
-      "ms": 1600
+      "kind" : "beat",
+      "ms" : 300
     },
     {
-      "kind": "saveControlFrame",
-      "app": "Tatami",
-      "identifier": "text:Canvas",
-      "text": "canvas-tile"
+      "app" : "Tatami",
+      "identifier" : "text:Canvas",
+      "kind" : "saveControlFrame",
+      "text" : "canvas-tile"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "help:90°回転"
+      "app" : "Tatami",
+      "identifier" : "help:90°回転",
+      "kind" : "click"
     },
     {
-      "kind": "expectControlMoved",
-      "app": "Tatami",
-      "identifier": "text:Canvas",
-      "text": "canvas-tile"
+      "app" : "Tatami",
+      "identifier" : "text:Canvas",
+      "kind" : "expectControlMoved",
+      "text" : "canvas-tile"
     },
     {
-      "kind": "beat",
-      "ms": 1400
+      "kind" : "beat",
+      "ms" : 1400
     },
     {
-      "kind": "caption",
-      "text": "配置プレビューで、上下の位置を入れ替えます。"
+      "kind" : "caption",
+      "text" : "プレビューを回転してから上下を入れ替えます。"
     },
     {
-      "kind": "beat",
-      "ms": 1300
+      "app" : "Tatami",
+      "identifier" : "text:Canvas",
+      "kind" : "saveControlFrame",
+      "text" : "before-mirror"
     },
     {
-      "kind": "saveControlFrame",
-      "app": "Tatami",
-      "identifier": "text:Canvas",
-      "text": "before-mirror"
+      "app" : "Tatami",
+      "identifier" : "help:上下反転",
+      "kind" : "click"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "help:上下反転"
+      "app" : "Tatami",
+      "identifier" : "text:Canvas",
+      "kind" : "expectControlMoved",
+      "text" : "before-mirror"
     },
     {
-      "kind": "expectControlMoved",
-      "app": "Tatami",
-      "identifier": "text:Canvas",
-      "text": "before-mirror"
+      "kind" : "beat",
+      "ms" : 1760
     },
     {
-      "kind": "beat",
-      "ms": 1300
+      "kind" : "caption",
+      "text" : "ワークスペースを開くと、ポスターがメモの上に並びます。"
     },
     {
-      "kind": "beat",
-      "ms": 1000
+      "app" : "Tatami",
+      "identifier" : "text:Canvas",
+      "kind" : "saveControlFrame",
+      "text" : "final-canvas-tile"
     },
     {
-      "kind": "caption",
-      "text": "ワークスペースを開くと、編集した配置が実際のウインドウに反映されます。"
+      "kind" : "closeSettings"
     },
     {
-      "kind": "saveControlFrame",
-      "app": "Tatami",
-      "identifier": "text:Canvas",
-      "text": "final-canvas-tile"
+      "chord" : "ctrl + alt + shift - 5",
+      "kind" : "key"
     },
     {
-      "kind": "closeSettings"
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Canvas",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "beat",
-      "ms": 2100
+      "kind" : "beat",
+      "ms" : 1310
     },
     {
-      "kind": "expectPlacement",
-      "app": "Canvas",
-      "target": "Docs",
-      "value": "above"
+      "app" : "Canvas",
+      "kind" : "expectPlacement",
+      "target" : "Docs",
+      "value" : "above"
     },
     {
-      "kind": "beat",
-      "ms": 1500
+      "kind" : "beat",
+      "ms" : 980
     }
   ],
-  "summary": "ワークスペースを開く前に、保存するウインドウ配置を編集できます。"
+  "summary" : "設定画面で保存済みの配置を回転、反転します。次に開いたときに変更が反映されます。",
+  "title" : "開く前に配置を編集する"
 }

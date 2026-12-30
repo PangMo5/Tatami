@@ -1,174 +1,198 @@
 {
-  "name": "workspaces",
-  "title": "작업 사이를 오가기",
-  "summary": "단축키로 작업 공간과 그 안의 앱을 함께 전환해요.",
-  "requires": {
-    "displays": 1
-  },
-  "setup": [
-    {
-      "kind": "clearOverlay"
-    },
-    {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "cli",
-      "args": [
-        "layout",
-        "balance"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "작업 공간"
-    },
-    {
-      "kind": "caption",
-      "text": "단축키로 작업 공간과 그 안의 앱을 함께 전환해요."
-    },
-    {
-      "kind": "click",
-      "app": "Canvas",
-      "identifier": "canvas.forest"
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "saveLayout",
-      "text": "home"
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 3"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Chat"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Chat"
-      ]
-    },
-    {
-      "kind": "click",
-      "app": "Chat",
-      "identifier": "chat.message"
-    },
-    {
-      "kind": "typeText",
-      "app": "Chat",
-      "text": "색상 방향을 비교하고 있어요.",
-      "ms": 65
-    },
-    {
-      "kind": "key",
-      "chord": "return"
-    },
-    {
-      "kind": "expectStory",
-      "field": "lastMessage",
-      "value": "색상 방향을 비교하고 있어요."
-    },
-    {
-      "kind": "caption",
-      "text": "최근 작업 공간 단축키로 방금 하던 작업에 돌아가요."
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - \\"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "assertLayout",
-      "text": "home"
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "caption",
-      "text": "작업 공간을 순서대로 오갈 수도 있어요."
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - ."
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Focus"
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - ,"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
-    },
-    {
-      "kind": "beat",
-      "ms": 1500
-    }
-  ],
-  "openingApps": [
+  "name" : "workspaces",
+  "openingApps" : [
     "Canvas",
     "Docs"
-  ]
+  ],
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Chat"
+    },
+    {
+      "apps" : [
+        "Chat"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "args" : [
+        "layout",
+        "balance"
+      ],
+      "kind" : "cli"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    },
+    {
+      "app" : "Canvas",
+      "identifier" : "canvas.forest",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 460
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "작업 공간"
+    },
+    {
+      "kind" : "caption",
+      "text" : "답장하고 바로 여기로 돌아오려면?"
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 400
+    },
+    {
+      "chord" : "ctrl + alt + shift - 3",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Chat"
+    },
+    {
+      "apps" : [
+        "Chat"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "caption",
+      "text" : "채팅으로 전환해 짧게 답장해요."
+    },
+    {
+      "app" : "Chat",
+      "identifier" : "chat.message",
+      "kind" : "click"
+    },
+    {
+      "app" : "Chat",
+      "kind" : "typeText",
+      "ms" : 62,
+      "text" : "3시에 봐요!"
+    },
+    {
+      "chord" : "return",
+      "kind" : "key"
+    },
+    {
+      "field" : "lastMessage",
+      "kind" : "expectStory",
+      "value" : "3시에 봐요!"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 600
+    },
+    {
+      "kind" : "caption",
+      "text" : "방금 쓰던 작업 공간으로 돌아와요."
+    },
+    {
+      "chord" : "ctrl + alt + shift - \\",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1000
+    },
+    {
+      "kind" : "caption",
+      "text" : "목록 순서대로 앞뒤로 이동할 수도 있어요."
+    },
+    {
+      "chord" : "ctrl + alt + shift - .",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Focus"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1000
+    },
+    {
+      "chord" : "ctrl + alt + shift - ,",
+      "kind" : "key"
+    },
+    {
+      "kind" : "waitWorkspace",
+      "workspace" : "Design"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1500
+    }
+  ],
+  "summary" : "답장을 보내고 방금 작업하던 디자인 화면으로 돌아와요. 작업 공간을 순서대로 넘길 수도 있어요.",
+  "title" : "작업 전환과 복귀"
 }

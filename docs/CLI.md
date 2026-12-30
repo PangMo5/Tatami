@@ -4,16 +4,11 @@
 
 # Tatami command-line reference
 
-Tatami ships a `tatami` executable inside the app bundle. The CLI talks to the
-running app, so launch Tatami before sending commands.
+The `tatami` command controls the running Tatami app. Open Tatami before you start. You can close its settings window and leave it in the menu bar.
 
 ## Install
 
-Open **Settings → General → Command Line → Install**. Tatami creates a symlink
-at `/usr/local/bin/tatami`; macOS asks for an administrator password when the
-link is installed or removed. The link points into the app bundle, so replacing
-Tatami at the same path also updates the CLI. Reinstall the link after moving
-or renaming the app.
+Go to **Settings → General → Command Line → Install** to create a symbolic link at `/usr/local/bin/tatami`. macOS asks for an administrator password when you install or remove it. Updating the app in place updates the CLI too. Reinstall the link if you move or rename the app.
 
 Verify both the executable and the running app:
 
@@ -21,6 +16,17 @@ Verify both the executable and the running app:
 tatami --version     # bundled CLI version, no app connection required
 tatami version       # version reported by the running Tatami app
 ```
+
+Try [the demo script](https://tatami.pangmo5.dev/#demo-cli) with your own workspaces. Replace `Design` and `Notes` with names from the first command. The last command brings a second workspace alongside the first one.
+
+```sh
+tatami workspace list
+tatami workspace activate "Design"
+tatami layout balance
+tatami workspace borrow from "Notes"
+```
+
+If Tatami asks for a side, press an arrow key or H, J, K, or L. Use `tatami workspace dismiss-borrow` to return the borrowed workspace on the display under the pointer.
 
 ## Command overview
 
@@ -30,37 +36,48 @@ tatami version [--json]
 tatami profile list [--json]
 tatami profile activate <profile> [--json]
 tatami profile rename <profile> <new-name> [--json]
-tatami profile duplicate <profile> [--name <new-name>] [--json]
+tatami profile duplicate <profile> [--name <name>] [--json]
 
 tatami workspace list [--profile <profile>] [--json]
 tatami workspace apps <workspace> [--profile <profile>] [--json]
 tatami workspace activate <workspace> [--profile <profile>] [--json]
 tatami workspace rename <workspace> <new-name> [--profile <profile>] [--json]
-tatami workspace duplicate <workspace> [--profile <profile>] [--name <new-name>] [--json]
-tatami workspace next|previous|recent [--json]
-tatami workspace move-app next|previous [--json]
+tatami workspace duplicate <workspace> [--profile <profile>] [--name <name>] [--json]
+tatami workspace next [--json]
+tatami workspace previous [--json]
+tatami workspace recent [--json]
+tatami workspace move-app <direction> [--json]
 tatami workspace assign-app to <workspace> [--profile <profile>] [--json]
-tatami workspace assign-app next|previous|recent [--json]
+tatami workspace assign-app next [--json]
+tatami workspace assign-app previous [--json]
+tatami workspace assign-app recent [--json]
 tatami workspace borrow from <workspace> [--json]
-tatami workspace borrow next|previous|recent [--json]
+tatami workspace borrow next [--json]
+tatami workspace borrow previous [--json]
+tatami workspace borrow recent [--json]
 tatami workspace dismiss-borrow [--json]
 
-tatami window focus left|right|up|down [--json]
-tatami window cycle next|previous [--json]
-tatami window resize grow|shrink [--json]
-tatami window swap left|right|up|down [--json]
-tatami window toggle-fullscreen|toggle-floating|toggle-shared-floating [--json]
-tatami display focus next|previous [--json]
+tatami window focus <direction> [--json]
+tatami window cycle <direction> [--json]
+tatami window resize <direction> [--json]
+tatami window swap <direction> [--json]
+tatami window toggle-fullscreen [--json]
+tatami window toggle-floating [--json]
+tatami window toggle-shared-floating [--json]
+tatami display focus <direction> [--json]
 
-tatami layout toggle-orientation|balance|reset|toggle-tiling [--json]
+tatami layout toggle-orientation [--json]
+tatami layout balance [--json]
+tatami layout reset [--json]
+tatami layout toggle-tiling [--json]
 
-tatami app toggle-workspace|toggle-shared [--json]
+tatami app toggle-workspace [--json]
+tatami app toggle-shared [--json]
 
 tatami hook list [--json]
 ```
 
-Run `tatami help`, `tatami help <command>`, or append `--help` to a command for
-ArgumentParser's current usage text.
+Run `tatami help` or `tatami help <command>` to check the commands in your version. For help with a specific command, add `--help` at the end.
 
 ## Select profiles and workspaces
 
@@ -96,41 +113,31 @@ shortcut and auto-activation rule, but keeps its workspaces' shortcuts because
 workspace bindings are isolated by profile. Use Duplicate in the app when you
 want to choose individual workspaces, apps, settings, or saved layouts.
 
-## Run dispatcher commands by domain
+<a id="run-dispatcher-commands-by-domain"></a>
 
-The `profile`, `workspace`, `window`, `display`, `layout`, and `app` domains
-cover every executable capability available to three- and four-finger gesture
-bindings. Non-activation operational leaves map through `GestureAction` and use
-the same `HotKeyAction` dispatcher as gestures and global shortcuts; there is no
-generic `action` escape hatch.
+## Which commands wait for a result?
 
-Most operational commands return status `accepted`. This means the running app
-validated the command and handed it to the shared reducer dispatcher. It does
-not claim that a later Accessibility or window-manager operation changed a
-window: for example, `window focus left` can have no neighbor and a workspace
-app command can arrive when no app is focused.
+Choose a command by what you want to control. The `profile`, `workspace`, `window`, `display`, `layout`, and `app` commands use the same actions as Tatami’s keyboard shortcuts and trackpad gestures.
 
-`profile activate` and `workspace activate` instead wait for the full activation
-pipeline and return status `completed`, or report terminal failure. Scratchpads
-are Borrow-only, so use `workspace borrow from <workspace>` for them.
+`profile activate` and `workspace activate` wait for activation to finish. They return `completed` on success and report an error on failure. A Scratchpad opens only through Borrow. Use `workspace borrow from <workspace>` for it.
 
-Toggle commands are non-idempotent. Do not blindly retry one after an
-interrupted or unknown client-side result; inspect state first or the retry may
-undo the first invocation.
+Most window and layout commands return `accepted` as soon as Tatami accepts the request. The window may stay put. For example, `window focus left` has nowhere to move focus if there’s no tile on the left.
+
+Check the current state before repeating a toggle after a timeout or interruption. Running the command twice can undo the first change.
 
 ### Profiles and workspaces
 
 | Command | Behavior |
 | --- | --- |
-| `profile activate <profile>` | Activate the profile and wait for terminal completion. |
+| `profile activate <profile>` | Switch profiles and wait for activation to finish. |
 | `workspace activate <workspace> [--profile …]` | Activate the workspace and its owning profile when necessary, then wait for completion. |
-| `workspace next` / `previous` / `recent` | Switch relative to workspace history/order. |
-| `workspace move-app next` / `previous` | Move the focused app to an adjacent workspace and switch. |
+| `workspace next` / `previous` / `recent` | Switch to the next or previous workspace in the list, or return to the most recently used workspace. |
+| `workspace move-app next` / `previous` | Move the focused app to the next or previous workspace and switch there. This removes its other assignments in the current profile. |
 | `workspace assign-app to <workspace> [--profile …]` | Add the focused app without removing its existing workspace memberships, switch profiles when necessary, and activate the target. |
 | `workspace assign-app next` / `previous` / `recent` | Add the focused app without removing existing memberships, then switch to the relative workspace. |
-| `workspace borrow from <workspace>` | Start the interactive Borrow direction picker for a workspace in the active profile. |
-| `workspace borrow next` / `previous` / `recent` | Borrow a relative workspace. |
-| `workspace dismiss-borrow` | Dismiss Borrow on the pointer display. |
+| `workspace borrow from <workspace>` | Borrow a workspace in the active profile. With a fixed edge it opens immediately. Otherwise Tatami asks which side to use. |
+| `workspace borrow next` / `previous` / `recent` | Borrow the next, previous, or most recently used workspace. |
+| `workspace dismiss-borrow` | Return the borrowed workspace on the display under the pointer. |
 
 Persistent app membership and layout commands open a confirmation HUD by default. The command changes the configuration only after you confirm, then shows its result in the same HUD. Configure each action in Settings → General → Confirm Before Changes. "Don't ask again" disables only that action after confirming; cancelling leaves it enabled.
 
@@ -141,9 +148,10 @@ Persistent app membership and layout commands open a confirmation HUD by default
 | `window focus left` / `right` / `up` / `down` | Focus a neighboring tiled window. |
 | `window cycle next` / `previous` | Cycle inside the visible Tatami workspace. |
 | `window resize grow` / `shrink` | Adjust the focused BSP split by one step. |
-| `window swap left` / `right` / `up` / `down` | Swap the focused tiled window directionally. |
-| `window toggle-fullscreen` | Toggle Tatami's layout fullscreen for the focused window. |
-| `window toggle-floating` / `toggle-shared-floating` | Toggle the focused app's tiled/floating layout in its workspace or Shared Apps. |
+| `window swap left` / `right` / `up` / `down` | Swap the focused window with its neighbor. At the edge, adjust the split to put the window on the requested side. |
+| `window toggle-fullscreen` | Zoom the focused window to fill its workspace. Run again to restore the layout. You stay on the same macOS Desktop. |
+| `window toggle-floating` | Switch the focused app between Always on Top and Tiled in this workspace. Tatami adds it to the workspace if needed. Turning off Always on Top keeps it here. |
+| `window toggle-shared-floating` | Toggle Always on Top across workspaces. Tatami adds the focused app to Shared Apps if needed. Turning off Always on Top keeps the app shared and tiles its windows. |
 | `display focus next` / `previous` | Focus the workspace on an adjacent display. |
 
 CLI and gesture window cycling is immediate. The held-modifier switcher session
@@ -156,7 +164,7 @@ is specific to a real global shortcut.
 | `layout toggle-orientation` | Toggle the focused split orientation. |
 | `layout balance` | Even out rows and columns while keeping split directions, tile order, and stacks. Works with any Auto-balance setting. |
 | `layout reset` | Rebuild the splits in the current tile order using `splitType`. Keep each stack together. |
-| `layout toggle-tiling` | Pause or resume Tatami tiling globally. |
+| `layout toggle-tiling` | Pause or resume automatic tiling on every display. Workspace switching still works. |
 
 If a script used `tatami layout balance` with Auto-balance off to rebuild the
 layout, use `tatami layout reset` for that step. Both commands act on the
@@ -201,8 +209,7 @@ contracts are documented in the
 
 ## JSON output and exit status
 
-Append `--json` to a leaf command. The option belongs after that command; parent
-positions such as `tatami --json profile list` are not accepted.
+Put `--json` at the end of the command. Use `tatami profile list --json`. Putting the option before the subcommand, as in `tatami --json profile list`, gives a usage error.
 
 Examples:
 
@@ -258,7 +265,7 @@ tatami workspace list --profile "$profile_id" --json \
   | jq -r '.[] | [.id, .name, .kind] | @tsv'
 ```
 
-Fail fast when an accepted dispatcher command cannot be submitted:
+Check that Tatami accepted the request before continuing the script.
 
 ```sh
 if ! result="$(tatami layout balance --json)"; then

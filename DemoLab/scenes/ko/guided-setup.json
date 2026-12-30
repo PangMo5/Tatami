@@ -8,6 +8,14 @@
       "kind" : "clearOverlay"
     },
     {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
       "kind" : "prepareSettings"
     },
     {
@@ -31,24 +39,63 @@
     {
       "app" : "Tatami",
       "kind" : "closeWindow"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "text:예시 화면",
+      "kind" : "scroll",
+      "pixels" : -175
+    },
+    {
+      "kind" : "beat",
+      "ms" : 300
     }
   ],
   "steps" : [
     {
       "kind" : "chapter",
-      "text" : "시작 안내"
+      "text" : "설정 안내"
     },
     {
       "kind" : "caption",
-      "text" : "먼저 대화형 환영 미리보기에서 Tatami의 핵심 흐름을 살펴봐요."
+      "text" : "내 창을 움직이지 않고 먼저 볼 수 있을까요?"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:시연 장 선택",
+      "kind" : "click"
     },
     {
       "kind" : "beat",
-      "ms" : 3400
+      "ms" : 640
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "button:빌려오기",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "button:빌려오기",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1160
     },
     {
       "kind" : "caption",
-      "text" : "열려 있는 앱과 작업 태그, 또는 선택형 AI 제안으로 작업 공간을 구성해요."
+      "text" : "미리보기에서는 예시 창만 움직여요."
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2580
+    },
+    {
+      "kind" : "caption",
+      "text" : "함께 쓸 앱이 잘 묶였는지 확인해요."
     },
     {
       "activate" : false,
@@ -58,11 +105,11 @@
     },
     {
       "kind" : "beat",
-      "ms" : 2200
+      "ms" : 2740
     },
     {
       "kind" : "caption",
-      "text" : "실제 창으로 실습하기 전에 먼저 동의를 구해요."
+      "text" : "동의하면 내 창으로 실습해요. 이때부터 바꾼 설정이 바로 저장돼요."
     },
     {
       "activate" : false,
@@ -78,7 +125,7 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1500
+      "ms" : 2650
     },
     {
       "activate" : false,
@@ -88,11 +135,11 @@
     },
     {
       "kind" : "beat",
-      "ms" : 2400
+      "ms" : 1540
     },
     {
       "kind" : "caption",
-      "text" : "내 Mac에서 실제 단축키를 눌러보고 동작 전후 결과를 바로 확인해요."
+      "text" : "안내에 나온 단축키로 실제 창 배치를 바꿔 보세요."
     },
     {
       "app" : "Tatami",
@@ -116,9 +163,9 @@
     },
     {
       "kind" : "beat",
-      "ms" : 2800
+      "ms" : 2030
     }
   ],
-  "summary" : "대화형 환영 미리보기로 흐름을 익히고, 내 앱으로 작업 공간을 만든 뒤 Mac에서 바로 실습해요.",
-  "title" : "직접 사용하며 익히기"
+  "summary" : "작업 공간을 옆에 잠깐 빌려오는 모습을 예시 창으로 살펴보세요. 실습에 동의하면 그때부터 내 창이 움직여요.",
+  "title" : "예시 창으로 시작하기"
 }

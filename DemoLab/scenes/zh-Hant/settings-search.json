@@ -5,6 +5,14 @@
   },
   "setup" : [
     {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
       "kind" : "prepareSettings"
     },
     {
@@ -20,7 +28,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "依名稱、快速鍵或 MFF 等縮寫尋找設定。"
+      "text" : "想改快速鍵，忘了設定在哪裡？"
     },
     {
       "chord" : "cmd - f",
@@ -31,6 +39,10 @@
       "kind" : "typeText",
       "ms" : 100,
       "text" : "MFF"
+    },
+    {
+      "kind" : "caption",
+      "text" : "搜尋 MFF，找到讓滑鼠跟隨焦點的設定。"
     },
     {
       "app" : "Tatami",
@@ -48,7 +60,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "選取結果，即可顯示頁面下方的對應設定。"
+      "text" : "點選搜尋結果，直接前往對應的快速鍵。"
     },
     {
       "chord" : "cmd - f",
@@ -79,6 +91,6 @@
       "ms" : 2000
     }
   ],
-  "summary" : "搜尋設定，直接前往對應選項。",
-  "title" : "找到需要的設定"
+  "summary" : "搜尋 MFF 等縮寫或工作空間操作，直接前往對應設定。",
+  "title" : "尋找設定"
 }

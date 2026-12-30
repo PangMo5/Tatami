@@ -1,74 +1,90 @@
 {
-  "name": "profile-copy",
-  "title": "重複使用現有設定",
-  "summary": "在設定視窗中複製設定組合，並檢查要包含的工作空間。",
-  "requires": {
-    "displays": 1
+  "name" : "profile-copy",
+  "requires" : {
+    "displays" : 1
   },
-  "setup": [
+  "setup" : [
     {
-      "kind": "clearOverlay"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "prepareSettings"
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "text:Laptop"
+      "kind" : "prepareSettings"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "text:Laptop",
+      "kind" : "click"
     }
   ],
-  "steps": [
+  "steps" : [
     {
-      "kind": "chapter",
-      "text": "重複使用現有設定"
+      "kind" : "chapter",
+      "text" : "製作副本"
     },
     {
-      "kind": "caption",
-      "text": "在設定組合上按右鍵，選擇複製。"
+      "kind" : "caption",
+      "text" : "想試試新設定，又想保留目前這一組？"
     },
     {
-      "kind": "beat",
-      "ms": 1400
+      "kind" : "beat",
+      "ms" : 240
     },
     {
-      "kind": "rightClick",
-      "app": "Tatami",
-      "identifier": "text:Laptop"
+      "app" : "Tatami",
+      "identifier" : "text:Laptop",
+      "kind" : "rightClick"
     },
     {
-      "kind": "beat",
-      "ms": 1100
+      "kind" : "beat",
+      "ms" : 680
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "title:複製"
+      "kind" : "caption",
+      "text" : "在設定組合上按右鍵，選擇「複製」。"
     },
     {
-      "kind": "caption",
-      "text": "選擇要複製的工作空間與設定。"
+      "app" : "Tatami",
+      "identifier" : "title:複製",
+      "kind" : "click"
     },
     {
-      "kind": "beat",
-      "ms": 2600
+      "kind" : "beat",
+      "ms" : 1410
     },
     {
-      "kind": "click",
-      "app": "Tatami",
-      "identifier": "button:複製"
+      "kind" : "caption",
+      "text" : "選取要保留的工作空間和設定。"
     },
     {
-      "kind": "expectProfileCount",
-      "count": 3
+      "kind" : "beat",
+      "ms" : 2600
     },
     {
-      "kind": "caption",
-      "text": "新的設定組合可以獨立於原組合進行編輯。"
+      "app" : "Tatami",
+      "identifier" : "button:複製",
+      "kind" : "click"
     },
     {
-      "kind": "beat",
-      "ms": 2300
+      "count" : 3,
+      "kind" : "expectProfileCount"
+    },
+    {
+      "kind" : "caption",
+      "text" : "現在就能單獨編輯副本。"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2300
     }
-  ]
+  ],
+  "summary" : "從現有設定組合挑選需要的內容，在副本上試用新設定。",
+  "title" : "複製設定組合"
 }

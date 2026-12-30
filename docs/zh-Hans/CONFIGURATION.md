@@ -5,22 +5,26 @@
 <a id="configuration"></a>
 # 配置指南
 
-Tatami 从以下路径读取配置：
+默认设置文件位于下方路径。
 
 ```
 ~/.config/tatami/config.toml
 ```
 
-路径支持 XDG。设置 `$XDG_CONFIG_HOME` 后使用 `$XDG_CONFIG_HOME/tatami/config.toml`。首次启动创建文件，应用内更改时写回；手动编辑也实时生效，可纳入 dotfiles 管理。
+如果设置了 `$XDG_CONFIG_HOME`，Tatami 会使用 `$XDG_CONFIG_HOME/tatami/config.toml`。文件在第一次启动时创建。应用内的设置会写入这个文件，用文本编辑器修改支持的选项时，无需重新启动。
+
+在“设置”→“通用”中打开“运行引导设置…”，选择“创建工作区”。查看当前配置，或展开“获取 AI 工作区建议”。要自行安排应用，初次设置时展开“改为手动配置”，添加应用后选择“自定义工作区”。
+
+选择应用和符合工作习惯的标签。你可以使用已安装的 CLI、将提示词粘贴到现有对话，或在支持的 Mac 上使用 Apple Intelligence。先检查建议再应用。使用实际窗口练习需要你的同意和辅助功能权限，练习期间的更改会立即保存。
+
+Tatami 不会为生成提示词而采集窗口标题或截屏。CLI 可能将提示词发送给服务提供商。若想先检查内容，可以复制提示词，阅读后再粘贴到对话中。
 
 外部写入者必须参与 `NSFileCoordinator`，或先写临时文件，再原子替换 `config.toml`。Tatami 会检测并拒绝与自身配置事务竞争的替换。不支持跨重命名持有活动文件描述符继续写入，例如先打开 `config.toml`，其他进程替换路径后仍截断或写入该描述符；POSIX rename 无法重定向已打开的描述符。采用临时文件与原子替换的编辑器符合约定。
 
-想要按引导开始，可以使用首次启动打开的**设置向导**。它先通过交互式欢迎预览介绍核心流程，再根据已打开应用、连接的显示器或可选 AI 规划生成工作区草稿，并提供本机实操练习。只有在你确认进入实操或选择**应用设置**时才会写入此文件。可随时从**设置 → 通用 → 运行引导设置**再次打开。
-
-文件分为四个顶层部分：
+文件分为四个部分。
 
 - **`[settings.*]`：** 下文说明的全局偏好
-- **`[[sharedApps]]`：** 在每个工作区平铺或置顶的应用
+- `[[sharedApps]]` 包含在所有工作区中使用的共享应用。每个应用都可以选择平铺、置顶或保持原样。
 - **`[[profiles]]`：** 工作区及其应用分配
 - **`[[hooks]]`：** 由生命周期和操作反馈事件触发的程序
 
@@ -111,7 +115,7 @@ ctrl + alt + shift + cmd - z
 overlayAwareApps = ["notion.id"]
 ```
 
-症状、应用示例和设置操作流程见[故障排查](https://github.com/PangMo5/Tatami/blob/main/docs/TROUBLESHOOTING.md#a-floating-control-disappears-or-brings-its-app-back)。
+症状、应用示例和设置操作流程见[故障排查](https://github.com/PangMo5/Tatami/blob/main/docs/zh-Hans/TROUBLESHOOTING.md#a-floating-control-disappears-or-brings-its-app-back)。
 
 <a id="settingsmenubar"></a>
 ## `[settings.menuBar]`
@@ -134,7 +138,7 @@ overlayAwareApps = ["notion.id"]
 |`workspaceSwitch`|bool|`true`|切换时显示工作区名称。|
 |`windowCycle`|bool|`true`|按住窗口切换修饰键显示紧凑列表。用快捷键或方向键继续，Return、释放修饰键或点击提交，Escape 取消。轻按不显示列表。|
 |`profileSwitch`|bool|`true`|手动或自动切换方案时显示名称。|
-|`floating`|bool|`true`|显示工作区和共享应用的置顶状态变化，键名为兼容而保留。|
+|`floating`|bool|`true`|工作区应用或共享应用的置顶状态发生变化时显示提示。为兼容旧版，沿用原有的键名。|
 |`appMembership`|bool|`true`|应用加入或移出工作区、共享应用时显示反馈。|
 |`tilingPaused`|bool|`true`|已暂停/继续平铺。|
 |`fullscreen`|bool|`true`|进入或退出工作区全屏放大。|
@@ -219,7 +223,7 @@ Tatami 启动后显示在菜单栏中。选择菜单中的“设置”即可打�
 |`switchToRecentWhenEmpty`|bool|`false`|活动工作区最后一个窗口关闭，且没有平铺窗口或该工作区专属置顶窗口时，切换到最近工作区。共享应用不计入，因为它们加入所有工作区。|
 |`cycleSameAppWindows`|bool|`false`|前后窗口切换粒度。默认 `false` 按应用切换并恢复该应用最近窗口；`true` 遍历每个窗口，包括同一应用的多个窗口。活动工作区的平铺、置顶和保持原样窗口参与；借用时两侧平铺区域组成同一顺序。键名为兼容保留。|
 |`includeSharedAppsInWindowSwitcher`|bool|`true`|在应用窗口切换器中包含共享应用。借用时，非平铺共享窗口与两侧平铺区域一起参与；`false` 在所有场景中排除共享应用。|
-|`toggleBorrowOnRepeat`|bool|`true`|再次借用已在旁边的工作区会归还并恢复主工作区；`false` 则移动借来的工作区。|
+|`toggleBorrowOnRepeat`|bool|`true`|再次借用当前已借用的工作区时，会将其归还并恢复原布局。设为 `false` 时，改为调整借用位置。|
 |`bringScratchpadToPointerDisplay`|bool|`true`|将在其他显示器借用的暂存区移到指针所在显示器，并恢复原工作区的布局。关闭后会保留当前位置，并提示其所在显示器。|
 |`borrowDefaultEdge`|string?|_（未设置）_|默认借用停靠位置：`top`、`bottom`、`left`、`right`。未设置时等待 h/j/k/l 或方向键；工作区的 `borrowEdge` 会覆盖此值。|
 |`borrowFraction`|double|`0.4`|借用区域沿分割轴占屏幕的比例（0.1…0.9），工作区的 `borrowFraction` 会覆盖此值。|
@@ -277,17 +281,17 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 <a id="settingsmarker"></a>
 ## `[settings.marker]`
 
-窗口角落的标记用于区分缩放、置顶、借用窗口和共享应用。共享应用标记独立显示在状态圆点旁。
+窗口角落的标记表示窗口当前的状态。双人图标表示共享应用。其他窗口遮住这个角落时，标记也会隐藏，直到该角落重新露出。
 
 升级时，与旧默认色相同的标记颜色会自动更新为 Catppuccin Mocha 配色，其他已保存的颜色会保留。
 
 |键|类型|默认值|说明|
 | --- | --- | --- | --- |
-|`fullscreenEnabled`|bool|`true`|工作区放大窗口的标记角可见时显示圆点。|
+|`fullscreenEnabled`|bool|`true`|在放大到占满工作区的窗口上显示圆点。|
 |`fullscreenColorHex`|string|`"#89B4FA"`|全屏圆点颜色（`#RRGGBB`）。|
 |`stackEnabled`|bool|`true`|为堆叠组中共用同一区块的窗口显示徽标。|
 |`stackColorHex`|string|`"#A6E3A1"`|全应用堆叠颜色（`#RRGGBB`）。|
-|`floatingEnabled`|bool|`true`|置顶窗口始终显示圆点，便于一眼识别状态。|
+|`floatingEnabled`|bool|`true`|在设为“置顶”的窗口上显示圆点。|
 |`floatingColorHex`|string|`"#FAB387"`|置顶圆点颜色（`#RRGGBB`）。|
 |`borrowEnabled`|bool|`true`|借用可见时，为每个借来的窗口显示工作区图标。|
 |`borrowColorHex`|string|`"#CBA6F7"`|借用标记颜色（`#RRGGBB`）。|
@@ -295,7 +299,7 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 |`sharedColorHex`|string|`"#94E2D5"`|共享应用标记颜色（`#RRGGBB`）。|
 |`size`|double|`14`|圆点直径，单位点。借用标记绘制得更大，确保符号清晰。|
 |`corner`|string|`"bottomTrailing"`|圆点所在窗口角落：`topLeading`、`topTrailing`、`bottomLeading`、`bottomTrailing`。|
-|`hideOnHover`|bool|`true`|指针停在圆点上方时淡化。|
+|`hideOnHover`|bool|`true`|指针停在标记上时，暂时隐藏标记。|
 
 <a id="settingsshortcuts"></a>
 ## `[settings.shortcuts]`
@@ -305,17 +309,17 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 <a id="workspace-keys-switch--assign--borrow"></a>
 ### 工作区按键：切换、分配、借用
 
-不用为每个工作区绑定三个独立快捷键，只需指定一个字符的**按键**（`keyEquivalent`），与三种全局修饰键组合之一搭配选择操作。
+用 `keyEquivalent` 为每个工作区指定一个按键。搭配不同的修饰键可切换工作区、分配应用或借用工作区。[观看三种操作](https://tatami.pangmo5.dev/zh-Hans/#demo-workspace-keys)。
 
 |键|类型|默认值|操作|
 | --- | --- | --- | --- |
-|`keyEquivalentModifiers`|string[]|`["ctrl", "alt"]`|+ 工作区按键 → **切换**到该工作区|
-|`assignModifiers`|string[]|`["ctrl", "alt", "shift"]`|+ 工作区按键 → **分配**聚焦应用并切换过去|
-|`borrowModifiers`|string[]|`["ctrl", "alt", "cmd"]`|+ 工作区按键 → **借用**到当前屏幕|
+|`keyEquivalentModifiers`|string[]|`["ctrl", "alt"]`|切换到此工作区。|
+|`assignModifiers`|string[]|`["ctrl", "alt", "shift"]`|将当前应用添加到此工作区并切换过来，保留原有分配。|
+|`borrowModifiers`|string[]|`["ctrl", "alt", "cmd"]`|将此工作区借到当前工作区旁边。|
 
 修饰键令牌为 `ctrl`、`alt`、`shift`、`cmd`。空数组禁用该动作的按键组合，避免单独按键截获输入。
 
-上表的**默认值**用于*已有*配置缺少键时。全新安装会使用推荐组合 `keyEquivalentModifiers = ["ctrl", "alt", "shift"]` 和 `assignModifiers = ["alt", "shift", "cmd"]`，详见[推荐默认值](#recommended-defaults)。
+如果已有的 TOML 文件没有某项修饰键列表，Tatami 会使用**默认值**一列中的组合。新设置则使用 `keyEquivalentModifiers = ["ctrl", "alt", "shift"]` 和 `assignModifiers = ["alt", "shift", "cmd"]`。参阅[推荐快捷键](#recommended-defaults)。
 
 同样三种修饰键也用于**最近、下一个、上一个**目标，各目标有自己的按键。
 
@@ -325,14 +329,14 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 |`nextWorkspaceKey`|string?|下一个工作区按键。|
 |`previousWorkspaceKey`|string?|上一个工作区按键。|
 
-上述操作都可设置**显式覆盖**快捷键，优先于修饰键加工作区按键组合。
+要单独更改一个操作，请为它录入快捷键。该快捷键会优先于工作区按键与修饰键的组合。
 
 - 每个工作区可指定 `activateShortcut`、`assignAppShortcut`、`borrowShortcut`，见下方工作区部分。
 - **每个导航目标：** `switchTo{Recent,Next,Previous}Workspace`、`assign{Recent,Next,Previous}Workspace`、`borrow{Recent,Next,Previous}Workspace`，均使用 skhd 字符串。
 
 工作区按键和显式快捷键只在所属方案内生效，不同方案可复用。全局快捷键仍与所有方案检查冲突，复制操作也会在保存到目标方案前验证所选更改。
 
-未设置默认边缘（`settings.switching.borrowDefaultEdge` 或工作区的 `borrowEdge`）时，借用会等待 h/j/k/l 或方向键。`dismissBorrow` 归还借用并恢复主工作区占满屏幕。
+如果设置了 `settings.switching.borrowDefaultEdge` 或工作区的 `borrowEdge`，借用时会直接在指定位置打开。否则松开修饰键，再按方向键或 H、J、K、L。这四个字母也能用作工作区按键，只有在等待选择位置时才表示方向。使用 `dismissBorrow` 归还工作区。
 
 <a id="action-shortcuts"></a>
 ### 操作快捷键
@@ -352,14 +356,14 @@ down = "activateWorkspace:00000000-0000-0000-0000-000000000010"
 |`focusNextDisplay` / `focusPreviousDisplay`|聚焦前后显示器的活动工作区，到边缘后循环。|
 |`toggleFloating`|让聚焦应用在当前工作区置顶，需要时加入该工作区。再次执行恢复平铺。|
 |`toggleSharedFloating`|让聚焦应用在所有地方置顶，需要时加入共享应用。关闭后变为共享*平铺*，用 `toggleAppInSharedApps` 移除成员关系。|
-|`toggleFocusedAppInActiveWorkspace`|把聚焦窗口的应用加入活动工作区，已属于时则移除。|
+|`toggleFocusedAppInActiveWorkspace`|已分配到当前工作区的应用会被移除。否则会从当前配置方案的其他工作区移到这里。|
 |`toggleAppInSharedApps`|把聚焦应用加入共享应用，在每个工作区平铺；已共享则移除。|
-|`toggleSpaceActivated`|暂停或恢复平铺|
+|`toggleSpaceActivated`|暂停或恢复所有显示器上的自动平铺。仍可切换工作区。|
 
 <a id="recommended-defaults"></a>
 ### 推荐默认值
 
-没有 `config.toml` 的全新配置会提供可立即使用的组合。`⌃⌥` 控制窗口和平铺，工作区**切换**使用 `⌃⌥⇧`，**分配**使用 `⌥⇧⌘`，避免单字符工作区键与 `⌃⌥` 焦点键冲突。所有设置都可重新录制或清除。
+新配置推荐使用以下组合。窗口操作用 `⌃⌥`，切换工作区用 `⌃⌥⇧`，分配应用用 `⌥⇧⌘`，借用工作区用 `⌃⌥⌘`。可在设置中更改或清除。
 
 现有配置保留均衡快捷键，重置布局的快捷键留空。要使用推荐的快捷键，请在**设置 → 平铺 → 移动与调整大小**中录入 `⌃⌥R`，或在 `[settings.shortcuts]` 下添加 `resetLayout = "ctrl + alt - r"`。
 
@@ -445,7 +449,7 @@ Tatami 发布以下事件时，钩子运行程序：
 - `workspaceActivated`：工作区激活已在显示器上发布可见状态，失败或超时不会发送。
 - `hud`：已发布简短操作反馈，包含发送给 Tatami 的准确本地化标题、SF Symbol、可选副标题、持续时间、位置、大小和可选目标显示器，供 SketchyBar 等外部界面显示相同反馈。
 
-启动时的 `tatamiLaunched` 和 `profileChanged` 相互独立，根据需要选择进程启动或方案生命周期变化，也可同时订阅。
+启动时的 `tatamiLaunched` 和 `profileChanged` 是两个独立事件。根据需要，可以只监听 Tatami 启动或配置方案变化，也可以同时监听两者。
 
 在**设置 → 钩子**中管理钩子。可执行文件、各参数、工作目录、超时和环境变量分别输入，写入下文相同的 `[[hooks]]` 项，因此直接编辑 `config.toml` 仍完整受支持并实时生效。
 
@@ -489,9 +493,15 @@ stdout 和 stderr 各限 64 KiB。非零退出、信号、启动错误、输出�
 <a id="profiles-and-workspaces"></a>
 ## `[[profiles]]` 与工作区
 
-配置方案是一组命名工作区。可定义多个并切换，为每个显示器重新平铺，也可按连接状态**自动激活**。当前方案、逐显示器历史和全局最近顺序是会话状态，存于 `config.toml` 旁的 `profile-session.json`，不写入 `config.toml`。启动时无条件恢复最后的手动方案；带显示器条件的方案仅在条件仍匹配时恢复，否则由自动解析器选择最佳匹配。
+配置方案将多个工作区归为一组。切换配置方案时，Tatami 会重新排列各显示器上的窗口。也可以在连接或断开显示器时自动切换。
 
-各方案的工作区独立，应用和设置可能逐渐不同。详情中的**从其他配置复制**可展示差异，只复制勾选保留的更改，无需手动编辑。
+当前配置方案、各显示器的工作区历史记录，以及所有显示器上工作区的使用顺序都保存在 `profile-session.json` 中。此文件与 `config.toml` 位于同一目录。切换工作区不会改写 `config.toml`。
+
+如果上次使用的配置方案没有显示器条件，或条件仍然满足，Tatami 启动时会恢复这个方案。否则会根据当前连接的显示器选择最合适的配置方案。如果没有符合条件的方案，则打开列表中的第一个。
+
+要从其他配置方案复制设置，先打开接收设置的配置方案，再点按来源方案名称旁的“复制自…”。Tatami 会比较同名工作区。查看差异后，只勾选需要的更改。
+
+如果只想复制到一个工作区，请打开目标工作区的详情，选择“从其他工作区复制…”。预览中也会列出固定到哪台显示器。要保留当前的显示器设置，请取消勾选这一项。
 
 ```toml
 [[profiles]]
@@ -554,7 +564,7 @@ dynamicWorkspaceIds = ["00000000-0000-0000-0000-000000000011"]
 |`symbolIconName`|string?|侧边栏、菜单栏和切换反馈中的方案 SF Symbol，省略时使用 `rectangle.stack`。|
 |`shortcut`|string?|切换到此方案的 skhd 风格快捷键。|
 |`autoActivation`|table?|显示器符合下方条件时自动激活，省略则仅手动。表存在但无条件时匹配任何配置。|
-|`workspaceChains`|table[]|跨显示器一起切换的对称工作区组。目标在激活时解析，不存入链；不用时省略。|
+|`workspaceChains`|table[]|关联要在不同显示器上同时打开的工作区。切换时才决定显示位置。不使用工作区链时可省略。|
 
 **`[profiles.autoActivation]`：** 所有键均可选，以 AND 组合。多个匹配时选最具体的：`exactly` 高于 `contains`，条件越多越优先，相同时选择排列更前的方案。
 
@@ -565,13 +575,15 @@ dynamicWorkspaceIds = ["00000000-0000-0000-0000-000000000011"]
 |`whenConnectedMatch`|string|默认 `"contains"` 要求列表中的显示器存在，允许额外显示器；`"exactly"` 要求连接集合与列表完全相同。|
 |`whenDisconnected`|string[]?|必须断开的显示器。|
 
-**`[[profiles.workspaceChains]]`：** 链是没有锚点或父级的对称组，保存有序的稳定工作区 UUID，不保存显示器槽位。每个工作区在方案内最多属于一条链；每条链至少有两个不同条目，且都指向同方案的普通工作区。重命名安全。
+用 `[[profiles.workspaceChains]]` 关联同一配置方案中至少两个不同的普通工作区。选择其中任一个即可启动工作区链。按优先级列出 UUID，工作区改名后仍可保持关联。每个工作区只能加入一条链。
 
-只有用户实际切换到的工作区启动链，链恢复的工作区不会递归触发链。用户明确选择的工作区必须放置，采用与单独激活相同的固定、指针和全局最近规则。先恢复伙伴，再恢复触发工作区，保留用户选择的焦点。
+Tatami 先按固定位置、指针和最近工作区的常规规则，为选中的工作区预留显示器。其余工作区先打开，选中的工作区最后打开，以保留键盘焦点。自动打开的工作区不会触发其他链。
 
-显示器放置不是静态配置验证规则，而按当时连接状态解析。先保留触发工作区，再按 `workspaceIds` 从上到下处理其他成员。固定成员使用已连接且空闲的目标，断开的固定目标直接跳过。动态成员从指针所在显示器开始使用下一个空位；`dynamicWorkspaceIds` 可让固定工作区仅作为链伙伴时采用此行为，不改变普通固定设置。被高优先级占用或无剩余显示器时跳过并继续，因此 `workspaceIds` 决定确定性优先级，无需要求每个成员都有显示器。
+Tatami 按 `workspaceIds` 的顺序安排其余工作区。如果固定的显示器未连接或已被占用，就会跳过该工作区。未固定显示器时，会从指针所在的屏幕开始查找空闲屏幕。工作区可以多于显示器。
 
-链动态伙伴优先占用空闲显示器。链之外的显示器按常规顺序恢复：有效最近历史、固定到该屏幕的工作区、未使用的动态工作区。无效引用和跨链冲突保持可见以便修复，对应链不执行。
+将已固定的工作区加入 `dynamicWorkspaceIds`，就能在随其他工作区一起打开时使用空闲屏幕。单独选中它时，仍在原来固定的显示器上打开。
+
+安排好工作区链后，如果还有空闲屏幕，Tatami 会依次查找最近用过的工作区、固定在该屏幕上的工作区，以及未固定且尚未使用的工作区。如果某个工作区不存在或同时属于两条链，相关链会保留在列表中，修复后才能运行。
 
 工作区链字段：
 
@@ -579,8 +591,8 @@ dynamicWorkspaceIds = ["00000000-0000-0000-0000-000000000011"]
 | --- | --- | --- |
 |`id`|UUID|稳定链标识符，在配置方案内必须唯一。|
 |`name`|string?|设置中显示的可选名称，不影响激活。|
-|`workspaceIds`|UUID[]|两个或更多不同的普通工作区 ID，按确定的冲突解决顺序排列。|
-|`dynamicWorkspaceIds`|UUID[]?|`workspaceIds` 的子集，其中固定工作区作为链伙伴放置时使用下一个空闲显示器。不使用时省略。|
+|`workspaceIds`|UUID[]|列出至少两个不同的普通工作区 ID。多个工作区需要同一台显示器时，排在前面的优先。|
+|`dynamicWorkspaceIds`|UUID[]?|从 `workspaceIds` 中选出联动打开时可使用下一台空闲显示器的 ID。可省略。|
 
 工作区字段：
 
@@ -591,7 +603,7 @@ dynamicWorkspaceIds = ["00000000-0000-0000-0000-000000000011"]
 |`symbolIconName`|string?|菜单栏和侧边栏使用的 SF Symbol。|
 |`kind`|string|`normal`（默认）或 `scratchpad`。暂存区**仅供借用**，排除普通切换，不单独激活，借到其他工作区旁边时自动打开应用。|
 |`excludeFromCycle`|bool|设为 `true` 时，下一个/上一个工作区切换（以及移至、分配到或借用相邻工作区的操作）会跳过此工作区。你仍可通过快捷键、菜单或 CLI 直接激活它，且它仍可出现在最近工作区中。默认为 `false`。|
-|`keyEquivalent`|string?|此工作区的单字符按键，与切换、分配、借用修饰键组合，见 `[settings.shortcuts]`。省略则禁用其按键操作。|
+|`keyEquivalent`|string?|填写一个按键名称，例如 `3` 或 `delete`。与 `[settings.shortcuts]` 中的修饰键组合，即可切换工作区、添加应用或借用工作区。留空可停用当前工作区的这些组合键。|
 |`activateShortcut`|string?|切换组合的显式覆盖。|
 |`assignAppShortcut`|string?|分配组合的显式覆盖：添加聚焦应用，保留其他成员关系并切换到此处。|
 |`borrowShortcut`|string?|借用组合的显式覆盖。|

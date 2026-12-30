@@ -101,23 +101,21 @@ public enum DemoCtlError: Error, CustomStringConvertible {
 
     case .defaultsSnapshotUnstamped(let backup, let stamp):
       """
-      the defaults snapshot at \(backup) records no domain (\(stamp) is missing),
-      so it cannot be imported safely: `defaults import` replaces whichever domain it is
-      handed. Import it by hand with `defaults import <bundle-id> \(backup)`, then delete
-      the snapshot directory.
+      The preferences snapshot at \(backup) has no readable domain stamp at \(stamp).
+      Verify the original app bundle identifier and recover the stamp before running `democtl restore`.
       """
 
     case .defaultsSnapshotForeign(let captured, let requested, let backup):
       """
       the defaults snapshot at \(backup) was taken from \(captured), but this command
-      targets \(requested). Importing it there would replace \(requested)'s real preferences.
+      targets \(requested). Restoring it there would replace \(requested)'s real preferences.
       Finish the earlier shoot first: `democtl restore --tatami-app <the \(captured) bundle>`.
       """
 
     case .defaultsSnapshotNotCleared(let directory, let domain, let reason):
       """
       \(domain) was restored, but the snapshot at \(directory) could not be removed: \(reason)
-      Delete it by hand — a later `democtl restore` would otherwise import it a second time.
+      Remove the stale snapshot before running `democtl restore` again.
       """
 
     case .usage(let message):

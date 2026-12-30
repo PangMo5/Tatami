@@ -4,8 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Command Line: Tatami</title>
-<meta name="description" content="Tatami CLI reference: profile and workspace management, gesture-equivalent domain commands, JSON output, and scripting." />
-<meta name="theme-color" content="#000000" />
+<meta name="description" content="Use the Tatami CLI to switch workspaces, focus windows, inspect settings as JSON, and script your setup." />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
 <link rel="icon" type="image/png" href="./icon.png" />
 <link rel="stylesheet" href="./style.css" />
 </head>
@@ -17,6 +18,7 @@
     <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation" />
     <label for="nav-toggle" class="nav-burger" aria-label="Menu"><span></span></label>
     <div class="nav-links">
+      <a href="./#workspaces">Demos</a>
       <a href="./cli.html" class="active">CLI</a>
       <a href="./configuration.html">Configuration</a>
       <a href="./releases.html">Releases</a>
@@ -27,15 +29,15 @@
 </nav>
 
 <div class="doc">
-  <aside class="doc-side" id="side" hidden>
-    <div class="side-title">Command Line</div>
-    <nav id="side-nav"></nav>
+  <aside class="doc-side">
+    <details id="guide-outline">
+      <summary class="side-title">Contents</summary>
+      <nav id="side-nav"></nav>
+    </details>
   </aside>
   <main class="doc-main">
     <p class="doc-eyebrow">Reference</p>
-    <div class="md" id="content" data-document-src="./content/en/CLI.md" data-source-url="https://github.com/PangMo5/Tatami/blob/main/docs/CLI.md" data-load-error="Could not load this guide. Read the source document on">
-      <p class="state">Loading CLI reference…</p>
-    </div>
+    <div class="md" id="content"></div>
   </main>
 </div>
 
@@ -55,12 +57,6 @@
   </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"
-  integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi"
-  crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.7/dist/purify.min.js"
-  integrity="sha384-XQqX/4yiUGu+oyr87jvWzRuqBUK/adrY0DunhL+tID9m/9dwSpV8h9Fk/Sg6ifVQ"
-  crossorigin="anonymous"></script>
 <script src="./docs.js" defer></script>
 
 <script src="./site.js" defer></script>

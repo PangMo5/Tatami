@@ -1,42 +1,162 @@
 {
   "assets": [
     {
-      "bytes": 3469957,
-      "capturedSceneSHA256": "867a92a9c4d54fcab2169c3879647261c2f54652b69071d2e79bb1320871c82d",
-      "description": "Design, write, review, borrow, automate, and adapt to a bigger desk.",
-      "durationSeconds": 84.27,
+      "bytes": 1550294,
+      "capturedSceneSHA256": "1546cbb09088d96acebaedb72a54be38f4f9c25cb5ff60768757d8c349a090d0",
+      "description": "Check a time in chat, update a poster, then switch to review and back.",
+      "durationSeconds": 23.8,
+      "height": 1368,
       "locale": "en",
-      "maxMB": 30,
-      "maxSeconds": 150,
+      "maxMB": 12,
+      "maxSeconds": 33,
       "poster": "tour.jpg",
+      "posterSeconds": 0.39,
       "relatedSettings": [
         {
-          "anchor": "profiles-and-workspaces",
-          "key": "profiles.workspaces"
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.borrowModifiers"
         },
         {
-          "anchor": "settingslayout",
-          "key": "settings.layout"
+          "anchor": "settingsswitching",
+          "key": "settings.switching.toggleBorrowOnRepeat"
+        },
+        {
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.recentWorkspaceKey"
         }
       ],
       "scene": "tour",
-      "sceneSHA256": "1f13ad4f28f2f418891c9e5e220be4c8efa2558915563261f50a99498490d980",
+      "sceneSHA256": "1546cbb09088d96acebaedb72a54be38f4f9c25cb5ff60768757d8c349a090d0",
       "section": "demo",
-      "sha256": "297ca528607f2bc3d4b82ba13a7f4711ca2fa676db99b6e6de531de5ba540b71",
-      "sourceSHA256": "82a8c9e1cf45e753e2ccab2b99fefe0fde5cf39e5f33252db28969ee02755e30",
-      "tatamiVersion": "1.13.0",
-      "title": "Make room for the whole workflow.",
-      "video": "tour.mp4"
+      "sha256": "79a14d1203fbe9fc1a34ebe3d0bfadeab419adae9588097fa2b789ba160e4ff7",
+      "sourceSHA256": "c654c664f55bfd9fa8f49697b81995c7f1a0535391f304c07acedde6107f9c61",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3"
+          ],
+          "start": 0.09,
+          "text": "What time did we agree on?"
+        },
+        {
+          "shortcuts": [
+            "cmd - a",
+            "cmd - s"
+          ],
+          "start": 3.54,
+          "text": "Borrow chat and edit with the answer in sight."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3"
+          ],
+          "start": 11.34,
+          "text": "Same shortcut. The editor has room again."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 2"
+          ],
+          "start": 14.46,
+          "text": "Ready to review? Switch the whole workspace."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - \\"
+          ],
+          "start": 20.02,
+          "text": "Back to the same three windows, in the same places."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Back to the edit",
+      "video": "tour.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1049405,
-      "capturedSceneSHA256": "093314ead4455aacf73eaa581561fb3d192c42d75db963567eed61912e924902",
-      "description": "A shortcut switches to another workspace and its apps.",
-      "durationSeconds": 19.2,
+      "bytes": 1377785,
+      "capturedSceneSHA256": "d5145cc93caf07f9c14ddb0607bfb4f53713df511c09b76c68f74267c66d34c6",
+      "description": "Give Chat the 3 key. Change the modifiers to switch, borrow, or add an app.",
+      "durationSeconds": 20.13,
+      "height": 1368,
+      "locale": "en",
+      "maxMB": 16,
+      "maxSeconds": 31,
+      "poster": "workspace-keys.jpg",
+      "posterSeconds": 6.42,
+      "relatedSettings": [
+        {
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.keyEquivalentModifiers"
+        },
+        {
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.borrowModifiers"
+        },
+        {
+          "anchor": "settingsshortcuts",
+          "key": "settings.shortcuts.assignModifiers"
+        }
+      ],
+      "scene": "workspace-keys",
+      "sceneSHA256": "d5145cc93caf07f9c14ddb0607bfb4f53713df511c09b76c68f74267c66d34c6",
+      "section": "workspaces",
+      "sha256": "52dee175c9220bc5797a6ee1099d56225623bc475dd3fe8c3cea736d953f2bea",
+      "sourceSHA256": "aa933646653f81f0fc46728499db81ca2165b6781fe36efc8b326628a71c5c20",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3"
+          ],
+          "start": 0.06,
+          "text": "How much can you do with the 3 key?"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 1"
+          ],
+          "start": 2.46,
+          "text": "Switch to Chat, then come back."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3",
+            "ctrl + alt + cmd - 3"
+          ],
+          "start": 5.66,
+          "text": "Change the modifiers to borrow Chat beside the draft."
+        },
+        {
+          "shortcuts": [
+            "alt + shift + cmd - 3"
+          ],
+          "start": 10.62,
+          "text": "One more combination adds the editor to Chat."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 1"
+          ],
+          "start": 16.39,
+          "text": "The editor is still here when you switch back."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "One key, three actions",
+      "video": "workspace-keys.mp4",
+      "width": 1920
+    },
+    {
+      "bytes": 914502,
+      "capturedSceneSHA256": "8761bc5848005675b2ed604dfb119adf1b464fb20ffd4cffb9a2be2ec4c35a03",
+      "description": "Reply in Chat, jump back to the design, or step through workspaces in order.",
+      "durationSeconds": 17.13,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 32,
       "poster": "workspaces.jpg",
+      "posterSeconds": 3.25,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -48,24 +168,57 @@
         }
       ],
       "scene": "workspaces",
-      "sceneSHA256": "a1381d3014ce24fb63e35454a8d38b8bb35b00732f430b131097330f40436ac7",
+      "sceneSHA256": "8761bc5848005675b2ed604dfb119adf1b464fb20ffd4cffb9a2be2ec4c35a03",
       "section": "workspaces",
-      "sha256": "436631ced8fb03e8d4430fcea2aa622a21c6bbf8155b78ed284842a16c64acc2",
-      "sourceSHA256": "75ef1af73264d3b6c4678811303e4aec5032362e0b8474ec172295f93e2a0f71",
-      "tatamiVersion": "1.13.0",
-      "title": "Move between tasks",
-      "video": "workspaces.mp4"
+      "sha256": "d409285fac15b10777f5b08e6dd6a09fd2b570aa64d08ec0cff470aa1469a6ed",
+      "sourceSHA256": "28b99f512fcde62f3438ea32b3b868e380af6d860b978a083a81525f9e20d16f",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3"
+          ],
+          "start": 0.12,
+          "text": "Can I reply without losing my place?"
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 2.57,
+          "text": "Switch to Chat for a quick reply."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - \\"
+          ],
+          "start": 8.11,
+          "text": "Jump back to the last workspace."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - .",
+            "ctrl + alt + shift - ,"
+          ],
+          "start": 11.25,
+          "text": "You can also step forward and back."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Switch tasks and back",
+      "video": "workspaces.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1263643,
-      "capturedSceneSHA256": "623f6098cd4ceb8f73d47491a93016bcb0f9ea73ce2d66d3807d468cdecc0d4b",
-      "description": "Activating a workspace automatically opens its assigned apps.",
-      "durationSeconds": 14.93,
+      "bytes": 1981621,
+      "capturedSceneSHA256": "455d2f7d075d743f1043ebe646fb2fefeefbc2216414e4cdf8d311e3e074d8ce",
+      "description": "Set the preview and field notes to open whenever you switch to Design.",
+      "durationSeconds": 15.03,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 25,
       "poster": "autoopen.jpg",
-      "posterCaptionIndex": 1,
+      "posterSeconds": 3.1,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -77,51 +230,108 @@
         }
       ],
       "scene": "autoopen",
-      "sceneSHA256": "0822b720c7c4dfc91014c95791cf2f83866352b85620bcb61791d0e28dbec4ea",
+      "sceneSHA256": "455d2f7d075d743f1043ebe646fb2fefeefbc2216414e4cdf8d311e3e074d8ce",
       "section": "workspaces",
-      "sha256": "39f7decf7c362fc05211f83dc34a95f2e7bb81b48cd8d4259c7a49f1374373a2",
-      "sourceSHA256": "8d934f0a9f82a26dccf8987c06f3f8b7a763bde67604b0d6ef535f6d316976c6",
-      "tatamiVersion": "1.13.0",
-      "title": "Open the whole toolset",
-      "video": "autoopen.mp4"
+      "sha256": "b0fcb66622dff5f76a4c1ab3fc25c0ce71e73cb7ebbd5582c0f157377d4f5cf8",
+      "sourceSHA256": "10a1990ee2ccebdec279a9a63b01b35863e792451ace15d9e6e7b2901f92f546",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 0.11,
+          "text": "Do I have to launch the same apps every morning?"
+        },
+        {
+          "shortcuts": [],
+          "start": 2.32,
+          "text": "One shortcut opens both apps and arranges them."
+        },
+        {
+          "shortcuts": [
+            "cmd - w",
+            "ctrl + alt + shift - 3",
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 5.45,
+          "text": "Close the notes. Auto-open brings them back next time."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Open apps together",
+      "video": "autoopen.mp4",
+      "width": 1920
     },
     {
-      "bytes": 976241,
-      "capturedSceneSHA256": "fc61fd6628cfacede71fd08a14a13fd651c90f0152637d13484cd34915616e36",
-      "description": "Move the focused app to a different workspace with a shortcut.",
-      "durationSeconds": 17.1,
+      "bytes": 1157376,
+      "capturedSceneSHA256": "5d8d6c47f3a37c61408644646018c00653fd00110a99d4c351ee6a0f14f282d5",
+      "description": "Check the destination, move your notes, then see what stays behind.",
+      "durationSeconds": 15.23,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 28,
       "poster": "membership.jpg",
+      "posterSeconds": 2.68,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
-          "key": "settings.shortcuts.assignModifiers"
+          "key": "settings.shortcuts.moveToNextWorkspace"
         },
         {
           "anchor": "settingsshortcuts",
-          "key": "settings.shortcuts.moveToNextWorkspace"
+          "key": "settings.shortcuts.moveToPreviousWorkspace"
         }
       ],
       "scene": "membership",
-      "sceneSHA256": "fc61fd6628cfacede71fd08a14a13fd651c90f0152637d13484cd34915616e36",
+      "sceneSHA256": "5d8d6c47f3a37c61408644646018c00653fd00110a99d4c351ee6a0f14f282d5",
       "section": "workspaces",
-      "sha256": "2a28a5612a9631eb1e63918c4f2dea5e23bd182649fef0fd5f4754bc87565fa0",
-      "sourceSHA256": "22bf50560bf55b3a5b92cf87e6a61bcf6942774ed7f8b3b0bd03de2a553bd905",
-      "tatamiVersion": "1.14.0",
-      "title": "Move an app with the task",
-      "video": "membership.mp4"
+      "sha256": "1aa1b79e7ef9a7bf8ad9c2dfa5e92b5b45797cc4ad68418befee6b5afe88c3a7",
+      "sourceSHA256": "a39d1bcf8dfa0e3c3f403e76ee01271e8bac37cf799858e6e2eb35fdd9370181",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - ]"
+          ],
+          "start": 0.07,
+          "text": "Done writing? Where should the notes go now?"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - ]"
+          ],
+          "start": 2.03,
+          "text": "Check the destination. Cancel to keep things as they are."
+        },
+        {
+          "shortcuts": [],
+          "start": 6.02,
+          "text": "Confirm to move the notes to Review."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 1"
+          ],
+          "start": 10.32,
+          "text": "Back in Write, only the editor remains."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Move an app",
+      "video": "membership.mp4",
+      "width": 1920
     },
     {
-      "bytes": 377282,
-      "capturedSceneSHA256": "55555c9eaadd9fa3ad0037412d4d11467138a47c7ebf1186257d36a5ddfa50bf",
-      "description": "Switching profiles changes the complete workspace configuration.",
-      "durationSeconds": 7.73,
+      "bytes": 601079,
+      "capturedSceneSHA256": "ac2874b6c794bc7c8fdf399168536426d0f7220750c6d0aefb73a865c4ce5015",
+      "description": "Use one set of workspaces on the laptop and another at your desk. Switch between them from the keyboard.",
+      "durationSeconds": 8.9,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 22,
       "poster": "profiles.jpg",
+      "posterCaptionIndex": 1,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -133,23 +343,47 @@
         }
       ],
       "scene": "profiles",
-      "sceneSHA256": "80f4e2779a4808f4aec10961d5302e778a4778f7ee8c59f4b6b049ab1b19bff6",
+      "sceneSHA256": "b7e40f155c67bcedae3026519258e9e1585f676d4a64a059fa3b454974bbdfe0",
       "section": "profiles",
-      "sha256": "cc70e86a5b3a4f44444f333b3d99563ff8f2d37be213a4b19d5bda5608455a4c",
-      "sourceSHA256": "0b07d20f70bb46276ef81420910a9aad579e3714f2e5cac9b32fec12369e0b00",
-      "tatamiVersion": "1.13.0",
-      "title": "Switch the complete setup",
-      "video": "profiles.mp4"
+      "sha256": "a91747089c596c7f6015dc43885fe4bbe1fe4e0cb2112bebe0a6ae0beed722dc",
+      "sourceSHA256": "0f549e4cfb0a6df1ed4b4203fcb3a9aaa1e5f184b56581ab72ceb214732ac778",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift + cmd - 2"
+          ],
+          "start": 0.08,
+          "text": "Need a different setup at your desk?"
+        },
+        {
+          "shortcuts": [],
+          "start": 2.48,
+          "text": "Switch to Desk to load its workspaces together."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift + cmd - 1"
+          ],
+          "start": 4.57,
+          "text": "Switch back to Laptop to restore your layout."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Switch profiles",
+      "video": "profiles.mp4",
+      "width": 1920
     },
     {
-      "bytes": 464745,
-      "capturedSceneSHA256": "caa91b137e4722e22610578cc9671fa0a4fcf0e6f4bb6521e644b0e7c3c474ad",
-      "description": "Duplicate a profile in the settings window and review the workspaces to include.",
-      "durationSeconds": 12,
+      "bytes": 618221,
+      "capturedSceneSHA256": "1f1dae1f033157ed831a782e7668500d62c87ad6102fb806d7098745d5e88835",
+      "description": "Start from a working profile, choose what to copy, and experiment on the copy.",
+      "durationSeconds": 12.7,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 35,
       "poster": "profile-copy.jpg",
+      "posterCaptionIndex": 2,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -157,26 +391,51 @@
         }
       ],
       "scene": "profile-copy",
-      "sceneSHA256": "caa91b137e4722e22610578cc9671fa0a4fcf0e6f4bb6521e644b0e7c3c474ad",
+      "sceneSHA256": "1f1dae1f033157ed831a782e7668500d62c87ad6102fb806d7098745d5e88835",
       "section": "profiles",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "5454eac2f9c3b6a36dfd0cbfa1beb412c858cbb4c238f776af4370b8ed421465",
-      "sourceSHA256": "f37317571fb388059773c26237c97ff37ec9102989007ef8b7e5ad9eb1bbab0b",
-      "tatamiVersion": "1.13.0",
-      "title": "Reuse an existing setup",
-      "video": "profile-copy.mp4"
+      "sha256": "df73dc7733dee096c4b0c695ea5755f7825c595111afd5d09843a534cb55e502",
+      "sourceSHA256": "d906d4a151034df0e65fe0b80c6407b44aa83212ade66cd27a334b9b4d3b34fc",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.16,
+          "text": "Want to try a new setup without changing this one?"
+        },
+        {
+          "shortcuts": [],
+          "start": 2.3,
+          "text": "Right-click the profile and choose Duplicate."
+        },
+        {
+          "shortcuts": [],
+          "start": 5.57,
+          "text": "Pick the workspaces and settings to keep."
+        },
+        {
+          "shortcuts": [],
+          "start": 10.07,
+          "text": "Edit the copy independently."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Duplicate a profile",
+      "video": "profile-copy.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1237728,
-      "capturedSceneSHA256": "68eac930913e5d5b30bbac673743ff9017784cd1ccd3d50feff45a53f93411ec",
-      "description": "Use Copy from to review another workspace’s apps and settings, then apply the selected changes.",
-      "durationSeconds": 32.5,
+      "bytes": 1389128,
+      "capturedSceneSHA256": "f1569b73f7f9ddb6ea7100d82f73cf11434f3fc032232d80cdf4e6aa4aa63044",
+      "description": "Compare two workspaces and bring over just the settings you want.",
+      "durationSeconds": 32,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 40,
       "poster": "workspace-copy.jpg",
+      "posterSeconds": 5.8,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -188,26 +447,58 @@
         }
       ],
       "scene": "workspace-copy",
-      "sceneSHA256": "68eac930913e5d5b30bbac673743ff9017784cd1ccd3d50feff45a53f93411ec",
+      "sceneSHA256": "f1569b73f7f9ddb6ea7100d82f73cf11434f3fc032232d80cdf4e6aa4aa63044",
       "section": "profiles",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "bf3de6d752ac75f6b713d716326cb74c6e3586e61dbe317e8ed94c87d0c83110",
-      "sourceSHA256": "1af7238eba0e48456689e9e615401446d5f8295eb7547a95771dc70772bf1fb1",
-      "tatamiVersion": "1.14.0",
-      "title": "Copy settings between workspaces",
-      "video": "workspace-copy.mp4"
+      "sha256": "e446a85b0e6a9f8a9f76add2d3d21f3169276ff16475ee31f61347f0d11678d4",
+      "sourceSHA256": "7a53966a396a682f022b6214928d7963d64ae1b91316bf00095ba323bcea2828",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.04,
+          "text": "Can I reuse just part of another workspace?"
+        },
+        {
+          "shortcuts": [],
+          "start": 7.96,
+          "text": "Review the differences and select what to copy."
+        },
+        {
+          "shortcuts": [],
+          "start": 11.7,
+          "text": "Confirm which settings will change."
+        },
+        {
+          "shortcuts": [],
+          "start": 15.34,
+          "text": "The preview now reflects your choices."
+        },
+        {
+          "shortcuts": [
+            "esc"
+          ],
+          "start": 21.93,
+          "text": "Matching workspaces are dimmed in the menu."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Copy selected settings",
+      "video": "workspace-copy.mp4",
+      "width": 1920
     },
     {
-      "bytes": 551411,
-      "capturedSceneSHA256": "b23d14cd4f6bd9ccc435791074af6ad3918b97f3ba354d3d20b8e5b7bddec116",
-      "description": "A new window splits the space beside the focused window.",
-      "durationSeconds": 13.83,
+      "bytes": 927563,
+      "capturedSceneSHA256": "cff0d47a08c3dca37e8dce573e1b306db0287c3b95555d244a2ce9e9e839eb97",
+      "description": "Read a second document while the poster preview stays put.",
+      "durationSeconds": 11.17,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 20,
       "poster": "tiling.jpg",
+      "posterSeconds": 4.1,
       "relatedSettings": [
         {
           "anchor": "settingslayout",
@@ -223,23 +514,47 @@
         }
       ],
       "scene": "tiling",
-      "sceneSHA256": "1ffc8a95af0ab3724773dc8f514c5ddfba6660f10c61c561363946778fc85061",
+      "sceneSHA256": "cff0d47a08c3dca37e8dce573e1b306db0287c3b95555d244a2ce9e9e839eb97",
       "section": "tiling",
-      "sha256": "10b8218251dc0b65b66f97f31b4793c3d0d2c83d2a6102b3d13d067b70cb8e18",
-      "sourceSHA256": "b468b6ddd909ab0f6ad76168ec8cecacbdec67294a22e25d3bec8c5a6acd1bd5",
-      "tatamiVersion": "1.13.0",
-      "title": "Let new windows find their place",
-      "video": "tiling.mp4"
+      "sha256": "65d18b8ed4097adb175b5e81eb5e0f1b0acf7f24ed2bf8c7df81a6e9fb72f5ec",
+      "sourceSHA256": "b986cfc2a630724928dd88bbaff8e260ce64f8a086983cdb597d06bcec333b70",
+      "steps": [
+        {
+          "shortcuts": [
+            "cmd - n"
+          ],
+          "start": 0.03,
+          "text": "Can I open a second note without covering the poster?"
+        },
+        {
+          "shortcuts": [],
+          "start": 3.03,
+          "text": "The notes split their space. The poster stays put."
+        },
+        {
+          "shortcuts": [
+            "cmd - w"
+          ],
+          "start": 6.94,
+          "text": "Close one note. The other gets the space back."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Open one more window",
+      "video": "tiling.mp4",
+      "width": 1920
     },
     {
-      "bytes": 867629,
-      "capturedSceneSHA256": "92f2274baf9cbaa5f57a09fdf2f07734c2ef943903fa001af243400ed19b0793",
-      "description": "Balance the current arrangement or reset the layout from the keyboard.",
-      "durationSeconds": 17.4,
+      "bytes": 1390303,
+      "capturedSceneSHA256": "d517f58fd1e5ab8a4ce3389ef8883b7c47e84708540635436359b2372224c02b",
+      "description": "Swap two windows, change the split, then compare Balance with Reset Layout.",
+      "durationSeconds": 14.87,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 27,
       "poster": "layouts.jpg",
+      "posterSeconds": 4.07,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -255,23 +570,63 @@
         }
       ],
       "scene": "layouts",
-      "sceneSHA256": "92f2274baf9cbaa5f57a09fdf2f07734c2ef943903fa001af243400ed19b0793",
+      "sceneSHA256": "d517f58fd1e5ab8a4ce3389ef8883b7c47e84708540635436359b2372224c02b",
       "section": "tiling",
-      "sha256": "aa05430329a5755bc7b8b0c7607207a2125ba74228d2d871b2f9035e38f6d52c",
-      "sourceSHA256": "b3bcc5c8a035c9a3c05687884e91eac92760f0696c5c679afc19f3358866593a",
-      "tatamiVersion": "1.16.1",
-      "title": "Shape the layout from the keyboard",
-      "video": "layouts.mp4"
+      "sha256": "dc615eb90d0ef440f47d59568d25554e32d6acef4a4a08170ec535db8cf8441a",
+      "sourceSHA256": "d581fe52bf02925b00eecc033d68054a471473943fff20e43ee926a1b1782f85",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt - left"
+          ],
+          "start": 0.15,
+          "text": "How do I resize windows without losing a split?"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - s"
+          ],
+          "start": 3.1,
+          "text": "Swap the windows, then put one above the other."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - ="
+          ],
+          "start": 6.03,
+          "text": "Give one window more room."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - e"
+          ],
+          "start": 8.81,
+          "text": "Balance keeps the rows and evens out their heights."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - r"
+          ],
+          "start": 11.53,
+          "text": "Reset rebuilds the layout in the current tile order."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Balance or reset?",
+      "video": "layouts.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1215632,
-      "capturedSceneSHA256": "e00a213378213de58f5f4a6915e5562305bf25778ea10ec3f14d1e5665ab07ab",
-      "description": "Group related apps so their tiled windows share a single tile and flip in place without shrinking the layout.",
-      "durationSeconds": 20.37,
+      "bytes": 996581,
+      "capturedSceneSHA256": "94096e6103735db5b5a0271d89d4882e1fe880a436e9e10269801dc4527e68ab",
+      "description": "Keep the poster visible while you flip between the draft and notes in a Stack Group.",
+      "durationSeconds": 17.67,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 32,
       "poster": "stack-groups.jpg",
+      "posterSeconds": 7.5,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -283,26 +638,60 @@
         }
       ],
       "scene": "stack-groups",
-      "sceneSHA256": "e00a213378213de58f5f4a6915e5562305bf25778ea10ec3f14d1e5665ab07ab",
+      "sceneSHA256": "94096e6103735db5b5a0271d89d4882e1fe880a436e9e10269801dc4527e68ab",
       "section": "tiling",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "0d976dab07fde357f036f2f0ea647f4ea5fc47fd5d7690633a7fe3d62a1b0ec4",
-      "sourceSHA256": "9238db8483def536a686a90feda5eb9fd6bfc29068ae04986a08eaa11e2a80d6",
-      "tatamiVersion": "1.15.2",
-      "title": "Share one tile with Stack Groups",
-      "video": "stack-groups.mp4"
+      "sha256": "d512f43fcaf136b40858de446ec74c077ea05d76b08594c0cfd72d6e4932371c",
+      "sourceSHA256": "1c02d2a2bf7fd81a26c8fb92e85890b7f7cef5319868f4a4caa9843d0d69d8f5",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 7"
+          ],
+          "start": 0.07,
+          "text": "Three windows, but only room for two?"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - h"
+          ],
+          "start": 2.4,
+          "text": "The editor and notes take turns in one tile."
+        },
+        {
+          "shortcuts": [
+            "alt - tab"
+          ],
+          "start": 5.99,
+          "text": "Hold the shortcut to see which windows share a color."
+        },
+        {
+          "shortcuts": [
+            "alt - tab",
+            "alt - tab"
+          ],
+          "start": 11.04,
+          "text": "Tap to switch. The poster keeps its space."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Share one tile",
+      "video": "stack-groups.mp4",
+      "width": 1920
     },
     {
-      "bytes": 999519,
-      "capturedSceneSHA256": "a84979e2a5f7beaa136334a80060c5456df757acdf2827c3543320d1796355d4",
-      "description": "Resize a split, switch workspaces, and reopen an app without losing the proportions.",
-      "durationSeconds": 20.62,
+      "bytes": 1346838,
+      "capturedSceneSHA256": "f839220f61e79b483696596640e8c3e1bd4712e6a12d5e7608f421af0f4afde3",
+      "description": "Give the editor more space. Switch tasks and reopen it to check the proportions.",
+      "durationSeconds": 20.53,
+      "height": 1368,
       "locale": "en",
       "maxMB": 20,
       "maxSeconds": 38,
       "poster": "layout-memory.jpg",
+      "posterSeconds": 3.32,
       "relatedSettings": [
         {
           "anchor": "settingslayout",
@@ -310,23 +699,57 @@
         }
       ],
       "scene": "layout-memory",
-      "sceneSHA256": "a84979e2a5f7beaa136334a80060c5456df757acdf2827c3543320d1796355d4",
+      "sceneSHA256": "f839220f61e79b483696596640e8c3e1bd4712e6a12d5e7608f421af0f4afde3",
       "section": "tiling",
-      "sha256": "312a49b0c67565a05444c589234776b8d15189c4a1f9126690b076fb18fdf6b2",
-      "sourceSHA256": "4e07cd18c48fbbf024b9160b027f38f9339449ab82868474fe6969d3caa887db",
-      "tatamiVersion": "1.15.0",
-      "title": "Return to your adjusted layout",
-      "video": "layout-memory.mp4"
+      "sha256": "024051076f88eff236cef7c152e2aefa077ab25e99a685a0d4533fa5ede0c691",
+      "sourceSHA256": "1c439c4e35f1a32fbed1f4e8c76067d3ad9bd02b012086eb95c1b705196ba328",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt - ="
+          ],
+          "start": 0.14,
+          "text": "Will the editor stay this wide?"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3",
+            "ctrl + alt + shift - 1"
+          ],
+          "start": 3.98,
+          "text": "Visit Chat and return. The split is where you left it."
+        },
+        {
+          "shortcuts": [
+            "cmd - q",
+            "ctrl + alt + shift - 3",
+            "ctrl + alt + shift - 1"
+          ],
+          "start": 10.54,
+          "text": "Quit the editor. Let Auto-open bring it back."
+        },
+        {
+          "shortcuts": [],
+          "start": 18.42,
+          "text": "Both windows return to their previous sizes."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Remember the split",
+      "video": "layout-memory.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1362551,
-      "capturedSceneSHA256": "164f7cfeabe6d92cdaf400dd68b6fdfbf64fdd21c9378b3797021888cc1464be",
-      "description": "Drag one window onto another, resize an edge, and return to the saved arrangement.",
-      "durationSeconds": 16.63,
+      "bytes": 1821950,
+      "capturedSceneSHA256": "b2a477e7b93cbb1ddf4a56579ae98e89fc81ab3bb34cccfa7bc6f9251e080d49",
+      "description": "Drop a title bar on another window and drag the divider. Come back to the split you chose.",
+      "durationSeconds": 16.77,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 32,
       "poster": "drag.jpg",
+      "posterSeconds": 6.7,
       "relatedSettings": [
         {
           "anchor": "settingslayout",
@@ -338,23 +761,46 @@
         }
       ],
       "scene": "drag",
-      "sceneSHA256": "1fdf2073e4a2e5027745f08314c31d0024c7591044e551803db56b0d6d480b9b",
+      "sceneSHA256": "b2a477e7b93cbb1ddf4a56579ae98e89fc81ab3bb34cccfa7bc6f9251e080d49",
       "section": "tiling",
-      "sha256": "3e083062ef2f9f5fb6ca2c1785b696fdb957dadad39dbd9a514926a981281583",
-      "sourceSHA256": "163a9da236b92c9b96eb6b7903d63662b2412e576c06a39f4a7bd7c58f4f5e5f",
-      "tatamiVersion": "1.13.0",
-      "title": "Arrange it by hand",
-      "video": "drag.mp4"
+      "sha256": "2cd6f75b4781593bde9308fac2d4ca60541af3bc93718b7dc218ab601968ae7b",
+      "sourceSHA256": "a505baa9b7cf7d2662ea5b6e33716f47235b6e955b88718c410644ffb5ac033f",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.12,
+          "text": "Prefer the mouse? Drag a title bar to the other window’s center."
+        },
+        {
+          "shortcuts": [],
+          "start": 5.72,
+          "text": "Drag the divider to set the proportions."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3",
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 10.98,
+          "text": "The new split is still here when you return."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Drag and resize",
+      "video": "drag.mp4",
+      "width": 1920
     },
     {
-      "bytes": 352472,
-      "capturedSceneSHA256": "39f911b2a7e5c90a5afd82b5acad226c8b3cc5a3be550343c3ba47f941351e20",
-      "description": "Inspect one tile at full workspace size, then return to the exact arrangement.",
-      "durationSeconds": 6.93,
+      "bytes": 612745,
+      "capturedSceneSHA256": "e96dd30611e1af5f69f592b9ca51b5f439cf7e24ff1e80ba88144f66072a7724",
+      "description": "Check the full poster, then bring your notes back without leaving the macOS Desktop.",
+      "durationSeconds": 8.7,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 30,
       "poster": "fullscreen.jpg",
+      "posterSeconds": 3.5,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -362,23 +808,47 @@
         }
       ],
       "scene": "fullscreen",
-      "sceneSHA256": "43ee032c4407d0049f313daa70cc093a391446605713aa0c91c889c1682a26c7",
+      "sceneSHA256": "e96dd30611e1af5f69f592b9ca51b5f439cf7e24ff1e80ba88144f66072a7724",
       "section": "tiling",
-      "sha256": "56d49cbda0fb4c334b93feb9843f974c85ad50913f121e6d2cd2a97b2d4b81a2",
-      "sourceSHA256": "128df4c3d4c172ccb6121fa77dcf5698f0cf68aece263a2c9600d7df7484299a",
-      "tatamiVersion": "1.13.0",
-      "title": "Focus with workspace zoom",
-      "video": "fullscreen.mp4"
+      "sha256": "af6c4bb42daf355a94cbdf0fec2b42839d077268904383017363f534e23d0ebd",
+      "sourceSHA256": "8f8f8b2eb531fa730abd3ebe9065bc793bf2e2776be7cd1c5b5a415274a04d33",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt - return"
+          ],
+          "start": 0.07,
+          "text": "Want a closer look at the artwork?"
+        },
+        {
+          "shortcuts": [],
+          "start": 2.01,
+          "text": "Zoom in on this Desktop and try another color."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - return"
+          ],
+          "start": 5.1,
+          "text": "Press again to bring the notes back alongside."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Zoom one window",
+      "video": "fullscreen.mp4",
+      "width": 1920
     },
     {
-      "bytes": 617065,
-      "capturedSceneSHA256": "8f659164cdd5f4ac4af29525ce03cffff4d79e393f438807c78fa2acbee64ad7",
-      "description": "Use shortcuts to select neighboring windows and move the pointer, or select windows by hovering.",
-      "durationSeconds": 21.27,
+      "bytes": 985409,
+      "capturedSceneSHA256": "eee1d9e03ab3efbff909b5c2a95c837f3b69198cd9db652981231b63b3598bb9",
+      "description": "Move the pointer with keyboard focus, or hover over a window and start typing.",
+      "durationSeconds": 14.53,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 38,
       "poster": "focus.jpg",
+      "posterSeconds": 5.6,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -398,26 +868,57 @@
         }
       ],
       "scene": "focus",
-      "sceneSHA256": "bd35fccb3396c944b18e4f85ad76de48157f4bd7660f45b4e8f32e61c3691619",
+      "sceneSHA256": "eee1d9e03ab3efbff909b5c2a95c837f3b69198cd9db652981231b63b3598bb9",
       "section": "tiling",
       "seedOptions": [
         "--focus-follows-mouse"
       ],
-      "sha256": "7427e627d856d0f65e28fa731803876bbe80a4969918752f76c2105788fe2676",
-      "sourceSHA256": "ce5721cfa4a0f8c565a248cbe69118d6be971eb39774269fbad952f40720629f",
-      "tatamiVersion": "1.13.0",
-      "title": "Focus follows your intent",
-      "video": "focus.mp4"
+      "sha256": "46b2cc380312abc7722f417d190eded37ee021320cebedc82b20fc30f52efd04",
+      "sourceSHA256": "ec848a391f873093380658b5c559b45fba73ff11613fc7c80e05a518a79c9ede",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt - h"
+          ],
+          "start": 0.1,
+          "text": "Can the pointer follow my keyboard?"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - l"
+          ],
+          "start": 2.06,
+          "text": "Mouse Follows Focus moves the pointer to the selected window."
+        },
+        {
+          "shortcuts": [],
+          "start": 5.16,
+          "text": "Focus Follows Mouse lets you point and type without a click."
+        },
+        {
+          "shortcuts": [
+            "cmd - w"
+          ],
+          "start": 10.06,
+          "text": "Close the preview. Focus returns to the notes."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Focus and pointer",
+      "video": "focus.mp4",
+      "width": 1920
     },
     {
-      "bytes": 441994,
-      "capturedSceneSHA256": "149e5508f428ae34e926fde81928f2a0ab1d90973fc11998dfa2498a1d1a7d67",
-      "description": "Hold the switcher shortcut to inspect the windows in this workspace, then switch back with a quick tap.",
-      "durationSeconds": 9.73,
+      "bytes": 725133,
+      "capturedSceneSHA256": "371300b982cb99d2051d391fc29c00a2251f9dcd81a875002e345761ac4d70ee",
+      "description": "Choose a specific window, even when two documents belong to the same app.",
+      "durationSeconds": 11.73,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 20,
       "poster": "switching.jpg",
+      "posterSeconds": 2.3,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -429,23 +930,48 @@
         }
       ],
       "scene": "switching",
-      "sceneSHA256": "f77be9376167c5e89279b92069a655d7b8e74743225667d11f0352cfbda81510",
+      "sceneSHA256": "371300b982cb99d2051d391fc29c00a2251f9dcd81a875002e345761ac4d70ee",
       "section": "tiling",
-      "sha256": "abf350f624b6e43078596f3adb33abc3818823429f2af3187502d7b8e9a5b0cf",
-      "sourceSHA256": "3a9571b6cbc4818e249461c28c0fb0c518a9c3fd3264376b730a92f82b76080e",
-      "tatamiVersion": "1.13.0",
-      "title": "Choose the window you need",
-      "video": "switching.mp4"
+      "sha256": "182fef7b981eaf1fcb54a308b9cc5cb1243956ec1d2e589263184cb570b9a8e5",
+      "sourceSHA256": "1be8fe82e0680c5b820f4381d9b1eee70b7373b7dd72a079228228837d6137ce",
+      "steps": [
+        {
+          "shortcuts": [
+            "alt - tab"
+          ],
+          "start": 0.08,
+          "text": "Too many windows in the switcher?"
+        },
+        {
+          "shortcuts": [],
+          "start": 4.68,
+          "text": "Hold to see just this workspace’s windows."
+        },
+        {
+          "shortcuts": [
+            "alt - tab",
+            "alt - tab"
+          ],
+          "start": 5.99,
+          "text": "Tap to alternate between the last two windows."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Stay within the task",
+      "video": "switching.mp4",
+      "width": 1920
     },
     {
-      "bytes": 705341,
-      "capturedSceneSHA256": "2fe6a693264faaf33ddbf2c3f623fd7d3599e41cabda915e246d69ff78ecbf6d",
-      "description": "Borrow another workspace without leaving the current task.",
-      "durationSeconds": 14.03,
+      "bytes": 1033405,
+      "capturedSceneSHA256": "5dacf4dca7951f16d0721b30682cc9fe8ea2eb9779bb7091a7884a330be5a034",
+      "description": "Send a reply with the design still in view. Return Chat to give the poster its space back.",
+      "durationSeconds": 12.9,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 24,
       "poster": "borrow.jpg",
+      "posterSeconds": 3.83,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -457,24 +983,49 @@
         }
       ],
       "scene": "borrow",
-      "sceneSHA256": "f9fdbd1b08ac1f919275820c1215fc699d68d5e50bad77c377527030d76ade67",
+      "sceneSHA256": "5dacf4dca7951f16d0721b30682cc9fe8ea2eb9779bb7091a7884a330be5a034",
       "section": "borrow",
-      "sha256": "48927c64274cf223ac811a9a2f88e496eb02a2cec0414e092ad88b0e6a7f1845",
-      "sourceSHA256": "26748230515849d455626f57b1808c6b8faf5aa8b05c05d64071312b591736bc",
-      "tatamiVersion": "1.13.0",
-      "title": "Bring a conversation alongside",
-      "video": "borrow.mp4"
+      "sha256": "d47a8b7a85797e6c5e640af4fd9f9ed8461f4870fc51c9dd600a7b71aac7413e",
+      "sourceSHA256": "10a25ee28d277d374139feccf733d897188a13d83976221bf6cbe79e13f87a58",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3"
+          ],
+          "start": 0.13,
+          "text": "Can I reply while looking at the poster?"
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 2.65,
+          "text": "Borrow Chat. The poster and notes make room."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - /"
+          ],
+          "start": 8.71,
+          "text": "Return Chat. The windows expand to their original sizes."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Borrow a conversation",
+      "video": "borrow.mp4",
+      "width": 1920
     },
     {
-      "bytes": 585322,
-      "capturedSceneSHA256": "6b32d30470b0d1b916b1f85720e3443b23ab279be245f98c11b49b14a806a51a",
-      "description": "Keep a note’s contents and bring it to another display with the same shortcut.",
-      "durationSeconds": 29,
+      "bytes": 771092,
+      "capturedSceneSHA256": "e5c8cdf2a04cd2360b616666f1ab6976d370caa34c1fb1a094c371a7d1d00cfd",
+      "description": "Summon a Scratchpad on the display under the pointer. The task you typed moves with it.",
+      "durationSeconds": 28.43,
+      "height": 768,
       "locale": "en",
       "maxMB": 24,
       "maxSeconds": 45,
       "poster": "scratchpad.jpg",
-      "posterCaptionIndex": 2,
+      "posterSeconds": 3.4,
       "presentation": "dual",
       "relatedSettings": [
         {
@@ -487,23 +1038,57 @@
         }
       ],
       "scene": "scratchpad",
-      "sceneSHA256": "6b32d30470b0d1b916b1f85720e3443b23ab279be245f98c11b49b14a806a51a",
+      "sceneSHA256": "5f0fde8bbcff06b833464d5cb90db55fffeff0bc0d8ffb827b4c96195ea4fea6",
       "section": "borrow",
-      "sha256": "1c7205fc40c947058ee8724056bd63e12cf66d8705cc78d38b57544e23e78bc6",
-      "sourceSHA256": "a26a2c508500427722316bce8e2100cac6dcfa48543e3259801b49c57cacdd4b",
-      "tatamiVersion": "1.15.0",
-      "title": "Keep a reusable scratchpad",
-      "video": "scratchpad.mp4"
+      "sha256": "a036390df190ee8d484bafffc2b3e25973cb0f418c12b4b06901083341d70e17",
+      "sourceSHA256": "9c633e8d97b0013fadaa9525ff89869fc6d099888ad89a331c2c11a010882bad",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - n"
+          ],
+          "start": 0.13,
+          "text": "Can I use the same checklist on both displays?"
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 2.5,
+          "text": "Borrow the notepad here and jot down a task."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - n"
+          ],
+          "start": 6.78,
+          "text": "Move the pointer to the other display and press again."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - n",
+            "ctrl + alt + cmd - /"
+          ],
+          "start": 13.86,
+          "text": "Your note moves over. The first layout expands again."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "One notepad, two displays",
+      "video": "scratchpad.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1168422,
-      "capturedSceneSHA256": "e6541d7cac8083ed6576a85f78b5ebabfb5aca1cf7dde385518c356740bae382",
-      "description": "Dock a workspace left or below, cross the boundary with focus, then activate it fully.",
-      "durationSeconds": 17.1,
+      "bytes": 1667657,
+      "capturedSceneSHA256": "c152145e5d1bcd0896befc99ba7fbd4669e50a7af9b9689fd139c079a7604482",
+      "description": "Place Chat on the left or below the work. Switch to it when the conversation needs your full attention.",
+      "durationSeconds": 17.77,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 30,
       "poster": "borrow-placement.jpg",
+      "posterSeconds": 3.9,
       "relatedSettings": [
         {
           "anchor": "settingsswitching",
@@ -515,23 +1100,59 @@
         }
       ],
       "scene": "borrow-placement",
-      "sceneSHA256": "a9ee3de5ad5c781e85dfb0cf6f3cc2a6e2b27cb1e3c8a86617fc984d46dff79b",
+      "sceneSHA256": "c152145e5d1bcd0896befc99ba7fbd4669e50a7af9b9689fd139c079a7604482",
       "section": "borrow",
-      "sha256": "a8131f61861d32e134a0f8dbaf814d5818fdaaac4d5cd0e514edab970a03c63a",
-      "sourceSHA256": "6cd24baa01806bc8173ad3f0b8307063bfa263292153cbfdf3f515ca466908ce",
-      "tatamiVersion": "1.13.0",
-      "title": "Choose the edge and the context",
-      "video": "borrow-placement.mp4"
+      "sha256": "74d75d502ae6cae6028a19cb451786c9fc494a4981a0d850f487755c1c7e0fc2",
+      "sourceSHA256": "be6495e2618bf3665413fcf7714b24a81b93332110c3a5b4ca5ec464362f3f96",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3"
+          ],
+          "start": 0.12,
+          "text": "Which side works best for a quick conversation?"
+        },
+        {
+          "shortcuts": [
+            "left",
+            "ctrl + alt + cmd - /"
+          ],
+          "start": 1.94,
+          "text": "With Ask enabled, press Left after the shortcut."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + cmd - 3",
+            "down"
+          ],
+          "start": 6.54,
+          "text": "Try it below the poster this time."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3",
+            "ctrl + alt + shift - \\"
+          ],
+          "start": 11.17,
+          "text": "Switch to Chat for the full conversation, then return."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Pick a side",
+      "video": "borrow-placement.mp4",
+      "width": 1920
     },
     {
-      "bytes": 941148,
-      "capturedSceneSHA256": "bb245138572f78ec47953a2a12980ce9e132c5c2b3d14525dadb513473b29502",
-      "description": "Switch a note between Always on Top and tiled placement, and interact with its real controls.",
-      "durationSeconds": 29.83,
+      "bytes": 1220565,
+      "capturedSceneSHA256": "cf67edd86c1bb88c92123ad9f240b6296c67c16d1545037cab186a783e83bf4a",
+      "description": "Edit a checklist over the poster, tile it for more room, then put it back on top.",
+      "durationSeconds": 29.13,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 32,
       "poster": "floating.jpg",
+      "posterSeconds": 1.15,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -543,23 +1164,54 @@
         }
       ],
       "scene": "floating",
-      "sceneSHA256": "bb245138572f78ec47953a2a12980ce9e132c5c2b3d14525dadb513473b29502",
+      "sceneSHA256": "cf67edd86c1bb88c92123ad9f240b6296c67c16d1545037cab186a783e83bf4a",
       "section": "floating",
-      "sha256": "3f47d62d99cfbda4747b215b30230fb98baf857e5f436c6b5211b705cda47657",
-      "sourceSHA256": "cbc5bb7af8c8a5bec2269034c65183a4ce9088f1afdbbf37f4784823013b339a",
-      "tatamiVersion": "1.14.0",
-      "title": "Keep a note above this workspace",
-      "video": "floating.mp4"
+      "sha256": "03cd959c1912d16b48e3db95df6c4aeb0ddab19cdc2cb1971239421b08820c58",
+      "sourceSHA256": "2015744abb4fda6714a8e9e24f057dbfefadd78fd6ba26a5295a7460108c87ef",
+      "steps": [
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 0.06,
+          "text": "Can I keep my checklist in sight?"
+        },
+        {
+          "shortcuts": [
+            "alt + cmd - return"
+          ],
+          "start": 6.29,
+          "text": "Switch to Tiled to give the checklist its own space."
+        },
+        {
+          "shortcuts": [
+            "alt + cmd - return"
+          ],
+          "start": 12,
+          "text": "Switch back and move the checklist where you want it."
+        },
+        {
+          "shortcuts": [],
+          "start": 25.34,
+          "text": "Select the poster. The checklist stays on top."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Keep a checklist on top",
+      "video": "floating.mp4",
+      "width": 1920
     },
     {
-      "bytes": 666816,
-      "capturedSceneSHA256": "0c697bafbf1e350720fb7cb225934940fe88b47d0ad7faa1f8904d7d73f7fb2e",
-      "description": "A shared Always on Top window stays visible across workspaces.",
-      "durationSeconds": 13.83,
+      "bytes": 1132654,
+      "capturedSceneSHA256": "79215c7781786f34dfa957d10247f2483221639c9770aa04c26807649ef01fee",
+      "description": "A shared status panel stays above the design, the review, and a zoomed window.",
+      "durationSeconds": 14.03,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 28,
       "poster": "shared.jpg",
+      "posterSeconds": 4.8,
       "relatedSettings": [
         {
           "anchor": "sharedapps",
@@ -571,23 +1223,49 @@
         }
       ],
       "scene": "shared",
-      "sceneSHA256": "82c7bcc1e463c5af83eafe566b56e79a4224eb256c0973cd390c9bb1e5b37432",
+      "sceneSHA256": "79215c7781786f34dfa957d10247f2483221639c9770aa04c26807649ef01fee",
       "section": "floating",
-      "sha256": "58cc3d2e25d621c99d7af36a63f7a0a0d840090468030b7d26cb2dd249257b68",
-      "sourceSHA256": "b07174e6112a7913ef1d7d4a94ecf87c1aa378e8db6f7583dac09baeadf0814a",
-      "tatamiVersion": "1.13.0",
-      "title": "One status window across tasks",
-      "video": "shared.mp4"
+      "sha256": "8fa61d3c65ffaba4b706e2281b5f7e8b82c78d8891af0267d7da38fb181e71c0",
+      "sourceSHA256": "9e0586581a656afd3c207df49c31b7f95243bb9e1ec29c96dcd6b24e2de44014",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.11,
+          "text": "Can one panel follow me across tasks?"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 2"
+          ],
+          "start": 2.37,
+          "text": "The shared panel stays visible when you switch to Review."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - return",
+            "ctrl + alt - return",
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 5.77,
+          "text": "Always on Top keeps it above a zoomed window too."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Keep a status window visible",
+      "video": "shared.mp4",
+      "width": 1920
     },
     {
-      "bytes": 765350,
-      "capturedSceneSHA256": "e1a262bb505e7a02cfacaf52e4ab362a57134f7f2660018dc03882c83c6d974a",
-      "description": "Shared membership with normal stacking: the window keeps its position and size across tasks.",
+      "bytes": 895515,
+      "capturedSceneSHA256": "020966b5ebdb70808dd1726db50dc75a4daf86cd2a968d71c073c8545575f032",
+      "description": "The shared panel stays where you put it. If another window covers it, use the window switcher to bring it forward.",
       "durationSeconds": 18.17,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 27,
       "poster": "unmanaged.jpg",
+      "posterCaptionIndex": 1,
       "relatedSettings": [
         {
           "anchor": "sharedapps",
@@ -595,27 +1273,53 @@
         }
       ],
       "scene": "unmanaged",
-      "sceneSHA256": "d024109f7a8c791887c8d781f613d0f68e03f579c51d74304f9f3501a4d1ca50",
+      "sceneSHA256": "020966b5ebdb70808dd1726db50dc75a4daf86cd2a968d71c073c8545575f032",
       "section": "floating",
       "seedOptions": [
         "--pulse",
         "unmanaged"
       ],
-      "sha256": "4fb53311e87d5fa402a0d4b176b664c75035713035452b33d2e5f156f38b4063",
-      "sourceSHA256": "2ddcaac4d7c5350df5f039f9cdd156289d1db4a60969c575b447cc81b4e7e5f2",
-      "tatamiVersion": "1.13.0",
-      "title": "Leave a window where you put it",
-      "video": "unmanaged.mp4"
+      "sha256": "af1e3f8f1b3aa1e9dfc652f9447e3056de508ac29d86ddb356459ba1e0bdbd6b",
+      "sourceSHA256": "d96284c8e1c08f0b4257f0894d333f7e51a5453acf3ffd52248013811ae36395",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.12,
+          "text": "What if I like this panel right where it is?"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3"
+          ],
+          "start": 3.97,
+          "text": "Leave As Is preserves its size and position."
+        },
+        {
+          "shortcuts": [
+            "alt - tab",
+            "ctrl + alt + shift - 4",
+            "alt - tab"
+          ],
+          "start": 7.56,
+          "text": "Use the window switcher to bring the shared panel back."
+        }
+      ],
+      "tatamiVersion": "1.17.1",
+      "title": "Leave a window in place",
+      "video": "unmanaged.mp4",
+      "width": 1920
     },
     {
-      "bytes": 574040,
-      "capturedSceneSHA256": "0a39b79e98cfdc889763a0d9683405961f8195598744a823b9ffcf0a98a0118b",
-      "description": "Inspect the real workspace list, then run a short script that activates, balances and borrows.",
-      "durationSeconds": 13.3,
+      "bytes": 737233,
+      "capturedSceneSHA256": "13a89f7f46e4f48b1deb33a25cf0fb9fb71b58a5396c2faec078b210ae473031",
+      "description": "List your workspaces with the Tatami CLI. Run a script to open Design, balance the tiles, and borrow Notes.",
+      "durationSeconds": 13.7,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 34,
       "poster": "cli.jpg",
+      "posterSeconds": 5.4,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -627,23 +1331,47 @@
         }
       ],
       "scene": "cli",
-      "sceneSHA256": "1697bf90adbecbc94da81a8810e67d68243810db11882e8adbf4a1c638e1a5f9",
+      "sceneSHA256": "13a89f7f46e4f48b1deb33a25cf0fb9fb71b58a5396c2faec078b210ae473031",
       "section": "automation",
-      "sha256": "4c91f85948d6ac8579fa860c723b37fe0048e64685546552d47e53b7d9ba5d7c",
-      "sourceSHA256": "d418b2d82f7956dae242de66f626f64db2aec1d582ad3812441876b42e9e06f0",
-      "tatamiVersion": "1.13.0",
-      "title": "Build a focus session with the CLI",
-      "video": "cli.mp4"
+      "sha256": "af421ceab68d6959d28f2a049cff654fc5a8aa3315df48bb0d3000888cc8d555",
+      "sourceSHA256": "57aa40e9424c276b4d5f97c1736d0e7b36ddcb2cf452a2af1cc99055183792e0",
+      "steps": [
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 0.05,
+          "text": "Can my start-of-day script arrange my windows too?"
+        },
+        {
+          "shortcuts": [],
+          "start": 4.77,
+          "text": "List workspaces with the Tatami CLI."
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 6.78,
+          "text": "Our script opens Design, balances tiles, and borrows Notes."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Start from the terminal",
+      "video": "cli.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1208141,
-      "capturedSceneSHA256": "4c12a5b425b7d692f9261a7823dadc39ad203b7a4263e7880d7ea06aa7979a9a",
-      "description": "Hooks notify external tools when the workspace changes.",
-      "durationSeconds": 17.93,
+      "bytes": 1627780,
+      "capturedSceneSHA256": "99cef9c5da2152a1005c3d474161e0499a84039a49679134e097ba4b93622646",
+      "description": "Follow live workspace and on-screen feedback events in a small status panel.",
+      "durationSeconds": 18.23,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 30,
       "poster": "hooks.jpg",
+      "posterSeconds": 5.2,
       "relatedSettings": [
         {
           "anchor": "hooks",
@@ -651,23 +1379,52 @@
         }
       ],
       "scene": "hooks",
-      "sceneSHA256": "148821027cb9d1bd838d0c87c93ab12a933d5f05af5635cde9ffe4a75105c8ea",
+      "sceneSHA256": "99cef9c5da2152a1005c3d474161e0499a84039a49679134e097ba4b93622646",
       "section": "automation",
-      "sha256": "3a934cd823e0fbe2ee761cba86803c300d10625fd18d4752368c18d57b46a47f",
-      "sourceSHA256": "3101c9cc4441be0e5e64a702d54d67d1bc3abc9ec1c1cdb7022e7b51120dd1d2",
-      "tatamiVersion": "1.13.0",
-      "title": "Make workspace changes useful elsewhere",
-      "video": "hooks.mp4"
+      "sha256": "105b7085112ef16bf0982f7d67589436772bde529cb2e85f7521b60081203246",
+      "sourceSHA256": "2b8da02b8f9ef57bd1ce9208e7cd681dd41f17686312cead170900110c6dcc38",
+      "steps": [
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 3"
+          ],
+          "start": 0.1,
+          "text": "How can my status bar tell which workspace is open?"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 2.47,
+          "text": "A hook passes the new workspace to this panel."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - return",
+            "ctrl + alt - return",
+            "ctrl + alt + cmd - n",
+            "ctrl + alt + cmd - /"
+          ],
+          "start": 5.97,
+          "text": "The panel can also receive on-screen feedback events."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "React to workspace changes",
+      "video": "hooks.mp4",
+      "width": 1920
     },
     {
-      "bytes": 693337,
-      "capturedSceneSHA256": "1d8af5a3ceb71e4cefbcad54a34cd19dbb05bfc175ad72d316f6174030fc9ff3",
-      "description": "Edit TOML to change window gaps while Tatami is running.",
-      "durationSeconds": 18.4,
+      "bytes": 689130,
+      "capturedSceneSHA256": "7bb9c931c4ac7175221b386b05adc5a1e540360ab06ada1b94674339fe5a362b",
+      "description": "A helper edits gapInner in the live configuration. Compare a wide gap with a narrow one.",
+      "durationSeconds": 12.6,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 33,
       "poster": "configuration.jpg",
+      "posterSeconds": 5.17,
       "relatedSettings": [
         {
           "anchor": "settingslayout",
@@ -679,23 +1436,47 @@
         }
       ],
       "scene": "configuration",
-      "sceneSHA256": "eb2ed653eb02c8e9187f205616d49d441530083b2a3185e4e18cdac27103ef8f",
+      "sceneSHA256": "7bb9c931c4ac7175221b386b05adc5a1e540360ab06ada1b94674339fe5a362b",
       "section": "automation",
-      "sha256": "e1ccb22de8915e4a4192bc1686e64a7064776cd2c75c9288fee8494ac990fc27",
-      "sourceSHA256": "b2db3f6439c731d6f0150f472cddf8bf6b2528c16653be12acf7fcde2ebf7987",
-      "tatamiVersion": "1.13.0",
-      "title": "Edit plain TOML, see a live change",
-      "video": "configuration.mp4"
+      "sha256": "ee865637643c7f3c93ee8ee47b2f3efc15aa3f11b8f334b404c6d3bdc49b387b",
+      "sourceSHA256": "503b203d252b681e544e37ad6936baa6ac0726102a48b34cc325be613acb8f90",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.04,
+          "text": "Do I need to restart after editing TOML?"
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 2.54,
+          "text": "Set the gap between windows to 32."
+        },
+        {
+          "shortcuts": [
+            "return"
+          ],
+          "start": 5.84,
+          "text": "Change it back to 10 while Tatami is running."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Edit config.toml",
+      "video": "configuration.mp4",
+      "width": 1920
     },
     {
-      "bytes": 587262,
-      "capturedSceneSHA256": "0b81003b3ae790a1595596dadd511b3904e408651195d9ba8678d325368d0c52",
-      "description": "Keep design and reference on separate displays; switch a workspace chain with one shortcut.",
-      "durationSeconds": 15.97,
+      "bytes": 730886,
+      "capturedSceneSHA256": "5c1bef200c1361d614e2d7ccc3e95691a7600cf1e6a4a29c5ccab34779e280e7",
+      "description": "Link related workspaces in a chain. Move focus between displays or switch both together.",
+      "durationSeconds": 15.6,
+      "height": 768,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 34,
       "poster": "desk.jpg",
+      "posterSeconds": 4.9,
       "presentation": "dual",
       "relatedSettings": [
         {
@@ -708,23 +1489,55 @@
         }
       ],
       "scene": "desk",
-      "sceneSHA256": "b6f48661c36f2577c2293b81c39bbfcd9312ae5335be0a392dd092cf3a392469",
+      "sceneSHA256": "74223a049450eca9b9184f9ea8cb0b4f28acacf5cac852d93d6b6b0fabfd3e3b",
       "section": "profiles",
-      "sha256": "c8a217704f2ac70bd4a512d1e15bc622c61932b7ee5aaec9a419a39ea6ba6bf5",
-      "sourceSHA256": "b1f9dddfeaa28c143f84b67467769af787fe1a02c006bd556482c502c348df56",
-      "tatamiVersion": "1.13.0",
-      "title": "Two displays, one workflow",
-      "video": "desk.mp4"
+      "sha256": "ca9f583d06a74f60d76dca2ba416f65f6106c4b319996b78190610ade0863f34",
+      "sourceSHA256": "d3be92694760acb743f2c02603648f58c0d12b81281f3c9eb06139f8278ea10d",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.09,
+          "text": "Can one shortcut switch both displays?"
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - right",
+            "ctrl + alt + shift - left"
+          ],
+          "start": 1.97,
+          "text": "First, move focus between the poster and notes."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 2"
+          ],
+          "start": 7.67,
+          "text": "Switch to Review and Chat opens on the other display."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 11.62,
+          "text": "One shortcut brings the original pair back."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Link two displays",
+      "video": "desk.mp4",
+      "width": 1920
     },
     {
-      "bytes": 339007,
-      "capturedSceneSHA256": "e1f24fb361c8702d980dec5111edaab08878389319cd510022e63021a409b1c5",
-      "description": "Connect a second display to activate the Desk profile. Disconnect it to return to the Laptop arrangement.",
-      "durationSeconds": 7.87,
+      "bytes": 515790,
+      "capturedSceneSHA256": "479d57dd50dd790bf0ede5ba9074596e90143e98807438d6ebd50c6999ab06ee",
+      "description": "A virtual display connects in the test Mac. Tatami matches a profile by display count and switches back when it disconnects.",
+      "durationSeconds": 8.27,
+      "height": 768,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 36,
       "poster": "hotplug.jpg",
+      "posterSeconds": 3.52,
       "presentation": "dynamic-dual",
       "relatedSettings": [
         {
@@ -733,23 +1546,43 @@
         }
       ],
       "scene": "hotplug",
-      "sceneSHA256": "c3ede3dced5deef68a2073186b0ad31e0f870d56f5617fbb7c6aa82153d54707",
+      "sceneSHA256": "479d57dd50dd790bf0ede5ba9074596e90143e98807438d6ebd50c6999ab06ee",
       "section": "profiles",
-      "sha256": "57b264e9de53124e5b5069b5eae206a31a29c62712800274c843172805c2443b",
-      "sourceSHA256": "a1049efc6c019a842a077c813bd6a75066c4f25f809f77bd0c8cee674d773f0b",
-      "tatamiVersion": "1.13.0",
-      "title": "Your setup follows the displays",
-      "video": "hotplug.mp4"
+      "sha256": "fb7b9e631663101b6d919eb554de7321c054a06e64f962468519f37fc3c82e90",
+      "sourceSHA256": "876fb8631e846d2039dfdee9d5c2e88dcbf8d059aedf4ad0124c9ceb108725ab",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.03,
+          "text": "Back at the desk. Do I have to rearrange everything?"
+        },
+        {
+          "shortcuts": [],
+          "start": 1.37,
+          "text": "Two displays activate the Desk profile automatically."
+        },
+        {
+          "shortcuts": [],
+          "start": 4.68,
+          "text": "Disconnect the display to restore the laptop layout."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Connect a display",
+      "video": "hotplug.mp4",
+      "width": 1920
     },
     {
-      "bytes": 723066,
-      "capturedSceneSHA256": "b976b0ab270b18d833a94ae7136eca8da11f192a3229e81ceb7c3cd540d4ec8f",
-      "description": "Edit the saved layout before activating the workspace.",
-      "durationSeconds": 16,
+      "bytes": 732964,
+      "capturedSceneSHA256": "676d7d59974f9e742058f1c4da407073309f42d6cef59501e0157207700cdd77",
+      "description": "Rotate and flip the saved layout in Settings. Open the workspace to see the result.",
+      "durationSeconds": 11.07,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 35,
       "poster": "layout-editor.jpg",
+      "posterSeconds": 3.4,
       "relatedSettings": [
         {
           "anchor": "settingslayout",
@@ -761,26 +1594,116 @@
         }
       ],
       "scene": "layout-editor",
-      "sceneSHA256": "b976b0ab270b18d833a94ae7136eca8da11f192a3229e81ceb7c3cd540d4ec8f",
+      "sceneSHA256": "676d7d59974f9e742058f1c4da407073309f42d6cef59501e0157207700cdd77",
       "section": "tiling",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "1b6ca0db00745a3b6874792666eda0f07b4ef98c4882a7f26b569ba83fb9af95",
-      "sourceSHA256": "6d6dcb8434f2751e7adc79a21e84dcd8ccd66970df3bce07ac9ad88a86cbbd69",
-      "tatamiVersion": "1.16.1",
-      "title": "Plan the layout visually",
-      "video": "layout-editor.mp4"
+      "sha256": "bc38ac7daa317db7915fc79f22fcd6e1f8e713e5f9d6c4a5f86eec66363469ce",
+      "sourceSHA256": "44ef1ed30ddf7f3367b61b5e384fc7b6630cdb9fb15423989a51a662d0310654",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.04,
+          "text": "Can I arrange a workspace before I switch to it?"
+        },
+        {
+          "shortcuts": [],
+          "start": 3,
+          "text": "Rotate the preview, then swap the top and bottom."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt + shift - 5"
+          ],
+          "start": 6.04,
+          "text": "Open the workspace. The poster is now above the notes."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Plan the next layout",
+      "video": "layout-editor.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1163622,
-      "capturedSceneSHA256": "295e22f140f36081bfa06e1e8f1d774fd02e41d707ce9b8fbc4f6d707e2cf394",
-      "description": "Explore the interactive Welcome preview, build workspaces from your apps, and practice live commands on your Mac.",
-      "durationSeconds": 19.6,
+      "bytes": 2113901,
+      "capturedSceneSHA256": "af3afeb564b321b9180fd318f7b3cdc64e9a173af7bec24816cfa736c63f503a",
+      "description": "Pick three apps to plan two workspaces. Keep your references beside your draft and give the design its own space. The Codex CLI uses a sample reply from a local test server. No AI service is contacted.",
+      "durationSeconds": 32.83,
+      "height": 1368,
+      "locale": "en",
+      "maxMB": 14,
+      "maxSeconds": 39,
+      "poster": "ai-start.jpg",
+      "posterCaptionIndex": 1,
+      "relatedSettings": [
+        {
+          "anchor": "profiles-and-workspaces",
+          "key": "profiles.workspaces.apps"
+        }
+      ],
+      "scene": "ai-start",
+      "sceneSHA256": "326cc5e883b07bcb7fc898f7712f7c39d6428d01e72366f4fa1c2c564e9b8907",
+      "section": "guided-setup",
+      "seedOptions": [
+        "--starter-workspaces",
+        "--keep-window"
+      ],
+      "sha256": "e5a09a79fe1382ea7afa4fb25977e356ff2d62fd20d9600d84d36dce8d368c87",
+      "sourceSHA256": "bde377f77b796e84afdafd1231bef902fc89af08d0964db6d8c8a99aa5405c31",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.03,
+          "text": "Which three apps do you reach for most?"
+        },
+        {
+          "shortcuts": [],
+          "start": 4.84,
+          "text": "Choose Writing & Research."
+        },
+        {
+          "shortcuts": [],
+          "start": 10.03,
+          "text": "Ask Codex to suggest workspaces."
+        },
+        {
+          "shortcuts": [],
+          "start": 12.73,
+          "text": "Keep your sources beside the draft."
+        },
+        {
+          "shortcuts": [],
+          "start": 14.38,
+          "text": "The design gets a workspace of its own."
+        },
+        {
+          "shortcuts": [],
+          "start": 20.82,
+          "text": "Accept the draft. Your windows stay put."
+        },
+        {
+          "shortcuts": [],
+          "start": 27.38,
+          "text": "Start practice to see your windows move into place."
+        }
+      ],
+      "tatamiVersion": "1.17.1",
+      "title": "Start with your AI tool",
+      "video": "ai-start.mp4",
+      "width": 1920
+    },
+    {
+      "bytes": 1601826,
+      "capturedSceneSHA256": "d9b0ee7067d91644235c9e25cb08df8ae04df6ac6b93de2e0b781163a4526bed",
+      "description": "Preview Borrow, review your workspaces, and decide when to practice with your open windows.",
+      "durationSeconds": 22.8,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 45,
       "poster": "guided-setup.jpg",
+      "posterCaptionIndex": 1,
       "relatedSettings": [
         {
           "anchor": "settingsshortcuts",
@@ -792,26 +1715,116 @@
         }
       ],
       "scene": "guided-setup",
-      "sceneSHA256": "295e22f140f36081bfa06e1e8f1d774fd02e41d707ce9b8fbc4f6d707e2cf394",
+      "sceneSHA256": "c1b8443c6fe611de8f08916e6fdb19113a3fdb9749034501ee072b791a286715",
       "section": "guided-setup",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "8212d3b8f3bd2706ca7060903d23494a2c36da8613ecf343b33430a0325e5a52",
-      "sourceSHA256": "2f0c83095ca2a26afbad187d7d09b1d561a725b4032c487dd118b052b0a84df3",
-      "tatamiVersion": "1.16.1",
-      "title": "Learn by doing",
-      "video": "guided-setup.mp4"
+      "sha256": "ed81460010ab8deb93a78a8c577ef4132dac10928fdf69a2d1015466c734ca28",
+      "sourceSHA256": "3cfc0ab9f81e77daa82b2e6271d09c1a8eb97189857fd8c11653fe4a8bdb4d2d",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.11,
+          "text": "Can I try this without moving my windows?"
+        },
+        {
+          "shortcuts": [],
+          "start": 4.03,
+          "text": "Only the sample windows move in this preview."
+        },
+        {
+          "shortcuts": [],
+          "start": 6.62,
+          "text": "Check which apps belong together."
+        },
+        {
+          "shortcuts": [],
+          "start": 10.37,
+          "text": "Once you start live practice, changes save automatically."
+        },
+        {
+          "shortcuts": [
+            "ctrl + alt - s"
+          ],
+          "start": 17.21,
+          "text": "Try the shortcut with your own windows."
+        }
+      ],
+      "tatamiVersion": "1.17.1",
+      "title": "Try sample windows",
+      "video": "guided-setup.mp4",
+      "width": 1920
     },
     {
-      "bytes": 867453,
-      "capturedSceneSHA256": "d13070b3516c7a8807049154f4d0593784f3a74de1249641bb44aae85ac62349",
-      "description": "Search Settings, then jump straight to the matching control.",
-      "durationSeconds": 18.92,
+      "bytes": 1450741,
+      "capturedSceneSHA256": "5615c2c537f70c1080cde5cba291e5c37034ddb05498dab3631b76e0c3322964",
+      "description": "Start with one app per workspace. Give your editor the whole screen when you write and switch to a separate workspace for design review.",
+      "durationSeconds": 29.5,
+      "height": 1368,
+      "locale": "en",
+      "maxMB": 14,
+      "maxSeconds": 34,
+      "poster": "first-workspaces.jpg",
+      "posterCaptionIndex": 3,
+      "relatedSettings": [
+        {
+          "anchor": "profiles-and-workspaces",
+          "key": "profiles.workspaces.apps"
+        }
+      ],
+      "scene": "first-workspaces",
+      "sceneSHA256": "5615c2c537f70c1080cde5cba291e5c37034ddb05498dab3631b76e0c3322964",
+      "section": "guided-setup",
+      "seedOptions": [
+        "--starter-workspaces",
+        "--keep-window"
+      ],
+      "sha256": "b24e0354e0f678e3d0eb7d9b2ae6ada4ac00c592c0f637769be7f567b346c37b",
+      "sourceSHA256": "447332d0cedec5e287a958c0b0d4c037cc7c67e380d07d53a00311fd1587c9e8",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.06,
+          "text": "Want the whole screen for writing?"
+        },
+        {
+          "shortcuts": [],
+          "start": 5.54,
+          "text": "Put the editor in Write."
+        },
+        {
+          "shortcuts": [],
+          "start": 8.98,
+          "text": "Give the design a workspace of its own."
+        },
+        {
+          "shortcuts": [],
+          "start": 17.7,
+          "text": "Two workspaces, one app in each."
+        },
+        {
+          "shortcuts": [],
+          "start": 23.99,
+          "text": "Tatami arranges the windows once you agree to practice."
+        }
+      ],
+      "tatamiVersion": "1.17.1",
+      "title": "Set up two workspaces by hand",
+      "video": "first-workspaces.mp4",
+      "width": 1920
+    },
+    {
+      "bytes": 733985,
+      "capturedSceneSHA256": "b4522099baaf1b33178635ede860de7c220323e5ecc670d2a95d344b5b185fb0",
+      "description": "Search for MFF or a workspace action and jump to the control you need.",
+      "durationSeconds": 13.8,
+      "height": 1368,
       "locale": "en",
       "maxMB": 20,
       "maxSeconds": 30,
       "poster": "settings-search.jpg",
+      "posterSeconds": 2.6,
       "relatedSettings": [
         {
           "anchor": "settingsfocus",
@@ -819,26 +1832,51 @@
         }
       ],
       "scene": "settings-search",
-      "sceneSHA256": "d13070b3516c7a8807049154f4d0593784f3a74de1249641bb44aae85ac62349",
+      "sceneSHA256": "b4522099baaf1b33178635ede860de7c220323e5ecc670d2a95d344b5b185fb0",
       "section": "guided-setup",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "c938191502a37cdfc9fcb6c8476b0bd3291b00e78c779eba4a1dea464ab28fec",
-      "sourceSHA256": "b3bc4a2bbde2f9b5bdf3087c8062ddefe0f84e47c2dbaa9f5649c57a59fb9605",
-      "tatamiVersion": "1.15.0",
-      "title": "Find the setting you need",
-      "video": "settings-search.mp4"
+      "sha256": "da4f74943fa1e1128e90a7913551f41b293e343aa8d9bb64c78d0cec16699eab",
+      "sourceSHA256": "95db063f00568a0fd3968ac9256fc399efdba8c90f08a278138549c4679f5d65",
+      "steps": [
+        {
+          "shortcuts": [
+            "cmd - f"
+          ],
+          "start": 0.15,
+          "text": "Remember the shortcut, but not where to change it?"
+        },
+        {
+          "shortcuts": [],
+          "start": 2.06,
+          "text": "Search for MFF to find Mouse Follows Focus."
+        },
+        {
+          "shortcuts": [
+            "cmd - f",
+            "cmd - a"
+          ],
+          "start": 4.99,
+          "text": "Choose a result to jump straight to its shortcut."
+        }
+      ],
+      "tatamiVersion": "1.17.0",
+      "title": "Find a setting",
+      "video": "settings-search.mp4",
+      "width": 1920
     },
     {
-      "bytes": 1060195,
-      "capturedSceneSHA256": "fd20924c4d914c4242c2abcd07c39e3f325d3201273b5428f29038afb2fa159c",
-      "description": "Validate an example AI proposal with Stack Groups and a scratchpad, then apply it to the draft without touching your desktop.",
-      "durationSeconds": 19.1,
+      "bytes": 1747537,
+      "capturedSceneSHA256": "9fcd9734203e79dbdbdc29b5ad14db2d052237346165665f5cb006d659e9eb0e",
+      "description": "Copy the prompt into a chat that already knows your project. Paste a sample reply to review stacks and a scratchpad. This demo sends nothing to a service.",
+      "durationSeconds": 30.2,
+      "height": 1368,
       "locale": "en",
       "maxMB": 16,
       "maxSeconds": 32,
       "poster": "ai-draft.jpg",
+      "posterCaptionIndex": 4,
       "relatedSettings": [
         {
           "anchor": "profiles-and-workspaces",
@@ -850,16 +1888,54 @@
         }
       ],
       "scene": "ai-draft",
-      "sceneSHA256": "fd20924c4d914c4242c2abcd07c39e3f325d3201273b5428f29038afb2fa159c",
+      "sceneSHA256": "ba9891eeda6ddc0ba023857b5ee3d4bf1581f01f13168e69bc0923f5e6413bbc",
       "section": "guided-setup",
       "seedOptions": [
         "--keep-window"
       ],
-      "sha256": "bdef5f869ce1f092b01a4bc511acfd473d82000d53144b3b16e359097a211575",
-      "sourceSHA256": "d3443bec4395f37e3eaa71a5b39d14f96b33c70c88d02bc7110c8fd3d61a668b",
-      "tatamiVersion": "1.15.2",
-      "title": "Review a suggested setup",
-      "video": "ai-draft.mp4"
+      "sha256": "5a6034dd365f866a0a42e75d41678b71a3b94bc8aa439af98d914ed28e966312",
+      "sourceSHA256": "3bb9cd5fb0e3a2024b4a9d2454b137facecf2856af98e1e645b6310c33d03acd",
+      "steps": [
+        {
+          "shortcuts": [],
+          "start": 0.14,
+          "text": "Already talking to AI about this project?"
+        },
+        {
+          "shortcuts": [],
+          "start": 6.98,
+          "text": "Ask for more room for your main window."
+        },
+        {
+          "shortcuts": [],
+          "start": 11.1,
+          "text": "Copy the prompt for that conversation."
+        },
+        {
+          "shortcuts": [],
+          "start": 15.97,
+          "text": "Paste a sample JSON response."
+        },
+        {
+          "shortcuts": [],
+          "start": 18.65,
+          "text": "Review the workspaces, stacks, and scratchpad."
+        },
+        {
+          "shortcuts": [],
+          "start": 22.5,
+          "text": "Confirm before replacing your draft."
+        },
+        {
+          "shortcuts": [],
+          "start": 27.71,
+          "text": "Your draft is ready. Your windows are still in place."
+        }
+      ],
+      "tatamiVersion": "1.17.1",
+      "title": "Use an existing AI conversation",
+      "video": "ai-draft.mp4",
+      "width": 1920
     }
   ],
   "locale": "en",

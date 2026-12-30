@@ -60,7 +60,7 @@ public struct DefaultsGuard: Sendable {
   }
 
   /// The missing half of the snapshot: the bundle identifier the export was
-  /// taken from. `defaults import` replaces whichever domain it is handed, and
+  /// taken from. Restoration replaces the entire preferences domain, and
   /// this repo ships two bundle ids on purpose (`dev.PangMo5.Tatami` and
   /// `dev.PangMo5.Tatami.debug`), so a restore that guessed the domain would
   /// eventually overwrite the wrong Tatami's real preferences.
@@ -90,16 +90,8 @@ public struct DefaultsGuard: Sendable {
   /// and suppressing this domain too would leave it with nothing to restore from.
   public func captureIfNeeded() throws {
     if hasBackup {
-      guard let captured = Self.capturedDomain(in: snapshotDirectory) else {
-        throw DemoCtlError.defaultsSnapshotUnstamped(backup: backup.path, stamp: domainStamp.path)
-      }
-      guard captured == domain else {
-        throw DemoCtlError.defaultsSnapshotForeign(
-          captured: captured,
-          requested: domain,
-          backup: backup.path,
-        )
-      }
+      try verifyDomain()
+      _ = try values(at: backup)
       return
     }
     try FileManager.default.createDirectory(at: snapshotDirectory, withIntermediateDirectories: true)
@@ -129,7 +121,7 @@ public struct DefaultsGuard: Sendable {
     // middle of the shot. Patching individual keys also cannot remove state
     // whose name we do not know. Wiping first is only safe because the whole
     // domain was exported a moment ago and `democtl restore` puts it back
-    // byte for byte, which is exactly why the snapshot is taken before this.
+    // key for key, which is exactly why the snapshot is taken before this.
     _ = try? Shell.run(Self.defaultsTool, ["delete", domain])
 
     try Shell.require(
@@ -153,10 +145,20 @@ public struct DefaultsGuard: Sendable {
   /// Puts the domain back exactly as it was and drops the snapshot.
   public func restore() throws {
     guard hasBackup else { return }
-    try Shell.require(Self.defaultsTool, ["import", domain, backup.path])
-    // The import already landed, so this is not a failed restore — but a
-    // snapshot left on disk would be imported again by the next `restore`, over
-    // a domain that is already pristine, so it has to be said out loud.
+    try verifyDomain()
+    let original = try values(at: backup)
+    // `defaults import` merges and can retain a new onboarding.progress.v1.
+    // Replace the entire domain, then verify from a separate process before
+    // discarding the only copy of the pre-shoot preferences.
+    UserDefaults.standard.setPersistentDomain(original, forName: domain)
+    let verification = snapshotDirectory.appendingPathComponent("restored.plist")
+    try Shell.require(Self.defaultsTool, ["export", domain, verification.path])
+    let restored = try values(at: verification)
+    guard NSDictionary(dictionary: original).isEqual(to: restored) else {
+      throw DemoCtlError.usage("Restored preferences for \(domain) differ from the snapshot. Kept \(backup.path).")
+    }
+    // Report failed cleanup separately. A stale snapshot would overwrite
+    // any later changes the next time someone runs `restore`.
     do {
       try FileManager.default.removeItem(at: snapshotDirectory)
     } catch {
@@ -171,5 +173,28 @@ public struct DefaultsGuard: Sendable {
   // MARK: Private
 
   private static let defaultsTool = URL(fileURLWithPath: "/usr/bin/defaults")
+
+  private func verifyDomain() throws {
+    guard let captured = Self.capturedDomain(in: snapshotDirectory) else {
+      throw DemoCtlError.defaultsSnapshotUnstamped(backup: backup.path, stamp: domainStamp.path)
+    }
+    guard captured == domain else {
+      throw DemoCtlError.defaultsSnapshotForeign(captured: captured, requested: domain, backup: backup.path)
+    }
+    guard
+      !domain.isEmpty,
+      ![UserDefaults.argumentDomain, UserDefaults.registrationDomain, UserDefaults.globalDomain].contains(domain)
+    else {
+      throw DemoCtlError.usage("Expected an app preferences domain.")
+    }
+  }
+
+  private func values(at url: URL) throws -> [String: Any] {
+    let data = try Data(contentsOf: url)
+    guard let values = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else {
+      throw DemoCtlError.usage("Expected a preferences dictionary at \(url.path).")
+    }
+    return values
+  }
 
 }

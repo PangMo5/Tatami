@@ -1,13 +1,21 @@
 {
   "name": "profile-copy",
-  "title": "Reuse an existing setup",
-  "summary": "Duplicate a profile in the settings window and review the workspaces to include.",
+  "title": "Duplicate a profile",
+  "summary": "Start from a working profile, choose what to copy, and experiment on the copy.",
   "requires": {
     "displays": 1
   },
   "setup": [
     {
       "kind": "clearOverlay"
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Editor",
+        "Docs"
+      ],
+      "exact": true
     },
     {
       "kind": "prepareSettings"
@@ -21,15 +29,15 @@
   "steps": [
     {
       "kind": "chapter",
-      "text": "REUSE A SETUP"
+      "text": "Duplicate"
     },
     {
       "kind": "caption",
-      "text": "Open Duplicate from a profile’s context menu."
+      "text": "Want to try a new setup without changing this one?"
     },
     {
       "kind": "beat",
-      "ms": 1400
+      "ms": 240
     },
     {
       "kind": "rightClick",
@@ -38,7 +46,11 @@
     },
     {
       "kind": "beat",
-      "ms": 1100
+      "ms": 680
+    },
+    {
+      "kind": "caption",
+      "text": "Right-click the profile and choose Duplicate."
     },
     {
       "kind": "click",
@@ -46,8 +58,12 @@
       "identifier": "title:Duplicate"
     },
     {
+      "kind": "beat",
+      "ms": 1410
+    },
+    {
       "kind": "caption",
-      "text": "Choose the workspaces and settings to include."
+      "text": "Pick the workspaces and settings to keep."
     },
     {
       "kind": "beat",
@@ -64,7 +80,7 @@
     },
     {
       "kind": "caption",
-      "text": "The new profile can be edited independently."
+      "text": "Edit the copy independently."
     },
     {
       "kind": "beat",

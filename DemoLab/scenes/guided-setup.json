@@ -1,13 +1,21 @@
 {
   "name": "guided-setup",
-  "title": "Learn by doing",
-  "summary": "Explore the interactive Welcome preview, build workspaces from your apps, and practice live commands on your Mac.",
+  "title": "Try sample windows",
+  "summary": "Preview Borrow, review your workspaces, and decide when to practice with your open windows.",
   "requires": {
     "displays": 1
   },
   "setup": [
     {
       "kind": "clearOverlay"
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Editor",
+        "Docs"
+      ],
+      "exact": true
     },
     {
       "kind": "prepareSettings"
@@ -33,24 +41,63 @@
     {
       "kind": "closeWindow",
       "app": "Tatami"
+    },
+    {
+      "kind": "scroll",
+      "app": "Tatami",
+      "identifier": "text:Sample Desktop",
+      "pixels": -175
+    },
+    {
+      "kind": "beat",
+      "ms": 300
     }
   ],
   "steps": [
     {
       "kind": "chapter",
-      "text": "GUIDED SETUP"
+      "text": "Guided Setup"
     },
     {
       "kind": "caption",
-      "text": "Explore Tatami’s core flows in the interactive Welcome preview first."
+      "text": "Can I try this without moving my windows?"
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "description:Choose a Chapter",
+      "activate": false
     },
     {
       "kind": "beat",
-      "ms": 3400
+      "ms": 640
+    },
+    {
+      "kind": "expectControlVisible",
+      "app": "Tatami",
+      "identifier": "button:Borrow"
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "button:Borrow",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 1160
     },
     {
       "kind": "caption",
-      "text": "Build workspaces from your open apps, workflow tags, or optional AI planning."
+      "text": "Only the sample windows move in this preview."
+    },
+    {
+      "kind": "beat",
+      "ms": 2580
+    },
+    {
+      "kind": "caption",
+      "text": "Check which apps belong together."
     },
     {
       "kind": "click",
@@ -60,11 +107,11 @@
     },
     {
       "kind": "beat",
-      "ms": 2200
+      "ms": 2740
     },
     {
       "kind": "caption",
-      "text": "Guided Setup asks before practicing directly with your open windows."
+      "text": "Once you start live practice, changes save automatically."
     },
     {
       "kind": "click",
@@ -80,7 +127,7 @@
     },
     {
       "kind": "beat",
-      "ms": 1500
+      "ms": 2650
     },
     {
       "kind": "click",
@@ -90,11 +137,11 @@
     },
     {
       "kind": "beat",
-      "ms": 2400
+      "ms": 1540
     },
     {
       "kind": "caption",
-      "text": "Try real commands on your Mac with instant visual confirmation."
+      "text": "Try the shortcut with your own windows."
     },
     {
       "kind": "expectEnabled",
@@ -118,7 +165,7 @@
     },
     {
       "kind": "beat",
-      "ms": 2800
+      "ms": 2030
     }
   ]
 }

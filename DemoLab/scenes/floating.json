@@ -1,7 +1,7 @@
 {
   "name": "floating",
-  "title": "Keep a note above this workspace",
-  "summary": "Switch a note between Always on Top and tiled placement, and interact with its real controls.",
+  "title": "Keep a checklist on top",
+  "summary": "Edit a checklist over the poster, tile it for more room, then put it back on top.",
   "requires": {
     "displays": 1
   },
@@ -58,11 +58,11 @@
   "steps": [
     {
       "kind": "chapter",
-      "text": "ALWAYS ON TOP"
+      "text": "Always on Top"
     },
     {
       "kind": "caption",
-      "text": "Always on Top keeps this window above the workspace."
+      "text": "Can I keep my checklist in sight?"
     },
     {
       "kind": "click",
@@ -73,7 +73,7 @@
     {
       "kind": "typeText",
       "app": "Notes",
-      "text": "Check the preview at a smaller size.",
+      "text": "Check the print size",
       "ms": 65
     },
     {
@@ -83,7 +83,7 @@
     {
       "kind": "expectStory",
       "field": "lastTask",
-      "value": "Check the preview at a smaller size."
+      "value": "Check the print size"
     },
     {
       "kind": "saveWindow",
@@ -95,7 +95,7 @@
     },
     {
       "kind": "caption",
-      "text": "Switch to tiled placement to include the window in the layout."
+      "text": "Switch to Tiled to give the checklist its own space."
     },
     {
       "kind": "activateApp",
@@ -134,7 +134,7 @@
     },
     {
       "kind": "caption",
-      "text": "Switch back to Always on Top whenever you need it."
+      "text": "Switch back and move the checklist where you want it."
     },
     {
       "kind": "key",
@@ -180,6 +180,10 @@
       "ms": 1100
     },
     {
+      "kind": "caption",
+      "text": "Select the poster. The checklist stays on top."
+    },
+    {
       "kind": "activateApp",
       "app": "Canvas"
     },
@@ -190,6 +194,10 @@
     {
       "kind": "assertWindow",
       "app": "Notes"
+    },
+    {
+      "kind": "beat",
+      "ms": 1360
     }
   ]
 }

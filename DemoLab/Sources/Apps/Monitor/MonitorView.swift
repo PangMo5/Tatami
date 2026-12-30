@@ -14,7 +14,7 @@ struct MonitorView: View {
 
   var body: some View {
     DemoWindow {
-      DemoTitle(automation ? "Workspace status" : "Launch status", symbol: automation ? "bolt" : "checkmark.seal", accent: .green)
+      DemoTitle(automation ? "Workspace status" : "Print queue", symbol: automation ? "bolt" : "checkmark.seal", accent: .green)
       Spacer()
       Button { automation.toggle() } label: { Text(automation
           ? LocalizedStringResource("Project")
@@ -77,7 +77,7 @@ private struct ProjectMonitor: View {
       ))
       Label("Draft · revision \(story.revision)", systemImage: "doc.text")
       Label { Text(story.checks.isEmpty
-          ? LocalizedStringResource("Copy checks pending")
+          ? LocalizedStringResource("Checks pending")
           : LocalizedStringResource("\(story.checks.filter(\.passed).count) / 3 checks passed")) } icon: {
         Image(systemName: "checkmark.circle")
       }

@@ -240,6 +240,7 @@ public final class SceneRunner {
   private let overlay: OverlayController
   private var clipboardBackup: [[NSPasteboard.PasteboardType: Data]]?
   private var windowFrames = [String: CGRect]()
+  private var sharedBadgeIDs = [String: CGWindowID]()
   private var layouts = [String: [String: CGRect]]()
   private var markBeforePreviousStep: UInt64 = 0
   private var markBeforeCurrentStep: UInt64 = 0
@@ -289,6 +290,17 @@ public final class SceneRunner {
     try names.map { try spec($0) }
   }
 
+  private func control(_ identifier: String, in name: String) throws -> String {
+    guard name == "Tatami", identifier.hasPrefix("workspaces.ai.ask.") else { return identifier }
+    let environment = ProcessInfo.processInfo.environment
+    guard
+      identifier == "workspaces.ai.ask.codex",
+      let example = try CodexExample(environment: environment),
+      let app = TatamiProcess.running().first
+    else { throw DemoCtlError.usage("AI requests require the isolated Codex capture fixture") }
+    return try example.button(for: app.processIdentifier, searchPath: environment["PATH"] ?? "")
+  }
+
   private func perform(_ step: SceneStep, events: EventLog) throws {
     switch step {
     case .clipboard(let text):
@@ -319,7 +331,8 @@ public final class SceneRunner {
         ) },
       ) else { throw DemoCtlError.usage("control geometry did not change: \(name)") }
 
-    case .expectControlVisible(let app, let id):
+    case .expectControlVisible(let app, let selector):
+      let id = try control(selector, in: app)
       guard try Shell.wait(timeout: .seconds(4), until: {
         try NativeInteractionDriver.isControlFullyVisible(bundleIdentifier: bundle(app), identifier: id)
       }) else { throw DemoCtlError.usage("control is outside its visible viewport: \(app) / \(id)") }
@@ -343,6 +356,22 @@ public final class SceneRunner {
         from: CGPoint(x: current.midX, y: current.minY + 14),
         to: CGPoint(x: saved.midX, y: saved.minY + 14),
       )
+
+    case .expectSharedMarker(let app, let visible):
+      guard let owner = windowFrames[app], let tatami = TatamiProcess.running().first else {
+        throw DemoCtlError.usage("shared marker check requires Tatami and a saved window for \(app)")
+      }
+      let panels = try CaptureGate.sharedBadgePanels(
+        CaptureGate.windows(),
+        tatamiPID: tatami.processIdentifier,
+        owner: owner,
+        trackedID: visible ? nil : sharedBadgeIDs[app],
+      )
+      if visible, panels.count == 1 {
+        sharedBadgeIDs[app] = panels.first
+      } else if visible || sharedBadgeIDs[app] == nil || !panels.isEmpty {
+        throw DemoCtlError.usage("unexpected shared marker on \(app), expected visible = \(visible), panels = \(panels)")
+      }
 
     case .assertWindow(let app):
       guard let expected = windowFrames[app] else { throw DemoCtlError.usage("missing window checkpoint") }
@@ -377,7 +406,8 @@ public final class SceneRunner {
     case .closeWindow(let app):
       try NativeInteractionDriver.closeWindow(bundleIdentifier: bundle(app))
 
-    case .hover(let app, let id, let milliseconds):
+    case .hover(let app, let selector, let milliseconds):
+      let id = try control(selector, in: app)
       try NativeInteractionDriver.hover(
         bundleIdentifier: bundle(app),
         identifier: id,
@@ -421,7 +451,8 @@ public final class SceneRunner {
         autoOpen: autoOpen,
       )
 
-    case .expectEnabled(let app, let identifier, let enabled):
+    case .expectEnabled(let app, let selector, let enabled):
+      let identifier = try control(selector, in: app)
       let actual = try NativeInteractionDriver.isEnabled(bundleIdentifier: bundle(app), identifier: identifier)
       guard actual == enabled else { throw DemoCtlError.usage("unexpected enabled state for \(identifier): \(actual)") }
 
@@ -525,10 +556,11 @@ public final class SceneRunner {
         default: return hook.event == value }
       }) else { throw DemoCtlError.usage("hook did not report \(field) = \(value)") }
 
-    case .click(let name, let identifier, let activateBeforeClick):
+    case .click(let name, let selector, let activateBeforeClick):
+      let identifier = try control(selector, in: name)
       // Reactivating an app while its popup menu is open can dismiss the menu
       // before the intended item receives the click.
-      let menuItem = name == "Tatami"
+      let menuItem = activateBeforeClick && name == "Tatami"
         ? try NativeInteractionDriver.isMenuItem(bundleIdentifier: bundle(name), identifier: identifier)
         : false
       if activateBeforeClick, !menuItem {
@@ -571,6 +603,23 @@ public final class SceneRunner {
 
     case .waitWindows(let names, let milliseconds, let exact):
       try CaptureGate.waitForApps(names, timeout: .milliseconds(milliseconds), exact: exact)
+
+    case .expectDisplayTiles(let names, let layout):
+      guard let original = layouts[layout] else { throw DemoCtlError.usage("no layout checkpoint named \(layout)") }
+      // This synchronous runner can still see the pre-connect NSScreen list.
+      // Read the live display bounds in the same Quartz space as demoFrames.
+      var ids = [CGDirectDisplayID](repeating: 0, count: 16)
+      var count: UInt32 = 0
+      guard CGGetActiveDisplayList(16, &ids, &count) == .success else {
+        throw DemoCtlError.usage("cannot read the active displays")
+      }
+      let displays = ids.prefix(Int(count)).map { CGDisplayBounds($0) }.sorted {
+        ($0.minX, $0.minY) < ($1.minX, $1.minY)
+      }
+      let bundles = try names.map(bundle)
+      let frames = try CaptureGate.demoFrames()
+      guard CaptureGate.fillsDisplays(frames, original: original, bundles: bundles, displays: displays)
+      else { throw DemoCtlError.usage("expected \(names) from \(layout) to fill \(displays), got \(frames)") }
 
     case .saveLayout(let name):
       let frames = try CaptureGate.demoFrames()

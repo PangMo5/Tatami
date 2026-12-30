@@ -43,6 +43,18 @@
       ],
       "exact" : true,
       "kind" : "waitWindows"
+    },
+    {
+      "app" : "Editor",
+      "kind" : "activateApp"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1890
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "before-resize"
     }
   ],
   "steps" : [
@@ -52,16 +64,20 @@
     },
     {
       "kind" : "caption",
-      "text" : "편집기에 공간을 더 주도록 비율을 바꿔요."
+      "text" : "넓혀 둔 편집기, 돌아와도 이 크기일까요?"
     },
     {
-      "app" : "Editor",
-      "kind" : "activateApp"
+      "kind" : "beat",
+      "ms" : 370
     },
     {
       "chord" : "ctrl + alt - =",
       "kind" : "key",
       "repeats" : 3
+    },
+    {
+      "kind" : "expectLayoutChanged",
+      "text" : "before-resize"
     },
     {
       "kind" : "saveLayout",
@@ -81,7 +97,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "다른 작업 공간에 다녀와도 비율은 그대로예요."
+      "text" : "채팅에 다녀와도 조절한 비율이 그대로예요."
     },
     {
       "chord" : "ctrl + alt + shift - 3",
@@ -120,7 +136,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "앱을 다시 열어도 같은 배치로 돌아와요."
+      "text" : "편집기를 종료한 뒤 작업 공간을 다시 열어 봐요."
     },
     {
       "app" : "Editor",
@@ -173,10 +189,14 @@
       "kind" : "assertWindow"
     },
     {
+      "kind" : "caption",
+      "text" : "두 창 모두 아까 맞춰 둔 크기로 돌아와요."
+    },
+    {
       "kind" : "beat",
       "ms" : 1800
     }
   ],
-  "summary" : "비율을 바꾼 뒤 작업 공간을 오가고 앱을 다시 열어도 배치를 유지해요.",
-  "title" : "조절한 배치로 돌아와요"
+  "summary" : "편집기를 넓혀 두세요. 다른 작업을 하거나 앱을 닫았다 돌아와도 조절한 비율이 남아요.",
+  "title" : "조절한 창 비율 기억하기"
 }

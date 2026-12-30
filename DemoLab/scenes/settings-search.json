@@ -1,11 +1,19 @@
 {
   "name": "settings-search",
-  "title": "Find the setting you need",
-  "summary": "Search Settings, then jump straight to the matching control.",
+  "title": "Find a setting",
+  "summary": "Search for MFF or a workspace action and jump to the control you need.",
   "requires": {
     "displays": 1
   },
   "setup": [
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Editor",
+        "Docs"
+      ],
+      "exact": true
+    },
     {
       "kind": "prepareSettings"
     },
@@ -18,11 +26,11 @@
   "steps": [
     {
       "kind": "chapter",
-      "text": "SETTINGS SEARCH"
+      "text": "Settings search"
     },
     {
       "kind": "caption",
-      "text": "Search by name, shortcut, or an abbreviation such as MFF."
+      "text": "Remember the shortcut, but not where to change it?"
     },
     {
       "kind": "key",
@@ -33,6 +41,10 @@
       "app": "Tatami",
       "text": "MFF",
       "ms": 100
+    },
+    {
+      "kind": "caption",
+      "text": "Search for MFF to find Mouse Follows Focus."
     },
     {
       "kind": "click",
@@ -50,7 +62,7 @@
     },
     {
       "kind": "caption",
-      "text": "Select a result to reveal its setting, even farther down the page."
+      "text": "Choose a result to jump straight to its shortcut."
     },
     {
       "kind": "key",

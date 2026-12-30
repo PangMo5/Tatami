@@ -60,7 +60,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "항상 위로 설정한 창은 작업 공간 위에 계속 보여요."
+      "text" : "체크리스트를 보면서 작업하려면?"
     },
     {
       "activate" : false,
@@ -72,7 +72,7 @@
       "app" : "Notes",
       "kind" : "typeText",
       "ms" : 65,
-      "text" : "작은 크기에서도 미리보기를 확인해요."
+      "text" : "인쇄 크기 확인"
     },
     {
       "chord" : "return",
@@ -81,7 +81,7 @@
     {
       "field" : "lastTask",
       "kind" : "expectStory",
-      "value" : "작은 크기에서도 미리보기를 확인해요."
+      "value" : "인쇄 크기 확인"
     },
     {
       "app" : "Notes",
@@ -93,7 +93,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "타일링으로 바꾸면 다른 창과 함께 나눠 배치돼요."
+      "text" : "‘타일링’으로 바꾸면 체크리스트가 한 칸을 차지해요."
     },
     {
       "app" : "Notes",
@@ -132,7 +132,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "필요할 때 다시 항상 위로 바꿀 수 있어요."
+      "text" : "다시 ‘항상 위’로 바꾸고 원하는 곳에 놓으세요."
     },
     {
       "chord" : "alt + cmd - return",
@@ -178,6 +178,10 @@
       "ms" : 1100
     },
     {
+      "kind" : "caption",
+      "text" : "포스터를 클릭해도 체크리스트는 계속 보여요."
+    },
+    {
       "app" : "Canvas",
       "kind" : "activateApp"
     },
@@ -188,8 +192,12 @@
     {
       "app" : "Notes",
       "kind" : "assertWindow"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1360
     }
   ],
-  "summary" : "메모를 항상 위에 두거나 타일링에 포함하고 실제 버튼과 입력창을 사용해요.",
-  "title" : "작업 공간 위에 메모 두기"
+  "summary" : "포스터 위에 체크리스트를 띄워 두고 쓰다가, 필요하면 타일로 바꿔 넓게 써 보세요.",
+  "title" : "체크리스트를 항상 위에"
 }

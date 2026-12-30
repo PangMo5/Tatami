@@ -1,7 +1,7 @@
 {
   "name": "focus",
-  "title": "Focus follows your intent",
-  "summary": "Use shortcuts to select neighboring windows and move the pointer, or select windows by hovering.",
+  "title": "Focus and pointer",
+  "summary": "Move the pointer with keyboard focus, or hover over a window and start typing.",
   "requires": {
     "displays": 1
   },
@@ -53,56 +53,38 @@
     {
       "kind": "beat",
       "ms": 1800
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "FOCUS & POINTER"
     },
     {
-      "kind": "caption",
-      "text": "Select a window with a shortcut; the pointer moves there too."
+      "kind": "key",
+      "chord": "ctrl + alt - right"
     },
     {
-      "kind": "beat",
-      "ms": 1500
+      "kind": "expectPlacement",
+      "app": "Canvas",
+      "target": "Docs",
+      "value": "right"
     },
     {
       "kind": "activateApp",
       "app": "Canvas"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt - h"
+      "kind": "beat",
+      "ms": 1860
+    }
+  ],
+  "steps": [
+    {
+      "kind": "chapter",
+      "text": "Focus options"
     },
     {
-      "kind": "expectFront",
-      "app": "Docs"
-    },
-    {
-      "kind": "expectPointer",
-      "app": "Docs"
+      "kind": "caption",
+      "text": "Can the pointer follow my keyboard?"
     },
     {
       "kind": "beat",
-      "ms": 900
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt - l"
-    },
-    {
-      "kind": "expectFront",
-      "app": "Canvas"
-    },
-    {
-      "kind": "expectPointer",
-      "app": "Canvas"
-    },
-    {
-      "kind": "beat",
-      "ms": 1000
+      "ms": 320
     },
     {
       "kind": "key",
@@ -117,8 +99,12 @@
       "app": "Docs"
     },
     {
+      "kind": "caption",
+      "text": "Mouse Follows Focus moves the pointer to the selected window."
+    },
+    {
       "kind": "beat",
-      "ms": 1000
+      "ms": 540
     },
     {
       "kind": "key",
@@ -138,7 +124,7 @@
     },
     {
       "kind": "caption",
-      "text": "With Focus Follows Mouse enabled, hovering selects a window."
+      "text": "Focus Follows Mouse lets you point and type without a click."
     },
     {
       "kind": "hover",
@@ -180,7 +166,7 @@
     },
     {
       "kind": "caption",
-      "text": "When a window closes, focus moves to a remaining window."
+      "text": "Close the preview. Focus returns to the notes."
     },
     {
       "kind": "activateApp",

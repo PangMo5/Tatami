@@ -1,7 +1,7 @@
 {
   "name": "tiling",
-  "title": "Let new windows find their place",
-  "summary": "A new window splits the space beside the focused window.",
+  "title": "Open one more window",
+  "summary": "Read a second document while the poster preview stays put.",
   "requires": {
     "displays": 1
   },
@@ -75,24 +75,20 @@
     {
       "kind": "beat",
       "ms": 700
+    },
+    {
+      "kind": "saveWindow",
+      "app": "Canvas"
     }
   ],
   "steps": [
     {
       "kind": "chapter",
-      "text": "AUTOMATIC TILING"
+      "text": "Automatic tiling"
     },
     {
       "kind": "caption",
-      "text": "A new window splits the space beside the focused window."
-    },
-    {
-      "kind": "beat",
-      "ms": 1300
-    },
-    {
-      "kind": "activateApp",
-      "app": "Docs"
+      "text": "Can I open a second note without covering the poster?"
     },
     {
       "kind": "expectFront",
@@ -100,7 +96,7 @@
     },
     {
       "kind": "beat",
-      "ms": 600
+      "ms": 420
     },
     {
       "kind": "key",
@@ -112,7 +108,8 @@
         "Canvas",
         "Docs",
         "Docs"
-      ]
+      ],
+      "exact": true
     },
     {
       "kind": "expectPlacement",
@@ -121,12 +118,16 @@
       "value": "right"
     },
     {
+      "kind": "assertWindow",
+      "app": "Canvas"
+    },
+    {
       "kind": "beat",
-      "ms": 1800
+      "ms": 540
     },
     {
       "kind": "caption",
-      "text": "Other tiles keep their positions while the new window fits in."
+      "text": "The notes split their space. The poster stays put."
     },
     {
       "kind": "click",
@@ -142,16 +143,28 @@
       "app": "Docs"
     },
     {
+      "kind": "caption",
+      "text": "Close one note. The other gets the space back."
+    },
+    {
       "kind": "key",
       "chord": "cmd - w"
     },
     {
-      "kind": "caption",
-      "text": "Closing a window lets the remaining tiles fill the space."
+      "kind": "waitWindows",
+      "apps": [
+        "Canvas",
+        "Docs"
+      ],
+      "exact": true
+    },
+    {
+      "kind": "assertWindow",
+      "app": "Canvas"
     },
     {
       "kind": "beat",
-      "ms": 2100
+      "ms": 1920
     }
   ],
   "openingApps": [

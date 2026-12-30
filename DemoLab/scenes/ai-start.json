@@ -1,0 +1,368 @@
+{
+  "name": "ai-start",
+  "title": "Start with your AI tool",
+  "summary": "Pick three apps to plan two workspaces. Keep your references beside your draft and give the design its own space. The Codex CLI uses a sample reply from a local test server. No AI service is contacted.",
+  "requires": {
+    "displays": 1
+  },
+  "exampleRecommendation": {
+    "workspaces": [
+      {
+        "name": "Writing",
+        "kind": "workspace",
+        "symbolIconName": "doc.text",
+        "bundleIdentifiers": [
+          "dev.PangMo5.DemoLab.Editor",
+          "dev.PangMo5.DemoLab.Docs"
+        ]
+      },
+      {
+        "name": "Design review",
+        "kind": "workspace",
+        "symbolIconName": "paintbrush",
+        "bundleIdentifiers": [
+          "dev.PangMo5.DemoLab.Canvas"
+        ]
+      }
+    ]
+  },
+  "openingApps": [
+    "Editor",
+    "Docs",
+    "Canvas"
+  ],
+  "setup": [
+    {
+      "kind": "clearOverlay"
+    },
+    {
+      "kind": "launch",
+      "apps": [
+        "Editor",
+        "Docs",
+        "Canvas"
+      ]
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Editor",
+        "Docs",
+        "Canvas"
+      ],
+      "exact": true
+    },
+    {
+      "kind": "prepareSettings"
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "gearshape"
+    },
+    {
+      "kind": "beat",
+      "ms": 500
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "description:Run Guided Setup…"
+    },
+    {
+      "kind": "beat",
+      "ms": 400
+    },
+    {
+      "kind": "closeWindow",
+      "app": "Tatami"
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "description:Build Workspaces",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 552
+    },
+    {
+      "kind": "expectControlVisible",
+      "app": "Tatami",
+      "identifier": "button:Editor"
+    },
+    {
+      "kind": "expectControlVisible",
+      "app": "Tatami",
+      "identifier": "button:Writing & Research"
+    },
+    {
+      "kind": "expectEnabled",
+      "app": "Tatami",
+      "identifier": "workspaces.ai.ask.codex",
+      "enabled": false
+    },
+    {
+      "kind": "expectEnabled",
+      "app": "Tatami",
+      "identifier": "description:Practice in My Setup",
+      "enabled": false
+    },
+    {
+      "kind": "saveLayout",
+      "text": "desktop"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "chapter",
+      "text": "Codex CLI · Sample reply"
+    },
+    {
+      "kind": "caption",
+      "text": "Which three apps do you reach for most?"
+    },
+    {
+      "kind": "beat",
+      "ms": 160
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "button:Editor",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 405
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "button:Docs",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 405
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "button:Canvas",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 550
+    },
+    {
+      "kind": "caption",
+      "text": "Choose Writing & Research."
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "button:Writing & Research",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 1670
+    },
+    {
+      "kind": "hover",
+      "app": "Tatami",
+      "identifier": "workspaces.ai.ask.codex",
+      "ms": 620
+    },
+    {
+      "kind": "expectControlVisible",
+      "app": "Tatami",
+      "identifier": "workspaces.ai.ask.codex"
+    },
+    {
+      "kind": "beat",
+      "ms": 230
+    },
+    {
+      "kind": "caption",
+      "text": "Ask Codex to suggest workspaces."
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "workspaces.ai.ask.codex",
+      "activate": false
+    },
+    {
+      "kind": "expectControlVisible",
+      "app": "Tatami",
+      "identifier": "text:Writing"
+    },
+    {
+      "kind": "beat",
+      "ms": 1200
+    },
+    {
+      "kind": "caption",
+      "text": "Keep your sources beside the draft."
+    },
+    {
+      "kind": "expectValue",
+      "app": "Tatami",
+      "identifier": "text:Writing",
+      "value": "Writing"
+    },
+    {
+      "kind": "beat",
+      "ms": 1590
+    },
+    {
+      "kind": "caption",
+      "text": "The design gets a workspace of its own."
+    },
+    {
+      "kind": "expectValue",
+      "app": "Tatami",
+      "identifier": "text:Design review",
+      "value": "Design review"
+    },
+    {
+      "kind": "beat",
+      "ms": 1860
+    },
+    {
+      "kind": "expectEnabled",
+      "app": "Tatami",
+      "identifier": "button:Dismiss",
+      "enabled": true
+    },
+    {
+      "kind": "hover",
+      "app": "Tatami",
+      "identifier": "button:Use These Workspaces",
+      "ms": 515
+    },
+    {
+      "kind": "expectControlVisible",
+      "app": "Tatami",
+      "identifier": "button:Use These Workspaces"
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "button:Use These Workspaces",
+      "activate": false
+    },
+    {
+      "kind": "expectEnabled",
+      "app": "Tatami",
+      "identifier": "sheet:button:Continue",
+      "enabled": true
+    },
+    {
+      "kind": "beat",
+      "ms": 1280
+    },
+    {
+      "kind": "caption",
+      "text": "Accept the draft. Your windows stay put."
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "sheet:button:Continue",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 1100
+    },
+    {
+      "kind": "expectEnabled",
+      "app": "Tatami",
+      "identifier": "description:Practice in My Setup",
+      "enabled": true
+    },
+    {
+      "kind": "assertLayout",
+      "text": "desktop"
+    },
+    {
+      "kind": "expectAssignment",
+      "app": "Editor",
+      "workspace": "Write",
+      "profile": "Laptop",
+      "present": false
+    },
+    {
+      "kind": "beat",
+      "ms": 1360
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "description:Practice in My Setup",
+      "activate": false
+    },
+    {
+      "kind": "expectEnabled",
+      "app": "Tatami",
+      "identifier": "sheet:button:Continue with My Windows",
+      "enabled": true
+    },
+    {
+      "kind": "beat",
+      "ms": 1430
+    },
+    {
+      "kind": "caption",
+      "text": "Start practice to see your windows move into place."
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "sheet:button:Continue with My Windows",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 1000
+    },
+    {
+      "kind": "expectAssignment",
+      "app": "Editor",
+      "workspace": "Writing",
+      "profile": "Laptop",
+      "present": true
+    },
+    {
+      "kind": "expectAssignment",
+      "app": "Docs",
+      "workspace": "Writing",
+      "profile": "Laptop",
+      "present": true
+    },
+    {
+      "kind": "expectAssignment",
+      "app": "Canvas",
+      "workspace": "Design review",
+      "profile": "Laptop",
+      "present": true
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Editor",
+        "Docs"
+      ],
+      "exact": true
+    },
+    {
+      "kind": "beat",
+      "ms": 2180
+    }
+  ]
+}

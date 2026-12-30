@@ -1,7 +1,7 @@
 {
   "name": "profiles",
-  "title": "Switch the complete setup",
-  "summary": "Switching profiles changes the complete workspace configuration.",
+  "title": "Switch profiles",
+  "summary": "Use one set of workspaces on the laptop and another at your desk. Switch between them from the keyboard.",
   "requires": {
     "displays": 1
   },
@@ -17,15 +17,19 @@
     },
     {
       "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
+      "workspace": "Design",
+      "profile": "Desk"
     },
     {
       "kind": "waitWindows",
       "apps": [
-        "Editor",
-        "Docs"
-      ]
+        "Canvas"
+      ],
+      "exact": true
+    },
+    {
+      "kind": "expectFront",
+      "app": "Canvas"
     },
     {
       "kind": "activateWorkspace",
@@ -37,7 +41,8 @@
       "apps": [
         "Editor",
         "Docs"
-      ]
+      ],
+      "exact": true
     },
     {
       "kind": "activateApp",
@@ -58,15 +63,19 @@
   "steps": [
     {
       "kind": "chapter",
-      "text": "PROFILES"
+      "text": "Profiles"
     },
     {
       "kind": "caption",
-      "text": "Switching profiles changes the complete workspace configuration."
+      "text": "Need a different setup at your desk?"
     },
     {
       "kind": "saveLayout",
       "text": "home"
+    },
+    {
+      "kind": "beat",
+      "ms": 410
     },
     {
       "kind": "key",
@@ -80,15 +89,24 @@
       "kind": "waitWindows",
       "apps": [
         "Canvas"
-      ]
+      ],
+      "exact": true
     },
     {
-      "kind": "beat",
-      "ms": 1700
+      "kind": "expectFront",
+      "app": "Canvas"
     },
     {
       "kind": "caption",
-      "text": "Each profile restores its own window layout."
+      "text": "Switch to Desk to load its workspaces together."
+    },
+    {
+      "kind": "beat",
+      "ms": 2030
+    },
+    {
+      "kind": "caption",
+      "text": "Switch back to Laptop to restore your layout."
     },
     {
       "kind": "key",
@@ -103,11 +121,16 @@
       "apps": [
         "Editor",
         "Docs"
-      ]
+      ],
+      "exact": true
     },
     {
       "kind": "assertLayout",
       "text": "home"
+    },
+    {
+      "kind": "expectFront",
+      "app": "Editor"
     },
     {
       "kind": "beat",

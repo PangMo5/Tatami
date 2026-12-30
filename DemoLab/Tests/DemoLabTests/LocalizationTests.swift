@@ -11,12 +11,13 @@ struct LocalizationTests {
   @Test(arguments: DemoLocale.allCases)
   func `localized fixture data still demonstrates a failing draft and a passing revision`(locale: DemoLocale) {
     var story = LaunchStory(locale: locale)
-    #expect(story.headline.count > 40)
+    #expect(!story.headline.contains(locale.string("3 PM")))
     #expect(story.evaluateCopy().filter(\.passed).count == 2)
-    story.headline = locale.string("A calmer way to work.")
+    story.headline = locale.string("Saturday at 3 PM")
+    #expect(story.headline.count <= 40)
     #expect(story.evaluateCopy().allSatisfy { $0.passed })
     if locale != .en {
-      #expect(story.headline != "A calmer way to work.")
+      #expect(story.headline != "Saturday at 3 PM")
     }
   }
 

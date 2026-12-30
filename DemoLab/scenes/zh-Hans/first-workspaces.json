@@ -1,0 +1,306 @@
+{
+  "name" : "first-workspaces",
+  "openingApps" : [
+    "Editor",
+    "Canvas"
+  ],
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Canvas"
+      ],
+      "kind" : "launch"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Canvas"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "prepareSettings"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "gearshape",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 500
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "description:运行引导设置…",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 400
+    },
+    {
+      "app" : "Tatami",
+      "kind" : "closeWindow"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:创建工作区",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 552
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:改为手动配置",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 500
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : false,
+      "identifier" : "description:在我的环境中练习",
+      "kind" : "expectEnabled"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "title:添加应用",
+      "kind" : "hover",
+      "ms" : 280
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "title:添加应用",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "desktop"
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "每个工作区放一个应用"
+    },
+    {
+      "kind" : "caption",
+      "text" : "写作时只想看编辑器？"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 200
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "title:添加应用",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1450
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "title:Editor",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 630
+    },
+    {
+      "kind" : "caption",
+      "text" : "把编辑器放到 Write。"
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : true,
+      "identifier" : "description:在我的环境中练习",
+      "kind" : "expectEnabled"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1580
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:自定义工作区",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 710
+    },
+    {
+      "kind" : "caption",
+      "text" : "把设计稿单独放在 Review。"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:管理所有应用",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 460
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "description:管理所有应用",
+      "kind" : "scroll",
+      "pixels" : -425
+    },
+    {
+      "kind" : "beat",
+      "ms" : 630
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "title:Canvas",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "title:Canvas",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1160
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "title:Review",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 800
+    },
+    {
+      "kind" : "caption",
+      "text" : "两个工作区各有一个应用。"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "description:管理所有应用",
+      "kind" : "scroll",
+      "pixels" : 570
+    },
+    {
+      "kind" : "beat",
+      "ms" : 540
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "title:Editor",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "app" : "Tatami",
+      "identifier" : "title:Canvas",
+      "kind" : "expectControlVisible"
+    },
+    {
+      "app" : "Editor",
+      "kind" : "expectAssignment",
+      "present" : false,
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectAssignment",
+      "present" : false,
+      "profile" : "Laptop",
+      "workspace" : "Review"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "desktop"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1380
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "description:在我的环境中练习",
+      "kind" : "click"
+    },
+    {
+      "app" : "Tatami",
+      "enabled" : true,
+      "identifier" : "sheet:button:使用我的窗口继续",
+      "kind" : "expectEnabled"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1560
+    },
+    {
+      "kind" : "caption",
+      "text" : "准备好让 Tatami 排列窗口后，再开始练习。"
+    },
+    {
+      "activate" : false,
+      "app" : "Tatami",
+      "identifier" : "sheet:button:使用我的窗口继续",
+      "kind" : "click"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1520
+    },
+    {
+      "app" : "Editor",
+      "kind" : "expectAssignment",
+      "present" : true,
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "expectAssignment",
+      "present" : true,
+      "profile" : "Laptop",
+      "workspace" : "Review"
+    },
+    {
+      "apps" : [
+        "Editor"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1790
+    }
+  ],
+  "summary" : "从每个工作区放一个应用开始。写作时让编辑器占满屏幕，要看设计稿时再切换到另一个工作区。",
+  "title" : "手动创建两个工作区"
+}

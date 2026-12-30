@@ -72,19 +72,19 @@
   "steps" : [
     {
       "kind" : "chapter",
-      "text" : "布局控制"
+      "text" : "布局快捷键"
     },
     {
       "kind" : "caption",
-      "text" : "交换当前选中窗口与相邻窗口的位置。"
-    },
-    {
-      "kind" : "beat",
-      "ms" : 1300
+      "text" : "怎样保持排列方向，只调整窗口大小？"
     },
     {
       "kind" : "saveLayout",
       "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 330
     },
     {
       "chord" : "ctrl + alt - left",
@@ -104,7 +104,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "在左右分割和上下分割之间切换。"
+      "text" : "交换窗口位置，再改成上下排列。"
     },
     {
       "chord" : "ctrl + alt - s",
@@ -112,11 +112,11 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1500
+      "ms" : 1380
     },
     {
       "kind" : "caption",
-      "text" : "扩大当前选中窗口所占的区域。"
+      "text" : "放大其中一个窗口。"
     },
     {
       "kind" : "saveLayout",
@@ -133,11 +133,11 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1000
+      "ms" : 720
     },
     {
       "kind" : "caption",
-      "text" : "均衡布局会保留上下排列，让两个窗口等高。"
+      "text" : "“均衡布局”会保留上下排列，让两个窗口等高。"
     },
     {
       "kind" : "saveLayout",
@@ -157,11 +157,11 @@
     },
     {
       "kind" : "beat",
-      "ms" : 1800
+      "ms" : 1190
     },
     {
       "kind" : "caption",
-      "text" : "重置布局后，两个窗口会重新左右并排。"
+      "text" : "重置会按当前窗口顺序重新划分空间。"
     },
     {
       "chord" : "ctrl + alt - r",
@@ -173,9 +173,9 @@
     },
     {
       "kind" : "beat",
-      "ms" : 2000
+      "ms" : 1510
     }
   ],
-  "summary" : "用快捷键均衡当前布局，或恢复默认布局。",
-  "title" : "用键盘调整布局"
+  "summary" : "交换两个窗口的位置，改成上下排列，再比较均分和重置布局的效果。",
+  "title" : "均分与重置"
 }

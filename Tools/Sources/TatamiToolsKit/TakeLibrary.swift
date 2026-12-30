@@ -96,7 +96,7 @@ struct TakeLibrary: Sendable {
     print("Selected \(selected.reduce(0) { $0 + $1.1.count }) current passed films")
   }
 
-  func control(_ arguments: [String], locale: String = "en") async throws {
+  func control(_ arguments: [String], locale: String = "en", environment: [String: String] = [:]) async throws {
     let start = ContinuousClock.now
     defer { print("PHASE \(arguments[0]) \(start.duration(to: .now))") }
     let binary = workspace.lab.at(".build/DemoLab/bin/democtl")
@@ -104,12 +104,12 @@ struct TakeLibrary: Sendable {
     try await runProcess(
       [binary.path] + arguments,
       cwd: workspace.lab,
-      environment: [
+      environment: environment.merging([
         "DEMOLAB_ROOT": workspace.lab.path,
         "DEMOLAB_NO_BUILD": "1",
         "DEMOLAB_LOCALE": locale,
         "DEMOLAB_LOCALIZATION_DIR": workspace.lab.at(".build/DemoLab/Localization").path,
-      ],
+      ]) { _, value in value },
     )
   }
 
@@ -137,20 +137,38 @@ struct TakeLibrary: Sendable {
           if asset["presentation"].str == "dual" {
             try await control(["display", "connect"], locale: locale)
           }
-          try await control(["seed"] + asset["seedOptions"].array.map(\.str), locale: locale)
-          try await control(
-            [
-              "take",
-              name,
-              "--fps",
-              String(fps),
-              "--display",
-              asset["presentation"].str == "dual" ? "all" : "main",
-              "--output",
-              output.at(name + ".mov").path,
-            ],
-            locale: locale,
-          )
+          let record: @Sendable ([String: String]) async throws -> Void = { environment in
+            try await control(["seed"] + asset["seedOptions"].array.map(\.str), locale: locale, environment: environment)
+            try await control(
+              [
+                "take",
+                name,
+                "--fps",
+                String(fps),
+                "--keep-running",
+                "--display",
+                asset["presentation"].str == "dual" ? "all" : "main",
+                "--output",
+                output.at(name + ".mov").path,
+              ],
+              locale: locale,
+              environment: environment,
+            )
+          }
+          let scene = try JSON.read(workspace.scene(asset.merging([("locale", .string(locale))])))
+          if !scene["exampleRecommendation"].isNull {
+            try await ExampleRecommendation(plan: scene["exampleRecommendation"]).record { environment in
+              do {
+                try await record(environment)
+              } catch {
+                try await Task { try await control(["quit"], locale: locale) }.value
+                throw error
+              }
+              try await control(["quit"], locale: locale)
+            }
+          } else {
+            try await record([:])
+          }
           let files = try output.children()
             .filter { $0.lastPathComponent.hasPrefix(name) && $0.lastPathComponent.hasSuffix(".take.json") }
           try require(files.count == (asset["presentation"].str == "dual" ? 2 : 1), "Missing capture manifests")

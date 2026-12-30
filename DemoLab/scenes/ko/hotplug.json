@@ -1,127 +1,139 @@
 {
-  "name": "hotplug",
-  "title": "화면 구성에 맞춰 자동으로 바꾸기",
-  "summary": "두 번째 화면을 연결하면 Desk 프로필이 활성화돼요. 연결을 해제하면 Laptop 배치로 돌아와요.",
-  "requires": {
-    "displays": 1
-  },
-  "setup": [
-    {
-      "kind": "clearOverlay"
-    },
-    {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Editor",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateWorkspace",
-      "workspace": "Design",
-      "profile": "Laptop"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "activateApp",
-      "app": "Canvas"
-    },
-    {
-      "kind": "cli",
-      "args": [
-        "layout",
-        "balance"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1800
-    }
-  ],
-  "steps": [
-    {
-      "kind": "chapter",
-      "text": "화면에 맞는 프로필"
-    },
-    {
-      "kind": "caption",
-      "text": "두 번째 화면을 연결하면 두 화면용 프로필이 자동으로 켜져요."
-    },
-    {
-      "kind": "beat",
-      "ms": 1400
-    },
-    {
-      "kind": "saveLayout",
-      "text": "home"
-    },
-    {
-      "kind": "virtualDisplay",
-      "connected": true
-    },
-    {
-      "kind": "waitProfile",
-      "profile": "Desk",
-      "timeoutMs": 12000
-    },
-    {
-      "kind": "expectHook",
-      "field": "profile",
-      "value": "Desk"
-    },
-    {
-      "kind": "beat",
-      "ms": 2500
-    },
-    {
-      "kind": "caption",
-      "text": "연결을 해제하면 한 화면용 프로필로 자동 전환돼요."
-    },
-    {
-      "kind": "virtualDisplay",
-      "connected": false
-    },
-    {
-      "kind": "waitProfile",
-      "profile": "Laptop",
-      "timeoutMs": 12000
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "assertLayout",
-      "text": "home"
-    },
-    {
-      "kind": "beat",
-      "ms": 2000
-    }
-  ],
-  "openingApps": [
+  "captureSecondary" : true,
+  "name" : "hotplug",
+  "openingApps" : [
     "Canvas",
     "Docs"
   ],
-  "captureSecondary": true
+  "requires" : {
+    "displays" : 1
+  },
+  "setup" : [
+    {
+      "kind" : "clearOverlay"
+    },
+    {
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
+    },
+    {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "args" : [
+        "layout",
+        "balance"
+      ],
+      "kind" : "cli"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1800
+    }
+  ],
+  "steps" : [
+    {
+      "kind" : "chapter",
+      "text" : "디스플레이 조건"
+    },
+    {
+      "kind" : "caption",
+      "text" : "모니터를 연결할 때마다 다시 정리해야 할까요?"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 730
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "home"
+    },
+    {
+      "connected" : true,
+      "kind" : "virtualDisplay"
+    },
+    {
+      "kind" : "waitProfile",
+      "profile" : "Desk",
+      "timeoutMs" : 12000
+    },
+    {
+      "field" : "profile",
+      "kind" : "expectHook",
+      "value" : "Desk"
+    },
+    {
+      "kind" : "caption",
+      "text" : "화면이 두 개가 되면 책상용 프로필로 자동 전환해요."
+    },
+    {
+      "kind" : "beat",
+      "ms" : 3300
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "expectDisplayTiles",
+      "text" : "home"
+    },
+    {
+      "kind" : "caption",
+      "text" : "모니터를 분리하면 두 창이 다시 나란히 놓여요."
+    },
+    {
+      "connected" : false,
+      "kind" : "virtualDisplay"
+    },
+    {
+      "kind" : "waitProfile",
+      "profile" : "Laptop",
+      "timeoutMs" : 12000
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "kind" : "waitWindows"
+    },
+    {
+      "kind" : "assertLayout",
+      "text" : "home"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 2210
+    }
+  ],
+  "summary" : "테스트용 Mac에 가상 디스플레이를 연결해요. 화면 수에 맞춰 프로필이 바뀌고, 분리하면 원래 배치로 돌아와요.",
+  "title" : "모니터 연결과 분리"
 }

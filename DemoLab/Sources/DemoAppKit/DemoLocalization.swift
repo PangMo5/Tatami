@@ -24,16 +24,6 @@ public enum DemoLocale: String, CaseIterable, Sendable, Codable {
     let language = Bundle.main.preferredLocalizations.first ?? "en"
     return Self(rawValue: language) ?? .en
   }
-
-  public var workspaceTerm: String {
-    switch self {
-    case .en: "workspace"
-    case .ko: "작업 공간"
-    case .ja: "ワークスペース"
-    case .simplifiedChinese: "工作区"
-    case .traditionalChinese: "工作空間"
-    }
-  }
 }
 
 // MARK: - DemoTheme

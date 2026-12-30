@@ -1,7 +1,7 @@
 {
   "name": "fullscreen",
-  "title": "Focus with workspace zoom",
-  "summary": "Inspect one tile at full workspace size, then return to the exact arrangement.",
+  "title": "Zoom one window",
+  "summary": "Check the full poster, then bring your notes back without leaving the macOS Desktop.",
   "requires": {
     "displays": 1
   },
@@ -58,23 +58,27 @@
   "steps": [
     {
       "kind": "chapter",
-      "text": "ZOOM & FULLSCREEN"
+      "text": "Workspace zoom"
     },
     {
       "kind": "caption",
-      "text": "Enlarge one tile without losing the saved layout."
+      "text": "Want a closer look at the artwork?"
     },
     {
       "kind": "saveLayout",
       "text": "home"
     },
     {
-      "kind": "activateApp",
-      "app": "Canvas"
+      "kind": "beat",
+      "ms": 400
     },
     {
       "kind": "key",
       "chord": "ctrl + alt - return"
+    },
+    {
+      "kind": "caption",
+      "text": "Zoom in on this Desktop and try another color."
     },
     {
       "kind": "click",
@@ -83,7 +87,11 @@
     },
     {
       "kind": "beat",
-      "ms": 1200
+      "ms": 2000
+    },
+    {
+      "kind": "caption",
+      "text": "Press again to bring the notes back alongside."
     },
     {
       "kind": "key",
@@ -94,12 +102,8 @@
       "text": "home"
     },
     {
-      "kind": "caption",
-      "text": "Press the shortcut again to restore the previous layout."
-    },
-    {
       "kind": "beat",
-      "ms": 1600
+      "ms": 1800
     }
   ],
   "openingApps": [

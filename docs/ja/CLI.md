@@ -5,12 +5,12 @@
 <a id="tatami-command-line-reference"></a>
 # Tatami コマンドラインリファレンス
 
-アプリ内に `tatami` 実行ファイルを同梱しています。CLI は実行中のアプリと通信するため、先に Tatami を起動してください。
+`tatami`コマンドは起動中のTatamiを操作します。先にアプリを起動してください。設定ウインドウを閉じても、メニューバーで動作します。
 
 <a id="install"></a>
 ## インストール
 
-**設定 → 一般 → コマンドライン → インストール**を開きます。`/usr/local/bin/tatami` にリンクを作り、追加・削除時に macOS が管理者パスワードを求めます。同じ場所でアプリを置き換えると CLI も更新されます。移動や名前変更後はリンクを再作成してください。
+**設定 → 一般 → コマンドライン → インストール**を選ぶと、`/usr/local/bin/tatami`にシンボリックリンクが作成されます。作成や削除には管理者パスワードが必要です。同じ場所でアプリを更新するとCLIも更新されます。アプリを移動したり名前を変更したりしたら、リンクを再作成してください。
 
 実行ファイルと起動中のアプリを両方確認します。
 
@@ -18,6 +18,17 @@
 tatami --version     # bundled CLI version, no app connection required
 tatami version       # version reported by the running Tatami app
 ```
+
+[動画のスクリプト](https://tatami.pangmo5.dev/ja/#demo-cli)を自分の環境で試してみましょう。最初のコマンドに表示された名前で`Design`と`Notes`を置き換えます。最後のコマンドで、2つ目のワークスペースを隣に借ります。
+
+```sh
+tatami workspace list
+tatami workspace activate "Design"
+tatami layout balance
+tatami workspace borrow from "Notes"
+```
+
+位置を尋ねられたら、矢印キーかH、J、K、Lを押します。ポインタのある画面で借りたワークスペースを返すには`tatami workspace dismiss-borrow`を実行します。
 
 <a id="command-overview"></a>
 ## コマンドの概要
@@ -28,36 +39,48 @@ tatami version [--json]
 tatami profile list [--json]
 tatami profile activate <profile> [--json]
 tatami profile rename <profile> <new-name> [--json]
-tatami profile duplicate <profile> [--name <new-name>] [--json]
+tatami profile duplicate <profile> [--name <name>] [--json]
 
 tatami workspace list [--profile <profile>] [--json]
 tatami workspace apps <workspace> [--profile <profile>] [--json]
 tatami workspace activate <workspace> [--profile <profile>] [--json]
 tatami workspace rename <workspace> <new-name> [--profile <profile>] [--json]
-tatami workspace duplicate <workspace> [--profile <profile>] [--name <new-name>] [--json]
-tatami workspace next|previous|recent [--json]
-tatami workspace move-app next|previous [--json]
+tatami workspace duplicate <workspace> [--profile <profile>] [--name <name>] [--json]
+tatami workspace next [--json]
+tatami workspace previous [--json]
+tatami workspace recent [--json]
+tatami workspace move-app <direction> [--json]
 tatami workspace assign-app to <workspace> [--profile <profile>] [--json]
-tatami workspace assign-app next|previous|recent [--json]
+tatami workspace assign-app next [--json]
+tatami workspace assign-app previous [--json]
+tatami workspace assign-app recent [--json]
 tatami workspace borrow from <workspace> [--json]
-tatami workspace borrow next|previous|recent [--json]
+tatami workspace borrow next [--json]
+tatami workspace borrow previous [--json]
+tatami workspace borrow recent [--json]
 tatami workspace dismiss-borrow [--json]
 
-tatami window focus left|right|up|down [--json]
-tatami window cycle next|previous [--json]
-tatami window resize grow|shrink [--json]
-tatami window swap left|right|up|down [--json]
-tatami window toggle-fullscreen|toggle-floating|toggle-shared-floating [--json]
-tatami display focus next|previous [--json]
+tatami window focus <direction> [--json]
+tatami window cycle <direction> [--json]
+tatami window resize <direction> [--json]
+tatami window swap <direction> [--json]
+tatami window toggle-fullscreen [--json]
+tatami window toggle-floating [--json]
+tatami window toggle-shared-floating [--json]
+tatami display focus <direction> [--json]
 
-tatami layout toggle-orientation|balance|reset|toggle-tiling [--json]
+tatami layout toggle-orientation [--json]
+tatami layout balance [--json]
+tatami layout reset [--json]
+tatami layout toggle-tiling [--json]
 
-tatami app toggle-workspace|toggle-shared [--json]
+tatami app toggle-workspace [--json]
+tatami app toggle-shared [--json]
 
 tatami hook list [--json]
 ```
 
-`tatami help`、`tatami help <command>`、または各コマンドの後に `--help` を付けると、ArgumentParser の現在の使い方を確認できます。
+インストールしたバージョンで使えるコマンドは、`tatami help`か`tatami help <command>`で確認できます。個別の使い方は、コマンドの末尾に`--help`を付けて確認してください。
 
 <a id="select-profiles-and-workspaces"></a>
 ## プロファイルとワークスペースを選ぶ
@@ -77,32 +100,34 @@ tatami hook list [--json]
 CLI は選択シートを開かず全体を複製します。`workspace duplicate` は同じプロファイルに作るため、ワークスペースキーと有効化・割り当て・借りるキーを空にします。`profile duplicate` はプロファイルの切り替えと自動規則を空にし、ワークスペースキーはプロファイル別なので保ちます。一部だけ選ぶ場合はアプリの複製を使ってください。
 
 <a id="run-dispatcher-commands-by-domain"></a>
-## 分類ごとの操作コマンドを実行する
 
-`profile`、`workspace`、`window`、`display`、`layout`、`app` は、3 本指・4 本指ジェスチャに割り当てられる全操作を提供します。有効化以外は `GestureAction` を経由し、同じ `HotKeyAction` に渡します。汎用の `action` 抜け道はありません。
+<a id="which-commands-wait-for-a-result"></a>
+## 完了まで待つコマンド
 
-多くの操作は `accepted` を返します。アプリが検証して共通 reducer に渡した意味で、後のウインドウ操作の成功までは示しません。`window focus left` に隣がない場合や、フォーカスなしでアプリ操作が届く場合もあります。
+操作したい対象に合わせてコマンドを選びます。`profile`、`workspace`、`window`、`display`、`layout`、`app`では、ショートカットやトラックパッドのジェスチャと同じ操作を実行できます。
 
-`profile activate` と `workspace activate` は有効化の全処理を待ち、`completed` または最終的な失敗を返します。一時スペースには借りる操作 `workspace borrow from <workspace>` を使います。
+`profile activate`と`workspace activate`は切り替えが終わるまで待ちます。成功時は`completed`を返し、失敗時はエラーを知らせます。一時スペースは借りるときだけ開きます。`workspace borrow from <workspace>`を使ってください。
 
-切り替えコマンドは繰り返すと結果が変わります。中断や結果不明の後は状態を確認してください。再試行が最初の操作を取り消すことがあります。
+多くのウインドウ操作や配置コマンドは、Tatamiが受け付けた時点で`accepted`を返します。画面が変わらない場合もあります。たとえば左にタイルがなければ、`window focus left`を実行してもフォーカスは移りません。
+
+切り替えコマンドがタイムアウトしたり中断されたりしたら、再実行の前に現在の状態を確認してください。2回実行すると最初の変更が元に戻る場合があります。
 
 <a id="profiles-and-workspaces"></a>
 ### プロファイルとワークスペース
 
 |コマンド|動作|
 | --- | --- |
-|`profile activate <profile>`|プロファイルを有効化し、最終完了を待ちます。|
+|`profile activate <profile>`|プロファイルを切り替え、完了するまで待ちます。|
 |`workspace activate <workspace> [--profile …]`|ワークスペースと必要なら所属プロファイルを有効化し、完了を待ちます。|
-|`workspace next` / `previous` / `recent`|履歴や並び順に沿ってワークスペースを切り替えます。|
-|`workspace move-app next` / `previous`|選んだアプリを隣のワークスペースへ移し、切り替えます。|
+|`workspace next` / `previous` / `recent`|一覧の次または前のワークスペースに切り替えるか、直前に使ったワークスペースに戻ります。|
+|`workspace move-app next` / `previous`|選択中のアプリを次または前のワークスペースに移して切り替えます。現在のプロファイルにあるほかのワークスペースからは外れます。|
 |`workspace assign-app to <workspace> [--profile …]`|既存の所属を残してアプリを追加し、必要ならプロファイルを変えて対象を開きます。|
 |`workspace assign-app next` / `previous` / `recent`|既存の所属を残して追加し、相対位置のワークスペースに切り替えます。|
-|`workspace borrow from <workspace>`|現在のプロファイル内のワークスペースについて、借りる方向の選択を始めます。|
-|`workspace borrow next` / `previous` / `recent`|相対位置のワークスペースを借ります。|
-|`workspace dismiss-borrow`|ポインタの画面で借りる操作を終了します。|
+|`workspace borrow from <workspace>`|現在のプロファイルからワークスペースを借ります。位置を固定していればすぐに開き、それ以外の場合は方向を選びます。|
+|`workspace borrow next` / `previous` / `recent`|次、前、または直前に使ったワークスペースを借ります。|
+|`workspace dismiss-borrow`|ポインタがある画面で、借りているワークスペースを戻します。|
 
-アプリの所属や表示方法を保存するコマンドは、初期状態で確認HUDを開きます。確定後に設定を変更し、同じHUDで結果を表示します。「設定」→「一般」→「変更前の確認」で操作ごとに選べます。「次回から確認しない」は確定した操作だけに適用され、キャンセルでは変わりません。
+アプリの割り当てや表示方法を保存するコマンドは、初期設定では確認画面を表示します。確定すると設定が変わり、同じ場所に結果が表示されます。設定の「一般」で操作ごとに確認の有無を選べます。「次回から確認しない」を選んで確定すると、その操作だけ次回から確認を省きます。キャンセルすると引き続き確認します。
 
 <a id="windows-and-displays"></a>
 ### ウインドウと画面
@@ -112,9 +137,10 @@ CLI は選択シートを開かず全体を複製します。`workspace duplicat
 |`window focus left` / `right` / `up` / `down`|隣のタイルウインドウへフォーカスを移します。|
 |`window cycle next` / `previous`|表示中の Tatami ワークスペース内で順に切り替えます。|
 |`window resize grow` / `shrink`|選んだ BSP 分割を一段階調整します。|
-|`window swap left` / `right` / `up` / `down`|選んだタイルウインドウを指定方向に入れ替えます。|
-|`window toggle-fullscreen`|選んだウインドウのワークスペースズームを切り替えます。|
-|`window toggle-floating` / `toggle-shared-floating`|ワークスペースまたは共有アプリ内で、選んだアプリのタイル・手前表示を切り替えます。|
+|`window swap left` / `right` / `up` / `down`|選んだウインドウと隣のウインドウを入れ替えます。指定した方向にウインドウがない場合は、分割を調整してその方向に配置します。|
+|`window toggle-fullscreen`|現在のmacOSデスクトップのまま、選んだウインドウをワークスペースいっぱいに広げます。もう一度実行すると元の配置に戻ります。|
+|`window toggle-floating`|このワークスペースで、選んだアプリを「常に手前」と「タイル表示」で切り替えます。未登録なら追加し、「常に手前」を解除しても登録は残ります。|
+|`window toggle-shared-floating`|ワークスペースをまたいで「常に手前」を切り替えます。選んだアプリが共有アプリに未登録なら追加します。解除しても共有したままタイル表示になります。|
 |`display focus next` / `previous`|隣の画面のワークスペースへフォーカスを移します。|
 
 CLI とジェスチャの切り替えは即時に行います。修飾キーを押し続ける一覧は、実際のグローバルショートカット専用です。
@@ -127,7 +153,7 @@ CLI とジェスチャの切り替えは即時に行います。修飾キーを�
 |`layout toggle-orientation`|選んだ分割の向きを切り替えます。|
 |`layout balance`|分割方向、タイルの順序、スタックを保ち、行の高さと列の幅をそろえます。自動均等化の設定には左右されません。|
 |`layout reset`|現在のタイル順で `splitType` に従って分割し直します。スタックは維持します。|
-|`layout toggle-tiling`|Tatami のタイル表示全体を一時停止・再開します。|
+|`layout toggle-tiling`|すべてのディスプレイで自動タイル表示を一時停止または再開します。ワークスペースの切り替えは引き続き使えます。|
 
 自動均等化をオフにして `tatami layout balance` でレイアウトを組み直していたスクリプトでは、その処理を `tatami layout reset` に変更してください。どちらのコマンドも、借りたワークスペースを含め、フォーカス中のタイルがあるワークスペースに適用されます。フォーカス中のウインドウがタイル表示の対象外の場合、配置は変わりません。
 
@@ -153,7 +179,7 @@ CLI とジェスチャの切り替えは即時に行います。修飾キーを�
 <a id="json-output-and-exit-status"></a>
 ## JSON 出力と終了状態
 
-末端コマンドの後に `--json` を付けます。`tatami --json profile list` のような親の位置には指定できません。
+`--json`はコマンドの末尾に付けます。`tatami profile list --json`のように指定してください。`tatami --json profile list`のようにサブコマンドの前に付けるとエラーになります。
 
 例：
 
@@ -163,7 +189,7 @@ tatami workspace apps "Coding" --profile "Dual" --json
 tatami window focus left --json
 ```
 
-成功した JSON は標準出力へ出ます。操作結果は次の形です。
+コマンドが成功するとJSONが標準出力に書き出されます。以下は操作を受け付けたときの例です。
 
 ```json
 {
@@ -173,7 +199,7 @@ tatami window focus left --json
 }
 ```
 
-`command` と `status` はスクリプト向けの固定フィールドで、`title` はアプリ言語に従う表示文です。プロファイル、ワークスペース、アプリ、フック、変更操作は、文を包むのではなく識別子と情報を持つ構造を返します。
+スクリプトでは`command`と`status`を使います。`title`は表示用で、起動中のアプリの言語によって変わります。プロファイル、ワークスペース、アプリ、フックの照会や変更では、識別子と関連情報を含むオブジェクトが返されます。
 
 引数解析後の失敗は標準エラーに `{"error":"…"}` を書き、非ゼロで終了します。ArgumentParser の案内は平文です。`--json` の要求に古いアプリが平文を返す場合、新しい CLI は機械可読データとして扱わず拒否します。
 
@@ -201,7 +227,7 @@ tatami workspace list --profile "$profile_id" --json \
   | jq -r '.[] | [.id, .name, .kind] | @tsv'
 ```
 
-操作コマンドを送信できなければ、すぐ失敗させます。
+スクリプトの次の処理に進む前に、Tatamiがリクエストを受け付けたことを確認します。
 
 ```sh
 if ! result="$(tatami layout balance --json)"; then

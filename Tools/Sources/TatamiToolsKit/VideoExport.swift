@@ -6,6 +6,11 @@ import Foundation
 // MARK: - VideoExporter
 
 struct VideoExporter {
+
+  // MARK: Internal
+
+  static let frameRate = 30
+
   let workspace: Workspace
 
   var narration: Narration {
@@ -17,22 +22,52 @@ struct VideoExporter {
       asset["posterSeconds"].isNull || asset["posterCaptionIndex"].isNull,
       "Choose either posterSeconds or posterCaptionIndex",
     )
+    let captions = timeline["events"].array.filter { $0["track"].str == "caption" && !$0["text"].str.isEmpty }
     var second = 0.5
     if !asset["posterSeconds"].isNull {
       second = asset["posterSeconds"].double
     } else if !asset["posterCaptionIndex"].isNull {
-      let captions = timeline["events"].array.filter { $0["track"].str == "caption" && !$0["text"].str.isEmpty }
       let index = asset["posterCaptionIndex"].int
       try require(captions.indices.contains(index), "Poster caption index out of range")
       second = captions[index]["start"].double + 0.3
     }
     try require(second.isFinite && second >= 0 && second < duration, "Poster time is outside the film")
+    // The same second can land in a transition in another language.
+    // FFmpeg selects the first encoded frame at or after the seek time.
+    if !captions.isEmpty {
+      let frame = (second * Double(frameRate)).rounded(.up) / Double(frameRate)
+      let fade = Double(Narration.fadeMilliseconds) / 1000
+      let readable = captions.contains { $0["start"].double + fade <= frame && frame <= $0["end"].double - fade }
+      try require(readable, "\(asset["scene"].str): poster at \(second)s has no fully visible caption")
+    }
     return second
   }
 
   static func acceptedFrames(_ record: JSON) -> Bool {
     record["frames"].double > 0 && record["droppedFrames"].double >= 0 && record["droppedFrames"].double / record["frames"]
       .double <= 0.01
+  }
+
+  /// WebKit may keep showing the old frame until the next sync sample on
+  /// a second jump within a long GOP. Put one at or just before each link.
+  /// The opening caption already starts within 350 ms of the first frame.
+  static func seekFrames(steps: JSON, duration: Double) throws -> [Int] {
+    var frames = [Int]()
+    var previous = -1.0
+    for step in steps.array {
+      let time = step["start"].double
+      guard
+        time >= 0,
+        time < duration,
+        time > previous,
+        let frame = Int(exactly: (time * Double(frameRate)).rounded(.down))
+      else { throw ToolError("Invalid walkthrough timestamp") }
+      if previous >= 0, frame > 0, frames.last != frame {
+        frames.append(frame)
+      }
+      previous = time
+    }
+    return frames
   }
 
   func probe(_ movie: URL) async throws -> JSON {
@@ -87,24 +122,26 @@ struct VideoExporter {
   func export(movie: URL, asset: JSON, destination: URL) async throws -> JSON {
     let (record, duration) = try await validateTake(movie: movie, asset: asset)
     let timeline = try narration.revisedTimeline(movie: movie, asset: asset, record: record)
+    let steps = Narration.steps(in: timeline)
+    let frames = try Self.seekFrames(steps: steps, duration: duration)
     let target = destination.at(asset["scene"].str + ".mp4")
     try require(!target.exists, "\(target.path) exists; choose a new output folder")
     let scratch = fm.temporaryDirectory.at("tatami-export-" + UUID().uuidString)
     try scratch.makeDirectory()
     defer { try? fm.removeItem(at: scratch) }
-    let intermediate = scratch.at("encoded.mp4")
+    let intermediate = scratch.at("styled.mp4")
     let styled = scratch.at("film.ass")
     let dual = ["dual", "dynamic-dual"].contains(asset["presentation"].str)
-    var subtitles = try FilmPresentation(workspace: workspace).restyle(
+    let presentation = try FilmPresentation(workspace: workspace)
+    let subtitles = try presentation.restyle(
       Narration.reviseASS(movie.replacingExtension("ass").text(), timeline: timeline),
       locale: asset["locale"].string ?? "en",
       dual: dual,
     )
-    if dual {
-      subtitles = subtitles.replacing("PlayResY: 1200", with: "PlayResY: 600")
-    }
     try styled.write(subtitles)
-    let geometry = dual ? "scale=1920:600:flags=lanczos" : "scale=1920:1200:flags=lanczos"
+    let geometry = presentation.videoFilter(dual: dual)
+    // Keep the subtitled intermediate lossless. FFmpeg can then force IDR
+    // frames at the localized step boundaries in the sole lossy encode.
     try await runProcess([
       "mpv",
       "--no-config",
@@ -114,34 +151,47 @@ struct VideoExporter {
       "--sub-file=" + styled.path,
       "--sub-visibility=yes",
       "--sub-ass-override=no",
-      "--vf=lavfi=[fps=30,\(geometry),format=yuv420p],sub",
+      "--vf=lavfi=[fps=\(Self.frameRate),\(geometry),format=yuv420p],sub",
       "--ovc=libx264",
-      "--ovcopts=crf=21,preset=medium,threads=2",
+      "--ovcopts=qp=0,preset=veryfast,threads=2",
       "--of=mp4",
       "--o=" + intermediate.path,
       "--msg-level=all=warn",
     ])
-    try await runProcess([
+    var command = [
       "ffmpeg",
-      "-hide_banner",
-      "-loglevel",
+      "-nostdin",
+      "-v",
       "error",
       "-i",
       intermediate.path,
       "-map",
       "0:v:0",
-      "-c",
-      "copy",
-      "-movflags",
-      "+faststart",
-      target.path,
-    ])
+      "-c:v",
+      "libx264",
+      "-crf",
+      "21",
+      "-threads",
+      "2",
+      "-preset",
+      "medium",
+    ]
+    if !frames.isEmpty {
+      let expression = frames.lazy.map { "eq(n,\($0))" }.joined(separator: "+")
+      command += ["-force_key_frames", "expr:" + expression, "-forced-idr", "1"]
+    }
+    try await runProcess(command + ["-movflags", "+faststart", target.path])
+    try await verifySeekFrames(frames, in: target)
     let info = try await probe(target)
     guard let video = info["streams"].array.first(where: { $0["codec_type"].str == "video" })
     else { throw ToolError("Export has no video stream") }
     try require(
       video["codec_name"].str == "h264" && video["pix_fmt"].str == "yuv420p",
       "\(target.path): incompatible web encoding",
+    )
+    try require(
+      video["width"].int == FilmPresentation.width && video["height"].int == FilmPresentation.height(dual: dual),
+      "\(target.path): export does not include the full desktop and caption area",
     )
     try require(abs(info["format"]["duration"].double - duration) <= 0.15, "\(target.path): duration changed during encoding")
     let bytes = try target.resourceValues(forKeys: [.fileSizeKey]).fileSize!
@@ -197,6 +247,9 @@ struct VideoExporter {
     try copy(workspace.scene(asset), evidence.at(asset["scene"].str + ".edited.scene.json"))
     return try asset.merging([
       ("durationSeconds", .decimal((duration * 100).rounded(.toNearestOrEven) / 100)),
+      ("width", video["width"]),
+      ("height", video["height"]),
+      ("steps", steps),
       ("bytes", .integer(bytes)),
       ("sha256", .string(sha(target))),
       ("sourceSHA256", .string(sha(movie))),
@@ -262,6 +315,9 @@ struct VideoExporter {
     try require(fullMatch("[A-Za-z0-9_-]+", scene), "Invalid scene name")
     let output = directory.at(scene + ".mkv")
     try require(!output.exists, "Composite already exists")
+    // The capture is already YUV. Preserve those pixels losslessly while sharing
+    // unchanged regions between frames of the two mostly static desktops.
+    let compositeEncoding = ["-c:v", "libx264", "-qp", "0", "-preset", "veryfast", "-threads", "4", output.path]
     if hotplug {
       let main = directory.at(scene + ".mov")
       let secondary = directory.at(scene + ".secondary.mov")
@@ -285,14 +341,7 @@ struct VideoExporter {
         filters,
         "-map",
         "[out]",
-        "-c:v",
-        "ffv1",
-        "-threads",
-        "4",
-        "-level",
-        "3",
-        output.path,
-      ])
+      ] + compositeEncoding)
       try record.write(main.replacingExtension("primary.take.json"))
       record["compositeSources"] = try .array([
         .object([("file", .string(main.lastPathComponent)), ("sha256", .string(sha(main))), ("capture", record["capture"])]),
@@ -326,12 +375,7 @@ struct VideoExporter {
         filters.joined(separator: ";"),
         "-map",
         "[out]",
-        "-c:v",
-        "ffv1",
-        "-level",
-        "3",
-        output.path,
-      ])
+      ] + compositeEncoding)
       for suffix in ["ass", "timeline.json", "scene.json"] { try copy(
         items[0].0.replacingExtension(suffix),
         output.replacingExtension(suffix),
@@ -346,6 +390,32 @@ struct VideoExporter {
     }
     print(output.path)
   }
+
+  // MARK: Private
+
+  private func verifySeekFrames(_ frames: [Int], in movie: URL) async throws {
+    let packets = try JSON.parse(await runProcess([
+      "ffprobe",
+      "-v",
+      "error",
+      "-select_streams",
+      "v:0",
+      "-show_packets",
+      "-show_entries",
+      "packet=pts_time,flags",
+      "-of",
+      "json",
+      movie.path,
+    ], capture: true))
+    let sync = Set(packets["packets"].array.compactMap { packet -> Int? in
+      guard packet["flags"].str.contains("K") else { return nil }
+      return Int(exactly: (packet["pts_time"].double * Double(Self.frameRate)).rounded())
+    })
+    for frame in [0] + frames {
+      try require(sync.contains(frame), "\(movie.path): missing walkthrough keyframe at frame \(frame)")
+    }
+  }
+
 }
 
 func selectedAssets(workspace: Workspace, scenes: [String]) throws -> [JSON] {

@@ -17,6 +17,7 @@ let package = Package(
     .package(url: "https://github.com/swiftlang/swift-markdown.git", .upToNextMinor(from: "0.9.0")),
     .package(url: "https://github.com/swiftlang/swift-cmark.git", .upToNextMinor(from: "0.9.0")),
     .package(url: "https://github.com/hummingbird-project/hummingbird.git", from: "2.28.1"),
+    .package(url: "https://github.com/swift-server/swift-service-lifecycle.git", from: "2.13.0"),
   ],
   targets: [
     .target(name: "TatamiToolsKit", dependencies: [
@@ -27,7 +28,9 @@ let package = Package(
       .product(name: "SwiftSoup", package: "SwiftSoup"),
       .product(name: "Markdown", package: "swift-markdown"),
       .product(name: "cmark-gfm", package: "swift-cmark"),
+      .product(name: "cmark-gfm-extensions", package: "swift-cmark"),
       .product(name: "Hummingbird", package: "hummingbird"),
+      .product(name: "ServiceLifecycle", package: "swift-service-lifecycle"),
     ]),
     .executableTarget(
       name: "tatami-tools",

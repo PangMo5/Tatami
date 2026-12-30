@@ -8,12 +8,44 @@
       "kind" : "clearOverlay"
     },
     {
+      "apps" : [
+        "Editor",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
       "kind" : "prepareSettings"
     },
     {
       "app" : "Tatami",
       "identifier" : "text:Studio",
       "kind" : "click"
+    },
+    {
+      "kind" : "closeSettings"
+    },
+    {
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Design"
+    },
+    {
+      "apps" : [
+        "Canvas",
+        "Docs"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
+    },
+    {
+      "app" : "Canvas",
+      "kind" : "activateApp"
+    },
+    {
+      "kind" : "beat",
+      "ms" : 1850
     }
   ],
   "steps" : [
@@ -23,18 +55,11 @@
     },
     {
       "kind" : "caption",
-      "text" : "関連するアプリをスタックグループにすると、1つのタイルを共有できます。"
+      "text" : "ウインドウは3つ。画面は2分割にしたい？"
     },
     {
       "kind" : "beat",
-      "ms" : 2000
-    },
-    {
-      "kind" : "closeSettings"
-    },
-    {
-      "kind" : "caption",
-      "text" : "ワークスペースを開くと、Canvas の横に Reference のスタックタイルが並びます。"
+      "ms" : 400
     },
     {
       "chord" : "ctrl + alt + shift - 7",
@@ -53,6 +78,10 @@
       "kind" : "waitWindows"
     },
     {
+      "kind" : "caption",
+      "text" : "エディタとメモでタイルを1つ共有します。"
+    },
+    {
       "kind" : "beat",
       "ms" : 1400
     },
@@ -66,7 +95,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "ウインドウ切り替えを長押しすると、スタックグループが色付きで見えます。"
+      "text" : "長押しすると、同じグループが同じ色で表示されます。"
     },
     {
       "gapMs" : 850,
@@ -84,7 +113,7 @@
     },
     {
       "kind" : "caption",
-      "text" : "画面をさらに分割せず、同じタイルの位置でスタック内のウインドウを切り替えます。"
+      "text" : "短く押すたびに切り替わります。ポスターはそのままです。"
     },
     {
       "chord" : "alt - tab",
@@ -103,6 +132,6 @@
       "ms" : 1800
     }
   ],
-  "summary" : "関連するアプリをまとめて同じタイルを共有し、画面を狭めずにその場で切り替えます。",
-  "title" : "スタックグループでタイルを共有"
+  "summary" : "ポスターを表示したまま、スタックグループにまとめた原稿とメモを同じ場所で切り替えます。",
+  "title" : "1つのタイルを共有する"
 }

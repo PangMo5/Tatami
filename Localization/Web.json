@@ -6,48 +6,6 @@
     "zh-Hans": "为什么选择 Tatami？",
     "zh-Hant": "為什麼選擇 Tatami？"
   },
-  "33d2bf2874c85c39": {
-    "en": "Keep the work together.",
-    "ko": "작업에 필요한 창을 한곳에 모아요.",
-    "ja": "作業に必要なウインドウを、ひとまとめに。",
-    "zh-Hans": "把工作所需的窗口放在一起。",
-    "zh-Hant": "把工作所需的視窗放在一起。"
-  },
-  "35172d01d2428226": {
-    "en": "When a task spans several apps, finding and arranging its windows becomes work of its own. Tatami keeps those apps and their layout together in a workspace you can return to.",
-    "ko": "여러 앱으로 작업하다 보면 필요한 창을 찾고 다시 배치하는 데도 시간이 들어요. Tatami는 앱과 배치를 작업 공간에 함께 담아, 다시 돌아왔을 때 바로 이어서 작업할 수 있게 해요.",
-    "ja": "複数のアプリを使う作業では、必要なウインドウを探して並べ直す手間がかかります。Tatami はアプリと配置をワークスペースにまとめ、戻ったときに作業を続けられるようにします。",
-    "zh-Hans": "一项工作用到多个应用时，寻找和重新排列窗口也会占用时间。Tatami 将应用和布局一起保存在工作区中，方便你回来继续工作。",
-    "zh-Hant": "一項工作用到多個 App 時，尋找和重新排列視窗也會花費時間。Tatami 將 App 和配置一起保留在工作空間中，讓你回來就能繼續工作。"
-  },
-  "75a6424a99225163": {
-    "en": "Return to a task, ready to work.",
-    "ko": "돌아오면 바로 이어서 작업해요.",
-    "ja": "戻ったら、そのまま作業を再開。",
-    "zh-Hans": "回到任务，接着工作。",
-    "zh-Hant": "回到工作，接著繼續。"
-  },
-  "2b13c297dc24694e": {
-    "en": "Keep related work within reach.",
-    "ko": "관련 작업을 곁에 두세요.",
-    "ja": "関連する作業を、すぐ隣に。",
-    "zh-Hans": "让相关工作就在手边。",
-    "zh-Hant": "讓相關工作就在手邊。"
-  },
-  "a599b8e6144c10eb": {
-    "en": "Shape the setup around you.",
-    "ko": "내 방식에 맞게 확장해요.",
-    "ja": "自分の使い方に合わせて。",
-    "zh-Hans": "按你的习惯设置。",
-    "zh-Hant": "依你的習慣設定。"
-  },
-  "dbb704c36a11576f": {
-    "en": "Configure workspaces and shortcuts in native settings. Go further with display-aware profiles, TOML, the CLI, and hooks. Each gives you another way to control the same workspaces.",
-    "ko": "앱의 설정 화면에서 작업 공간과 단축키를 구성하세요. 디스플레이에 맞춘 프로필, TOML, 명령줄 도구, 훅으로 더 세밀하게 다룰 수도 있어요. 모두 같은 작업 공간을 제어하는 방법이에요.",
-    "ja": "macOS ネイティブの設定画面で、ワークスペースとショートカットを設定できます。ディスプレイに応じたプロファイル、TOML、CLI、フックを使えば、同じワークスペースをさらに細かく制御できます。",
-    "zh-Hans": "在原生设置界面中配置工作区和快捷键。还可以通过适应显示器的配置方案、TOML、CLI 和钩子进一步调整。它们都是控制同一组工作区的不同方式。",
-    "zh-Hant": "在原生設定介面中設定工作空間和快速鍵。也能透過配合顯示器的設定組合、TOML、CLI 和掛鉤進一步調整。它們都是控制同一組工作空間的不同方式。"
-  },
   "b0e384f35f3da315": {
     "en": "Why I built Tatami",
     "ko": "Tatami를 만든 이유",
@@ -61,13 +19,6 @@
     "ja": "ワークスペース",
     "zh-Hans": "工作区",
     "zh-Hant": "工作空間"
-  },
-  "535e52e4a2616ebe": {
-    "en": "Profiles",
-    "ko": "프로필",
-    "ja": "プロファイル",
-    "zh-Hans": "配置方案",
-    "zh-Hant": "設定組合"
   },
   "2edfb168b38b6272": {
     "en": "Borrow",
@@ -83,16 +34,9 @@
     "zh-Hans": "平铺",
     "zh-Hant": "並排"
   },
-  "25b01bd53e3c5f26": {
-    "en": "Always on Top",
-    "ko": "항상 위",
-    "ja": "常に手前",
-    "zh-Hans": "置顶",
-    "zh-Hant": "置頂"
-  },
   "b50c780ec8f2aa52": {
     "en": "Guided Setup",
-    "ko": "가이드 설정",
+    "ko": "설정 안내",
     "ja": "ガイド設定",
     "zh-Hans": "引导设置",
     "zh-Hant": "引導設定"
@@ -111,40 +55,12 @@
     "zh-Hans": "__VERSION__",
     "zh-Hant": "__VERSION__"
   },
-  "10c78a38a2006860": {
-    "en": "Make room for the whole workflow.",
-    "ko": "모든 작업에 알맞은 자리를 만들어요.",
-    "ja": "仕事の流れに、必要な場所を。",
-    "zh-Hans": "为整个工作流程腾出空间。",
-    "zh-Hant": "為整個工作流程騰出空間。"
-  },
   "71bf90935fc231d2": {
     "en": "Reference",
     "ko": "참고 자료",
     "ja": "参考資料",
     "zh-Hans": "参考资料",
     "zh-Hant": "參考資料"
-  },
-  "6de82c482cedab95": {
-    "en": "Command Line",
-    "ko": "명령줄",
-    "ja": "コマンドライン",
-    "zh-Hans": "命令行",
-    "zh-Hant": "命令列"
-  },
-  "c50ca3efacdd8990": {
-    "en": "Tatami: macOS workspace manager with BSP window tiling",
-    "ko": "Tatami: BSP 타일링을 갖춘 macOS 작업 공간 관리자",
-    "ja": "Tatami：BSP タイル表示を備えた macOS 用ワークスペースマネージャ",
-    "zh-Hans": "Tatami：支持 BSP 窗口平铺的 macOS 工作区管理器",
-    "zh-Hant": "Tatami：支援 BSP 視窗並排的 macOS 工作空間管理工具"
-  },
-  "6185894424b71dd4": {
-    "en": "Tatami is a native macOS workspace manager with BSP window tiling. Group apps into virtual workspaces, switch instantly, and restore each layout automatically.",
-    "ko": "Tatami는 BSP 창 타일링을 갖춘 macOS 작업 공간 관리자예요. 앱을 작업별로 모으고, 빠르게 전환하고, 쓰던 배치를 자동으로 복원해요.",
-    "ja": "Tatami は BSP タイル表示を備えた macOS 用ワークスペースマネージャです。アプリを作業ごとにまとめ、すぐに切り替え、配置も自動で復元します。",
-    "zh-Hans": "Tatami 是支持 BSP 窗口平铺的原生 macOS 工作区管理器。按任务组织应用，快速切换，并自动恢复各自的布局。",
-    "zh-Hant": "Tatami 是支援 BSP 視窗並排的原生 macOS 工作空間管理工具。依工作整理 App，快速切換，並自動還原各自的排列。"
   },
   "dfc1e6d16ba5e2e5": {
     "en": "Toggle navigation",
@@ -162,7 +78,7 @@
   },
   "b332c3492d5eb10a": {
     "en": "Configuration",
-    "ko": "설정 안내",
+    "ko": "설정 가이드",
     "ja": "設定ガイド",
     "zh-Hans": "配置指南",
     "zh-Hant": "設定指南"
@@ -174,20 +90,6 @@
     "zh-Hans": "版本发布",
     "zh-Hant": "版本發布"
   },
-  "1ba07bcac12f39fc": {
-    "en": "Tatami app icon",
-    "ko": "Tatami 앱 아이콘",
-    "ja": "Tatami のアプリアイコン",
-    "zh-Hans": "Tatami 应用图标",
-    "zh-Hant": "Tatami App 圖像"
-  },
-  "57363a4fddb9d784": {
-    "en": "A macOS workspace manager,{0}with BSP window tiling.",
-    "ko": "작업 공간을 관리하고,{0}BSP로 창을 정리하는 macOS 앱이에요.",
-    "ja": "macOS のワークスペースを管理。{0}BSP でウインドウも整えます。",
-    "zh-Hans": "macOS 工作区管理器，{0}用 BSP 自动平铺窗口。",
-    "zh-Hant": "macOS 工作空間管理工具，{0}用 BSP 自動並排視窗。"
-  },
   "5910c059eabab457": {
     "en": "Download for macOS",
     "ko": "macOS용 다운로드",
@@ -195,516 +97,12 @@
     "zh-Hans": "下载 macOS 版",
     "zh-Hant": "下載 macOS 版"
   },
-  "908bcf850f90b6ba": {
-    "en": "View on GitHub ›",
-    "ko": "GitHub에서 보기 ›",
-    "ja": "GitHub で見る ›",
-    "zh-Hans": "在 GitHub 上查看 ›",
-    "zh-Hant": "在 GitHub 上查看 ›"
-  },
   "8d525e5f158b9afe": {
     "en": "Copied",
     "ko": "복사했어요",
     "ja": "コピーしました",
     "zh-Hans": "已复制",
     "zh-Hant": "已拷貝"
-  },
-  "7af785b85cf4730e": {
-    "en": "Select and copy the command",
-    "ko": "명령을 선택해서 복사해주세요",
-    "ja": "コマンドを選択してコピーしてください",
-    "zh-Hans": "请选择并复制命令",
-    "zh-Hant": "請選取並拷貝指令"
-  },
-  "d14ebe3837d29550": {
-    "en": "Version {0} · Requires macOS 14 · Free & open source",
-    "ko": "버전 {0} · macOS 14 이상 · 무료 오픈 소스",
-    "ja": "バージョン {0} · macOS 14 以降 · 無料のオープンソース",
-    "zh-Hans": "版本 {0} · 需要 macOS 14 或更新版本 · 免费开源",
-    "zh-Hant": "版本 {0} · 需要 macOS 14 或更新版本 · 免費開源"
-  },
-  "5eda2c99f4cf14a8": {
-    "en": "Available in English, 한국어, 日本語, 简体中文, and 繁體中文.",
-    "ko": "영어, 한국어, 일본어, 중국어 간체와 대만 번체를 지원해요.",
-    "ja": "英語、韓国語、日本語、中国語の簡体字・繁体字（台湾）に対応しています。",
-    "zh-Hans": "支持英语、韩语、日语、简体中文和繁体中文（台湾）。",
-    "zh-Hant": "支援英文、韓文、日文、簡體中文與繁體中文（台灣）。"
-  },
-  "26ceae0deed7525b": {
-    "en": "See it in action",
-    "ko": "실제 사용 모습",
-    "ja": "実際の使い方",
-    "zh-Hans": "看看实际操作",
-    "zh-Hant": "看看實際操作"
-  },
-  "ed6b6d0a3725de24": {
-    "en": "Design, write, review, borrow, and automate. Follow one piece of work through a setup that changes with you.",
-    "ko": "디자인하고, 쓰고, 검토하고, 빌려오고, 자동화해요. 작업에 맞춰 바뀌는 환경에서 하나의 일을 끝까지 이어가보세요.",
-    "ja": "デザイン、執筆、レビュー、借りる操作、自動化。仕事に合わせて変わる環境で、一つの作業を最後まで進めます。",
-    "zh-Hans": "设计、写作、评审、借用与自动化。跟随一项工作，看看环境如何随任务改变。",
-    "zh-Hant": "設計、撰寫、審閱、借用與自動化。跟著一項工作，看看環境如何隨任務改變。"
-  },
-  "d66808b110e020b7": {
-    "en": "Tatami overview: design, write, review, borrow, automate, and adapt to a second display",
-    "ko": "Tatami 종합 데모: 디자인, 글쓰기, 검토, 빌려오기, 자동화, 두 번째 화면 연결",
-    "ja": "Tatami の紹介：デザイン、執筆、レビュー、借りる操作、自動化、2 台目の画面への対応",
-    "zh-Hans": "Tatami 概览：设计、写作、评审、借用、自动化，以及连接第二个显示器",
-    "zh-Hant": "Tatami 概覽：設計、撰寫、審閱、借用、自動化，以及連接第二部顯示器"
-  },
-  "97d314a0d1916231": {
-    "en": "Real Tatami window management, with demo apps and sample content. Shortcuts shown are the demo’s configured bindings.",
-    "ko": "실제 Tatami로 창을 관리해요. 앱과 콘텐츠는 데모용이며, 표시한 단축키는 이 데모에서 설정한 키예요.",
-    "ja": "実際の Tatami でウインドウを管理しています。アプリと内容はデモ用で、表示するキーはこのデモの設定です。",
-    "zh-Hans": "窗口由实际的 Tatami 管理，应用和内容为演示素材。画面中的快捷键采用本次演示的配置。",
-    "zh-Hant": "視窗由實際的 Tatami 管理，App 和內容為示範素材。畫面中的快速鍵採用本次示範的設定。"
-  },
-  "b3352d1dfbbe4502": {
-    "en": "Virtual workspaces",
-    "ko": "가상 작업 공간",
-    "ja": "仮想ワークスペース",
-    "zh-Hans": "虚拟工作区",
-    "zh-Hant": "虛擬工作空間"
-  },
-  "c7d15ac3e85325bf": {
-    "en": "A space for every task.",
-    "ko": "작업마다 알맞은 공간을 만들어요.",
-    "ja": "作業ごとに、使いやすい場所を。",
-    "zh-Hans": "每项任务，都有合适的空间。",
-    "zh-Hant": "每項工作，都有合適的空間。"
-  },
-  "519c37c6d50375c9": {
-    "en": "Group your apps into workspaces and jump between them in a keystroke. Each one brings exactly the windows you assigned it, on the display you want.",
-    "ko": "필요한 앱을 작업 공간에 모으고 단축키로 오가세요. 배정한 창이 원하는 화면에 함께 나타나요.",
-    "ja": "必要なアプリをワークスペースにまとめ、キー一つで切り替えます。割り当てたウインドウが、使いたい画面にそろいます。",
-    "zh-Hans": "把应用按任务分组，用一个快捷键切换。每个工作区都会在指定显示器上显示你分配的窗口。",
-    "zh-Hant": "依工作將 App 分組，用一個快速鍵切換。每個工作空間都會在指定顯示器上顯示你指派的視窗。"
-  },
-  "154785dfe762aab9": {
-    "en": "Switch your way",
-    "ko": "편한 방식으로 전환",
-    "ja": "使いやすい方法で切り替える",
-    "zh-Hans": "按习惯切换",
-    "zh-Hant": "依習慣切換"
-  },
-  "0b47c14cbd3b33f3": {
-    "en": "Use hotkeys or bind every three- and four-finger swipe direction to a shortcut action. Recent navigation can stay on one display or follow a global history.",
-    "ko": "단축키를 쓰거나 세 손가락·네 손가락 쓸기에 동작을 연결하세요. 최근 작업 공간은 한 화면 안에서만 찾거나 모든 화면을 함께 탐색할 수 있어요.",
-    "ja": "ショートカットや 3 本指・4 本指のスワイプに操作を割り当てられます。直前の作業への移動は、一つの画面内でも全画面共通でも使えます。",
-    "zh-Hans": "使用快捷键，或为三指、四指滑动的各个方向绑定操作。最近工作区可以只在当前显示器内查找，也可以共享所有显示器的历史。",
-    "zh-Hant": "使用快速鍵，或為三指、四指滑動的各個方向綁定操作。最近的工作空間可以只在目前顯示器內尋找，也可以共用所有顯示器的記錄。"
-  },
-  "a92ae51acb65bada": {
-    "en": "Per-display workspaces",
-    "ko": "화면별 작업 공간",
-    "ja": "画面ごとのワークスペース",
-    "zh-Hans": "每个显示器的工作区",
-    "zh-Hant": "每部顯示器的工作空間"
-  },
-  "5642a56e89203746": {
-    "en": "Pin a workspace to a monitor or let a dynamic workspace follow the pointer. Link an ordered set into a workspace chain to place available companions across connected displays while focus stays with the workspace you chose.",
-    "ko": "작업 공간을 특정 화면에 고정하거나 포인터가 있는 화면에 열 수 있어요. 여러 작업 공간을 체인으로 묶으면 연결된 화면에 함께 배치되고, 포커스는 선택한 작업에 남아요.",
-    "ja": "ワークスペースを画面に固定したり、ポインタのある画面に開いたりできます。チェーンにまとめると複数画面へ一緒に配置され、選んだ作業にフォーカスが残ります。",
-    "zh-Hans": "把工作区固定到显示器，或让动态工作区跟随指针。按顺序组成工作区链，在已连接的显示器上一起放置，同时保留所选工作区的焦点。",
-    "zh-Hant": "把工作空間固定到顯示器，或讓動態工作空間跟隨游標。依序組成工作空間鏈，在已連接的顯示器上一起放置，同時保留所選工作空間的焦點。"
-  },
-  "d8e54fce2e176849": {
-    "en": "Auto-open & shared apps",
-    "ko": "자동 열기와 공용 앱",
-    "ja": "自動で開く・共有アプリ",
-    "zh-Hans": "自动打开与共享应用",
-    "zh-Hant": "自動開啟與共用 App"
-  },
-  "190397df17135f42": {
-    "en": "Assigned apps launch when their workspace activates and reopen on re-entry. Shared apps join every workspace.",
-    "ko": "작업 공간에 들어가면 배정한 앱이 열려요. 닫았던 창도 다시 들어가면 열어줘요. 공용 앱은 모든 작업 공간에 함께해요.",
-    "ja": "ワークスペースを開くと、割り当てたアプリが起動します。閉じたウインドウも入り直すと開きます。共有アプリはどの作業でも使えます。",
-    "zh-Hans": "进入工作区时自动启动分配的应用，重新进入时打开之前关闭的窗口。共享应用会加入每个工作区。",
-    "zh-Hant": "進入工作空間時自動啟動指派的 App，重新進入時開啟先前關閉的視窗。共用 App 會加入每個工作空間。"
-  },
-  "a4c6160636e46dd7": {
-    "en": "Switch your whole setup at once.",
-    "ko": "작업 환경 전체를 한 번에 바꿔요.",
-    "ja": "作業環境を、まとめて切り替えます。",
-    "zh-Hans": "一次切换整个工作环境。",
-    "zh-Hant": "一次切換整個工作環境。"
-  },
-  "5b3da0f65315778e": {
-    "en": "Group workspaces into profiles, such as one for the laptop and one for the desk, then switch the entire set with a keystroke. Every display re-tiles for the new profile.",
-    "ko": "노트북용, 책상용처럼 작업 공간을 프로필로 묶어보세요. 단축키 하나로 전체 구성이 바뀌고 각 화면의 창도 다시 정리돼요.",
-    "ja": "ノートブック用、デスク用など、ワークスペースをプロファイルにまとめられます。キー一つで構成を切り替え、各画面のウインドウも整えます。",
-    "zh-Hans": "把工作区组成配置方案，例如笔记本用一套、办公桌用一套。一个快捷键即可切换，各显示器也会重新平铺窗口。",
-    "zh-Hant": "把工作空間組成設定組合，例如筆電用一套、辦公桌用一套。一個快速鍵即可切換，各顯示器也會重新並排視窗。"
-  },
-  "1eb74491ffca66c9": {
-    "en": "A setup for every situation",
-    "ko": "상황마다 다른 구성",
-    "ja": "場面に合った構成",
-    "zh-Hans": "适合不同场景的配置",
-    "zh-Hant": "適合不同情境的設定"
-  },
-  "ca7c27cc2fb9d22f": {
-    "en": "Each profile has its own workspaces, app assignments, and shortcuts. Switch by hotkey or from the menu bar, then return to the setup that fits your connected displays after relaunch.",
-    "ko": "프로필마다 작업 공간, 앱 배정, 단축키를 따로 저장해요. 단축키나 메뉴 막대에서 전환하고, 다시 실행해도 연결된 화면에 맞는 구성으로 돌아올 수 있어요.",
-    "ja": "プロファイルごとにワークスペース、アプリ、ショートカットを保存します。キーやメニューバーで切り替え、再起動後も接続中の画面に合う構成に戻れます。",
-    "zh-Hans": "每个配置方案分别保存工作区、应用分配和快捷键。通过快捷键或菜单栏切换，重新启动后也能恢复适合已连接显示器的配置。",
-    "zh-Hant": "每個設定組合分別儲存工作空間、App 指派與快速鍵。透過快速鍵或選單列切換，重新啟動後也能還原適合已連接顯示器的設定。"
-  },
-  "cd65b647f23aa922": {
-    "en": "Auto-switch by display",
-    "ko": "화면에 맞춰 자동 전환",
-    "ja": "画面に合わせて自動で切り替える",
-    "zh-Hans": "按显示器自动切换",
-    "zh-Hant": "依顯示器自動切換"
-  },
-  "e79b52920242502b": {
-    "en": "Activate a profile automatically by monitor count or by specific displays being connected or unplugged. Overlapping rules get flagged.",
-    "ko": "화면 수나 특정 화면의 연결 여부에 따라 프로필을 자동으로 켜요. 조건이 겹치면 미리 알려줘요.",
-    "ja": "画面の数や、特定の画面の接続・取り外しに合わせて切り替えます。条件が重なる場合はお知らせします。",
-    "zh-Hans": "根据显示器数量，或指定显示器的连接、断开状态自动激活配置方案。规则重叠时会提示。",
-    "zh-Hant": "根據顯示器數量，或指定顯示器的連接、中斷狀態自動啟用設定組合。規則重疊時會提示。"
-  },
-  "9cd7cce80c60ab65": {
-    "en": "Start from an existing setup",
-    "ko": "기존 구성에서 시작",
-    "ja": "今ある構成から始める",
-    "zh-Hans": "从现有配置开始",
-    "zh-Hant": "從現有設定開始"
-  },
-  "ec935612f34bb623": {
-    "en": "Copy selected workspaces and settings from another profile, or duplicate one as a starting point. Review what will be brought over before applying.",
-    "ko": "다른 프로필에서 필요한 작업 공간과 설정을 골라 복사하거나 프로필을 복제하세요. 적용하기 전에 가져올 내용을 확인할 수 있어요.",
-    "ja": "ほかのプロファイルから必要な作業や設定をコピーしたり、複製したりできます。適用前に、取り込む内容を確認できます。",
-    "zh-Hans": "从其他配置方案选择工作区和设置进行复制，或直接复制整个方案作为起点。应用前可以检查导入内容。",
-    "zh-Hant": "從其他設定組合選擇工作空間與設定進行拷貝，或直接複製整個組合作為起點。套用前可以檢查帶入的內容。"
-  },
-  "c99b73d04cb51614": {
-    "en": "Workspace composition",
-    "ko": "작업 공간 함께 쓰기",
-    "ja": "ワークスペースを組み合わせる",
-    "zh-Hans": "组合工作区",
-    "zh-Hant": "組合工作空間"
-  },
-  "5d424c01edb64a77": {
-    "en": "Two workspaces, side by side.",
-    "ko": "두 작업 공간을 나란히 써요.",
-    "ja": "二つのワークスペースを、並べて使う。",
-    "zh-Hans": "两个工作区，并排使用。",
-    "zh-Hant": "兩個工作空間，並排使用。"
-  },
-  "22ad22a2bf4eda9b": {
-    "en": "Need one workspace's window while you work in another? Borrow it beside the current one, docked to a screen edge, with each block keeping its own layout.",
-    "ko": "다른 작업 공간의 창이 필요할 땐 옆으로 빌려오세요. 화면 가장자리에 나란히 놓고, 각 공간의 배치는 따로 유지해요.",
-    "ja": "別の作業にあるウインドウが必要なら、横に借りてきましょう。画面の端に並べても、それぞれの配置は保たれます。",
-    "zh-Hans": "需要另一个工作区的窗口时，就把它借到当前工作区旁边。靠屏幕边缘放置，各自保留独立布局。",
-    "zh-Hant": "需要另一個工作空間的視窗時，就把它借到目前工作空間旁邊。靠螢幕邊緣放置，各自保留獨立排列。"
-  },
-  "80c842aa3c4e021d": {
-    "en": "Docked & tiled",
-    "ko": "나란히 두고 따로 정리",
-    "ja": "並べても、それぞれに整える",
-    "zh-Hans": "并排放置，独立平铺",
-    "zh-Hant": "並排放置，獨立整理"
-  },
-  "6011a24088fa6ca9": {
-    "en": "Pull a workspace to the top, bottom, left, or right. The two blocks tile beside each other with separate BSP layouts, and windows stay on their own side.",
-    "ko": "위·아래·왼쪽·오른쪽으로 작업 공간을 가져올 수 있어요. 두 영역은 각자 BSP 배치를 쓰고, 창은 자기 영역 안에 머물러요.",
-    "ja": "上下左右にワークスペースを呼び出せます。二つの領域は別々に BSP 配置され、ウインドウは自分の領域内に収まります。",
-    "zh-Hans": "把工作区放到上、下、左或右侧。两个区域各自使用 BSP 布局，窗口留在所属区域内。",
-    "zh-Hant": "把工作空間放到上、下、左或右側。兩個區域各自使用 BSP 排列，視窗留在所屬區域內。"
-  },
-  "d7cbdfcc23057375": {
-    "en": "Changes stay in sync",
-    "ko": "작업 내용은 그대로 유지",
-    "ja": "変更はそのまま残る",
-    "zh-Hans": "更改持续保留",
-    "zh-Hant": "變更持續保留"
-  },
-  "5cae9467f28b840c": {
-    "en": "The borrowed block {0}is{1} the real workspace, so changes stay with it. Directional focus and MFF cross the seam, while host and borrowed tiled windows share one switching order. Activate it to switch over fully, or borrow it again to return it.",
-    "ko": "빌려온 영역은 {0}실제 작업 공간{1}이에요. 작업한 내용도 그대로 남아요. 방향키 포커스와 포인터 이동은 경계를 넘나들고, 두 영역의 창을 함께 전환할 수 있어요. 해당 공간을 활성화하면 완전히 전환하고, 다시 빌려오면 돌려보내요.",
-    "ja": "借りた領域は{0}実際のワークスペース{1}なので、変更も残ります。方向によるフォーカスと MFF は境界を越え、両側のタイルを一緒に切り替えられます。開くと完全に移動し、もう一度借りると返せます。",
-    "zh-Hans": "借来的区域就是{0}实际工作区{1}，更改会保留。方向焦点和鼠标跟随焦点可以跨越边界，两侧平铺窗口也共享切换顺序。激活它即可完整切换，再次借用即可归还。",
-    "zh-Hant": "借來的區域就是{0}實際工作空間{1}，變更會保留。方向焦點與游標跟隨焦點可以跨越邊界，兩側並排視窗也共用切換順序。啟用它即可完整切換，再次借用即可歸還。"
-  },
-  "694d89283fa5b499": {
-    "en": "A key and a direction",
-    "ko": "키 하나와 방향 선택",
-    "ja": "キーと方向で選ぶ",
-    "zh-Hans": "一个按键，一个方向",
-    "zh-Hant": "一個按鍵，一個方向"
-  },
-  "30f094fb6e9879d5": {
-    "en": "Hold the borrow modifier with a workspace's key, then press a direction ({0} {1} {2} {3} or arrows). You can also set a default edge and size. Scratchpad workspaces are borrow-only.",
-    "ko": "빌려오기 보조키와 작업 공간 키를 누른 뒤 방향({0} {1} {2} {3} 또는 화살표)을 골라요. 기본 방향과 크기를 정할 수도 있어요. 임시 공간은 빌려오기로만 열려요.",
-    "ja": "借りる修飾キーとワークスペースのキーを押して、方向（{0} {1} {2} {3} または矢印）を選びます。既定の位置と大きさも設定できます。一時スペースは借りる操作で開きます。",
-    "zh-Hans": "按住借用修饰键并按下工作区按键，再选择方向（{0} {1} {2} {3} 或方向键）。也可以设置默认方向和大小。暂存区只能通过借用打开。",
-    "zh-Hant": "按住借用輔助鍵並按下工作空間按鍵，再選擇方向（{0} {1} {2} {3} 或方向鍵）。也可以設定預設方向與大小。暫存區只能透過借用開啟。"
-  },
-  "a4a516b0860ab946": {
-    "en": "Window tiling",
-    "ko": "창 타일링",
-    "ja": "ウインドウのタイル表示",
-    "zh-Hans": "窗口平铺",
-    "zh-Hant": "視窗並排"
-  },
-  "496f5a4bfdecd013": {
-    "en": "Tiled automatically, controlled precisely.",
-    "ko": "자동으로 정리하고, 원하는 대로 조절해요.",
-    "ja": "自動で整えて、細かく調整できます。",
-    "zh-Hans": "自动整理，也能精细调整。",
-    "zh-Hant": "自動整理，也能細緻調整。"
-  },
-  "aadde0b6a3f79330": {
-    "en": "A binary-space-partitioning engine tiles each workspace's windows as you open them. It is fully native and needs no shell scripting.",
-    "ko": "창을 열면 BSP 엔진이 각 작업 공간 안에서 창을 나눠 배치해요. macOS에 맞게 만들었고, 셸 스크립트 없이 사용할 수 있어요.",
-    "ja": "ウインドウを開くと、BSP エンジンが作業ごとにタイル表示します。macOS 向けのネイティブ実装で、シェルスクリプトは不要です。",
-    "zh-Hans": "打开窗口时，二叉空间分割引擎会在各工作区内自动平铺。采用原生实现，无需编写 shell 脚本。",
-    "zh-Hant": "開啟視窗時，二元空間分割引擎會在各工作空間內自動並排。採用原生實作，不必撰寫 shell 指令稿。"
-  },
-  "35acb2db3571b0de": {
-    "en": "Automatic BSP",
-    "ko": "BSP 자동 배치",
-    "ja": "BSP による自動配置",
-    "zh-Hans": "BSP 自动布局",
-    "zh-Hant": "BSP 自動排列"
-  },
-  "f2cefce3a6fed4c2": {
-    "en": "Control it from the keyboard",
-    "ko": "키보드로 세밀하게 조절",
-    "ja": "キーボードで細かく操作",
-    "zh-Hans": "用键盘精细控制",
-    "zh-Hant": "用鍵盤細緻控制"
-  },
-  "cf6399266cc4921a": {
-    "en": "Move focus with {0} {1} {2} {3}, swap windows with the arrow keys, and grow or shrink the focused split with {4} and {5}. Hold the window-switch shortcut for a compact, state-aware switcher scoped to the display under the pointer.",
-    "ko": "{0} {1} {2} {3}으로 포커스를 옮기고, 화살표로 창을 교체하고, {4}와 {5}로 영역을 늘이거나 줄여요. 창 전환 단축키를 길게 누르면 포인터가 있는 화면의 창과 상태를 한눈에 볼 수 있어요.",
-    "ja": "{0} {1} {2} {3} でフォーカスを移し、矢印で入れ替え、{4} と {5} で領域を広げたり縮めたりします。切り替えキーを長押しすると、ポインタのある画面のウインドウと状態を一覧できます。",
-    "zh-Hans": "用 {0} {1} {2} {3} 移动焦点，方向键交换窗口，{4} 和 {5} 调整分割区域大小。按住窗口切换快捷键，即可查看指针所在显示器上的窗口及其状态。",
-    "zh-Hant": "用 {0} {1} {2} {3} 移動焦點，方向鍵交換視窗，{4} 和 {5} 調整分割區域大小。按住視窗切換快速鍵，即可查看游標所在顯示器上的視窗及其狀態。"
-  },
-  "cf8a11afa7754d63": {
-    "en": "Drag to rearrange",
-    "ko": "드래그해서 배치",
-    "ja": "ドラッグして並べる",
-    "zh-Hans": "拖移调整布局",
-    "zh-Hant": "拖移調整排列"
-  },
-  "0e891c9144b5d204": {
-    "en": "Preview swaps and insertions as you drag. Resize a tile by hand and Tatami remembers the proportions. Balance evens out rows and columns while keeping your splits. Reset Layout rebuilds the splits in tile order.",
-    "ko": "창을 드래그하면 바뀔 위치를 미리 볼 수 있어요. 타일 크기를 직접 조절하면 Tatami가 비율을 기억해요. 분할 구조를 유지하면서 크기만 맞추려면 배치 균등을, 타일 순서대로 공간을 다시 나누려면 배치 초기화를 선택하세요.",
-    "ja": "ドラッグすると入れ替えや挿入の結果をプレビューできます。手動で調整したタイルの比率は Tatami が記憶します。分割を保ったまま行や列をそろえるには「均等化」、タイル順で分割し直すには「レイアウトをリセット」を選びます。",
-    "zh-Hans": "拖动时可预览交换或插入的位置。手动调整大小后，Tatami 会记住比例。选择“均衡”可保留分割结构，均分行高和列宽。选择“重置布局”可按当前平铺顺序重新分割空间。",
-    "zh-Hant": "拖移時可預覽互換或插入的位置。手動調整大小後，Tatami 會記住比例。選擇「平衡」可保留分割結構，平均分配列高與欄寬。選擇「重設佈局」可依目前的並排順序重新分割空間。"
-  },
-  "028cb0b0e39fac2a": {
-    "en": "Keep important windows above the layout.",
-    "ko": "중요한 창은 항상 위에 두세요.",
-    "ja": "大切なウインドウは、いつも手前に。",
-    "zh-Hans": "重要窗口，始终可见。",
-    "zh-Hant": "重要視窗，隨時可見。"
-  },
-  "25d06ccdf3684bbf": {
-    "en": "Some windows should remain visible, including a video call, a simulator, or a music player. Choose Always on Top and Tatami keeps them above the layout.",
-    "ko": "영상 통화, 시뮬레이터, 음악 재생 창처럼 계속 보고 싶은 창이 있나요? 항상 위를 선택하면 다른 창 위에서 볼 수 있어요.",
-    "ja": "ビデオ通話、シミュレータ、音楽プレイヤーなど、見続けたいウインドウは「常に手前」で表示できます。",
-    "zh-Hans": "视频通话、模拟器或音乐播放器，有些窗口需要一直可见。选择置顶，Tatami 就会让它保持在其他窗口上方。",
-    "zh-Hant": "視訊通話、模擬器或音樂播放器，有些視窗需要一直可見。選擇置頂，Tatami 就會讓它保持在其他視窗上方。"
-  },
-  "6f2d06ebaf8a483d": {
-    "en": "Per-workspace or shared",
-    "ko": "한 작업 공간에서도, 모든 공간에서도",
-    "ja": "一つの作業でも、すべての作業でも",
-    "zh-Hans": "当前工作区或全部共享",
-    "zh-Hant": "目前工作空間或全部共用"
-  },
-  "de398c3c9889db47": {
-    "en": "Keep an app on top in one workspace or add it to Shared Apps to keep it on top everywhere. Use one setting in the app or one shortcut anywhere.",
-    "ko": "한 작업 공간에서만 앱을 항상 위에 두거나 공용 앱에 추가해 어디서나 볼 수 있어요. 설정 하나나 단축키로 바꿀 수 있어요.",
-    "ja": "一つのワークスペースだけで手前に置いたり、共有アプリにしてどこでも表示したりできます。設定やショートカットで切り替えられます。",
-    "zh-Hans": "只在一个工作区置顶应用，或把它加入共享应用，在所有工作区置顶。通过设置或快捷键即可切换。",
-    "zh-Hant": "只在一個工作空間置頂 App，或把它加入共用 App，在所有工作空間置頂。透過設定或快速鍵即可切換。"
-  },
-  "a024f0c4188be2c9": {
-    "en": "The real window, on demand",
-    "ko": "조작할 땐 실제 창으로",
-    "ja": "操作するときは実際のウインドウへ",
-    "zh-Hans": "需要操作时，使用实际窗口",
-    "zh-Hant": "需要操作時，使用實際視窗"
-  },
-  "675a5c1cf3cb4fb1": {
-    "en": "Reach for an always-on-top window and Tatami hands you the actual window. Type, drag, and resize as usual. Focused windows stack by recency.",
-    "ko": "항상 위에 둔 창을 조작하면 실제 창으로 이어져요. 평소처럼 입력하고, 옮기고, 크기를 바꿀 수 있어요. 최근 포커스한 창부터 위에 놓여요.",
-    "ja": "手前のウインドウに触れると、実際のウインドウに切り替わります。入力、ドラッグ、サイズ変更はいつもどおり。最近選んだ順に重なります。",
-    "zh-Hans": "操作置顶窗口时，Tatami 会交给你实际窗口。照常输入、拖移和调整大小，窗口按最近获得焦点的顺序堆叠。",
-    "zh-Hant": "操作置頂視窗時，Tatami 會交給你實際視窗。照常輸入、拖移與調整大小，視窗依最近取得焦點的順序堆疊。"
-  },
-  "bb32a1d2bc9dbc5c": {
-    "en": "System protection stays on",
-    "ko": "시스템 보호는 그대로",
-    "ja": "システムの保護はそのまま",
-    "zh-Hans": "保留系统保护",
-    "zh-Hant": "保留系統保護"
-  },
-  "b5dabf09652cba28": {
-    "en": "Tatami uses ScreenCaptureKit mirrors with Screen Recording permission instead of changing protected system settings. System Integrity Protection stays on.",
-    "ko": "보호된 시스템 설정을 바꾸지 않고, 화면 기록 권한으로 ScreenCaptureKit 미러를 사용해요. 시스템 무결성 보호는 켜둔 채로 쓸 수 있어요.",
-    "ja": "保護された設定を変えず、画面収録の許可を使って ScreenCaptureKit で表示します。システム整合性保護は有効なままで使えます。",
-    "zh-Hans": "Tatami 通过屏幕录制权限使用 ScreenCaptureKit 镜像，无需修改受保护的系统设置，系统完整性保护可以保持开启。",
-    "zh-Hant": "Tatami 透過螢幕錄製權限使用 ScreenCaptureKit 鏡像，不必修改受保護的系統設定，系統完整性保護可以維持開啟。"
-  },
-  "efae8d49def91967": {
-    "en": "Learn Tatami by using it.",
-    "ko": "Tatami를 직접 쓰면서 익혀요.",
-    "ja": "使いながら、Tatami を覚えよう。",
-    "zh-Hans": "实际操作，学会 Tatami。",
-    "zh-Hant": "實際操作，學會 Tatami。"
-  },
-  "99efff7151ab9c32": {
-    "en": "First launch turns this Mac's app metadata and displays into a draft, then teaches every major feature in order on a safe virtual display. Nothing moves and no configuration is written until you apply.",
-    "ko": "처음 실행하면 이 Mac의 앱 정보와 화면 구성으로 초안을 만들어요. 안전한 가상 화면에서 주요 기능을 순서대로 익히고, 적용하기 전까지 실제 창과 설정은 그대로 유지해요.",
-    "ja": "初回起動では、この Mac のアプリ情報と画面から下書きを作ります。安全な仮想画面で機能を順番に学び、適用するまで実際のウインドウや設定は変わりません。",
-    "zh-Hans": "首次启动时，根据这台 Mac 的应用信息和显示器生成草稿，再在安全的虚拟桌面中依次学习主要功能。应用前不会移动实际窗口或写入配置。",
-    "zh-Hant": "首次啟動時，依這部 Mac 的 App 資訊與顯示器產生草稿，再在安全的虛擬桌面中依序學習主要功能。套用前不會移動實際視窗或寫入設定。"
-  },
-  "3df59e4a41aa1971": {
-    "en": "Built around your setup",
-    "ko": "내 환경에서 시작",
-    "ja": "自分の環境から始める",
-    "zh-Hans": "从你的环境开始",
-    "zh-Hant": "從你的環境開始"
-  },
-  "e7cc4d4230488e97": {
-    "en": "Shape repeatable workspaces, assign the apps you already use, and carry those choices through switching, tiling, Borrow, window handling, focus, and window-switching lessons.",
-    "ko": "반복해서 쓰는 작업 공간을 만들고 익숙한 앱을 배정해보세요. 같은 구성을 이어서 쓰며 전환, 타일링, 빌려오기, 창 표시, 포커스와 창 전환을 배워요.",
-    "ja": "繰り返し使うワークスペースを作り、いつものアプリを割り当てます。その構成を使いながら、切り替え、タイル表示、借りる操作、表示方法、フォーカスを学べます。",
-    "zh-Hans": "按经常进行的任务组织工作区，分配熟悉的应用，再沿用这些选择学习切换、平铺、借用、窗口显示、焦点和窗口切换。",
-    "zh-Hant": "依經常進行的工作組織工作空間，指派熟悉的 App，再沿用這些選擇學習切換、並排、借用、視窗顯示、焦點與視窗切換。"
-  },
-  "ba8f4e2f6458113a": {
-    "en": "Practice on a virtual display",
-    "ko": "가상 화면에서 연습",
-    "ja": "仮想画面で練習",
-    "zh-Hans": "在虚拟桌面中练习",
-    "zh-Hant": "在虛擬桌面中練習"
-  },
-  "f0be7aef89d5c536": {
-    "en": "Use the real shortcuts and trackpad gestures you configured. Each later lesson keeps the earlier commands active, without touching your real windows.",
-    "ko": "설정한 실제 단축키와 트랙패드 제스처를 사용해요. 다음 단계에서도 앞서 배운 동작을 계속 쓸 수 있고, 실제 창은 움직이지 않아요.",
-    "ja": "設定したショートカットやトラックパッドのジェスチャを使えます。次のレッスンでも前の操作を使え、実際のウインドウには触れません。",
-    "zh-Hans": "使用已配置的实际快捷键和触控板手势。后续课程中，先前学过的操作仍然有效，不会影响实际窗口。",
-    "zh-Hant": "使用已設定的實際快速鍵與觸控式軌跡板手勢。後續課程中，先前學過的操作仍然有效，不會影響實際視窗。"
-  },
-  "e08c897c41b092bc": {
-    "en": "Bring your preferred AI",
-    "ko": "좋아하는 AI와 구성",
-    "ja": "好みの AI で構成を考える",
-    "zh-Hans": "使用喜欢的 AI 规划",
-    "zh-Hant": "使用喜歡的 AI 規劃"
-  },
-  "6532f6437087ec1e": {
-    "en": "Review a workspace proposal from ChatGPT, Claude, Gemini, another AI, or on-device Apple Intelligence on supported Macs. Tatami shares app metadata and display geometry, never screen contents.",
-    "ko": "ChatGPT, Claude, Gemini 등 원하는 AI가 제안한 작업 공간을 검토하세요. 지원하는 Mac에서는 기기의 Apple Intelligence도 쓸 수 있어요. 앱 정보와 화면 크기만 공유하고 화면 내용은 보내지 않아요.",
-    "ja": "ChatGPT、Claude、Gemini など、好みの AI の提案を確認できます。対応する Mac では Apple Intelligence も使えます。共有するのはアプリ情報と画面の形だけで、画面の内容は送りません。",
-    "zh-Hans": "检查 ChatGPT、Claude、Gemini 等 AI 提出的工作区建议；支持的 Mac 也可使用设备端 Apple Intelligence。只共享应用信息和显示器几何数据，不共享屏幕内容。",
-    "zh-Hant": "檢查 ChatGPT、Claude、Gemini 等 AI 提出的工作空間建議；支援的 Mac 也可使用裝置端 Apple Intelligence。只分享 App 資訊與顯示器幾何資料，不分享螢幕內容。"
-  },
-  "d9d820769716101b": {
-    "en": "For power users",
-    "ko": "더 깊이 활용하기",
-    "ja": "もっと使いこなす",
-    "zh-Hans": "进阶使用",
-    "zh-Hant": "進階使用"
-  },
-  "188cd3b0f37b4829": {
-    "en": "Make your routine a command.",
-    "ko": "반복하는 일을 명령 하나로 묶어요.",
-    "ja": "いつもの手順を、一つのコマンドに。",
-    "zh-Hans": "把日常步骤变成一个命令。",
-    "zh-Hant": "把日常步驟變成一個指令。"
-  },
-  "8f22403dd9c89492": {
-    "en": "Prepare a workspace with a script, connect another tool through hooks, or change your settings in a plain text file.",
-    "ko": "스크립트로 작업 공간을 준비하고, 훅으로 다른 도구를 연결하고, 텍스트 파일에서 설정을 바꿔보세요.",
-    "ja": "スクリプトで作業環境を用意し、フックでほかのツールにつなぎ、テキストファイルで設定を変えられます。",
-    "zh-Hans": "用脚本准备工作区，通过钩子连接其他工具，或直接编辑文本配置文件。",
-    "zh-Hant": "用指令稿準備工作空間，透過掛鉤連接其他工具，或直接編輯文字設定檔。"
-  },
-  "26f06c313ca674bb": {
-    "en": "Start with a command",
-    "ko": "명령으로 시작",
-    "ja": "コマンドで始める",
-    "zh-Hans": "从命令开始",
-    "zh-Hant": "從指令開始"
-  },
-  "04cfc284b2fd0d35": {
-    "en": "Activate workspaces, arrange windows, and inspect your setup from a script.",
-    "ko": "스크립트에서 작업 공간을 켜고, 창을 정리하고, 구성을 확인해요.",
-    "ja": "スクリプトからワークスペースを開き、ウインドウを整え、構成を確認できます。",
-    "zh-Hans": "从脚本激活工作区、排列窗口并检查配置。",
-    "zh-Hant": "從指令稿啟用工作空間、排列視窗並檢查設定。"
-  },
-  "de8a9db102e98dcb": {
-    "en": "Explore the CLI ›",
-    "ko": "CLI 살펴보기 ›",
-    "ja": "CLI を見る ›",
-    "zh-Hans": "了解 CLI ›",
-    "zh-Hant": "瞭解 CLI ›"
-  },
-  "f7970f23e75a0dd2": {
-    "en": "Connect your tools",
-    "ko": "도구 연결",
-    "ja": "ツールをつなぐ",
-    "zh-Hans": "连接工具",
-    "zh-Hant": "連接工具"
-  },
-  "f4aeb836cd27ebab": {
-    "en": "Let another tool react when your workspace changes or an action produces feedback.",
-    "ko": "작업 공간이 바뀌거나 화면 알림이 생기면 다른 도구도 반응하게 만들어요.",
-    "ja": "ワークスペースの切り替えや操作フィードバックに、ほかのツールを連動できます。",
-    "zh-Hans": "让其他工具响应工作区变化或操作反馈。",
-    "zh-Hant": "讓其他工具回應工作空間變化或操作回饋。"
-  },
-  "89b966fd241729d2": {
-    "en": "Explore hooks ›",
-    "ko": "훅 살펴보기 ›",
-    "ja": "フックを見る ›",
-    "zh-Hans": "了解钩子 ›",
-    "zh-Hant": "瞭解掛鉤 ›"
-  },
-  "4414ca652f1f99fe": {
-    "en": "Keep settings in a file",
-    "ko": "파일로 설정 관리",
-    "ja": "設定をファイルで管理",
-    "zh-Hans": "用文件管理配置",
-    "zh-Hant": "用檔案管理設定"
-  },
-  "d048c5552a5704a0": {
-    "en": "Edit plain TOML and see supported settings update without restarting Tatami.",
-    "ko": "TOML을 직접 수정하면 지원하는 설정이 Tatami를 다시 실행하지 않고 반영돼요.",
-    "ja": "TOML を編集すると、対応する設定は Tatami を再起動せずに反映されます。",
-    "zh-Hans": "直接编辑 TOML，支持的设置无需重启 Tatami 即可生效。",
-    "zh-Hant": "直接編輯 TOML，支援的設定不必重新啟動 Tatami 即可生效。"
-  },
-  "bd32f1575950135d": {
-    "en": "Read the configuration guide ›",
-    "ko": "설정 안내 읽기 ›",
-    "ja": "設定ガイドを読む ›",
-    "zh-Hans": "阅读配置指南 ›",
-    "zh-Hant": "閱讀設定指南 ›"
-  },
-  "c3c6a1379d19f5e3": {
-    "en": "Get Tatami.",
-    "ko": "Tatami를 시작해보세요.",
-    "ja": "Tatami を始めよう。",
-    "zh-Hans": "开始使用 Tatami。",
-    "zh-Hant": "開始使用 Tatami。"
-  },
-  "4ad772b135122cc0": {
-    "en": "Download the stable release or install it with Homebrew. To try Nightly previews, open Settings → General → Updates in Tatami.",
-    "ko": "안정 버전을 내려받거나 Homebrew로 설치하세요. 나이틀리를 써 보려면 Tatami의 설정 → 일반 → 업데이트에서 채널을 바꾸세요.",
-    "ja": "安定版をダウンロードするか、Homebrew でインストールできます。ナイトリー版を試すには、Tatami の「設定 → 一般 → アップデート」を開きます。",
-    "zh-Hans": "下载稳定版或通过 Homebrew 安装。要试用每夜版，请打开 Tatami 的“设置 → 通用 → 更新”。",
-    "zh-Hant": "下載穩定版或透過 Homebrew 安裝。若要試用每夜版，請開啟 Tatami 的「設定 → 一般 → 更新」。"
   },
   "bcd96ee792813746": {
     "en": "Release notes ›",
@@ -783,34 +181,6 @@
     "zh-Hans": "GitHub 上的所有版本",
     "zh-Hant": "GitHub 上的所有版本"
   },
-  "6c7e726fa5ac07e1": {
-    "en": "Stable releases, newest first. Release notes appear in their original language. See {0} for Nightly previews.",
-    "ko": "최신 안정 버전부터 릴리스 노트 원문을 보여줘요. 나이틀리는 {0}에서 확인하세요.",
-    "ja": "安定版のリリースノートを新しい順に原文で表示します。ナイトリー版は「{0}」で確認できます。",
-    "zh-Hans": "按从新到旧的顺序显示稳定版的原始版本说明。每夜版请查看{0}。",
-    "zh-Hant": "穩定版的版本說明依新到舊排列，並保留原文。每夜版請參閱{0}。"
-  },
-  "95104354cf021bb8": {
-    "en": "Could not load the changelog. Read the original releases on",
-    "ko": "변경 기록을 불러오지 못했어요. 다음 링크에서 원문을 확인해주세요.",
-    "ja": "変更履歴を読み込めませんでした。次のリンクで原文を確認してください。",
-    "zh-Hans": "无法加载更新记录，请通过以下链接查看原文。",
-    "zh-Hant": "無法載入更新記錄，請透過以下連結查看原文。"
-  },
-  "d767e73566b2627e": {
-    "en": "No notes.",
-    "ko": "작성된 내용이 없어요.",
-    "ja": "記載された内容はありません。",
-    "zh-Hans": "暂无说明。",
-    "zh-Hant": "尚無說明。"
-  },
-  "eea11a93e678c44b": {
-    "en": "Loading releases…",
-    "ko": "릴리스 정보를 불러오고 있어요…",
-    "ja": "リリース情報を読み込んでいます…",
-    "zh-Hans": "正在加载版本信息…",
-    "zh-Hant": "正在載入版本資訊…"
-  },
   "3b8c94fdc381d392": {
     "en": "All releases",
     "ko": "모든 릴리스",
@@ -818,19 +188,12 @@
     "zh-Hans": "全部版本",
     "zh-Hant": "所有版本"
   },
-  "97170b76c91fc465": {
-    "en": "Rendered from {0} on the {1} branch as the single source of truth. Not affiliated with Apple Inc.",
-    "ko": "{1} 브랜치의 {0} 원문을 보여줘요. Apple Inc.와는 관련이 없어요.",
-    "ja": "{1} ブランチの {0} を原文として表示します。Apple Inc. とは関係ありません。",
-    "zh-Hans": "内容来自 {1} 分支中的 {0} 原文，与 Apple Inc. 无关联。",
-    "zh-Hant": "內容來自 {1} 分支中的 {0} 原文，與 Apple Inc. 無關聯。"
-  },
   "838c58eabfc67f80": {
     "en": "Configuration: Tatami",
-    "ko": "설정 안내: Tatami",
-    "ja": "設定ガイド：Tatami",
-    "zh-Hans": "配置指南：Tatami",
-    "zh-Hant": "設定指南：Tatami"
+    "ko": "Tatami 설정 가이드",
+    "ja": "Tatami 設定ガイド",
+    "zh-Hans": "Tatami 配置指南",
+    "zh-Hant": "Tatami 設定指南"
   },
   "388df8f071b9dfde": {
     "en": "Tatami configuration reference: every config.toml key, its default, and the shortcut syntax.",
@@ -838,20 +201,6 @@
     "ja": "Tatami の config.toml の各項目、既定値、ショートカットの書き方を説明します。",
     "zh-Hans": "Tatami 配置参考：config.toml 中的各个键、默认值和快捷键语法。",
     "zh-Hant": "Tatami 設定參考：config.toml 中的各個鍵、預設值與快速鍵語法。"
-  },
-  "eac7d70478a3ca2a": {
-    "en": "Could not load this guide. Read the source document on",
-    "ko": "안내를 불러오지 못했어요. 다음 링크에서 원문을 확인해주세요.",
-    "ja": "ガイドを読み込めませんでした。次のリンクで元の文書を確認してください。",
-    "zh-Hans": "无法加载本指南，请通过以下链接查看源文档。",
-    "zh-Hant": "無法載入本指南，請透過以下連結查看來源文件。"
-  },
-  "bc8fd86dcffdd94e": {
-    "en": "Loading configuration…",
-    "ko": "설정 안내를 불러오고 있어요…",
-    "ja": "設定ガイドを読み込んでいます…",
-    "zh-Hans": "正在加载配置指南…",
-    "zh-Hant": "正在載入設定指南…"
   },
   "6605efe3f2ad8fa7": {
     "en": "Source document",
@@ -869,24 +218,10 @@
   },
   "537cf5cb4dcfcd92": {
     "en": "Command Line: Tatami",
-    "ko": "커맨드라인: Tatami",
-    "ja": "コマンドライン：Tatami",
-    "zh-Hans": "命令行：Tatami",
-    "zh-Hant": "命令列：Tatami"
-  },
-  "a7dee0a499d488d6": {
-    "en": "Tatami CLI reference: profile and workspace management, gesture-equivalent domain commands, JSON output, and scripting.",
-    "ko": "Tatami CLI의 프로필·작업 공간 관리, 제스처와 같은 동작 명령, JSON 출력과 스크립트 사용법을 설명해요.",
-    "ja": "Tatami CLI のプロファイル・ワークスペース管理、ジェスチャに相当する操作、JSON 出力、スクリプトでの使い方を説明します。",
-    "zh-Hans": "Tatami CLI 参考：配置方案和工作区管理、对应手势的领域命令、JSON 输出与脚本使用。",
-    "zh-Hant": "Tatami CLI 參考：設定組合與工作空間管理、對應手勢的領域指令、JSON 輸出與指令稿使用。"
-  },
-  "2515a897e2f98a21": {
-    "en": "Loading CLI reference…",
-    "ko": "CLI 안내를 불러오고 있어요…",
-    "ja": "CLI ガイドを読み込んでいます…",
-    "zh-Hans": "正在加载 CLI 参考…",
-    "zh-Hant": "正在載入 CLI 參考…"
+    "ko": "Tatami 명령줄 가이드",
+    "ja": "Tatami コマンドラインガイド",
+    "zh-Hans": "Tatami 命令行指南",
+    "zh-Hant": "Tatami 命令列指南"
   },
   "a4fe65264ef7dbb3": {
     "en": "Language",
@@ -895,85 +230,6 @@
     "zh-Hans": "语言",
     "zh-Hant": "語言"
   },
-  "70f689a42c724165": {
-    "en": "Tatami makes room for new windows by splitting a tile, with configurable inner and outer gaps. Each workspace keeps its layout and ratios across relaunches and system sleep.",
-    "context": "web/index.html",
-    "ko": "새 창이 열리면 영역을 나눠 자리를 만들어요. 창 사이와 화면 바깥 여백도 정할 수 있어요. 다시 실행하거나 잠자기에서 깨어나도 작업 공간별 배치와 비율을 기억해요.",
-    "ja": "新しいウインドウが開くと、領域を分割して配置します。ウインドウ間と画面の外側の余白も設定できます。再起動やスリープからの復帰後も、ワークスペースごとの配置と比率を保ちます。",
-    "zh-Hans": "新窗口打开时，Tatami 会分割平铺区域，为它腾出空间。窗口之间和屏幕边缘的间距均可设置。重新启动或从睡眠中唤醒后，各工作区仍保留自己的布局和比例。",
-    "zh-Hant": "新視窗開啟時，Tatami 會分割並排區域，為它騰出空間。視窗之間與螢幕邊緣的間距皆可設定。重新啟動或從睡眠中喚醒後，各工作空間仍保留自己的排列與比例。"
-  },
-  "50b00b910c64521d": {
-    "en": "Related settings",
-    "context": "demo settings label",
-    "ko": "관련 설정",
-    "ja": "関連する設定",
-    "zh-Hans": "相关设置",
-    "zh-Hant": "相關設定"
-  },
-  "dea43757997c4def": {
-    "en": "contributed to FlashSpace",
-    "ko": "FlashSpace에 기여하면서",
-    "ja": "FlashSpace に貢献する中で",
-    "zh-Hans": "为 FlashSpace 贡献功能",
-    "zh-Hant": "為 FlashSpace 貢獻功能"
-  },
-  "81e766d8978e574d": {
-    "en": "proposed",
-    "ko": "제안했어요",
-    "ja": "提案",
-    "zh-Hans": "提议",
-    "zh-Hant": "提議"
-  },
-  "1e27a788de533d64": {
-    "en": "I {0} and {1} connecting window layouts to its workspaces. The maintainer chose to keep workspace management focused and leave tiling to other tools. I respected that direction, but kept wanting to explore how workspaces and window management could work together in one app.",
-    "ko": "{0} 작업 공간과 창 배치를 연결하는 아이디어도 {1}. 메인테이너는 작업 공간 관리에 집중하고 타일링은 다른 도구에 맡기는 방향을 선택했어요. 그 방향을 존중하면서도, 작업 공간과 창 관리를 하나의 앱에서 함께 다루는 방법을 계속 탐구하고 싶었어요.",
-    "ja": "{0}、ウインドウの配置とワークスペースを結び付ける{1}もしました。メンテナーはワークスペース管理に集中し、タイル表示はほかのツールに任せる方針を選びました。その方針を尊重しつつ、ワークスペースとウインドウ管理を一つのアプリで連携させる方法を探りたいと思い続けていました。",
-    "zh-Hans": "我曾{0}，也{1}将窗口布局与工作区结合。维护者选择专注于工作区管理，把平铺交给其他工具。我尊重这个方向，但仍想探索如何在一个应用中让工作区和窗口管理相互配合。",
-    "zh-Hant": "我曾{0}，也{1}將視窗配置與工作空間結合。維護者選擇專注於工作空間管理，把並排交給其他工具。我尊重這個方向，但仍想探索如何在一個 App 中讓工作空間與視窗管理互相配合。"
-  },
-  "f1fa6f56d4c8c1d5": {
-    "en": "Before building Tatami, I went back and forth between yabai, AeroSpace, and FlashSpace + Rectangle, looking for a setup that suited me. I loved yabai's speed and capabilities, but some features I wanted involved partially disabling SIP. AeroSpace's workspace behavior at the time did not fit how heavily I used Mission Control. I liked how FlashSpace combined app hiding with virtual workspaces whose apps were assigned in advance. I used Rectangle for window arrangement.",
-    "ko": "Tatami를 만들기 전에는 yabai, AeroSpace, FlashSpace + Rectangle 조합을 오가며 제게 맞는 작업 환경을 찾았어요. yabai의 속도와 기능이 마음에 들었지만, 원하는 기능 중 일부는 SIP를 부분적으로 꺼야 했어요. 당시 AeroSpace의 작업 공간 동작은 Mission Control을 자주 쓰는 제 방식과 맞지 않았어요. FlashSpace에서는 앱을 숨기는 방식과, 앱을 미리 등록해 둔 가상 작업 공간을 활용하는 방식이 마음에 들었어요. 창 배치는 Rectangle로 보완하며 사용했어요.",
-    "ja": "Tatami を作る前は、yabai、AeroSpace、FlashSpace + Rectangle を行き来しながら、自分に合う作業環境を探していました。yabai の速さと機能は気に入っていましたが、使いたい機能の一部には SIP の部分的な無効化が必要でした。当時の AeroSpace のワークスペースの動作は、Mission Control をよく使う私の作業には合いませんでした。FlashSpace では、アプリを隠す方式と、あらかじめアプリを登録した仮想ワークスペースを使う方法が気に入りました。ウインドウの配置には Rectangle を組み合わせていました。",
-    "zh-Hans": "开发 Tatami 之前，我在 yabai、AeroSpace 和 FlashSpace + Rectangle 之间反复尝试，寻找适合自己的工作环境。我很喜欢 yabai 的速度和功能，但我想用的部分功能需要关闭部分 SIP 保护。当时 AeroSpace 的工作区行为不太适合我频繁使用 Mission Control 的习惯。我喜欢 FlashSpace 隐藏应用的方式，也喜欢先把应用分配好，再使用虚拟工作区的方式。窗口排列则由 Rectangle 来补充。",
-    "zh-Hant": "開發 Tatami 之前，我在 yabai、AeroSpace 和 FlashSpace + Rectangle 之間反覆嘗試，尋找適合自己的工作環境。我很喜歡 yabai 的速度和功能，但我想用的部分功能需要關閉部分 SIP 保護。當時 AeroSpace 的工作空間行為不太適合我經常使用 Mission Control 的習慣。我喜歡 FlashSpace 隱藏 App 的方式，也喜歡先把 App 指派好，再使用虛擬工作空間的方式。視窗排列則由 Rectangle 來補足。"
-  },
-  "c2567d2e7908705d": {
-    "en": "I wanted powerful workspace and window controls that felt fast and responsive, while keeping Mission Control in my daily workflow. Tatami grew from that wish: apps, layouts, displays, and automation that work together, with native settings and no SIP changes.",
-    "ko": "Mission Control을 계속 쓰면서 작업 공간과 창을 더 자유롭게 다루고 싶었어요. 기능뿐 아니라, 조작할 때 빠르고 쾌적하게 반응하는 경험도 중요했어요. 그래서 앱, 배치, 디스플레이, 자동화가 함께 동작하는 Tatami를 만들었어요. macOS에 익숙한 설정 화면에서 구성할 수 있고, SIP를 변경할 필요도 없어요.",
-    "ja": "Mission Control を日々使いながら、ワークスペースやウインドウをもっと自在に扱いたいと思っていました。機能だけでなく、操作にすばやく応え、快適に使えることも大切でした。そこから生まれたのが Tatami です。アプリ、配置、ディスプレイ、自動化を連携させ、macOS ネイティブの設定画面から使えます。SIP の変更も必要ありません。",
-    "zh-Hans": "我希望继续在日常工作中使用 Mission Control，同时更灵活地管理工作区和窗口。除了丰富的功能，我也重视操作时快速响应、流畅舒适的体验。Tatami 由此诞生，让应用、布局、显示器和自动化相互配合，提供原生设置界面，也无需更改 SIP。",
-    "zh-Hant": "我希望繼續在日常工作中使用 Mission Control，同時更靈活地管理工作空間和視窗。除了豐富的功能，我也重視操作時快速回應、流暢舒適的體驗。Tatami 因此誕生，讓 App、配置、顯示器與自動化互相配合，提供原生設定介面，也不必更改 SIP。"
-  },
-  "b631e1ce2d5afc15": {
-    "en": "Keep working while your Mac is busy.",
-    "ko": "Mac이 바쁠 때도 작업 흐름을 이어가세요.",
-    "ja": "Mac が忙しいときも、作業を止めずに。",
-    "zh-Hans": "Mac 忙碌时，也能继续工作。",
-    "zh-Hant": "Mac 忙碌時，也能繼續工作。"
-  },
-  "c0c13920fe73a703": {
-    "en": "Workspace switching and window focus stay responsive during project builds and other CPU-heavy work.",
-    "ko": "프로젝트 빌드처럼 CPU를 많이 쓰는 작업 중에도 작업 공간 전환과 창 포커스가 빠르게 반응해요.",
-    "ja": "プロジェクトのビルドなど CPU に負荷がかかる作業中も、ワークスペースの切り替えやウインドウのフォーカスがすばやく応答します。",
-    "zh-Hans": "运行项目构建等 CPU 密集型任务时，工作区切换和窗口焦点切换依然响应迅速。",
-    "zh-Hant": "執行專案建置等大量使用 CPU 的工作時，工作空間切換和視窗焦點切換依然回應迅速。"
-  },
-  "82b631ae3fe6df04": {
-    "en": "Borrow a reference or conversation workspace beside the current task, or keep a window visible with Always on Top. Borrowed layout changes stay with the workspace when you return it. Shared Apps can keep an always-on-top window with you across workspaces.",
-    "ko": "참고 자료나 대화가 있는 작업 공간을 옆으로 빌려오거나, 계속 확인할 창을 항상 위에 두세요. 빌려온 공간의 배치를 바꾸면 돌려보내도 변경 내용이 남아요. 공용 앱으로 등록하면 작업 공간을 옮겨도 그 창을 항상 위에 둘 수 있어요.",
-    "ja": "資料や会話のワークスペースを隣に借りたり、確認し続けたいウインドウを「常に手前」に置いたりできます。借りた配置を変えても、戻した後に変更が残ります。共有アプリに登録すれば、ワークスペースを切り替えてもそのウインドウを常に手前に表示できます。",
-    "zh-Hans": "将参考资料或聊天所在的工作区借到当前任务旁边，或将需要持续查看的窗口置顶。借用期间的布局更改会在归还后保留。将应用设为共享应用后，切换工作区时也能让该窗口保持置顶。",
-    "zh-Hant": "將參考資料或對話所在的工作空間借到目前工作旁邊，或將需要持續查看的視窗置頂。借用期間的配置變更會在歸還後保留。將 App 設為共用 App 後，切換工作空間時也能讓該視窗維持置頂。"
-  },
-  "7e839c0e3de80373": {
-    "en": "Give writing, coding, or reviewing its own workspace. Automatic BSP tiling makes room as windows open. Return to the apps and layout you left, ready to pick up the task.",
-    "ko": "글쓰기, 개발, 검토처럼 작업마다 공간을 만들어 보세요. BSP 타일링이 새 창을 열 때마다 자리를 잡아주고, 작업 공간에 돌아오면 사용하던 앱과 배치로 바로 이어서 작업할 수 있어요.",
-    "ja": "執筆、開発、レビューなど、作業ごとにワークスペースを作れます。BSP タイル表示が新しいウインドウの場所を自動で整えます。戻ったときは、使っていたアプリと配置で作業を再開できます。",
-    "zh-Hans": "为写作、编程或审阅分别建立工作区。打开新窗口时，BSP 平铺会自动为它安排位置。回到工作区，就能用原来的应用和布局继续工作。",
-    "zh-Hant": "為寫作、開發或審閱分別建立工作空間。開啟新視窗時，BSP 並排會自動為它安排位置。回到工作空間，就能用原來的 App 和配置繼續工作。"
-  },
   "cbcdb0b46d7cbfc8": {
     "en": "Support development on Buy Me a Coffee",
     "ko": "Buy Me a Coffee에서 개발 후원하기",
@@ -981,88 +237,508 @@
     "zh-Hans": "在 Buy Me a Coffee 上支持开发",
     "zh-Hant": "前往 Buy Me a Coffee 贊助開發"
   },
-  "0096161a8f962324": {
-    "en": "Automatic BSP & Stack Groups",
-    "ko": "BSP 자동 배치와 스택 그룹",
-    "ja": "BSP 自動配置とスタックグループ",
-    "zh-Hans": "BSP 自动布局与堆叠组",
-    "zh-Hant": "BSP 自動排列與堆疊群組"
+  "61f0ff53fda0f96b": {
+    "en": "Tatami · Workspaces and window tiling for macOS",
+    "ko": "Tatami · macOS 작업 공간과 창 타일링",
+    "ja": "Tatami · macOS のワークスペースとタイル表示",
+    "zh-Hans": "Tatami · macOS 工作区与窗口平铺",
+    "zh-Hant": "Tatami · macOS 工作空間與視窗並排"
   },
-  "7eac980696d2fb0b": {
-    "en": "Tatami makes room for new windows by splitting a tile, with configurable inner and outer gaps. Group related apps into Stack Groups so their windows share one tile and flip in place, and show optional corner markers for stacked, shared, borrowed, always-on-top, or zoomed windows.",
-    "ko": "새 창이 열리면 타일을 나눠 자리를 만들고 안쪽과 바깥쪽 여백을 원하는 대로 조절해요. 관련 앱을 스택 그룹으로 묶으면 한 타일에서 제자리 전환할 수 있고, 스택·공용·빌려오기·항상 위·확대 상태를 모서리 배지로 표시해요.",
-    "ja": "新しいウインドウを開くとタイルを分割してスペースを作り、内側と外側の余白も調整できます。関連アプリをスタックグループにまとめれば 1 つのタイル内で切り替えられ、スタック・共有・一時表示・最前面・拡大の状態も角マーカーで表示できます。",
-    "zh-Hans": "打开新窗口时会自动分割平铺区域，并支持调整内外边距。将相关应用归入堆叠组即可共享同一区域并原地切换，还可显示堆叠、共享、借用、置顶或缩放状态的边角标记。",
-    "zh-Hant": "開啟新視窗時會自動分割並排區域，並支援調整內外間距。將相關 App 歸入堆疊群組即可共用同一個區域並原地切換，還可顯示堆疊、共用、借用、置頂或縮放狀態的角落標記。"
+  "f1b0b7e5648a69d4": {
+    "en": "Group Mac apps by task. Switch workspaces, borrow a workspace, and automate tiling with shortcuts, the CLI, and TOML. Works with Mission Control and SIP enabled.",
+    "ko": "Mac에서 함께 쓰는 앱을 작업별로 묶어 두세요. 단축키로 작업 공간을 바꾸고 옆에 빌려오거나 CLI와 TOML로 창 배치를 자동화할 수 있어요. Mission Control과 SIP도 그대로 쓸 수 있어요.",
+    "ja": "Macのアプリを作業ごとにまとめ、ショートカットで切り替えたり隣に借りたりできます。CLIやTOMLでウインドウ配置の自動化も。Mission ControlもSIPもそのまま使えます。",
+    "zh-Hans": "按任务组合 Mac 应用，切换或借用工作区，用快捷键、CLI 和 TOML 自动排列窗口。可以继续使用调度中心，无需关闭 SIP。",
+    "zh-Hant": "依工作內容組合 Mac 上的 App，切換或借用工作空間。用快速鍵、CLI 和 TOML 自動排列視窗。可繼續使用指揮中心，不必關閉 SIP。"
   },
-  "1649a490bfc1f199": {
-    "en": "Start with an interactive Welcome walkthrough, organize your apps and workflow tags into workspaces, then practice live commands directly on your Mac with instant visual feedback. Nothing moves until you confirm.",
-    "ko": "대화형 환영 미리보기로 핵심 흐름을 살펴보고, 자주 쓰는 앱과 작업 태그로 작업 공간을 구성한 뒤 내 Mac에서 실제 명령을 바로 실습해요. 확인하기 전까지는 어떤 창도 움직이지 않아요.",
-    "ja": "インタラクティブなようこそプレビューで流れをつかみ、使うアプリとワークフロータグからワークスペースを作成して、自分の Mac 上で実際の操作を視覚的な確認付きで練習できます。確認するまでウインドウは動きません。",
-    "zh-Hans": "先通过交互式欢迎预览了解核心流程，再用常用应用和工作流标签组织工作区，随后直接在你的 Mac 上练习真实命令并获得即时视觉反馈。确认之前不会移动任何窗口。",
-    "zh-Hant": "先透過互動式歡迎預覽了解核心流程，再用常用 App 與工作流程標籤整理工作空間，接著直接在你的 Mac 上練習真實指令並獲得即時視覺回饋。確認之前不會移動任何視窗。"
+  "f61ec10d1385dcc0": {
+    "en": "Demos",
+    "ko": "사용 예시",
+    "ja": "デモ",
+    "zh-Hans": "演示",
+    "zh-Hant": "示範"
   },
-  "5c311918f95d2753": {
-    "en": "Pick the apps you use most, group them into workspaces, Stack Groups, and scratchpads, and carry that setup straight into switching, tiling, Borrow, focus, and window-rule exercises.",
-    "ko": "자주 쓰는 앱을 골라 작업 공간과 스택 그룹, 임시 공간으로 묶고, 그 구성을 그대로 전환·타일링·빌려오기·포커스·창 규칙 실습에 이어서 써요.",
-    "ja": "よく使うアプリを選んでワークスペース、スタックグループ、スクラッチパッドにまとめ、その構成のまま切り替え・タイル配置・一時表示・フォーカス・ウインドウルールの練習へ進めます。",
-    "zh-Hans": "挑选最常用的应用，按工作区、堆叠组和暂存区分组，并直接用这套配置进行切换、平铺、借用、焦点与窗口规则练习。",
-    "zh-Hant": "挑選最常用的 App，依工作空間、堆疊群組與暫存區分組，並直接用這套設定進行切換、並排、借用、焦點與視窗規則練習。"
+  "61e8d44ad423a4a0": {
+    "en": "Get started",
+    "ko": "시작하기",
+    "ja": "使い始める",
+    "zh-Hans": "开始使用",
+    "zh-Hant": "開始使用"
   },
-  "c297d090193b3447": {
-    "en": "Live practice on your Mac",
-    "ko": "내 Mac에서 바로 실습",
-    "ja": "自分の Mac で実践練習",
-    "zh-Hans": "在你的 Mac 上实时练习",
-    "zh-Hant": "在你的 Mac 上即時練習"
+  "d909750b1bbb71a3": {
+    "en": "Automation",
+    "ko": "자동화",
+    "ja": "自動化",
+    "zh-Hans": "自动化",
+    "zh-Hant": "自動化"
   },
-  "db47ddbb4eba00e6": {
-    "en": "Step through animated previews and try real shortcuts, gestures, and drags directly with your open windows. Unconfigured features stay non-destructive with animated overviews.",
-    "ko": "애니메이션 미리보기를 보며 열려 있는 창에서 실제 단축키, 제스처, 드래그를 바로 따라 해보세요. 아직 설정하지 않은 기능은 변경 없이 애니메이션 설명으로 살펴볼 수 있어요.",
-    "ja": "アニメーション付きプレビューを見ながら、開いているウインドウで実際のショートカットやジェスチャー、ドラッグを試せます。未設定の機能は環境を変えずにアニメーション概要で確認できます。",
-    "zh-Hans": "配合动画预览，直接在已打开的窗口上尝试真实快捷键、手势和拖移操作。尚未配置的功能会以动画概览呈现，不改动现有环境。",
-    "zh-Hant": "搭配動畫預覽，直接在已開啟的視窗上嘗試真實快速鍵、手勢與拖移操作。尚未設定的功能會以動畫概覽呈現，不更動現有環境。"
+  "7d265bb561d1b74a": {
+    "en": "Play demo",
+    "ko": "데모 재생",
+    "ja": "デモを再生",
+    "zh-Hans": "播放演示",
+    "zh-Hant": "播放示範"
   },
-  "8952050c38afee9a": {
-    "en": "Generate a workspace proposal directly from a local coding agent (Codex, Claude Code, Antigravity), copy and paste a prompt with ChatGPT, Claude, or Gemini, or use on-device Apple Intelligence on supported Macs. Tatami shares app metadata and display geometry, never screen contents.",
-    "ko": "로컬 코딩 에이전트(Codex, Claude Code, Antigravity)에서 바로 작업 공간 제안을 받거나, ChatGPT·Claude·Gemini에 프롬프트를 복사해 붙여넣거나, 지원하는 Mac의 기기 내 Apple Intelligence를 쓸 수 있어요. 앱 정보와 화면 크기만 공유하고 화면 내용은 보내지 않아요.",
-    "ja": "ローカルのコーディングエージェント (Codex、Claude Code、Antigravity) から直接提案を受け取ったり、ChatGPT・Claude・Gemini にプロンプトを貼り付けたり、対応 Mac ではオンデバイスの Apple Intelligence を使ったりできます。共有されるのはアプリ情報と画面サイズのみで、画面内容は送信されません。",
-    "zh-Hans": "可直接由本地编程代理（Codex、Claude Code、Antigravity）生成工作区方案，也可以将提示词复制到 ChatGPT、Claude 或 Gemini，或在支持的 Mac 上使用端侧 Apple Intelligence。Tatami 只共享应用元数据和显示器尺寸，从不发送屏幕内容。",
-    "zh-Hant": "可直接由本機程式代理（Codex、Claude Code、Antigravity）產生工作空間建議，也可以將提示詞複製到 ChatGPT、Claude 或 Gemini，或在支援的 Mac 上使用裝置端 Apple Intelligence。Tatami 只會分享 App 中繼資料與顯示器尺寸，絕不傳送畫面內容。"
+  "4114dd7e57d332df": {
+    "en": "Pause demo",
+    "ko": "일시 정지",
+    "ja": "一時停止",
+    "zh-Hans": "暂停演示",
+    "zh-Hant": "暫停示範"
   },
-  "97ddb256d0e3b461": {
-    "en": "Share one tile with Stack Groups",
-    "ko": "스택 그룹으로 한 타일 공유하기",
-    "ja": "スタックグループで 1 つのタイルを共有する",
-    "zh-Hans": "用堆叠组共享同一平铺区域",
-    "zh-Hant": "用堆疊群組共用同一個並排區域"
+  "19e60f58c632d050": {
+    "en": "Watch Tatami bring chat alongside an editor, then switch to review and back.",
+    "ko": "편집기 옆에 채팅을 빌려오고, 검토를 마친 뒤 원래 배치로 돌아오는 Tatami 데모",
+    "ja": "エディタの隣にチャットを借り、レビューを終えて元の配置に戻るデモ",
+    "zh-Hans": "演示如何将聊天借到编辑器旁边，切换到评审工作区，再回到原布局。",
+    "zh-Hant": "示範如何將聊天工作空間借到編輯器旁邊，切換到審閱用的工作空間，再回到原本的佈局。"
   },
-  "2a3317fecefe4ca2": {
-    "en": "Watch Share one tile with Stack Groups",
-    "ko": "스택 그룹으로 한 타일 공유하기 영상 보기",
-    "ja": "スタックグループで 1 つのタイルを共有するを見る",
-    "zh-Hans": "观看用堆叠组共享同一平铺区域",
-    "zh-Hant": "觀看用堆疊群組共用同一個並排區域"
+  "51bc419a3f2a18bc": {
+    "en": "Recorded with Tatami in a macOS VM. The apps, content, and key bindings are examples.",
+    "ko": "macOS 가상 머신에서 실제 Tatami로 녹화했어요. 앱과 내용, 단축키는 데모용으로 준비했어요.",
+    "ja": "macOSの仮想マシンで実際にTatamiを操作して収録しました。アプリ、内容、キー設定はデモ用です。",
+    "zh-Hans": "使用 macOS 虚拟机中的 Tatami 实际录制。应用、内容和快捷键均为示例。",
+    "zh-Hant": "在 macOS 虛擬機器中實際操作 Tatami 並錄製。App、內容與快速鍵皆為示範用的範例。"
   },
-  "5bb0267589615d0d": {
-    "en": "Group related apps so their tiled windows share a single tile and flip in place without shrinking the layout.",
-    "ko": "관련 앱을 묶어 한 타일을 공유하고, 화면을 더 쪼개지 않고 제자리에서 번갈아 봐요.",
-    "ja": "関連するアプリをまとめて同じタイルを共有し、画面を狭めずにその場で切り替えます。",
-    "zh-Hans": "将相关应用归入堆叠组，共享同一平铺区域并原地切换，不再把屏幕越分越小。",
-    "zh-Hant": "將相關 App 歸入堆疊群組，共用同一個並排區域並原地切換，不再把螢幕越切越小。"
+  "05fd8d1a834b402b": {
+    "en": "Find a workflow",
+    "ko": "원하는 작업 찾기",
+    "ja": "操作を探す",
+    "zh-Hans": "查找操作",
+    "zh-Hant": "尋找操作"
   },
-  "e9f2b497edeb6fb6": {
-    "en": "Explore the interactive Welcome preview, build workspaces from your apps, and practice live commands directly on your Mac.",
-    "ko": "대화형 환영 미리보기로 흐름을 익히고, 내 앱으로 작업 공간을 만든 뒤 Mac에서 바로 실습해요.",
-    "ja": "インタラクティブなようこそプレビューで流れをつかみ、自分のアプリでワークスペースを作って Mac 上でそのまま練習できます。",
-    "zh-Hans": "先体验交互式欢迎预览，再基于常用应用建立工作区，并在你的 Mac 上直接练习真实操作。",
-    "zh-Hant": "先體驗互動式歡迎預覽，再以常用 App 建立工作空間，並在你的 Mac 上直接練習真實操作。"
+  "c51f8f0da587cd77": {
+    "en": "Window rules",
+    "ko": "창 표시 방식",
+    "ja": "ウインドウの表示方法",
+    "zh-Hans": "窗口规则",
+    "zh-Hant": "視窗規則"
   },
-  "76ebb8c530878c0c": {
-    "en": "Validate an example AI proposal with Stack Groups and a scratchpad, then apply it to the draft. No external AI service is called in this recording.",
-    "ko": "스택 그룹과 임시 공간이 포함된 예시 AI 제안을 검증하고 초안에 적용해요. 이 녹화에서는 외부 AI 서비스를 호출하지 않아요.",
-    "ja": "スタックグループとスクラッチパッドを含むサンプル AI 提案を検証し、下書きへ適用します。この録画では外部 AI サービスを呼び出していません。",
-    "zh-Hans": "验证包含堆叠组和暂存区的示例 AI 方案，并将其应用到草稿。本录制未调用任何外部 AI 服务。",
-    "zh-Hant": "驗證包含堆疊群組與暫存區的範例 AI 方案，並套用到草稿。這段錄影未呼叫任何外部 AI 服務。"
+  "5a3452eb50bce84a": {
+    "en": "Displays",
+    "ko": "디스플레이",
+    "ja": "ディスプレイ",
+    "zh-Hans": "显示器",
+    "zh-Hant": "顯示器"
+  },
+  "2186344363460096": {
+    "en": "One key for each workspace.",
+    "ko": "작업 공간마다 키 하나만 기억하세요.",
+    "ja": "覚えるキーは、ワークスペースごとに1つ。",
+    "zh-Hans": "每个工作区只要记一个键。",
+    "zh-Hant": "每個工作空間只要記一個按鍵。"
+  },
+  "ac0bcba45f67ed4e": {
+    "en": "A workspace can hold one app or a whole layout. Here, 3 is for Chat. Change the modifiers to switch to it, add an app or borrow it.",
+    "ko": "작업 공간 하나에 앱 하나만 둬도 돼요. 여기서는 3에 채팅을 지정했어요. 보조 키를 바꾸면 채팅으로 전환하거나 앱을 추가하거나 채팅을 잠깐 빌려올 수 있어요.",
+    "ja": "ワークスペースに置くアプリは1つでも十分です。ここでは「3」にチャットを割り当てました。組み合わせるキーを変えると、チャットへの切り替え、アプリの追加、借りる操作ができます。",
+    "zh-Hans": "一个工作区可以只放一个应用。这里把 3 分配给了聊天工作区。换用不同的修饰键，就能切换到这个工作区、添加应用或临时借用它。",
+    "zh-Hant": "一個工作空間可以只放一個 App。這裡將 3 指派給聊天工作空間。搭配不同的變更鍵，就能切換到這個工作空間、加入 App 或暫時借用它。"
+  },
+  "3f5714145a221c75": {
+    "en": "Switch to Chat",
+    "ko": "채팅으로 전환",
+    "ja": "チャットに切り替える",
+    "zh-Hans": "切到聊天工作区",
+    "zh-Hant": "切換到聊天工作空間"
+  },
+  "4ddc8af515858cd9": {
+    "en": "Borrow Chat",
+    "ko": "옆에 채팅 빌려오기",
+    "ja": "チャットを隣に借りる",
+    "zh-Hans": "借用聊天工作区",
+    "zh-Hant": "借用聊天工作空間"
+  },
+  "405c273925729ea8": {
+    "en": "Add the editor to Chat too",
+    "ko": "채팅에도 편집기 추가",
+    "ja": "チャットにもエディタを追加",
+    "zh-Hans": "将编辑器也添加到聊天",
+    "zh-Hant": "將編輯器也加入聊天"
+  },
+  "898fb3f732a39cc1": {
+    "en": "These are the shortcuts in the video. Choose your own in Settings → Workspace Keys. Prefer the trackpad? Assign actions to three- or four-finger swipes.",
+    "ko": "영상에서 쓰는 단축키예요. ‘설정 → 작업 공간 키’에서 원하는 조합을 고르세요. 트랙패드가 편하다면 세 손가락이나 네 손가락 쓸어넘기기에 동작을 연결할 수 있어요.",
+    "ja": "動画で使っているショートカットです。「設定 → ワークスペースキー」で変更できます。トラックパッドなら3本指や4本指のスワイプに操作を割り当てられます。",
+    "zh-Hans": "这里显示的是演示中的快捷键。可在“设置 → 工作区按键”中自定义，也能为触控板的三指或四指轻扫分配操作。",
+    "zh-Hant": "這些是影片裡的快速鍵。你可以在「設定 → 工作空間按鍵」中自訂，也能為觸控板的三指或四指滑動指定操作。"
+  },
+  "d5d9b8f82de3ac26": {
+    "en": "Choose a shortcut to watch it.",
+    "ko": "키 조합을 누르면 해당 장면부터 재생돼요.",
+    "ja": "キーの組み合わせを選ぶと、該当シーンから再生します。",
+    "zh-Hans": "点按组合键，从对应片段开始观看。",
+    "zh-Hant": "點選組合鍵，從對應片段開始播放。"
+  },
+  "818e7214259af177": {
+    "en": "Keep the work in front of you.",
+    "ko": "필요한 것만 잠깐 옆으로",
+    "ja": "今の作業を続けたまま、隣にもうひとつ。",
+    "zh-Hans": "临时多开一个工作区。",
+    "zh-Hant": "把需要的工作空間借到身旁。"
+  },
+  "9df1d8d91531d237": {
+    "en": "Borrow a workspace to check a detail. Return it to get your space back. Changes you made to the borrowed layout go back with it.",
+    "ko": "시간이나 주소 하나만 확인하려고 하던 일을 접을 필요는 없어요. 작업 공간을 옆에 빌려왔다가 돌려보내세요. 빌려온 창의 배치를 바꾸면 그 공간에 기억해 둬요.",
+    "ja": "少し確認したいときは、別のワークスペースを隣に借ります。返せば元の広さに戻り、借りている間に変えた配置もそのワークスペースに残ります。",
+    "zh-Hans": "借用另一个工作区核对细节，用完归还，当前工作区就会恢复原来的大小。借用期间调整的布局会保留在借来的工作区中。",
+    "zh-Hant": "借用另一個工作空間來核對細節，用完歸還，目前的工作空間就會恢復原本的大小。借用期間調整的佈局會保留在借來的工作空間裡。"
+  },
+  "17b9ca55eb16d290": {
+    "en": "A Scratchpad opens only when borrowed. Give a notepad its own key and keep it out of the regular switching order.",
+    "ko": "메모처럼 잠깐 쓰는 앱은 임시 공간에 넣고 키 하나를 정해 두세요. 빌려올 때만 열려서 작업 공간을 넘길 때는 나타나지 않아요.",
+    "ja": "メモのように少しだけ使うアプリは一時スペースへ。キーを割り当てておけば、借りるときだけ開き、普段の切り替えには現れません。",
+    "zh-Hans": "暂存区只在借用时打开。给便笺分配一个按键，就能在需要时调出它，平时切换工作区会跳过它。",
+    "zh-Hant": "暫存區只會在借用時開啟。為便條設定一個按鍵，需要時再叫出來，平時切換工作空間會略過它。"
+  },
+  "ceb3f76af3972912": {
+    "en": "Make room for another window.",
+    "ko": "창을 하나 더 열 자리",
+    "ja": "もう1つ、開く場所を作る。",
+    "zh-Hans": "再开一个窗口，也放得下。",
+    "zh-Hant": "多開一個視窗，也有位置。"
+  },
+  "ce25e8ab87cc8a84": {
+    "en": "Tatami uses binary space partitioning (BSP). A new window splits a tile in two. Drag a divider or use a shortcut to give your editor more room.",
+    "ko": "새 창을 열면 한 칸을 둘로 나눠 자리를 만들어요. 이렇게 화면을 나누는 방식이 BSP예요. 창 사이의 경계를 끌거나 단축키로 편집기를 더 넓게 써 보세요.",
+    "ja": "新しいウインドウを開くと、タイルを2つに分けて場所を作ります。これが二分空間分割（BSP）です。境界をドラッグしたり、ショートカットでエディタを広げたりできます。",
+    "zh-Hans": "Tatami 使用二叉空间分割（BSP）。打开新窗口时，将一个区域一分为二。拖动分隔线或按快捷键，就能给编辑器留出更多空间。",
+    "zh-Hant": "Tatami 採用二元空間分割（BSP）。開啟新視窗時，把一個區域一分為二。拖移分隔線或使用快速鍵，就能讓編輯器更寬。"
+  },
+  "f4f59f04cc982f47": {
+    "en": "Running out of room? Stack related windows in one tile. Balance evens out the current splits. Reset rebuilds them in tile order.",
+    "ko": "화면이 좁을 땐 스택 그룹으로 창 여러 개를 한 타일에 묶어 보세요. ‘배치 균등’은 나눈 방향을 유지하고 크기만 맞춰요. ‘배치 초기화’는 현재 타일 순서대로 다시 나눠요.",
+    "ja": "画面が狭いときはスタックグループで1つの場所を共有できます。均等化は今の分け方を保って大きさをそろえ、リセットはタイルの順に分け直します。",
+    "zh-Hans": "空间不够时，用堆叠组让多个窗口共用一个区域。“均衡布局”保留分割方式，只调整大小。“重置布局”则按当前顺序重新分割。",
+    "zh-Hant": "空間有限時，用堆疊群組讓多個視窗共用一個區域。「平衡佈局」保留分割方式，只調整大小。「重設佈局」則依目前的順序重新分割。"
+  },
+  "cb62612c4738dd58": {
+    "en": "From laptop to desk.",
+    "ko": "모니터를 연결하면 배치도 함께 전환",
+    "ja": "ノートパソコンからデスクへ。",
+    "zh-Hans": "从笔记本电脑到办公桌。",
+    "zh-Hant": "從筆電到辦公桌。"
+  },
+  "74954ab1fc9d49a0": {
+    "en": "Keep code on one display and notes on another. Link the workspaces in a chain to switch both together, or move just the keyboard focus.",
+    "ko": "한 화면에는 코드를, 다른 화면에는 참고 자료를 두세요. 작업 공간을 체인으로 묶으면 두 화면을 한 번에 바꾸거나 포커스만 옮길 수 있어요.",
+    "ja": "片方にコード、もう片方に資料を表示。ワークスペースをチェーンでつなぐと、両方をまとめて切り替えられます。キーボードのフォーカスだけを移すこともできます。",
+    "zh-Hans": "一台显示器写代码，另一台看资料。把工作区连成工作区链，就能一起切换。也可以只移动键盘焦点。",
+    "zh-Hant": "一部顯示器寫程式，另一部看資料。將工作空間串成工作空間鏈，就能一起切換。也可以只移動鍵盤焦點。"
+  },
+  "074782fb935ca0fb": {
+    "en": "A profile collects workspaces for one setup. Switch by display count or by which monitors are connected. Pin a workspace to a display or have it open under the pointer.",
+    "ko": "환경별로 작업 공간을 모아 둔 게 프로필이에요. 어떤 모니터를 몇 대 연결했는지에 따라 자동 전환할 수 있어요. 특정 화면에 공간을 고정하거나 포인터가 있는 곳에서 열 수도 있어요.",
+    "ja": "プロファイルに作業環境ごとのワークスペースをまとめます。接続したディスプレイの台数や組み合わせで自動切り替えができます。表示先は固定することも、ポインタのある画面にすることもできます。",
+    "zh-Hans": "一个配置方案可以保存一套工作区。按显示器数量或连接的具体设备自动切换。工作区可以固定在一台显示器上，也可以在指针所在的屏幕打开。",
+    "zh-Hant": "設定組合可儲存一組工作空間。依顯示器數量或連接的裝置自動切換。工作空間可以固定在某部顯示器上，也能在游標所在的螢幕開啟。"
+  },
+  "c7af618e873a659e": {
+    "en": "Which windows should stay put?",
+    "ko": "어떤 창을 그대로 둘까요?",
+    "ja": "動かしたくないウインドウは？",
+    "zh-Hans": "哪些窗口要留在原位？",
+    "zh-Hant": "哪些視窗要留在原位？"
+  },
+  "a13c2cf5b90ecb17": {
+    "en": "A music player might belong in every workspace. A checklist might need to stay on top of just one. Choose where the app belongs and how its windows appear.",
+    "ko": "음악 플레이어는 모든 작업 공간에서 쓰고, 체크리스트는 한곳에서만 위에 띄워 보세요. 앱을 쓸 공간과 창을 보여 줄 방식을 따로 정할 수 있어요.",
+    "ja": "音楽プレーヤーはすべてのワークスペースに、チェックリストは1か所だけで常に手前に。アプリを使う場所と表示方法を別々に決められます。",
+    "zh-Hans": "音乐播放器可以放在每个工作区，清单则只在一个工作区置顶。应用在哪些工作区出现、窗口如何显示，都可以分别设置。",
+    "zh-Hant": "音樂播放器可以放在每個工作空間，清單則只在一個工作空間置頂。App 要出現在哪裡、視窗如何顯示，都可以分開設定。"
+  },
+  "6b16d66327d6b9cf": {
+    "en": "Leave As Is keeps the window’s size and position. You can still focus it and switch to it. Only Always on Top needs Screen Recording to show a live copy above the tiles.",
+    "ko": "‘그대로 두기’는 창의 위치와 크기를 유지해요. 단축키로 그 창을 선택하거나 전환할 수 있어요. 화면 기록 권한은 타일 위에 실시간 화면을 띄우는 ‘항상 위’에만 필요해요.",
+    "ja": "「そのまま」では位置と大きさを保ち、フォーカス移動とウインドウ切り替えは引き続き使えます。画面収録の許可が必要なのは、ライブ表示を使う「常に手前」だけです。",
+    "zh-Hans": "“保持原样”会保留窗口的位置和大小，仍可选中或切换到它。只有“置顶”需要屏幕录制权限，用于在其他窗口上方显示实时画面。",
+    "zh-Hant": "「維持原狀」會保留視窗的位置和大小，仍可選取或切換到它。只有「置頂」需要螢幕錄製權限，才能在其他視窗上方顯示即時畫面。"
+  },
+  "7fdfe8caa6971383": {
+    "en": "Use the terminal you already have.",
+    "ko": "늘 쓰던 터미널에서 그대로",
+    "ja": "いつものターミナルから。",
+    "zh-Hans": "从熟悉的终端开始。",
+    "zh-Hant": "用熟悉的終端機操作。"
+  },
+  "3098b8b9c59b4af3": {
+    "en": "Use the same workspaces from native Settings, shortcuts, or the CLI. Edit the gaps in config.toml, or have a hook send your status bar the active workspace name.",
+    "ko": "설정 화면과 단축키, CLI에서 같은 작업 공간을 다뤄요. config.toml로 창 사이 간격을 조절하고 훅으로 현재 작업 공간 이름을 상태 막대에 표시해 보세요.",
+    "ja": "設定画面、ショートカット、CLIから同じワークスペースを操作できます。config.tomlで間隔を変えたり、フックでステータスバーにワークスペース名を渡したりできます。",
+    "zh-Hans": "在设置、快捷键和 CLI 中操作同一组工作区。编辑 config.toml 调整窗口间距，或用钩子将当前工作区名称传给状态栏。",
+    "zh-Hant": "在設定畫面、快速鍵和 CLI 操作同一組工作空間。編輯 config.toml 調整視窗間距，或用 Hook 將目前工作空間的名稱傳給狀態列。"
+  },
+  "6474708e9c12983c": {
+    "en": "Try the script from the demo",
+    "ko": "영상에 나온 스크립트",
+    "ja": "デモのスクリプトを試す",
+    "zh-Hans": "试试演示里的脚本",
+    "zh-Hant": "試試影片裡的腳本"
+  },
+  "86009358828cf662": {
+    "en": "Install the CLI in Settings → General. Replace Design and Notes with your workspace names. If you haven’t set a Borrow edge, press an arrow key when asked.",
+    "ko": "‘설정 → 일반’에서 CLI를 설치한 뒤 Design과 Notes를 내 작업 공간 이름으로 바꾸세요. 빌려올 위치를 정해 두지 않았다면 안내가 뜰 때 방향키를 누르세요.",
+    "ja": "「設定 → 一般」でCLIをインストールし、DesignとNotesを自分のワークスペース名に置き換えます。借りる位置を固定していない場合は、案内に沿って矢印キーを押します。",
+    "zh-Hans": "在“设置 → 通用”中安装 CLI。将 Design 和 Notes 换成你的工作区名称。如果没有设置借用位置，请按提示选择方向键。",
+    "zh-Hant": "在「設定 → 一般」中安裝 CLI。將 Design 和 Notes 換成你的工作空間名稱。若未固定借用位置，請依提示按下方向鍵。"
+  },
+  "2b37d4e55d1b47d9": {
+    "en": "Read the configuration guide",
+    "ko": "설정 가이드 읽기",
+    "ja": "設定ガイドを読む",
+    "zh-Hans": "阅读配置指南",
+    "zh-Hant": "閱讀設定指南"
+  },
+  "6c6cc920a2115648": {
+    "en": "See CLI commands",
+    "ko": "CLI 명령어 보기",
+    "ja": "CLI コマンドを見る",
+    "zh-Hans": "查看 CLI 命令",
+    "zh-Hant": "查看 CLI 指令"
+  },
+  "481c1d4ea3dc41a2": {
+    "en": "When do my windows move?",
+    "ko": "내 창은 언제부터 움직이나요?",
+    "ja": "自分のウインドウが動くのはいつ？",
+    "zh-Hans": "什么时候会移动我的窗口？",
+    "zh-Hant": "什麼時候會移動我的視窗？"
+  },
+  "94094575ebd62079": {
+    "en": "Sample windows stay inside Guided Setup. Live practice asks first and needs Accessibility access. Once you start, Tatami can open, hide, and arrange apps. Workspace and shortcut edits save immediately.",
+    "ko": "예시 창은 설정 안내 안에서만 움직여요. 내 창으로 실습하려면 먼저 동의하고 손쉬운 사용을 허용해야 해요. 실습을 시작하면 Tatami가 앱을 열거나 숨기고 창을 배치해요. 작업 공간과 단축키 변경은 바로 저장돼요.",
+    "ja": "サンプルはガイド設定の中だけで動きます。自分のウインドウで練習する前に確認があり、アクセシビリティの許可が必要です。開始後は、アプリを開く、隠す、並べる操作が行われ、ワークスペースとショートカットの変更がすぐに保存されます。",
+    "zh-Hans": "示例窗口只在引导设置内移动。用自己的窗口练习前需要确认并允许辅助功能访问。开始后，Tatami 可以打开或隐藏应用、排列窗口。对工作区和快捷键的更改会即时保存。",
+    "zh-Hant": "範例視窗只會在引導設定裡移動。使用自己的視窗練習前，需先確認並允許輔助使用取用權。開始後，Tatami 可以開啟或隱藏 App、排列視窗。工作空間與快速鍵的變更會立即儲存。"
+  },
+  "e212e4899f9f1980": {
+    "en": "Keep Mission Control. Leave SIP on.",
+    "ko": "Mission Control도, 시스템 보호도 그대로",
+    "ja": "Mission Control も SIP もそのまま。",
+    "zh-Hans": "继续用调度中心，保留 SIP。",
+    "zh-Hant": "繼續使用指揮中心，保留 SIP。"
+  },
+  "d041cde5fa15f4dd": {
+    "en": "Tatami manages one macOS Desktop per display. A workspace changes the apps and layout on that Desktop. You can still visit other Desktops and use native fullscreen.",
+    "ko": "Tatami는 디스플레이마다 macOS 데스크탑 하나에서 창을 관리해요. 작업 공간을 바꾸면 그 데스크탑 안에서 앱과 배치가 바뀌어요. 다른 데스크탑과 macOS 전체 화면도 계속 쓸 수 있어요.",
+    "ja": "Tatamiはディスプレイごとに1つのデスクトップで動作します。その中でアプリと配置を切り替えます。ほかのデスクトップやmacOSのフルスクリーンも引き続き使えます。",
+    "zh-Hans": "Tatami 在每台显示器的一个 macOS 桌面内管理窗口。切换工作区会改变此桌面上的应用和布局。你仍可以前往其他桌面或使用系统全屏。",
+    "zh-Hant": "Tatami 在每部顯示器的一個 macOS 桌面上管理視窗。切換工作空間會改變這個桌面的 App 和佈局。你仍可前往其他桌面或使用系統全螢幕。"
+  },
+  "dd254e4bfb0822a5": {
+    "en": "What happens on another Desktop?",
+    "ko": "다른 데스크탑으로 가면 어떻게 되나요?",
+    "ja": "別のデスクトップに移るとどうなる？",
+    "zh-Hans": "切到其他桌面会怎样？",
+    "zh-Hant": "切換到其他桌面會怎樣？"
+  },
+  "a8db704e7c57af48": {
+    "en": "When you leave that Desktop, Tatami pauses on that display and remembers its layout. Selecting a workspace explicitly brings its apps and Shared Apps back to the managed Desktop. Those apps may leave native fullscreen on that display. Switching focus automatically won’t do this.",
+    "ko": "다른 데스크탑으로 이동하면 해당 화면에서만 관리를 잠시 멈추고 배치는 기억해요. 작업 공간을 직접 선택하면 해당 앱과 공용 앱을 관리하던 데스크탑으로 다시 모아요. 이때 그 화면에서 해당 앱의 macOS 전체 화면이 해제될 수 있어요. 다른 앱을 선택해 자동으로 전환할 때는 이렇게 옮기지 않아요.",
+    "ja": "ほかのデスクトップに移ると、その画面だけ管理を一時停止し、配置は記憶します。ワークスペースを自分で選ぶと、対象アプリと共有アプリが管理対象のデスクトップに戻り、その画面でフルスクリーンが解除されることがあります。フォーカスに応じた自動切り替えでは移動や解除は行いません。",
+    "zh-Hans": "切换到其他桌面时，Tatami 只暂停管理该显示器，并保留布局。主动选择工作区时，会把其中的应用和共享应用带回受管理的桌面。这些应用可能会在该显示器上退出系统全屏。随焦点自动切换时不会执行这些操作。",
+    "zh-Hant": "切到其他桌面時，Tatami 只會暫停管理該部顯示器並保留佈局。主動選取工作空間時，會將其中的 App 和共用 App 帶回管理中的桌面。這些 App 可能會在該顯示器上離開系統全螢幕。隨焦點自動切換時則不會移動或離開全螢幕。"
+  },
+  "cb103d4b00269f69": {
+    "en": "I kept switching between yabai, AeroSpace, and FlashSpace with Rectangle. I wanted the speed of a keyboard-driven setup, and I used Mission Control every day. I also wanted to leave System Integrity Protection on.",
+    "ko": "yabai와 AeroSpace를 쓰다가 FlashSpace에 Rectangle을 조합해 보기도 했어요. 키보드로 빠르게 창을 다루고 싶었고, 매일 쓰는 Mission Control도 포기하고 싶지 않았어요. 시스템 무결성 보호(SIP)도 켜 둔 채로요.",
+    "ja": "yabai、AeroSpace、FlashSpaceとRectangleの組み合わせを何度も試しました。キーボードで素早く操作したいし、毎日使うMission Controlも手放したくない。システム整合性保護（SIP）も有効にしておきたいと考えていました。",
+    "zh-Hans": "我试过 yabai、AeroSpace，也试过把 FlashSpace 和 Rectangle 搭配起来。我想用键盘快速操作窗口，也想继续使用每天都要打开的调度中心，同时让系统完整性保护（SIP）保持开启。",
+    "zh-Hant": "我試過 yabai、AeroSpace，也試過搭配使用 FlashSpace 和 Rectangle。我想用鍵盤快速操作視窗，也想照常使用每天都會開的指揮中心，同時讓「系統完整性保護」（SIP）保持開啟。"
+  },
+  "fa451695aaf13714": {
+    "en": "contributing to FlashSpace",
+    "ko": "FlashSpace에 기여",
+    "ja": "FlashSpaceの開発に参加",
+    "zh-Hans": "参与 FlashSpace 的开发",
+    "zh-Hant": "參與 FlashSpace 的開發"
+  },
+  "073539373c0be5f0": {
+    "en": "proposed linking layouts to workspaces",
+    "ko": "작업 공간과 창 배치를 연결하는 방법을 제안",
+    "ja": "配置をワークスペースに結び付ける提案",
+    "zh-Hans": "提议把窗口布局和工作区关联起来",
+    "zh-Hant": "提議將視窗佈局和工作空間連在一起"
+  },
+  "83b5d690919eaa65": {
+    "en": "While {0}, I {1}. The maintainer preferred to keep tiling separate. I still wanted the same shortcut to bring back both the apps and their arrangement. That’s where Tatami started.",
+    "ko": "{0}하면서 {1}했어요. 관리자는 타일링을 별도 도구에 맡기는 방향을 택했고, 저는 단축키 한 번에 앱과 창 배치가 함께 돌아오면 좋겠다는 생각이 계속 들었어요. 그래서 Tatami를 만들기 시작했어요.",
+    "ja": "{0}していたときに、{1}をしました。メンテナーの方針はタイル表示を別のツールに任せること。それでも私は、ショートカット1つでアプリも配置も呼び戻したいと思い、Tatamiを作り始めました。",
+    "zh-Hans": "在{0}时，我曾{1}。维护者希望由其他工具负责窗口平铺。我还是想用同一个快捷键找回应用和原来的布局，于是开始开发 Tatami。",
+    "zh-Hant": "在{0}時，我曾{1}。維護者希望讓其他工具負責視窗並排。我還是想用同一個快速鍵叫回 App 和原本的視窗排列，於是開始開發 Tatami。"
+  },
+  "8dffd7abc41b1173": {
+    "en": "Set up your first workspace.",
+    "ko": "첫 작업 공간을 만들어 보세요.",
+    "ja": "最初のワークスペースを作ろう。",
+    "zh-Hans": "创建第一个工作区。",
+    "zh-Hant": "建立第一個工作空間。"
+  },
+  "d661f14aca816eed": {
+    "en": "Download Tatami or install it with Homebrew.",
+    "ko": "Tatami를 내려받거나 Homebrew로 설치하세요.",
+    "ja": "Tatamiをダウンロードするか、Homebrewでインストールしてください。",
+    "zh-Hans": "下载 Tatami，或通过 Homebrew 安装。",
+    "zh-Hant": "下載 Tatami，或使用 Homebrew 安裝。"
+  },
+  "a7fbd389d8b4e9d1": {
+    "en": "Select the command to copy it manually.",
+    "ko": "명령을 선택해 직접 복사해 주세요.",
+    "ja": "コマンドを選択してコピーしてください。",
+    "zh-Hans": "请选择命令并手动复制。",
+    "zh-Hant": "請選取指令再手動複製。"
+  },
+  "0ea072833974154d": {
+    "en": "Use the Tatami CLI to switch workspaces, focus windows, inspect settings as JSON, and script your setup.",
+    "ko": "Tatami CLI로 작업 공간을 전환하고 창을 선택하세요. 설정을 JSON으로 확인하고 자주 쓰는 동작을 스크립트로 묶을 수 있어요.",
+    "ja": "Tatami CLIでワークスペースやウインドウを切り替え、設定をJSONで確認できます。よく使う操作はスクリプトにまとめられます。",
+    "zh-Hans": "用 Tatami CLI 切换工作区和窗口焦点，查看 JSON 格式的设置，编写自动化脚本。",
+    "zh-Hant": "使用 Tatami CLI 切換工作空間與視窗焦點、查看 JSON 格式的設定，並撰寫自動化腳本。"
+  },
+  "452cdd768d27c19e": {
+    "en": "Which windows can I borrow?",
+    "ko": "어떤 창을 빌려올 수 있나요?",
+    "ja": "どのウインドウを借りられますか？",
+    "zh-Hans": "可以借用哪些窗口？",
+    "zh-Hant": "哪些視窗可以借用？"
+  },
+  "5dd42eee2f67a08b": {
+    "en": "Borrow brings over the workspace’s tiled windows. Windows set to Always on Top or Leave As Is stay out. If the workspace is already open on another display, Tatami points you there. A Scratchpad can follow your pointer across displays.",
+    "ko": "‘타일링’으로 설정한 창을 빌려올 수 있어요. ‘항상 위’와 ‘그대로 두기’ 창은 따라오지 않아요. 다른 화면에서 이미 쓰는 작업 공간은 어디에 열려 있는지 알려줘요. 임시 공간은 포인터를 따라 다른 화면으로 옮길 수 있어요.",
+    "ja": "借りられるのはタイル表示のウインドウです。「常に手前」と「そのまま」のウインドウは含まれません。別の画面で開いている場合は、その場所が表示されます。一時スペースはポインタのある画面に移せます。",
+    "zh-Hans": "借用只会带来设为“平铺”的窗口，不包括“置顶”和“保持原样”的窗口。如果工作区已在另一台显示器上打开，Tatami 会告诉你它的位置。暂存区则可以跟随指针移到其他屏幕。",
+    "zh-Hant": "借用只會帶來設為「並排」的視窗，不包含「置頂」或「維持原狀」的視窗。若已在另一部顯示器開啟，Tatami 會告訴你位置。暫存區可以跟著游標移到其他螢幕。"
+  },
+  "ccaa522fc360c3a2": {
+    "en": "If you need the whole screen, switch to the borrowed workspace. If you’re done, use Return Borrowed Workspace. Repeating the Borrow shortcut also returns it when that option is on.",
+    "ko": "화면을 넓게 쓰려면 빌려온 작업 공간으로 전환하세요. 다 봤다면 ‘빌린 작업 공간 돌려보내기’를 누르세요. ‘다시 빌려오면 돌려보내기’를 켜 뒀다면 같은 단축키를 한 번 더 눌러도 돼요.",
+    "ja": "広く使うときは借りたワークスペースに切り替えます。使い終わったら借りたワークスペースを返します。設定によっては同じショートカットをもう一度押しても返せます。",
+    "zh-Hans": "需要更大空间时，可直接切换到借用的工作区。用完后选择“归还借用的工作区”。开启“再次借用时归还”后，也可再按一次借用快捷键。",
+    "zh-Hant": "需要更大空間時，可直接切換到借用的工作空間。用完後選擇「歸還借用的工作空間」。開啟「再次借用時歸還」後，也可再按一次借用快速鍵。"
+  },
+  "437aea62a5bd6ad4": {
+    "en": "Contents",
+    "ko": "목차",
+    "ja": "目次",
+    "zh-Hans": "目录",
+    "zh-Hant": "目錄"
+  },
+  "6eaea3fc3488fbfc": {
+    "en": "Stable releases, newest first. See {0} for Nightly previews.",
+    "ko": "최신 안정 버전부터 볼 수 있어요. 나이틀리 빌드는 {0}에서 확인하세요.",
+    "ja": "安定版を新しい順に掲載しています。ナイトリー版は「{0}」から入手できます。",
+    "zh-Hans": "稳定版按发布时间从新到旧排列。每夜版请查看{0}。",
+    "zh-Hant": "穩定版依發布時間由新到舊排列。每夜版請參閱{0}。"
+  },
+  "92600181824a7732": {
+    "en": "Release notes come from {0} in this version of Tatami. Not affiliated with Apple Inc.",
+    "ko": "이 버전의 {0}에 기록된 변경 사항이에요. Tatami는 Apple Inc.와 관련이 없어요.",
+    "ja": "このバージョンの{0}に記載された変更内容です。Tatami は Apple Inc. とは関係ありません。",
+    "zh-Hans": "版本说明来自此版本的 {0}。Tatami 与 Apple Inc. 无关联。",
+    "zh-Hant": "版本說明來自這個版本的 {0}。Tatami 與 Apple Inc. 無關聯。"
+  },
+  "1ba07bcac12f39fc": {
+    "en": "Tatami app icon",
+    "ko": "Tatami 앱 아이콘",
+    "ja": "Tatamiのアプリアイコン",
+    "zh-Hans": "Tatami 应用图标",
+    "zh-Hant": "Tatami App 圖像"
+  },
+  "bd3efdb343e96330": {
+    "en": "One app or a whole layout.{0}One shortcut brings it back.",
+    "ko": "앱 하나도, 창 여러 개도{0}단축키 한 번에 쓰던 자리로.",
+    "ja": "アプリ1つでも、いつもの配置でも。{0}ショートカットひとつで呼び出せます。",
+    "zh-Hans": "一个应用或一整套窗口布局，{0}按一次快捷键就能调出。",
+    "zh-Hant": "一個 App 或一整組視窗配置，{0}按一下快速鍵就能叫出。"
+  },
+  "d165f14f582f3eca": {
+    "en": "Borrow chat beside the editor to check the time on a poster. Switch to Review and back. The editor, preview, and terminal are right where you left them.",
+    "ko": "편집기 옆에 채팅을 띄워 약속 시간을 확인하고 포스터를 고쳐요. 검토를 마치고 돌아오면 편집기와 미리보기, 터미널이 원래 자리에 있어요.",
+    "ja": "エディタの隣にチャットを開き、集合時刻を確認してポスターを修正します。レビューを終えて戻ると、エディタもプレビューもターミナルも元の位置に並んでいます。",
+    "zh-Hans": "在编辑器旁边打开聊天，确认集合时间并修改海报。审阅后切换回来，编辑器、预览和终端都还在原位。",
+    "zh-Hant": "在編輯器旁打開聊天視窗，確認集合時間並修改海報。審閱完再切換回來，編輯器、預覽和終端機都還在原位。"
+  },
+  "908bcf850f90b6ba": {
+    "en": "View on GitHub ›",
+    "ko": "GitHub에서 보기 ›",
+    "ja": "GitHubで見る ›",
+    "zh-Hans": "在 GitHub 上查看 ›",
+    "zh-Hant": "在 GitHub 上查看 ›"
+  },
+  "9d2483e1c6f72bfb": {
+    "en": "Version {0} · macOS 14 or later · Free and open source",
+    "ko": "버전 {0} · macOS 14 이상 · 무료 오픈 소스 앱",
+    "ja": "バージョン {0} · macOS 14以降 · 無料・オープンソース",
+    "zh-Hans": "版本 {0} · macOS 14 或更高版本 · 免费开源",
+    "zh-Hant": "版本 {0} · macOS 14 或以上版本 · 免費開放原始碼"
+  },
+  "cf24e80cb111bde1": {
+    "en": "Just need to check a message?",
+    "ko": "채팅만 잠깐 확인하려면?",
+    "ja": "チャットを少しだけ確認したいときは？",
+    "zh-Hans": "想临时看一眼消息？",
+    "zh-Hant": "只想看一下訊息？"
+  },
+  "791ec0fcec14ec40": {
+    "en": "Start with an AI draft.",
+    "ko": "AI와 첫 작업 공간 만들기",
+    "ja": "AI と最初のワークスペースを作る",
+    "zh-Hans": "和 AI 一起创建第一个工作区",
+    "zh-Hant": "和 AI 一起建立第一個工作空間"
+  },
+  "69aeae1a9484b115": {
+    "en": "Pick a few apps and how you like to work. Ask Codex, Claude Code, or Antigravity for a draft. Review it first and add more workspaces as you go.",
+    "ko": "자주 쓰는 앱과 작업 방식을 고르고 Codex, Claude Code, Antigravity 중 하나에 초안을 요청하세요. 제안을 먼저 살펴보고, 작업 공간은 필요할 때 하나씩 늘려 보세요.",
+    "ja": "よく使うアプリと作業スタイルを選んで、Codex、Claude Code、Antigravityのいずれかに下書きを依頼します。適用前に内容を確認し、必要に応じてワークスペースを追加できます。",
+    "zh-Hans": "选几个常用应用和适合你的工作方式，让 Codex、Claude Code 或 Antigravity 生成草稿。先检查再应用，需要时再添加工作区。",
+    "zh-Hant": "選幾個常用的 App 和適合你的工作方式，讓 Codex、Claude Code 或 Antigravity 建立草稿。先確認再套用，需要時再新增工作空間。"
+  },
+  "fa98ad1164d3d597": {
+    "en": "Which AI tool can I use?",
+    "ko": "어떤 AI 도구를 쓸 수 있나요?",
+    "ja": "どの AI ツールを使えますか？",
+    "zh-Hans": "可以使用哪些 AI 工具？",
+    "zh-Hant": "可以用哪些 AI 工具？"
+  },
+  "d4131a217e099ac3": {
+    "en": "With an installed CLI, choose Codex, Claude Code, or Antigravity to request a draft directly. To keep the context of an existing conversation, copy the prompt into that chat and paste the reply back into Tatami.",
+    "ko": "Codex, Claude Code, Antigravity 중 CLI가 설치된 도구를 선택하면 바로 초안을 요청할 수 있어요. 이미 AI와 나눈 이야기를 이어 가고 싶다면 그 대화에 프롬프트를 붙여 넣고 답변을 Tatami로 가져오세요.",
+    "ja": "Codex、Claude Code、Antigravity の CLI がインストールされていれば、ツールを選ぶだけで下書きを依頼できます。これまでの会話を踏まえてほしいときは、その会話にプロンプトを貼り付け、回答を Tatami に貼り付けてください。",
+    "zh-Hans": "如果已安装 Codex、Claude Code 或 Antigravity 的 CLI，选择对应的工具即可直接请求草稿。想沿用之前的对话内容，可以把提示词粘贴到该对话中，再将回复粘贴回 Tatami。",
+    "zh-Hant": "如果已安裝 Codex、Claude Code 或 Antigravity 的 CLI，選取對應的工具即可直接取得草稿。想沿用先前的對話內容時，可以將提示詞貼到該對話中，再將回覆貼回 Tatami。"
+  },
+  "81f1302c285414d2": {
+    "en": "You can also use Apple Intelligence on a supported Mac or set up workspaces by hand.",
+    "ko": "지원되는 Mac에서는 Apple Intelligence를 쓸 수도 있어요. 앱을 직접 배치해도 돼요.",
+    "ja": "対応するMacではApple Intelligenceも使えます。アプリを自分で配置することもできます。",
+    "zh-Hans": "也可以在支持的 Mac 上使用 Apple Intelligence，或自己配置工作区。",
+    "zh-Hant": "也可以在支援的 Mac 上使用 Apple Intelligence，或自行設定工作空間。"
+  },
+  "09375285d4c94f3e": {
+    "en": "What goes into the prompt?",
+    "ko": "AI에 어떤 정보를 보내나요?",
+    "ja": "プロンプトには何が含まれますか？",
+    "zh-Hans": "提示词包含哪些信息？",
+    "zh-Hant": "提示詞會包含哪些資訊？"
+  },
+  "28b41b5cec190582": {
+    "en": "Set up with AI",
+    "ko": "AI로 시작하기",
+    "ja": "AI で設定",
+    "zh-Hans": "用 AI 设置",
+    "zh-Hant": "用 AI 設定"
+  },
+  "8175fbe199a5896c": {
+    "en": "The prompt can include app names, bundle IDs, app roles, display names, available screen sizes, window counts and sizes, your tags, and any note you enter. Pick specific apps to limit the list.",
+    "ko": "프롬프트에는 앱 이름과 ID, 앱의 용도, 디스플레이 이름과 사용 가능한 화면 크기, 창 개수와 크기, 선택한 태그와 메모가 들어갈 수 있어요. 일부 앱만 포함하려면 직접 고르세요.",
+    "ja": "プロンプトにはアプリ名、バンドルID、用途、ディスプレイ名と作業領域の広さ、ウインドウの数とサイズ、選んだタグやメモが含まれる場合があります。アプリを選ぶと対象を絞れます。",
+    "zh-Hans": "提示词可能包含应用名称、套装 ID、用途、显示器名称、可用屏幕尺寸、窗口数量和大小，以及你选择的标签和输入的备注。选择具体应用可以缩小范围。",
+    "zh-Hant": "提示詞可能包含 App 名稱、套件 ID、用途、顯示器名稱、可用螢幕尺寸、視窗數量與大小，以及你選取的標籤和輸入的備註。選取特定 App 即可縮小範圍。"
+  },
+  "d0814c1b72c23c99": {
+    "en": "Tatami does not capture window titles or screenshots for the prompt. A CLI may send the prompt to its provider. To check the text first, copy it and read it before pasting it into a chat.",
+    "ko": "Tatami는 프롬프트를 만들 때 창 제목이나 화면 이미지를 수집하지 않아요. CLI는 프롬프트를 외부 서비스로 보낼 수 있어요. 내용을 먼저 확인하려면 프롬프트를 복사한 뒤 읽어 보고 대화에 붙여 넣으세요.",
+    "ja": "Tatamiはプロンプトにウインドウのタイトルや画面の画像を含めません。CLIがプロンプトを提供元に送信する場合があります。先に内容を確認したい場合は、プロンプトをコピーして、チャットに貼り付ける前に読み返してください。",
+    "zh-Hans": "Tatami 不会为生成提示词而采集窗口标题或截屏。CLI 可能将提示词发送给服务提供商。若想先检查内容，可以复制提示词，阅读后再粘贴到对话中。",
+    "zh-Hant": "Tatami 不會為了產生提示詞而擷取視窗標題或螢幕截圖。CLI 可能將提示詞傳送給服務供應商。若想先確認內容，可以複製提示詞，閱讀後再貼到對話中。"
   }
 }

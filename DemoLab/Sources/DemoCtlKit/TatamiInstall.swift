@@ -220,18 +220,22 @@ public enum TatamiProcess {
       case let explicit: explicit
       }
 
+    let example = try CodexExample(environment: ProcessInfo.processInfo.environment)
     switch resolved {
     case .direct,
          .auto:
       // Detached: Tatami outlives `democtl`, and a child holding the caller's
       // stdout keeps a shell pipeline open forever after `democtl` has exited.
-      try Shell.launchDetached(
+      try example?.prepare()
+      let launched = try Shell.launchDetached(
         install.executable,
         arguments,
         log: paths.runRoot.appendingPathComponent("tatami-stdout.log"),
       )
+      try example?.recordLaunch(launched.processIdentifier)
 
     case .viaLaunchServices:
+      guard example == nil else { throw DemoCtlError.usage("The Codex example requires a direct Tatami launch") }
       try Shell.require(
         URL(fileURLWithPath: "/usr/bin/open"),
         ["-n", "-a", install.bundle.path, "--args"] + arguments,

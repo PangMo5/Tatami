@@ -1,7 +1,7 @@
 {
   "name": "unmanaged",
-  "title": "Leave a window where you put it",
-  "summary": "Shared membership with normal stacking: the window keeps its position and size across tasks.",
+  "title": "Leave a window in place",
+  "summary": "The shared panel stays where you put it. If another window covers it, use the window switcher to bring it forward.",
   "requires": {
     "displays": 1
   },
@@ -26,6 +26,30 @@
         "Editor",
         "Docs"
       ]
+    },
+    {
+      "kind": "activateWorkspace",
+      "workspace": "Chat",
+      "profile": "Laptop"
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Chat"
+      ],
+      "exact": true
+    },
+    {
+      "kind": "activateWorkspace",
+      "workspace": "Build",
+      "profile": "Laptop"
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Terminal"
+      ],
+      "exact": true
     },
     {
       "kind": "activateWorkspace",
@@ -74,49 +98,66 @@
   "steps": [
     {
       "kind": "chapter",
-      "text": "LEAVE AS IS"
+      "text": "Leave As Is"
     },
     {
       "kind": "caption",
-      "text": "Leave As Is keeps a window out of automatic tiling."
+      "text": "What if I like this panel right where it is?"
     },
     {
       "kind": "dragWindow",
       "app": "Monitor",
       "target": "Canvas",
-      "x": 0.8,
-      "y": 0.22
+      "x": 0.54,
+      "y": 0.34
     },
     {
       "kind": "saveWindow",
       "app": "Monitor"
     },
     {
+      "kind": "caption",
+      "text": "Leave As Is preserves its size and position."
+    },
+    {
       "kind": "beat",
-      "ms": 1000
+      "ms": 1530
+    },
+    {
+      "kind": "expectSharedMarker",
+      "app": "Monitor",
+      "visible": true
+    },
+    {
+      "kind": "key",
+      "chord": "ctrl + alt + shift - 3"
+    },
+    {
+      "kind": "waitWorkspace",
+      "workspace": "Chat"
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Chat"
+      ]
+    },
+    {
+      "kind": "expectFront",
+      "app": "Chat"
+    },
+    {
+      "kind": "assertWindow",
+      "app": "Monitor"
+    },
+    {
+      "kind": "expectSharedMarker",
+      "app": "Monitor",
+      "visible": false
     },
     {
       "kind": "caption",
-      "text": "Shared membership keeps it in place when workspaces change."
-    },
-    {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 2"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Review"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Review",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "assertWindow",
-      "app": "Monitor"
+      "text": "Use the window switcher to bring the shared panel back."
     },
     {
       "kind": "hold",
@@ -132,27 +173,44 @@
       "app": "Monitor"
     },
     {
+      "kind": "assertWindow",
+      "app": "Monitor"
+    },
+    {
+      "kind": "expectSharedMarker",
+      "app": "Monitor",
+      "visible": true
+    },
+    {
       "kind": "beat",
-      "ms": 1400
+      "ms": 1450
     },
     {
       "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
+      "chord": "ctrl + alt + shift - 4"
     },
     {
       "kind": "waitWorkspace",
-      "workspace": "Design"
+      "workspace": "Build"
     },
     {
       "kind": "waitWindows",
       "apps": [
-        "Canvas",
-        "Docs"
+        "Terminal"
       ]
+    },
+    {
+      "kind": "expectFront",
+      "app": "Terminal"
     },
     {
       "kind": "assertWindow",
       "app": "Monitor"
+    },
+    {
+      "kind": "expectSharedMarker",
+      "app": "Monitor",
+      "visible": false
     },
     {
       "kind": "hold",
@@ -168,8 +226,17 @@
       "app": "Monitor"
     },
     {
+      "kind": "assertWindow",
+      "app": "Monitor"
+    },
+    {
+      "kind": "expectSharedMarker",
+      "app": "Monitor",
+      "visible": true
+    },
+    {
       "kind": "beat",
-      "ms": 1500
+      "ms": 1450
     }
   ],
   "openingApps": [

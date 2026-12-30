@@ -14,9 +14,9 @@ struct ReviewView: View {
 
   var body: some View {
     DemoWindow {
-      DemoTitle("Launch copy", symbol: "checkmark.bubble", accent: .purple, subtitle: "Review / Website")
+      DemoTitle("Print review", symbol: "checkmark.bubble", accent: .purple, subtitle: "Review / Poster")
       Spacer()
-      Button("Check copy") { session.update { $0.checks = $0.evaluateCopy() } }
+      Button("Run checks") { session.update { $0.checks = $0.evaluateCopy() } }
         .accessibilityIdentifier("review.check")
       Button {
         session.update { $0.approved = true }
@@ -27,37 +27,43 @@ struct ReviewView: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 26) {
           StoryHeading(
-            "READY FOR REVIEW",
-            "A small change. A clearer idea.",
-            "The saved draft from Editor, ready for a second look.",
+            "FIELD CLUB / PRINT",
+            "Ready for Saturday?",
+            "Compare the saved invitation with our field notes.",
           )
           DraftPreview(headline: session.story.headline, description: session.story.body)
+          if session.story.headline != LaunchStory().headline {
+            VStack(alignment: .leading, spacing: 0) {
+              diff("−", LaunchStory().headline, Color.red)
+              diff("+", session.story.headline, Color.green)
+            }.clipShape(.rect(cornerRadius: 9))
+          }
           if !session.story.checks.isEmpty {
             CopyChecksView(session.story.checks)
           }
           Divider()
-          Text("REVIEW NOTE").font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
+          Text("COMMENTS").font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
           if !session.story.reviewComment.isEmpty {
             Label(session.story.reviewComment, systemImage: "bubble.left.fill")
               .font(.system(size: 17)).padding(16).frame(maxWidth: .infinity, alignment: .leading)
               .background(Color.purple.opacity(0.06), in: .rect(cornerRadius: 10))
           }
           HStack {
-            TextField("Leave a review note", text: $comment).textFieldStyle(.roundedBorder)
+            TextField("Write a comment", text: $comment).textFieldStyle(.roundedBorder)
               .accessibilityIdentifier("review.comment")
               .onSubmit { submit() }
-            Button("Add note") { submit() }.disabled(comment.trimmingCharacters(in: .whitespaces).isEmpty)
+            Button("Comment") { submit() }.disabled(comment.trimmingCharacters(in: .whitespaces).isEmpty)
               .accessibilityIdentifier("review.submit")
           }.controlSize(.large)
         }.padding(32)
       }.background(Color(nsColor: .textBackgroundColor))
     } status: {
       StoryStatus(
-        session.story.approved ? "Approved for the launch page" : "Reviewing revision \(session.story.revision)",
+        session.story.approved ? "Approved for print" : "Reviewing revision \(session.story.revision)",
         error: session.error,
       )
       Spacer()
-      Text("Local review")
+      Text("Print proof")
     }.onAppear { session.start() }
   }
 
@@ -65,6 +71,14 @@ struct ReviewView: View {
 
   @State private var session = StorySession()
   @State private var comment = ""
+
+  private func diff(_ prefix: String, _ text: String, _ accent: Color) -> some View {
+    HStack(alignment: .firstTextBaseline) {
+      Text(verbatim: prefix).foregroundStyle(accent)
+      Text(text)
+    }.font(.system(size: 16, design: .monospaced))
+      .frame(maxWidth: .infinity, alignment: .leading).padding(12).background(accent.opacity(0.08))
+  }
 
   private func submit() {
     let text = comment.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -83,7 +97,7 @@ private struct DraftPreview: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 18) {
-      Text("WEBSITE PREVIEW").font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
+      Text("POSTER PREVIEW").font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
       Text(headline).font(.system(size: 32, weight: .bold)).tracking(-0.6)
       Text(description).font(.system(size: 18)).foregroundStyle(.secondary).lineSpacing(5)
     }.padding(26).frame(maxWidth: .infinity, alignment: .leading)

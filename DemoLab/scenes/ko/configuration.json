@@ -1,170 +1,185 @@
 {
-  "name": "configuration",
-  "title": "TOML을 수정하고 바로 확인하기",
-  "summary": "실행 중에 TOML 파일을 수정해 창 사이 간격을 바꿔요.",
-  "requires": {
-    "displays": 1
+  "name" : "configuration",
+  "openingApps" : [
+    "Terminal",
+    "Editor",
+    "Canvas"
+  ],
+  "requires" : {
+    "displays" : 1
   },
-  "setup": [
+  "setup" : [
     {
-      "kind": "clearOverlay"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Editor",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Build",
-      "profile": "Laptop"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Code"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
-        "Terminal"
-      ]
+      "apps" : [
+        "Terminal",
+        "Editor",
+        "Canvas"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "activateApp",
-      "app": "Terminal"
+      "app" : "Terminal",
+      "kind" : "activateApp"
     },
     {
-      "kind": "cli",
-      "args": [
+      "chord" : "ctrl + alt - left",
+      "kind" : "key"
+    },
+    {
+      "app" : "Terminal",
+      "kind" : "expectPlacement",
+      "target" : "Editor",
+      "value" : "left"
+    },
+    {
+      "app" : "Terminal",
+      "kind" : "expectPlacement",
+      "target" : "Canvas",
+      "value" : "left"
+    },
+    {
+      "args" : [
         "layout",
         "balance"
-      ]
+      ],
+      "kind" : "cli"
     },
     {
-      "kind": "beat",
-      "ms": 1800
+      "kind" : "beat",
+      "ms" : 1900
+    },
+    {
+      "kind" : "saveLayout",
+      "text" : "narrow"
     }
   ],
-  "steps": [
+  "steps" : [
     {
-      "kind": "chapter",
-      "text": "TOML / 바로 적용"
+      "kind" : "chapter",
+      "text" : "설정 자동 반영"
     },
     {
-      "kind": "caption",
-      "text": "실행 중에 TOML 파일을 수정해 창 사이 간격을 바꿔요."
+      "kind" : "caption",
+      "text" : "TOML을 고칠 때마다 다시 실행해야 할까요?"
     },
     {
-      "kind": "click",
-      "app": "Terminal",
-      "identifier": "terminal.command"
+      "app" : "Terminal",
+      "identifier" : "terminal.command",
+      "kind" : "click"
     },
     {
-      "kind": "typeText",
-      "app": "Terminal",
-      "text": "set-spacing 32",
-      "ms": 65
+      "app" : "Terminal",
+      "kind" : "typeText",
+      "ms" : 65,
+      "text" : "set-spacing 32"
     },
     {
-      "kind": "key",
-      "chord": "return"
+      "kind" : "caption",
+      "text" : "창 사이 간격을 32로 넓혀 봐요."
     },
     {
-      "kind": "expectCommand",
-      "text": "set-spacing 32",
-      "code": 0
+      "chord" : "return",
+      "kind" : "key"
     },
     {
-      "kind": "beat",
-      "ms": 1500
+      "code" : 0,
+      "kind" : "expectCommand",
+      "text" : "set-spacing 32"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
+      "kind" : "expectLayoutChanged",
+      "text" : "narrow"
     },
     {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
+      "apps" : [
+        "Terminal",
+        "Editor",
+        "Canvas"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
+      "kind" : "beat",
+      "ms" : 1280
     },
     {
-      "kind": "beat",
-      "ms": 1600
+      "kind" : "saveLayout",
+      "text" : "wide"
     },
     {
-      "kind": "caption",
-      "text": "지원하는 설정은 재시작하지 않아도 자동으로 반영돼요."
+      "kind" : "caption",
+      "text" : "Tatami를 켜 둔 채 다시 10으로 줄여요."
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 4"
+      "app" : "Terminal",
+      "identifier" : "terminal.command",
+      "kind" : "click"
     },
     {
-      "kind": "waitWorkspace",
-      "workspace": "Build"
+      "app" : "Terminal",
+      "kind" : "typeText",
+      "ms" : 65,
+      "text" : "set-spacing 10"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
-        "Terminal"
-      ]
+      "chord" : "return",
+      "kind" : "key"
     },
     {
-      "kind": "click",
-      "app": "Terminal",
-      "identifier": "terminal.command"
+      "code" : 0,
+      "kind" : "expectCommand",
+      "text" : "set-spacing 10"
     },
     {
-      "kind": "typeText",
-      "app": "Terminal",
-      "text": "set-spacing 10",
-      "ms": 65
+      "kind" : "expectLayoutChanged",
+      "text" : "wide"
     },
     {
-      "kind": "key",
-      "chord": "return"
+      "apps" : [
+        "Terminal",
+        "Editor",
+        "Canvas"
+      ],
+      "exact" : true,
+      "kind" : "waitWindows"
     },
     {
-      "kind": "expectCommand",
-      "text": "set-spacing 10",
-      "code": 0
+      "kind" : "assertLayout",
+      "text" : "narrow"
     },
     {
-      "kind": "key",
-      "chord": "ctrl + alt + shift - 5"
-    },
-    {
-      "kind": "waitWorkspace",
-      "workspace": "Design"
-    },
-    {
-      "kind": "waitWindows",
-      "apps": [
-        "Canvas",
-        "Docs"
-      ]
-    },
-    {
-      "kind": "beat",
-      "ms": 1600
+      "kind" : "beat",
+      "ms" : 1530
     }
   ],
-  "openingApps": [
-    "Terminal"
-  ]
+  "summary" : "스크립트로 config.toml의 gapInner를 바꿔서 창 사이 간격을 비교해 보세요.",
+  "title" : "config.toml 직접 편집"
 }

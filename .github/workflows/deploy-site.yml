@@ -7,6 +7,8 @@ on:
   pull_request:
     paths:
       - ".github/workflows/deploy-site.yml"
+      - "web/worker/**"
+      - "wrangler.jsonc"
   push:
     branches: [main]
     paths:
@@ -55,7 +57,11 @@ jobs:
           # Resolve main inside the shared site queue, even on an older
           # release retry. Use this exact revision for build and deployment.
           ref: ${{ github.event_name == 'pull_request' && github.sha || 'refs/heads/main' }}
-          sparse-checkout: TatamiCLIProtocol/Sources
+          sparse-checkout: |
+            TatamiCLIProtocol/Sources
+            web/worker
+      - name: Test video range responses
+        run: node --test web/worker/videos.test.mjs
       - name: Resolve site version
         id: release
         env:
@@ -136,7 +142,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ needs.prepare.outputs.tooling }}
-          sparse-checkout: Tools/Sources/tatami-release
+          sparse-checkout: |
+            Tools/Sources/tatami-release
+            web/worker
       - uses: actions/download-artifact@v4
         with:
           name: site
@@ -149,7 +157,7 @@ jobs:
           swiftc -parse-as-library Tools/Sources/tatami-release/*.swift -o "$RUNNER_TEMP/tatami-release"
           "$RUNNER_TEMP/tatami-release" site-feed "$VERSION" dist/appcast.xml
 
-      - name: Deploy static assets
+      - name: Deploy site and video handler
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

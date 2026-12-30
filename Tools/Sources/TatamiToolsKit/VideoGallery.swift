@@ -12,6 +12,11 @@ struct VideoGallery {
   init(workspace: Workspace) throws {
     self.workspace = workspace
     interface = try JSON.read(workspace.lab.at("Localization/Interface.json"))
+    for locale in locales {
+      for key in ["steps", "playHint", "unavailable", "retry"] {
+        try require(!interface[locale][key].str.isEmpty, "Missing player label: \(locale)/\(key)")
+      }
+    }
   }
 
   // MARK: Internal
@@ -19,16 +24,28 @@ struct VideoGallery {
   let workspace: Workspace
   let interface: JSON
 
-  func settingsLinks(_ asset: JSON) -> String {
-    let settings = asset["relatedSettings"].array
-    if settings.isEmpty {
-      return ""
+  func walkthrough(_ asset: JSON) -> String {
+    let steps = asset["steps"].array
+    guard !steps.isEmpty else { return "" }
+    let ui = interface[asset["locale"].string ?? "en"]
+    let label = htmlEscape(ui["steps"].str)
+    let url = htmlEscape(asset["video"].str + "?v=" + asset["sha256"].str.prefix(12))
+    let items = steps.map { step in
+      let time = step["start"].double
+      let timestamp = String(format: "%d:%02d", Int(time) / 60, Int(time) % 60)
+      let keys = step["shortcuts"].array.lazy.map { "<kbd>\(htmlEscape($0.str))</kbd>" }.joined(separator: " ")
+      return """
+        <li><a class="demo-step" href="\(url)#t=\(time)" data-time="\(time)"><span class="step-time">\(timestamp)</span><span class="step-text">\(htmlEscape(step["text"].str))</span><span class="step-keys">\(keys)</span></a></li>
+        """
     }
-    let label = htmlEscape(interface[asset["locale"].string ?? "en"]["relatedSettings"].str)
-    let links = settings
-      .map { "<a href=\"./configuration.html#\(htmlEscape($0["anchor"].str))\"><code>\(htmlEscape($0["key"].str))</code></a>" }
-      .joined()
-    return "<nav class=\"demo-settings\" aria-label=\"\(label)\"><span>\(label)</span>\(links)</nav>"
+    let links = asset["scene"].str == "tour" ? settingsLinks(asset) : ""
+    return """
+      <div class="demo-problem" hidden>
+        <span role="status">\(htmlEscape(ui["unavailable"].str))</span>
+        <button type="button" class="demo-retry">\(htmlEscape(ui["retry"].str))</button>
+      </div>
+      <details class="demo-walkthrough"><summary>\(label)</summary><ol>\(items.joined())</ol>\(links)</details>
+      """
   }
 
   func collection(_ section: String, assets: [JSON], mediaDirectory: URL, cacheBust: Bool = true) throws -> String {
@@ -50,14 +67,20 @@ struct VideoGallery {
       let poster = htmlEscape(asset["poster"].str + posterSuffix)
       let description = htmlEscape(asset["description"].string ?? asset["title"].str)
       let duration = String(format: "%d:%02d", asset["durationSeconds"].int / 60, asset["durationSeconds"].int % 60)
-      let aspect = ["dual", "dynamic-dual"].contains(asset["presentation"].str) ? "16 / 5" : "16 / 10"
+      // Editions with captions over the desktop have a different height
+      // from exports with a separate caption band, even for the same display.
+      let width = asset["width"].int
+      let height = asset["height"].int
+      try require(width > 0 && height > 0, "Missing video dimensions for \(name)")
+      let aspect = "\(width) / \(height)"
       slides.append("""
         <article class="demo-slide" id="demo-\(name)" aria-labelledby="tab-\(name)">
-                  <video class="demo-video" controls muted playsinline preload="none" poster="\(poster)" aria-label="\(title)" style="aspect-ratio: \(aspect)">
+                  <video class="demo-video" controls muted playsinline preload="none" aria-label="\(title)" style="aspect-ratio: \(aspect); --film-cover: url('\(poster)')">
                     <source src="\(video)" type="video/mp4" />
                     <a href="\(video)">\(htmlEscape(ui["watch"].str.replacing("{title}", with: asset["title"].str)))</a>
                   </video>
                   <p class="demo-description">\(description)</p>
+                  \(walkthrough(asset))
                   \(settingsLinks(asset))
                 </article>
         """)
@@ -102,7 +125,9 @@ struct VideoGallery {
     }
     try destination.at("index.html")
       .write(
-        "<!doctype html><html lang=\"\(locale)\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Tatami · \(htmlEscape(ui["library"].str))</title><link rel=\"stylesheet\" href=\"style.css\"></head><body><section class=\"hero\"><div class=\"wrap\"><p class=\"eyebrow\">TATAMI / DEMO LAB</p><h1>\(htmlEscape(ui["headline"].str))</h1><p class=\"sub\">\(htmlEscape(ui["intro"].str))</p></div></section>" +
+        "<!doctype html><html lang=\"\(locale)\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Tatami · \(htmlEscape(ui["library"].str))</title><link rel=\"stylesheet\" href=\"style.css\">" +
+          "<noscript><style>.demo-slide video { background-image: var(--film-cover); }</style></noscript>" +
+          "</head><body><section class=\"hero\"><div class=\"wrap\"><p class=\"eyebrow\">TATAMI / DEMO LAB</p><h1>\(htmlEscape(ui["headline"].str))</h1><p class=\"sub\">\(htmlEscape(ui["intro"].str))</p></div></section>" +
           sections.joined() + "<script src=\"demos.js\" defer></script></body></html>"
       )
     let values = try JSON.read(workspace.root.at("Localization/Web.json"))
@@ -124,6 +149,20 @@ struct VideoGallery {
       try destination.at(page).write(document.render() + "\n")
     }
     try copy(workspace.root.at("Resources/Marketing/app-icon.png"), destination.at("icon.png"))
+  }
+
+  // MARK: Private
+
+  private func settingsLinks(_ asset: JSON) -> String {
+    let settings = asset["relatedSettings"].array
+    if settings.isEmpty {
+      return ""
+    }
+    let label = htmlEscape(interface[asset["locale"].string ?? "en"]["relatedSettings"].str)
+    let links = settings
+      .map { "<a href=\"./configuration.html#\(htmlEscape($0["anchor"].str))\"><code>\(htmlEscape($0["key"].str))</code></a>" }
+      .joined()
+    return "<nav class=\"demo-settings\" aria-label=\"\(label)\"><span>\(label)</span>\(links)</nav>"
   }
 
 }

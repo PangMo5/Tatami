@@ -1,0 +1,306 @@
+{
+  "name": "first-workspaces",
+  "title": "Set up two workspaces by hand",
+  "summary": "Start with one app per workspace. Give your editor the whole screen when you write and switch to a separate workspace for design review.",
+  "requires": {
+    "displays": 1
+  },
+  "openingApps": [
+    "Editor",
+    "Canvas"
+  ],
+  "setup": [
+    {
+      "kind": "clearOverlay"
+    },
+    {
+      "kind": "launch",
+      "apps": [
+        "Editor",
+        "Canvas"
+      ]
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Editor",
+        "Canvas"
+      ],
+      "exact": true
+    },
+    {
+      "kind": "prepareSettings"
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "gearshape"
+    },
+    {
+      "kind": "beat",
+      "ms": 500
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "description:Run Guided Setup…"
+    },
+    {
+      "kind": "beat",
+      "ms": 400
+    },
+    {
+      "kind": "closeWindow",
+      "app": "Tatami"
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "description:Build Workspaces",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 552
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "description:Set Up Manually Instead",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 500
+    },
+    {
+      "kind": "expectEnabled",
+      "app": "Tatami",
+      "identifier": "description:Practice in My Setup",
+      "enabled": false
+    },
+    {
+      "kind": "hover",
+      "app": "Tatami",
+      "identifier": "title:Add App",
+      "ms": 280
+    },
+    {
+      "kind": "expectControlVisible",
+      "app": "Tatami",
+      "identifier": "title:Add App"
+    },
+    {
+      "kind": "saveLayout",
+      "text": "desktop"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "chapter",
+      "text": "One app per workspace"
+    },
+    {
+      "kind": "caption",
+      "text": "Want the whole screen for writing?"
+    },
+    {
+      "kind": "beat",
+      "ms": 200
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "title:Add App",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 1450
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "title:Editor",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 630
+    },
+    {
+      "kind": "caption",
+      "text": "Put the editor in Write."
+    },
+    {
+      "kind": "expectEnabled",
+      "app": "Tatami",
+      "identifier": "description:Practice in My Setup",
+      "enabled": true
+    },
+    {
+      "kind": "beat",
+      "ms": 1580
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "description:Customize Workspaces",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 710
+    },
+    {
+      "kind": "caption",
+      "text": "Give the design a workspace of its own."
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "description:Manage All Apps",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 460
+    },
+    {
+      "kind": "scroll",
+      "app": "Tatami",
+      "identifier": "description:Manage All Apps",
+      "pixels": -425
+    },
+    {
+      "kind": "beat",
+      "ms": 630
+    },
+    {
+      "kind": "expectControlVisible",
+      "app": "Tatami",
+      "identifier": "title:Canvas"
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "title:Canvas",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 1160
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "title:Review",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 800
+    },
+    {
+      "kind": "caption",
+      "text": "Two workspaces, one app in each."
+    },
+    {
+      "kind": "scroll",
+      "app": "Tatami",
+      "identifier": "description:Manage All Apps",
+      "pixels": 570
+    },
+    {
+      "kind": "beat",
+      "ms": 540
+    },
+    {
+      "kind": "expectControlVisible",
+      "app": "Tatami",
+      "identifier": "title:Editor"
+    },
+    {
+      "kind": "expectControlVisible",
+      "app": "Tatami",
+      "identifier": "title:Canvas"
+    },
+    {
+      "kind": "expectAssignment",
+      "app": "Editor",
+      "workspace": "Write",
+      "profile": "Laptop",
+      "present": false
+    },
+    {
+      "kind": "expectAssignment",
+      "app": "Canvas",
+      "workspace": "Review",
+      "profile": "Laptop",
+      "present": false
+    },
+    {
+      "kind": "assertLayout",
+      "text": "desktop"
+    },
+    {
+      "kind": "beat",
+      "ms": 1380
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "description:Practice in My Setup",
+      "activate": false
+    },
+    {
+      "kind": "expectEnabled",
+      "app": "Tatami",
+      "identifier": "sheet:button:Continue with My Windows",
+      "enabled": true
+    },
+    {
+      "kind": "beat",
+      "ms": 1560
+    },
+    {
+      "kind": "caption",
+      "text": "Tatami arranges the windows once you agree to practice."
+    },
+    {
+      "kind": "click",
+      "app": "Tatami",
+      "identifier": "sheet:button:Continue with My Windows",
+      "activate": false
+    },
+    {
+      "kind": "beat",
+      "ms": 1520
+    },
+    {
+      "kind": "expectAssignment",
+      "app": "Editor",
+      "workspace": "Write",
+      "profile": "Laptop",
+      "present": true
+    },
+    {
+      "kind": "expectAssignment",
+      "app": "Canvas",
+      "workspace": "Review",
+      "profile": "Laptop",
+      "present": true
+    },
+    {
+      "kind": "waitWindows",
+      "apps": [
+        "Editor"
+      ],
+      "exact": true
+    },
+    {
+      "kind": "beat",
+      "ms": 1790
+    }
+  ]
+}

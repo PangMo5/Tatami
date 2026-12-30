@@ -1,135 +1,139 @@
 {
-  "name": "cli",
-  "title": "CLI で集中できる環境を用意する",
-  "summary": "実際のワークスペース一覧を確認し、切り替え・均等配置・借りる操作をまとめたスクリプトを実行します。",
-  "requires": {
-    "displays": 1
+  "name" : "cli",
+  "openingApps" : [
+    "Terminal"
+  ],
+  "requires" : {
+    "displays" : 1
   },
-  "setup": [
+  "setup" : [
     {
-      "kind": "clearOverlay"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Editor",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Build",
-      "profile": "Laptop"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Build"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Terminal"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "activateApp",
-      "app": "Terminal"
+      "app" : "Terminal",
+      "kind" : "activateApp"
     },
     {
-      "kind": "cli",
-      "args": [
+      "args" : [
         "layout",
         "balance"
-      ]
+      ],
+      "kind" : "cli"
     },
     {
-      "kind": "beat",
-      "ms": 1800
+      "kind" : "beat",
+      "ms" : 1800
     }
   ],
-  "steps": [
+  "steps" : [
     {
-      "kind": "chapter",
-      "text": "コマンドライン"
+      "kind" : "chapter",
+      "text" : "コマンドライン"
     },
     {
-      "kind": "caption",
-      "text": "CLI からワークスペース一覧を確認し、起動中の Tatami を操作できます。"
+      "kind" : "caption",
+      "text" : "いつもの起動スクリプトでウインドウも並べられる？"
     },
     {
-      "kind": "click",
-      "app": "Terminal",
-      "identifier": "terminal.command"
+      "app" : "Terminal",
+      "identifier" : "terminal.command",
+      "kind" : "click"
     },
     {
-      "kind": "typeText",
-      "app": "Terminal",
-      "text": "tatami workspace list",
-      "ms": 65
+      "app" : "Terminal",
+      "kind" : "typeText",
+      "ms" : 65,
+      "text" : "tatami workspace list"
     },
     {
-      "kind": "key",
-      "chord": "return"
+      "chord" : "return",
+      "kind" : "key"
     },
     {
-      "kind": "expectCommand",
-      "text": "tatami workspace list",
-      "code": 0
+      "code" : 0,
+      "kind" : "expectCommand",
+      "text" : "tatami workspace list"
     },
     {
-      "kind": "beat",
-      "ms": 1600
+      "kind" : "caption",
+      "text" : "まずTatami CLIでワークスペースの一覧を確認します。"
     },
     {
-      "kind": "caption",
-      "text": "一つのスクリプトで、ワークスペースの切り替え・配置・借用を実行します。"
+      "kind" : "beat",
+      "ms" : 1990
     },
     {
-      "kind": "click",
-      "app": "Terminal",
-      "identifier": "terminal.command"
+      "kind" : "caption",
+      "text" : "このスクリプトでデザインを開き、幅をそろえてメモを借ります。"
     },
     {
-      "kind": "typeText",
-      "app": "Terminal",
-      "text": "focus-session",
-      "ms": 65
+      "app" : "Terminal",
+      "identifier" : "terminal.command",
+      "kind" : "click"
     },
     {
-      "kind": "key",
-      "chord": "return"
+      "app" : "Terminal",
+      "kind" : "typeText",
+      "ms" : 65,
+      "text" : "focus-session"
     },
     {
-      "kind": "expectCommand",
-      "text": "focus-session",
-      "code": 0
+      "chord" : "return",
+      "kind" : "key"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "code" : 0,
+      "kind" : "expectCommand",
+      "text" : "focus-session"
+    },
+    {
+      "apps" : [
         "Canvas",
         "Docs",
         "Notes"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "expectHook",
-      "field": "workspace",
-      "value": "Design"
+      "field" : "workspace",
+      "kind" : "expectHook",
+      "value" : "Design"
     },
     {
-      "kind": "beat",
-      "ms": 2000
+      "kind" : "beat",
+      "ms" : 2460
     }
   ],
-  "openingApps": [
-    "Terminal"
-  ]
+  "summary" : "Tatami CLIで一覧を確認します。スクリプトでデザインを開き、配置を均等にして、メモを借ります。",
+  "title" : "ターミナルから作業を始める"
 }

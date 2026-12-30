@@ -1,135 +1,139 @@
 {
-  "name": "cli",
-  "title": "用 CLI 準備專注環境",
-  "summary": "查看實際工作空間清單，再執行包含啟用、平均排列與借用操作的指令稿。",
-  "requires": {
-    "displays": 1
+  "name" : "cli",
+  "openingApps" : [
+    "Terminal"
+  ],
+  "requires" : {
+    "displays" : 1
   },
-  "setup": [
+  "setup" : [
     {
-      "kind": "clearOverlay"
+      "kind" : "clearOverlay"
     },
     {
-      "kind": "pointer",
-      "display": 0,
-      "x": 0.5,
-      "y": 0.5
+      "display" : 0,
+      "kind" : "pointer",
+      "x" : 0.5,
+      "y" : 0.5
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Write",
-      "profile": "Laptop"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Write"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Editor",
         "Docs"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "activateWorkspace",
-      "workspace": "Build",
-      "profile": "Laptop"
+      "kind" : "activateWorkspace",
+      "profile" : "Laptop",
+      "workspace" : "Build"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "apps" : [
         "Terminal"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "activateApp",
-      "app": "Terminal"
+      "app" : "Terminal",
+      "kind" : "activateApp"
     },
     {
-      "kind": "cli",
-      "args": [
+      "args" : [
         "layout",
         "balance"
-      ]
+      ],
+      "kind" : "cli"
     },
     {
-      "kind": "beat",
-      "ms": 1800
+      "kind" : "beat",
+      "ms" : 1800
     }
   ],
-  "steps": [
+  "steps" : [
     {
-      "kind": "chapter",
-      "text": "命令列"
+      "kind" : "chapter",
+      "text" : "命令列"
     },
     {
-      "kind": "caption",
-      "text": "透過 CLI 查看工作空間清單，並操作執行中的 Tatami。"
+      "kind" : "caption",
+      "text" : "每天開工時的腳本也能排列視窗嗎？"
     },
     {
-      "kind": "click",
-      "app": "Terminal",
-      "identifier": "terminal.command"
+      "app" : "Terminal",
+      "identifier" : "terminal.command",
+      "kind" : "click"
     },
     {
-      "kind": "typeText",
-      "app": "Terminal",
-      "text": "tatami workspace list",
-      "ms": 65
+      "app" : "Terminal",
+      "kind" : "typeText",
+      "ms" : 65,
+      "text" : "tatami workspace list"
     },
     {
-      "kind": "key",
-      "chord": "return"
+      "chord" : "return",
+      "kind" : "key"
     },
     {
-      "kind": "expectCommand",
-      "text": "tatami workspace list",
-      "code": 0
+      "code" : 0,
+      "kind" : "expectCommand",
+      "text" : "tatami workspace list"
     },
     {
-      "kind": "beat",
-      "ms": 1600
+      "kind" : "caption",
+      "text" : "先用 Tatami CLI 查看工作空間列表。"
     },
     {
-      "kind": "caption",
-      "text": "一個指令稿即可切換、排列及借用工作空間。"
+      "kind" : "beat",
+      "ms" : 1990
     },
     {
-      "kind": "click",
-      "app": "Terminal",
-      "identifier": "terminal.command"
+      "kind" : "caption",
+      "text" : "範例腳本會開啟設計工作空間、平衡佈局並借用便條。"
     },
     {
-      "kind": "typeText",
-      "app": "Terminal",
-      "text": "focus-session",
-      "ms": 65
+      "app" : "Terminal",
+      "identifier" : "terminal.command",
+      "kind" : "click"
     },
     {
-      "kind": "key",
-      "chord": "return"
+      "app" : "Terminal",
+      "kind" : "typeText",
+      "ms" : 65,
+      "text" : "focus-session"
     },
     {
-      "kind": "expectCommand",
-      "text": "focus-session",
-      "code": 0
+      "chord" : "return",
+      "kind" : "key"
     },
     {
-      "kind": "waitWindows",
-      "apps": [
+      "code" : 0,
+      "kind" : "expectCommand",
+      "text" : "focus-session"
+    },
+    {
+      "apps" : [
         "Canvas",
         "Docs",
         "Notes"
-      ]
+      ],
+      "kind" : "waitWindows"
     },
     {
-      "kind": "expectHook",
-      "field": "workspace",
-      "value": "Design"
+      "field" : "workspace",
+      "kind" : "expectHook",
+      "value" : "Design"
     },
     {
-      "kind": "beat",
-      "ms": 2000
+      "kind" : "beat",
+      "ms" : 2460
     }
   ],
-  "openingApps": [
-    "Terminal"
-  ]
+  "summary" : "用 Tatami CLI 查看工作空間列表。再執行腳本，開啟設計工作空間、平衡佈局並借用便條。",
+  "title" : "從終端機開始工作"
 }

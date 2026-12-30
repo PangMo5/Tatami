@@ -1,7 +1,7 @@
 {
   "name": "cli",
-  "title": "Build a focus session with the CLI",
-  "summary": "Inspect the real workspace list, then run a short script that activates, balances and borrows.",
+  "title": "Start from the terminal",
+  "summary": "List your workspaces with the Tatami CLI. Run a script to open Design, balance the tiles, and borrow Notes.",
   "requires": {
     "displays": 1
   },
@@ -57,11 +57,11 @@
   "steps": [
     {
       "kind": "chapter",
-      "text": "COMMAND LINE"
+      "text": "Command line"
     },
     {
       "kind": "caption",
-      "text": "The CLI can list workspaces and control the running Tatami."
+      "text": "Can my start-of-day script arrange my windows too?"
     },
     {
       "kind": "click",
@@ -84,12 +84,16 @@
       "code": 0
     },
     {
+      "kind": "caption",
+      "text": "List workspaces with the Tatami CLI."
+    },
+    {
       "kind": "beat",
-      "ms": 1600
+      "ms": 1990
     },
     {
       "kind": "caption",
-      "text": "One script activates, arranges, and borrows workspaces."
+      "text": "Our script opens Design, balances tiles, and borrows Notes."
     },
     {
       "kind": "click",
@@ -126,7 +130,7 @@
     },
     {
       "kind": "beat",
-      "ms": 2000
+      "ms": 2460
     }
   ],
   "openingApps": [
