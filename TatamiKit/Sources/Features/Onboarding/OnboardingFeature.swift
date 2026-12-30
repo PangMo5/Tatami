@@ -778,6 +778,14 @@ public struct OnboardingFeature {
     public var chosenApps = [MacApp]()
     public var step = OnboardingStep.welcome
 
+    public var isFindingLocalAgents: Bool {
+      localAgentDiscovery == .searching
+    }
+
+    public var hasCheckedLocalAgents: Bool {
+      localAgentDiscovery == .finished
+    }
+
     public var demoBorrowFullscreenSlots: Set<SlotID> {
       guard let demoBorrowWorkspaceID else { return [] }
       return demoFullscreenZoomed[demoBorrowWorkspaceID] ?? []
@@ -843,7 +851,9 @@ public struct OnboardingFeature {
     }
 
     public var canRequestAIRecommendation: Bool {
-      !selectedWorkflowRoles.isEmpty
+      // Closing a selected app must never expand the prompt to all apps.
+      guard selectedRecommendationAppIDs.isEmpty || !recommendationAppsForPrompt.isEmpty else { return false }
+      return !selectedWorkflowRoles.isEmpty
         || !selectedWorkflowActivities.isEmpty
         || !selectedWorkflowHabits.isEmpty
         || !selectedAppDecisionIDs.isEmpty
@@ -967,7 +977,7 @@ public struct OnboardingFeature {
     }
 
     public var availableLocalAIAgentStatuses: [OnboardingLocalAIAgentStatus] {
-      localAIAgentStatuses.filter(\.isAvailable)
+      localAIAgentStatuses.filter { $0.isAvailable && $0.customPath == customLocalAIAgentPaths[$0.agent] }
     }
 
     public var aiRecommendationSharedApps: [MacApp] {
@@ -987,8 +997,7 @@ public struct OnboardingFeature {
 
     public var recommendationAppsForPrompt: [MacApp] {
       guard !selectedRecommendationAppIDs.isEmpty else { return allKnownApps }
-      let selected = allKnownApps.filter { selectedRecommendationAppIDs.contains($0.bundleIdentifier) }
-      return selected.isEmpty ? allKnownApps : selected
+      return allKnownApps.filter { selectedRecommendationAppIDs.contains($0.bundleIdentifier) }
     }
 
     public var demoApps: [MacApp] {
@@ -1122,7 +1131,8 @@ public struct OnboardingFeature {
     }
 
     public func apps(in workspaceID: Workspace.ID) -> [MacApp] {
-      allKnownApps.filter { destination(for: $0.bundleIdentifier) == .workspace(workspaceID) }
+      let members = Set(activeProfile?.workspaces[id: workspaceID]?.apps.map(\.bundleIdentifier) ?? [])
+      return allKnownApps.filter { members.contains($0.bundleIdentifier) }
     }
 
     public func destination(for bundleID: String) -> OnboardingAppDestination {
@@ -1147,11 +1157,20 @@ public struct OnboardingFeature {
 
     // MARK: Internal
 
+    enum LocalAgentDiscovery: Equatable {
+      case pending
+      case searching
+      case finished
+    }
+
     /// AppFeature observes this revision to commit edits in the same reducer
     /// turn without comparing the draft on unrelated window-manager events.
     var liveDraftRevision: UInt64 = 0
 
     var confirmationDraft: AppConfig?
+    var localAgentDiscovery = LocalAgentDiscovery.pending
+    var localAgentSearchID = 0
+
     var appDecisionRequestID = 0
     var isShortcutRecording = false
     var isPracticeHUDCentered = false
@@ -1173,7 +1192,7 @@ public struct OnboardingFeature {
     case appDecisionToggled(String)
     case appDecisionsFailed(Int)
     case appDecisionsResponse(Int, [OnboardingAppDecision])
-    case appDestinationChanged(String, OnboardingAppDestination)
+    case appDestinationChanged(String, OnboardingAppDestination, from: Workspace.ID? = nil)
     case appStarted(config: AppConfig, hasExistingConfig: Bool)
     case aiRecommendationApplyButtonTapped
     case aiRecommendationButtonTapped
@@ -1181,9 +1200,10 @@ public struct OnboardingFeature {
     case aiRecommendationDismissButtonTapped
     case aiRecommendationResponse(OnboardingRecommendationResponse)
     case localAIAgentRecommendationButtonTapped(OnboardingLocalAIAgent)
-    case localAIAgentStatusesUpdated([OnboardingLocalAIAgentStatus])
+    case localAIAgentStatusesUpdated(Int, [OnboardingLocalAIAgentStatus])
+    case localAIAgentInspected(Int, OnboardingLocalAIAgentStatus)
     case openWindowCountsUpdated([String: Int])
-    case openWindowsUpdated([String: [OnboardingOpenWindowInfo]])
+    case openWindowsUpdated(Int, [String: [OnboardingOpenWindowInfo]])
     case localAIAgentPathChanged(OnboardingLocalAIAgent, String)
     case localAIAgentModelChanged(OnboardingLocalAIAgent, String?)
     case localAIAgentEffortChanged(OnboardingLocalAIAgent, String?)
@@ -1397,7 +1417,10 @@ public struct OnboardingFeature {
         state.selectedWorkflowActivities = matchingProgress?.selectedWorkflowActivities ?? []
         state.selectedWorkflowHabits = matchingProgress?.selectedWorkflowHabits ?? []
         state.selectedRecommendationAppIDs = matchingProgress?.selectedRecommendationAppIDs ?? []
-        state.customLocalAIAgentPaths = matchingProgress?.customLocalAIAgentPaths ?? [:]
+        state.customLocalAIAgentPaths = (matchingProgress?.customLocalAIAgentPaths ?? [:]).compactMapValues {
+          let path = $0.trimmingCharacters(in: .whitespacesAndNewlines)
+          return path.isEmpty ? nil : path
+        }
         state.customLocalAIAgentModels = matchingProgress?.customLocalAIAgentModels ?? [:]
         state.customLocalAIAgentEfforts = matchingProgress?.customLocalAIAgentEfforts ?? [:]
         state.completedLiveExercises = matchingProgress?.completedLiveExercises ?? []
@@ -1426,8 +1449,12 @@ public struct OnboardingFeature {
         state.conflictingConfig = nil
         state.isApplying = false
         state.isPresented = preparation.requestsPresentation
+        let discovery: Effect<Action>
         if preparation.requestsPresentation {
           state.presentationRequest += 1
+          discovery = discoverTools(state: &state, refreshPaths: true)
+        } else {
+          discovery = stopDiscovery(state: &state)
         }
         if
           preparation.requestsPresentation,
@@ -1437,11 +1464,12 @@ public struct OnboardingFeature {
           OnboardingLiveExercise.guidedSequence.indices.contains(savedIndex)
         {
           return .merge(
+            discovery,
             persist(state),
             .send(.liveTrialOpened(OnboardingLiveExercise.guidedSequence[savedIndex])),
           )
         }
-        return persist(state)
+        return .merge(discovery, persist(state))
 
       case .viewAppeared:
         state.isPresented = true
@@ -1450,16 +1478,9 @@ public struct OnboardingFeature {
         state.runningApps = runningApps.current()
         state.displays = displayClient.all()
         state.aiRecommendationAvailability = onboardingRecommendations.availability()
-        let customPaths = state.customLocalAIAgentPaths
         var effects: [Effect<Action>] = [
           persist(state),
-          .run { [onboardingRecommendations] send in
-            async let statuses = onboardingRecommendations.detectLocalAgentStatuses(customPaths)
-            async let windows = onboardingRecommendations.openWindows()
-            await send(.localAIAgentStatusesUpdated(await statuses))
-            await send(.openWindowsUpdated(await windows))
-          }
-          .cancellable(id: CancelID.localAIAgentDetection, cancelInFlight: true),
+          state.localAgentDiscovery == .pending ? discoverTools(state: &state, refreshPaths: true) : .none,
           .send(.delegate(.gesturePreviewChanged(
             enabled: state.draft.settings.gestures.enabled,
             threshold: state.draft.settings.gestures.threshold,
@@ -1509,6 +1530,7 @@ public struct OnboardingFeature {
         state.isPresented = false
         return .merge(
           saveProgress,
+          stopDiscovery(state: &state),
           .cancel(id: CancelID.aiRecommendation),
           .cancel(id: CancelID.appDecisionSuggestions),
           .cancel(id: CancelID.permissionChanges),
@@ -2159,8 +2181,8 @@ public struct OnboardingFeature {
         state.draft.mutateWorkspace(id) { $0.displayHint = display }
         return persist(state)
 
-      case .appDestinationChanged(let bundleID, let destination):
-        guard assignApp(bundleID, to: destination, state: &state) else { return .none }
+      case .appDestinationChanged(let bundleID, let destination, let source):
+        guard assignApp(bundleID, to: destination, from: source, state: &state) else { return .none }
         syncDemoLayout(state: &state)
         state.aiRecommendation = nil
         return persist(state)
@@ -2336,7 +2358,7 @@ public struct OnboardingFeature {
         do {
           state.aiRecommendation = try onboardingRecommendations.parseExternalResponse(
             response,
-            state.allKnownApps,
+            state.recommendationAppsForPrompt,
           )
           state.aiRecommendationError = nil
         } catch {
@@ -2349,38 +2371,41 @@ public struct OnboardingFeature {
         }
         return .none
 
-      case .localAIAgentStatusesUpdated(let statuses):
+      case .localAIAgentStatusesUpdated(let requestID, let statuses):
+        guard state.localAgentSearchID == requestID, state.isFindingLocalAgents else { return .none }
+        state.localAgentDiscovery = .finished
         state.localAIAgentStatuses = statuses
+        return .none
+
+      case .localAIAgentInspected(let requestID, let status):
+        guard state.localAgentSearchID == requestID, state.hasCheckedLocalAgents else { return .none }
+        guard let index = state.localAIAgentStatuses.firstIndex(where: {
+          $0.agent == status.agent && $0.effectivePath == status.effectivePath
+        }) else { return .none }
+        state.localAIAgentStatuses[index] = status
         return .none
 
       case .openWindowCountsUpdated(let counts):
         state.openWindowCountsByBundleID = counts
         return .none
 
-      case .openWindowsUpdated(let windows):
+      case .openWindowsUpdated(let generation, let windows):
+        guard generation == state.localAgentSearchID else { return .none }
         state.openWindowsByBundleID = windows
-        if !windows.isEmpty {
-          state.openWindowCountsByBundleID = windows.mapValues(\.count)
-        }
+        state.openWindowCountsByBundleID = windows.mapValues(\.count)
         return .none
 
       case .localAIAgentPathChanged(let agent, let path):
         let trimmed = path.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard (state.customLocalAIAgentPaths[agent] ?? "") != trimmed else { return .none }
         if trimmed.isEmpty {
           state.customLocalAIAgentPaths.removeValue(forKey: agent)
         } else {
           state.customLocalAIAgentPaths[agent] = trimmed
         }
-        let customPaths = state.customLocalAIAgentPaths
         return .merge(
           persist(state),
-          .run { [onboardingRecommendations] send in
-            async let statuses = onboardingRecommendations.detectLocalAgentStatuses(customPaths)
-            async let windows = onboardingRecommendations.openWindows()
-            await send(.localAIAgentStatusesUpdated(await statuses))
-            await send(.openWindowsUpdated(await windows))
-          }
-          .cancellable(id: CancelID.localAIAgentDetection, cancelInFlight: true),
+          discoverTools(state: &state),
         )
 
       case .localAIAgentModelChanged(let agent, let model):
@@ -2470,30 +2495,16 @@ public struct OnboardingFeature {
       case .chosenLocalAIAgentBinaryResponse(let agent, let path):
         guard let path else { return .none }
         state.customLocalAIAgentPaths[agent] = path
-        let customPaths = state.customLocalAIAgentPaths
         return .merge(
           persist(state),
-          .run { [onboardingRecommendations] send in
-            async let statuses = onboardingRecommendations.detectLocalAgentStatuses(customPaths)
-            async let windows = onboardingRecommendations.openWindows()
-            await send(.localAIAgentStatusesUpdated(await statuses))
-            await send(.openWindowsUpdated(await windows))
-          }
-          .cancellable(id: CancelID.localAIAgentDetection, cancelInFlight: true),
+          discoverTools(state: &state),
         )
 
       case .resetLocalAIAgentPathButtonTapped(let agent):
         state.customLocalAIAgentPaths.removeValue(forKey: agent)
-        let customPaths = state.customLocalAIAgentPaths
         return .merge(
           persist(state),
-          .run { [onboardingRecommendations] send in
-            async let statuses = onboardingRecommendations.detectLocalAgentStatuses(customPaths)
-            async let windows = onboardingRecommendations.openWindows()
-            await send(.localAIAgentStatusesUpdated(await statuses))
-            await send(.openWindowsUpdated(await windows))
-          }
-          .cancellable(id: CancelID.localAIAgentDetection, cancelInFlight: true),
+          discoverTools(state: &state),
         )
 
       case .aiRecommendationCancelButtonTapped:
@@ -2502,7 +2513,11 @@ public struct OnboardingFeature {
         return .cancel(id: CancelID.aiRecommendation)
 
       case .localAIAgentRecommendationButtonTapped(let agent):
-        guard !state.isGeneratingRecommendation else { return .none }
+        guard !state.isGeneratingRecommendation, !state.isFindingLocalAgents else { return .none }
+        if state.hasCheckedLocalAgents, !state.availableLocalAIAgentStatuses.contains(where: { $0.agent == agent }) {
+          state.aiRecommendationError = OnboardingRecommendationError.cliNotInstalled(agent: agent).localizedDescription
+          return .none
+        }
         guard state.canRequestAIRecommendation else {
           state.aiRecommendationError = String(localized: "Select a role or at least one activity first.")
           return .none
@@ -2633,6 +2648,8 @@ public struct OnboardingFeature {
           } else {
             []
           }
+        // The draft may be the only place an app that isn't running is known.
+        let knownApps = Dictionary(uniqueKeysWithValues: state.allKnownApps.map { ($0.bundleIdentifier, $0) })
         state.draft.mutateProfile(profileID) { profile in
           profile.workspaces = IdentifiedArray(uniqueElements: workspaces)
           profile.workspaceChains = resolvedChains
@@ -2652,10 +2669,14 @@ public struct OnboardingFeature {
             } else {
               workspaceID.map(OnboardingAppDestination.workspace) ?? .unassigned
             }
-          _ = assignApp(assignment.bundleIdentifier, to: destination, state: &state)
+          if let app = knownApps[assignment.bundleIdentifier] {
+            _ = assignApp(app, to: destination, state: &state)
+          }
         }
         for sharedBundleID in recommendation.sharedBundleIdentifiers {
-          _ = assignApp(sharedBundleID, to: .shared, state: &state)
+          if let app = knownApps[sharedBundleID] {
+            _ = assignApp(app, to: .shared, state: &state)
+          }
         }
         for suggestion in recommendation.workspaces {
           guard let workspaceID = workspaceIDByName[normalizedWorkspaceName(suggestion.name)] else { continue }
@@ -2738,16 +2759,8 @@ public struct OnboardingFeature {
       case .demoGestureEnabledChanged(let enabled):
         state.draft.settings.gestures.enabled = enabled
         state.demoLastGesture = nil
-        let customPaths = state.customLocalAIAgentPaths
         return .merge(
           persist(state),
-          .run { [onboardingRecommendations] send in
-            async let statuses = onboardingRecommendations.detectLocalAgentStatuses(customPaths)
-            async let windows = onboardingRecommendations.openWindows()
-            await send(.localAIAgentStatusesUpdated(await statuses))
-            await send(.openWindowsUpdated(await windows))
-          }
-          .cancellable(id: CancelID.localAIAgentDetection, cancelInFlight: true),
           .send(.delegate(.gesturePreviewChanged(
             enabled: enabled,
             threshold: state.draft.settings.gestures.threshold,
@@ -3278,6 +3291,43 @@ public struct OnboardingFeature {
   private static let starterKeys = ["1", "2", "3", "4", "5", "6", "7", "8"]
   private static let demoWorkArea = CGRect(x: 0, y: 0, width: 1200, height: 720)
 
+  private func stopDiscovery(state: inout State) -> Effect<Action> {
+    guard state.localAgentDiscovery != .pending else { return .none }
+    state.localAgentSearchID &+= 1
+    state.localAgentDiscovery = .pending
+    return .cancel(id: CancelID.localAIAgentDetection)
+  }
+
+  private func discoverTools(state: inout State, refreshPaths: Bool = false) -> Effect<Action> {
+    if refreshPaths {
+      state.localAIAgentStatuses = []
+      state.openWindowsByBundleID = [:]
+      state.openWindowCountsByBundleID = [:]
+      onboardingRecommendations.refreshAgentSearchPaths()
+    }
+    state.localAgentSearchID &+= 1
+    let requestID = state.localAgentSearchID
+    state.localAgentDiscovery = .searching
+    let paths = state.customLocalAIAgentPaths
+    return .run { [onboardingRecommendations] send in
+      async let windows = onboardingRecommendations.openWindows()
+      let statuses = await onboardingRecommendations.detectLocalAgentStatuses(paths)
+      guard !Task.isCancelled else { return }
+      await send(.localAIAgentStatusesUpdated(requestID, statuses))
+      await send(.openWindowsUpdated(requestID, await windows))
+      await withTaskGroup(of: OnboardingLocalAIAgentStatus.self) { group in
+        for status in statuses where status.isAvailable {
+          group.addTask { await onboardingRecommendations.inspectLocalAgent(status) }
+        }
+        for await status in group {
+          guard !Task.isCancelled else { return }
+          await send(.localAIAgentInspected(requestID, status))
+        }
+      }
+    }
+    .cancellable(id: CancelID.localAIAgentDetection, cancelInFlight: true)
+  }
+
   private func refreshRunningAppsIfAvailable(state: inout State) {
     let current = runningApps.current()
     if !current.isEmpty {
@@ -3295,6 +3345,7 @@ public struct OnboardingFeature {
     state.liveSetupRequested = false
     state.dismissalRequest += 1
     return .concatenate(
+      stopDiscovery(state: &state),
       .cancel(id: CancelID.saveProgress),
       .run { [onboardingProgress] _ in await onboardingProgress.complete() },
     )
@@ -4760,29 +4811,52 @@ public struct OnboardingFeature {
   private func assignApp(
     _ bundleID: String,
     to destination: OnboardingAppDestination,
+    from source: Workspace.ID? = nil,
     state: inout State,
   ) -> Bool {
     guard let app = state.allKnownApps.first(where: { $0.bundleIdentifier == bundleID }) else {
       return false
     }
-    if case .workspace(let id) = destination, state.draft.workspace(id: id) == nil {
-      return false
-    }
-    let existingAssignment = state.activeProfile?.workspaces
-      .lazy.flatMap(\.apps)
-      .first { $0.bundleIdentifier == bundleID }
-    let existingShared = state.draft.sharedApps.first { $0.bundleIdentifier == bundleID }
-    // Shared Apps are global. Moving an app among workspace destinations
-    // applies only to the profile being edited.
-    for profileIndex in state.draft.profiles.indices
-      where destination == .shared || state.draft.profiles[profileIndex].id == state.activeProfileID
-    {
-      for workspaceID in state.draft.profiles[profileIndex].workspaces.ids {
-        state.draft.profiles[profileIndex].workspaces[id: workspaceID]?.apps
-          .removeAll { $0.bundleIdentifier == bundleID }
+    return assignApp(app, to: destination, from: source, state: &state)
+  }
+
+  private func assignApp(
+    _ app: MacApp,
+    to destination: OnboardingAppDestination,
+    from source: Workspace.ID? = nil,
+    state: inout State,
+  ) -> Bool {
+    let bundleID = app.bundleIdentifier
+    if case .workspace(let id) = destination {
+      guard let target = state.activeProfile?.workspaces[id: id], id != source else { return false }
+      if source == nil, target.apps.contains(where: { $0.bundleIdentifier == bundleID }) {
+        return false
       }
     }
-    state.draft.sharedApps.removeAll { $0.bundleIdentifier == bundleID }
+    let existingAssignment = source.flatMap { id in
+      state.activeProfile?.workspaces[id: id]?.apps.first { $0.bundleIdentifier == bundleID }
+    }
+    guard source == nil || existingAssignment != nil else { return false }
+    let existingShared = state.draft.sharedApps.first { $0.bundleIdentifier == bundleID }
+    // The app can already be in several workspaces. An edit from a
+    // particular row owns only that membership. Shared Apps are global.
+    if destination == .shared {
+      for index in state.draft.profiles.indices {
+        for id in state.draft.profiles[index].workspaces.ids {
+          state.draft.profiles[index].workspaces[id: id]?.apps.removeAll { $0.bundleIdentifier == bundleID }
+        }
+      }
+    } else if let source {
+      state.draft.mutateWorkspace(source) { $0.apps.removeAll { $0.bundleIdentifier == bundleID } }
+    } else if
+      destination == .unassigned && existingShared == nil,
+      case .workspace(let current) = state.destination(for: bundleID)
+    {
+      state.draft.mutateWorkspace(current) { $0.apps.removeAll { $0.bundleIdentifier == bundleID } }
+    }
+    if source == nil || destination == .shared {
+      state.draft.sharedApps.removeAll { $0.bundleIdentifier == bundleID }
+    }
     switch destination {
     case .unassigned:
       break
@@ -4790,7 +4864,11 @@ public struct OnboardingFeature {
       state.draft.sharedApps.append(existingShared ?? SharedApp(app))
     case .workspace(let id):
       let assignment = existingAssignment ?? AppAssignment(app, autoOpen: state.isLiveSetup)
-      state.draft.mutateWorkspace(id) { $0.apps.append(assignment) }
+      state.draft.mutateWorkspace(id) { workspace in
+        if !workspace.apps.contains(where: { $0.bundleIdentifier == bundleID }) {
+          workspace.apps.append(assignment)
+        }
+      }
     }
     return true
   }

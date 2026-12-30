@@ -7,6 +7,7 @@ import DependenciesMacros
 import Foundation
 import FoundationModels
 import os
+import TOML
 
 // MARK: - OnboardingRecommendationAvailability
 
@@ -381,6 +382,7 @@ public struct OnboardingLocalAIAgentStatus: Equatable, Hashable, Identifiable, S
     agent: OnboardingLocalAIAgent,
     detectedPath: String? = nil,
     customPath: String? = nil,
+    executableIsValid: Bool = true,
     accountState: AccountState = .unknown,
     detectedModel: String? = nil,
     detectedEffort: String? = nil,
@@ -389,6 +391,7 @@ public struct OnboardingLocalAIAgentStatus: Equatable, Hashable, Identifiable, S
     self.agent = agent
     self.detectedPath = detectedPath
     self.customPath = customPath
+    self.executableIsValid = executableIsValid
     self.accountState = accountState
     self.detectedModel = detectedModel
     self.detectedEffort = detectedEffort
@@ -399,6 +402,7 @@ public struct OnboardingLocalAIAgentStatus: Equatable, Hashable, Identifiable, S
 
   public enum AccountState: Equatable, Hashable, Sendable {
     case signedIn(String?)
+    case customProvider(String)
     case signedOut
     case unknown
   }
@@ -406,6 +410,7 @@ public struct OnboardingLocalAIAgentStatus: Equatable, Hashable, Identifiable, S
   public var agent: OnboardingLocalAIAgent
   public var detectedPath: String?
   public var customPath: String?
+  public var executableIsValid: Bool
   public var accountState: AccountState
   public var detectedModel: String?
   public var detectedEffort: String?
@@ -424,7 +429,7 @@ public struct OnboardingLocalAIAgentStatus: Equatable, Hashable, Identifiable, S
   }
 
   public var isAvailable: Bool {
-    effectivePath != nil
+    executableIsValid && effectivePath != nil
   }
 
   public var supportedEfforts: [String] {
@@ -445,11 +450,14 @@ struct OnboardingRecommendationClient: Sendable {
     .unavailable("Apple Intelligence is unavailable right now.")
   }
 
+  var refreshAgentSearchPaths: @Sendable () -> Void
   var detectLocalAgentStatuses: @Sendable (
     _ customPaths: [OnboardingLocalAIAgent: String]
   ) async -> [OnboardingLocalAIAgentStatus] = { _ in
     []
   }
+
+  var inspectLocalAgent: @Sendable (OnboardingLocalAIAgentStatus) async -> OnboardingLocalAIAgentStatus = { $0 }
 
   var openWindowCounts: @Sendable () async -> [String: Int] = {
     [:]
@@ -518,9 +526,11 @@ extension OnboardingRecommendationClient: DependencyKey {
         return .unavailable("Apple Intelligence is unavailable right now.")
       }
     },
+    refreshAgentSearchPaths: { agentPaths.invalidate() },
     detectLocalAgentStatuses: { customPaths in
       await detectInstalledLocalAIAgentStatuses(customPaths: customPaths)
     },
+    inspectLocalAgent: { status in await inspectInstalledLocalAgent(status) },
     openWindowCounts: {
       await collectOpenWindowsByBundleID().mapValues(\.count)
     },
@@ -709,7 +719,9 @@ extension OnboardingRecommendationClient: DependencyKey {
 
   static let testValue = OnboardingRecommendationClient(
     availability: { .unavailable("Apple Intelligence is unavailable right now.") },
+    refreshAgentSearchPaths: { },
     detectLocalAgentStatuses: { _ in [] },
+    inspectLocalAgent: { $0 },
     openWindowCounts: { [:] },
     openWindows: { [:] },
     chooseLocalAgentExecutable: { _, _ in nil },
@@ -2382,14 +2394,48 @@ extension String {
   }
 }
 
-// MARK: - Local AI Agent CLI Discovery & Execution
+// MARK: - AgentSearchPaths
 
-private let cachedUserSearchPaths = OSAllocatedUnfairLock<[String]?>(initialState: nil)
+struct AgentSearchPaths: Sendable {
+
+  // MARK: Internal
+
+  func invalidate() {
+    cache.withLock {
+      $0.generation &+= 1
+      $0.paths = nil
+    }
+  }
+
+  func resolve(_ discover: () -> [String]) -> [String] {
+    let snapshot = cache.withLock { $0 }
+    if let paths = snapshot.paths {
+      return paths
+    }
+    // The login shell can block. A previous discovery must not repopulate
+    // the cache after the user installs a CLI and requests a fresh lookup.
+    let paths = discover()
+    cache.withLock {
+      if $0.generation == snapshot.generation {
+        $0.paths = paths
+      }
+    }
+    return paths
+  }
+
+  // MARK: Private
+
+  private let cache = OSAllocatedUnfairLock(initialState: (generation: UInt(0), paths: [String]?.none))
+
+}
+
+private let agentPaths = AgentSearchPaths()
 
 private func resolveUserSearchPaths() -> [String] {
-  if let cached = cachedUserSearchPaths.withLock({ $0 }) {
-    return cached
-  }
+  agentPaths.resolve(discoverUserSearchPaths)
+}
+
+private func discoverUserSearchPaths() -> [String] {
   let home = FileManager.default.homeDirectoryForCurrentUser.path
   var paths = [String]()
   var seen = Set<String>()
@@ -2433,9 +2479,7 @@ private func resolveUserSearchPaths() -> [String] {
     }
   }
 
-  let resolved = paths
-  cachedUserSearchPaths.withLock { $0 = resolved }
-  return resolved
+  return paths
 }
 
 private func probeLoginShellPATH() -> String? {
@@ -2466,77 +2510,71 @@ private func probeLoginShellPATH() -> String? {
   return output?.isEmpty == false ? output : nil
 }
 
+func isLocalAgentExecutable(_ path: String) -> Bool {
+  let manager = FileManager.default
+  var isDirectory: ObjCBool = false
+  return manager.fileExists(atPath: path, isDirectory: &isDirectory)
+    && !isDirectory.boolValue && manager.isExecutableFile(atPath: path)
+}
+
 private func findExecutable(named name: String, in searchPaths: [String]) -> String? {
-  let fileManager = FileManager.default
   for dir in searchPaths {
     let candidate = URL(fileURLWithPath: dir).appendingPathComponent(name).path
-    if fileManager.isExecutableFile(atPath: candidate) {
+    if isLocalAgentExecutable(candidate) {
       return candidate
     }
   }
   return nil
 }
 
+/// Resolve executable paths first. A slow account or model probe should never
+/// delay the controls for a different tool or make web chat flash into view.
 private func detectInstalledLocalAIAgentStatuses(
   customPaths: [OnboardingLocalAIAgent: String]
 ) async -> [OnboardingLocalAIAgentStatus] {
-  let searchPaths = await Task.detached(priority: .utility) {
-    resolveUserSearchPaths()
+  await Task.detached(priority: .utility) {
+    let paths = resolveUserSearchPaths()
+    return OnboardingLocalAIAgent.allCases.map { agent in
+      let detected = findExecutable(named: agent.executableName, in: paths)
+      let trimmed = customPaths[agent]?.trimmingCharacters(in: .whitespacesAndNewlines)
+      let custom = trimmed?.isEmpty == false ? trimmed : nil
+      let executable = custom ?? detected
+      return OnboardingLocalAIAgentStatus(
+        agent: agent,
+        detectedPath: detected,
+        customPath: custom,
+        executableIsValid: executable.map(isLocalAgentExecutable) ?? false,
+        availableModels: defaultModelOptions(for: agent, detectedModel: nil),
+      )
+    }
   }.value
+}
 
-  return await withTaskGroup(of: (Int, OnboardingLocalAIAgentStatus).self) { group in
-    for (index, agent) in OnboardingLocalAIAgent.allCases.enumerated() {
-      let rawCustom = customPaths[agent]?.trimmingCharacters(in: .whitespacesAndNewlines)
-      let custom = rawCustom?.isEmpty == false ? rawCustom : nil
-      group.addTask(priority: .utility) {
-        let detected = findExecutable(named: agent.executableName, in: searchPaths)
-        let candidatePath = custom ?? detected
-        let validExecutablePath: String? =
-          if let candidatePath, FileManager.default.isExecutableFile(atPath: candidatePath) {
-            candidatePath
-          } else {
-            nil
-          }
-        let defaults = readLocalAgentConfigDefaults(for: agent)
-        var accountState = OnboardingLocalAIAgentStatus.AccountState.unknown
-        var models = defaultModelOptions(for: agent, detectedModel: defaults.model)
-        if let validExecutablePath {
-          accountState = await probeLocalAgentAccountState(
-            agent: agent,
-            executablePath: validExecutablePath,
-            searchPaths: searchPaths,
-          )
-          if agent == .antigravity {
-            let discovered = await probeAgyAvailableModels(
-              executablePath: validExecutablePath,
-              searchPaths: searchPaths,
-            )
-            if !discovered.isEmpty {
-              models = discovered
-            }
-          }
-        }
-        return (
-          index,
-          OnboardingLocalAIAgentStatus(
-            agent: agent,
-            detectedPath: detected,
-            customPath: custom,
-            accountState: accountState,
-            detectedModel: defaults.model,
-            detectedEffort: defaults.effort,
-            availableModels: models,
-          ),
-        )
-      }
-    }
-
-    var indexed = [(Int, OnboardingLocalAIAgentStatus)]()
-    for await item in group {
-      indexed.append(item)
-    }
-    return indexed.sorted { $0.0 < $1.0 }.map(\.1)
+private func inspectInstalledLocalAgent(_ status: OnboardingLocalAIAgentStatus) async -> OnboardingLocalAIAgentStatus {
+  guard status.isAvailable, let path = status.effectivePath else { return status }
+  let agent = status.agent
+  let (paths, defaults) = await Task.detached(priority: .utility) {
+    (resolveUserSearchPaths(), readLocalAgentConfigDefaults(for: agent))
+  }.value
+  var result = status
+  result.detectedModel = defaults.model
+  result.detectedEffort = defaults.effort
+  result.availableModels = defaultModelOptions(for: agent, detectedModel: defaults.model)
+  guard !Task.isCancelled else { return result }
+  // A custom Codex provider can work without a ChatGPT sign-in. The
+  // provider's own authentication status is not reported by login status.
+  if let provider = defaults.customProvider {
+    result.accountState = .customProvider(provider)
+  } else {
+    result.accountState = await probeLocalAgentAccountState(agent: agent, executablePath: path, searchPaths: paths)
   }
+  if agent == .antigravity, !Task.isCancelled {
+    let discovered = await probeAgyAvailableModels(executablePath: path, searchPaths: paths)
+    if !discovered.isEmpty {
+      result.availableModels = discovered
+    }
+  }
+  return result
 }
 
 // MARK: - ClaudeAuthStatusPayload
@@ -2760,9 +2798,42 @@ private func extractConciseCLIError(from text: String) -> String? {
 
 // MARK: - LocalAgentConfigDefaults
 
-private struct LocalAgentConfigDefaults {
+struct LocalAgentConfigDefaults: Equatable, Sendable {
   var model: String?
   var effort: String?
+  var customProvider: String?
+
+  static func codex(home: URL, environment: [String: String]) -> Self {
+    struct Config: Decodable {
+      let model: String?
+      let provider: String?
+      let effort: String?
+
+      enum CodingKeys: String, CodingKey {
+        case model
+        case provider = "model_provider"
+        case effort = "model_reasoning_effort"
+      }
+    }
+
+    let locations: [URL] =
+      if let root = environment["CODEX_HOME"], !root.isEmpty {
+        [URL(fileURLWithPath: root, isDirectory: true)]
+      } else {
+        [home.appendingPathComponent(".codex"), home.appendingPathComponent(".config/codex")]
+      }
+    for location in locations {
+      let file = location.appendingPathComponent("config.toml")
+      guard let toml = try? String(contentsOf: file, encoding: .utf8) else { continue }
+      guard let parsed = try? TOMLDecoder().decode(Config.self, from: toml) else { return Self() }
+      return Self(
+        model: parsed.model,
+        effort: parsed.effort,
+        customProvider: parsed.provider.flatMap { $0 == "openai" || $0.isEmpty ? nil : $0 },
+      )
+    }
+    return Self()
+  }
 }
 
 private func readLocalAgentConfigDefaults(for agent: OnboardingLocalAIAgent) -> LocalAgentConfigDefaults {
@@ -2787,26 +2858,7 @@ private func readLocalAgentConfigDefaults(for agent: OnboardingLocalAIAgent) -> 
     return LocalAgentConfigDefaults()
 
   case .codex:
-    for path in ["\(home)/.config/codex/config.toml", "\(home)/.codex/config.toml"] {
-      guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { continue }
-      var model: String?
-      var effort: String?
-      for rawLine in text.components(separatedBy: .newlines) {
-        let line = rawLine.trimmingCharacters(in: .whitespaces)
-        if line.hasPrefix("[") {
-          break
-        }
-        if line.hasPrefix("model ") || line.hasPrefix("model=") {
-          model = extractQuotedTOMLValue(from: line)
-        } else if line.hasPrefix("model_reasoning_effort ") || line.hasPrefix("model_reasoning_effort=") {
-          effort = extractQuotedTOMLValue(from: line)
-        }
-      }
-      if model != nil || effort != nil {
-        return LocalAgentConfigDefaults(model: model, effort: effort)
-      }
-    }
-    return LocalAgentConfigDefaults()
+    return .codex(home: FileManager.default.homeDirectoryForCurrentUser, environment: ProcessInfo.processInfo.environment)
 
   case .antigravity:
     let path = "\(home)/.gemini/antigravity-cli/settings.json"
@@ -2821,14 +2873,6 @@ private func readLocalAgentConfigDefaults(for agent: OnboardingLocalAIAgent) -> 
       effort: effort?.isEmpty == false ? effort : nil,
     )
   }
-}
-
-private func extractQuotedTOMLValue(from line: String) -> String? {
-  guard let eq = line.firstIndex(of: "=") else { return nil }
-  let rhs = line[line.index(after: eq)...].trimmingCharacters(in: .whitespaces)
-  guard rhs.hasPrefix("\""), let closing = rhs.dropFirst().firstIndex(of: "\"") else { return nil }
-  let value = String(rhs[rhs.index(after: rhs.startIndex) ..< closing]).trimmingCharacters(in: .whitespaces)
-  return value.isEmpty ? nil : value
 }
 
 private func defaultModelOptions(
@@ -2907,7 +2951,7 @@ private func runLocalAIAgentRecommendation(
   let trimmedCustom = override?.binaryPath?.trimmingCharacters(in: .whitespacesAndNewlines)
   let executablePath: String? =
     if let trimmedCustom, !trimmedCustom.isEmpty {
-      FileManager.default.isExecutableFile(atPath: trimmedCustom) ? trimmedCustom : nil
+      isLocalAgentExecutable(trimmedCustom) ? trimmedCustom : nil
     } else {
       findExecutable(named: agent.executableName, in: searchPaths)
     }

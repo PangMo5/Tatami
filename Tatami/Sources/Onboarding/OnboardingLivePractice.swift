@@ -747,10 +747,26 @@ struct OnboardingPracticePanel: NSViewRepresentable {
       }
       guard isPresented != value else { return }
       isPresented = value
+      // The next SwiftUI render removes the guide's content. Order the
+      // window out in this update, before the HUD measures its hosting view.
+      // Keep a screen for the handoff if the hidden window loses its screen.
+      if value, panel == nil, let window, window.isVisible, window.attachedSheet == nil, let screen = window.screen {
+        handoffScreen = screen
+        window.orderOut(nil)
+      }
       Task { @MainActor [weak self] in self?.updatePresentation() }
     }
 
     func dismiss(restoreWindow: Bool) {
+      // A cancellation can arrive before the deferred presentation task.
+      let shouldRestore = restoreWindow && (panel != nil || handoffScreen != nil)
+      handoffScreen = nil
+      defer {
+        if shouldRestore, let window {
+          window.makeKeyAndOrderFront(nil)
+          NSApp.activate()
+        }
+      }
       if !restoreWindow {
         for fade in fades.values where fade.closesAtEnd { finishFadeOut(fade.window) }
         fades.removeAll()
@@ -768,10 +784,6 @@ struct OnboardingPracticePanel: NSViewRepresentable {
       let animate = restoreWindow && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
       dismissBackdrop(animated: animate)
       fadeOut(panel, animated: animate)
-      if restoreWindow, let window {
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate()
-      }
     }
 
     // MARK: Private
@@ -803,6 +815,7 @@ struct OnboardingPracticePanel: NSViewRepresentable {
     private let arrival = PracticePanelArrival()
     private var isPresented = false
     private var keepsGuideAboveWindows = false
+    private var handoffScreen: NSScreen?
     private var panel: PracticeHUDPanel?
     private var backdrop: NSPanel?
     private weak var hostingView: PracticeHUDHostingView<OnboardingPracticeHost>?
@@ -832,7 +845,8 @@ struct OnboardingPracticePanel: NSViewRepresentable {
       activeDisplay = activation.primaryActiveWorkspaceID.flatMap { workspace in
         activation.activeWorkspacesByDisplay.first { $0.value == workspace }?.key
       }
-      guard let screen = activeDisplay.flatMap(DisplayResolver.connectedScreen(for:)) ?? window.screen else { return }
+      guard let screen = activeDisplay.flatMap(DisplayResolver.connectedScreen(for:)) ?? window.screen ?? handoffScreen
+      else { return }
 
       let hud = OnboardingPracticeHost(
         store: store,
@@ -892,7 +906,10 @@ struct OnboardingPracticePanel: NSViewRepresentable {
       layout = PracticePanelLayout(presentation: .demonstration, size: hostingView.fittingSize)
       store.send(.practiceHUDCenteredChanged(true))
       placePanel()
-      window.orderOut(nil)
+      handoffScreen = nil
+      if window.isVisible {
+        window.orderOut(nil)
+      }
       let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
       panel.alphaValue = reduceMotion ? 1 : 0
       panel.orderFrontRegardless()

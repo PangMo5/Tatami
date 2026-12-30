@@ -12,6 +12,191 @@ struct OnboardingFeatureTests {
   // MARK: Internal
 
   @Test
+  func `refreshing after a CLI install discards cached paths and ignores an older shell result`() {
+    let paths = AgentSearchPaths()
+    #expect(paths.resolve { ["/old"] } == ["/old"])
+    #expect(paths.resolve { ["/other"] } == ["/old"])
+    paths.invalidate()
+    let stale = paths.resolve {
+      paths.invalidate()
+      let newest = paths.resolve { ["/new"] }
+      #expect(newest == ["/new"])
+      return ["/stale"]
+    }
+    #expect(stale == ["/stale"])
+    #expect(paths.resolve { [] } == ["/new"])
+  }
+
+  @Test
+  func `Codex uses its configured home and distinguishes a custom provider from a login`() throws {
+    let manager = FileManager.default
+    let root = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let directory = root.appendingPathComponent("test-home")
+    try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? manager.removeItem(at: root) }
+    #expect(!isLocalAgentExecutable(directory.path))
+    let file = directory.appendingPathComponent("config.toml")
+    try """
+      model = 'local-test'
+      model_reasoning_effort = "high"
+      model_provider = "lab"
+      [profiles.secondary]
+      model = "other"
+      """.write(to: file, atomically: true, encoding: .utf8)
+    let defaults = LocalAgentConfigDefaults.codex(home: root, environment: ["CODEX_HOME": directory.path])
+    #expect(defaults == .init(model: "local-test", effort: "high", customProvider: "lab"))
+    #expect(LocalAgentConfigDefaults.codex(home: root, environment: [:]) == .init())
+    try "model_provider = \"openai\"".write(to: file, atomically: true, encoding: .utf8)
+    #expect(LocalAgentConfigDefaults.codex(home: root, environment: ["CODEX_HOME": directory.path]).customProvider == nil)
+  }
+
+  @Test
+  func `an invalid custom executable never substitutes the detected agent or a stale probe`() async {
+    let missing = OnboardingLocalAIAgentStatus(
+      agent: .codex,
+      detectedPath: "/bin/codex",
+      customPath: "/custom/missing",
+      executableIsValid: false,
+    )
+    var state = OnboardingFeature.State()
+    state.localAgentDiscovery = .finished
+    state.localAIAgentStatuses = [missing]
+    state.customLocalAIAgentPaths[.codex] = "/custom/missing"
+    let store = TestStore(initialState: state) {
+      OnboardingFeature()
+    }
+    store.exhaustivity = .off
+    #expect(store.state.availableLocalAIAgentStatuses.isEmpty)
+    await store.send(.localAIAgentInspected(
+      store.state.localAgentSearchID,
+      .init(agent: .codex, detectedPath: "/bin/codex", accountState: .signedIn(nil)),
+    ))
+    #expect(store.state.localAIAgentStatuses == [missing])
+    await store.send(.localAIAgentRecommendationButtonTapped(.codex))
+    #expect(!store.state.isGeneratingRecommendation)
+    #expect(store.state.aiRecommendationError != nil)
+  }
+
+  @Test
+  func `preparing the same guide twice discovers installed tools without an options popover`() async {
+    let editor = MacApp(bundleIdentifier: "org.example.Editor", name: "Editor")
+    let paths = LockIsolated(0)
+    let inspected = LockIsolated(0)
+    let expected = OnboardingLocalAIAgent.allCases.map {
+      OnboardingLocalAIAgentStatus(agent: $0, detectedPath: "/mock/" + $0.executableName)
+    }
+    let store = TestStore(initialState: OnboardingFeature.State()) { OnboardingFeature() } withDependencies: {
+      $0.onboardingProgress.save = { _ in }
+      $0.uuid = .incrementing
+      $0.onboardingRecommendations.refreshAgentSearchPaths = { paths.withValue { $0 += 1 } }
+      $0.onboardingRecommendations.detectLocalAgentStatuses = { _ in expected }
+      $0.onboardingRecommendations.inspectLocalAgent = { status in
+        inspected.withValue { $0 += 1 }
+        var ready = status
+        ready.accountState = .signedIn(nil)
+        return ready
+      }
+    }
+    store.exhaustivity = .off
+    #expect(!store.state.hasCheckedLocalAgents)
+    let prepared = OnboardingPreparation(
+      apps: [editor],
+      config: AppConfig(),
+      displays: [],
+      hasAccessibility: true,
+      hasScreenRecording: false,
+      mode: .review,
+      progress: nil,
+      requestsPresentation: true,
+    )
+    for count in 1...2 {
+      await store.send(.preparationResponse(prepared)).finish()
+      await store.skipReceivedActions()
+      #expect(store.state.hasCheckedLocalAgents)
+      #expect(store.state.availableLocalAIAgentStatuses.map(\.agent) == OnboardingLocalAIAgent.allCases)
+      #expect(store.state.availableLocalAIAgentStatuses.allSatisfy { $0.accountState == .signedIn(nil) })
+      #expect(paths.value == count && inspected.value == count * 3)
+    }
+    let old = store.state.localAgentSearchID - 1
+    await store.send(.localAIAgentStatusesUpdated(old, []))
+    await store.send(.localAIAgentInspected(old, expected[0]))
+    #expect(store.state.availableLocalAIAgentStatuses.count == 3)
+    #expect(store.state.availableLocalAIAgentStatuses.first?.accountState == .signedIn(nil))
+  }
+
+  @Test
+  func `finishing setup discards late replies from a tool and window scan`() async {
+    var state = OnboardingFeature.State()
+    state.isPresented = true
+    state.localAgentDiscovery = .searching
+    let requestID = state.localAgentSearchID
+    let store = TestStore(initialState: state) { OnboardingFeature() } withDependencies: {
+      $0.onboardingProgress.complete = { }
+    }
+    store.exhaustivity = .off
+    await store.send(.configurationApplied).finish()
+    let statuses = store.state.localAIAgentStatuses
+    await store.send(.localAIAgentStatusesUpdated(requestID, [.init(agent: .codex, detectedPath: "/mock/codex")]))
+    await store.send(.openWindowsUpdated(requestID, ["stale": []]))
+    #expect(store.state.localAIAgentStatuses == statuses)
+    #expect(store.state.openWindowsByBundleID.isEmpty)
+    #expect(!store.state.hasCheckedLocalAgents)
+    #expect(!store.state.isFindingLocalAgents)
+  }
+
+  @Test
+  func `a closed app in an accepted plan survives replacement and the selection cannot silently expand`() async throws {
+    let app = MacApp(bundleIdentifier: "example.closed", name: "Closed")
+    let unrelated = MacApp(bundleIdentifier: "example.unrelated", name: "Unrelated")
+    let current = Workspace(name: "Old", apps: [AppAssignment(app)])
+    let profile = Profile(name: "Desktop", workspaces: [current])
+    var state = OnboardingFeature.State()
+    state.draft = AppConfig(profiles: [profile], activeProfileId: profile.id)
+    state.runningApps = [unrelated]
+    state.selectedRecommendationAppIDs = ["example.gone"]
+    #expect(state.recommendationAppsForPrompt.isEmpty)
+    #expect(!state.canRequestAIRecommendation)
+    state.selectedRecommendationAppIDs = [app.bundleIdentifier]
+    state.aiRecommendation = .init(
+      workspaces: [.init(name: "Focus", kind: .normal)],
+      assignments: [.init(bundleIdentifier: app.bundleIdentifier, workspaceName: "Focus")],
+    )
+    let store = TestStore(initialState: state) { OnboardingFeature() } withDependencies: {
+      $0.uuid = .incrementing
+      $0.onboardingProgress.save = { _ in }
+    }
+    store.exhaustivity = .off
+    await store.send(.aiRecommendationApplyButtonTapped)
+    await store.send(.alert(.presented(.confirmRecommendation)))
+    let work = try #require(store.state.normalWorkspaces.first)
+    #expect(work.apps.map(\.bundleIdentifier) == [app.bundleIdentifier])
+  }
+
+  @Test
+  func `a shared workspace membership is visible on each row and moving it preserves other assignments`() async {
+    let app = MacApp(bundleIdentifier: "example.browser", name: "Browser")
+    let a = Workspace(name: "A", apps: [AppAssignment(app, autoOpen: true)])
+    let b = Workspace(name: "B", apps: [AppAssignment(app, autoOpen: false)])
+    let c = Workspace(name: "C")
+    let profile = Profile(name: "Desktop", workspaces: [a, b, c])
+    var state = OnboardingFeature.State()
+    state.draft = AppConfig(profiles: [profile], activeProfileId: profile.id)
+    let store = TestStore(initialState: state) { OnboardingFeature() } withDependencies: {
+      $0.onboardingProgress.save = { _ in }
+    }
+    store.exhaustivity = .off
+    #expect(store.state.apps(in: a.id) == [app])
+    #expect(store.state.apps(in: b.id) == [app])
+    await store.send(.appDestinationChanged(app.bundleIdentifier, .workspace(c.id), from: b.id))
+    #expect(store.state.draft.workspace(id: a.id) == a)
+    #expect(store.state.apps(in: b.id).isEmpty)
+    #expect(store.state.draft.workspace(id: c.id)?.apps == b.apps)
+    await store.send(.appDestinationChanged(app.bundleIdentifier, .unassigned, from: c.id))
+    #expect(store.state.draft.workspace(id: a.id) == a)
+    #expect(store.state.apps(in: c.id).isEmpty)
+  }
+
+  @Test
   func `a layout exercise needs an actual frame change for the same windows`() {
     let first = WindowKey(pid: 10, windowID: 11, bundleId: "first")
     let second = WindowKey(pid: 20, windowID: 21, bundleId: "second")
